@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T14:11:25.617Z",
+  "savedAt": "2026-12-04T22:11:26.838Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -218,7 +218,9 @@
       "id": "lin-primordial",
       "name": "Primordial",
       "desc": "",
-      "species": []
+      "species": [],
+      "gain": {},
+      "decay": {}
     },
     {
       "id": "lin-human",
@@ -228,24 +230,36 @@
         {
           "id": "human",
           "name": "Human",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "teufel",
           "name": "Teufel",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "forod",
           "name": "Forod",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "varnal",
           "name": "Varnal",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         }
-      ]
+      ],
+      "gain": {},
+      "decay": {},
+      "lifespan": 80,
+      "size": "Medium"
     },
     {
       "id": "lin-elf",
@@ -255,24 +269,34 @@
         {
           "id": "elf",
           "name": "Elf",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "elohin",
           "name": "Elohin",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "guenir",
           "name": "Guenir",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "mapokante",
           "name": "Mapokante",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         }
-      ]
+      ],
+      "gain": {},
+      "decay": {}
     },
     {
       "id": "lin-gnome",
@@ -282,24 +306,34 @@
         {
           "id": "ddokin",
           "name": "Ddokin",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "hune",
           "name": "Hune",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "goblin",
           "name": "Goblin",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "shelvet",
           "name": "Shelvet",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         }
-      ]
+      ],
+      "gain": {},
+      "decay": {}
     },
     {
       "id": "lin-dwarf",
@@ -309,24 +343,34 @@
         {
           "id": "dwarf",
           "name": "Dwarf",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "orc",
           "name": "Orc",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "darug",
           "name": "Darug",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "sektin",
           "name": "Sektin",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         }
-      ]
+      ],
+      "gain": {},
+      "decay": {}
     },
     {
       "id": "lin-ogre",
@@ -336,14 +380,20 @@
         {
           "id": "ogre",
           "name": "Ogre",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         },
         {
           "id": "theerkin",
           "name": "Theerkin",
-          "desc": ""
+          "desc": "",
+          "gain": {},
+          "decay": {}
         }
-      ]
+      ],
+      "gain": {},
+      "decay": {}
     }
   ],
   "roster": []
