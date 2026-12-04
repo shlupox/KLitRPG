@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:20:25.406Z",
+  "savedAt": "2026-12-04T22:32:00.669Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -219,8 +219,7 @@
       "name": "Primordial",
       "desc": "",
       "species": [],
-      "gain": {},
-      "decay": {}
+      "mods": {}
     },
     {
       "id": "lin-human",
@@ -231,48 +230,43 @@
           "id": "human",
           "name": "Human",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "teufel",
           "name": "Teufel",
           "desc": "",
-          "gain": {
+          "lifespan": 5000,
+          "mods": {
+            "dexterity": -1,
             "cognition": 1
-          },
-          "decay": {
-            "dexterity": -1
-          },
-          "lifespan": 5000
+          }
         },
         {
           "id": "forod",
           "name": "Forod",
           "desc": "",
-          "gain": {
+          "lifespan": 130,
+          "mods": {
+            "charisma": -1,
             "focus": 1
-          },
-          "decay": {
-            "charisma": -1
-          },
-          "lifespan": 130
+          }
         },
         {
           "id": "varnal",
           "name": "Varnal",
           "desc": "",
-          "gain": {
-            "cognition": 0
-          },
-          "decay": {},
-          "lifespan": 50
+          "lifespan": 50,
+          "mods": {
+            "cognition": 0,
+            "strength": 1,
+            "endurance": -1
+          }
         }
       ],
-      "gain": {},
-      "decay": {},
       "lifespan": 80,
-      "size": "Medium"
+      "size": "Medium",
+      "mods": {}
     },
     {
       "id": "lin-elf",
@@ -283,33 +277,28 @@
           "id": "elf",
           "name": "Elf",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "elohin",
           "name": "Elohin",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "guenir",
           "name": "Guenir",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "mapokante",
           "name": "Mapokante",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         }
       ],
-      "gain": {},
-      "decay": {}
+      "mods": {}
     },
     {
       "id": "lin-gnome",
@@ -320,33 +309,28 @@
           "id": "ddokin",
           "name": "Ddokin",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "hune",
           "name": "Hune",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "goblin",
           "name": "Goblin",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "shelvet",
           "name": "Shelvet",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         }
       ],
-      "gain": {},
-      "decay": {}
+      "mods": {}
     },
     {
       "id": "lin-dwarf",
@@ -357,33 +341,28 @@
           "id": "dwarf",
           "name": "Dwarf",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "orc",
           "name": "Orc",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "darug",
           "name": "Darug",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "sektin",
           "name": "Sektin",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         }
       ],
-      "gain": {},
-      "decay": {}
+      "mods": {}
     },
     {
       "id": "lin-ogre",
@@ -394,19 +373,16 @@
           "id": "ogre",
           "name": "Ogre",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         },
         {
           "id": "theerkin",
           "name": "Theerkin",
           "desc": "",
-          "gain": {},
-          "decay": {}
+          "mods": {}
         }
       ],
-      "gain": {},
-      "decay": {}
+      "mods": {}
     }
   ],
   "roster": []
