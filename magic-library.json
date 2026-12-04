@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:39:56.538Z",
+  "savedAt": "2026-12-04T22:40:04.257Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -415,7 +415,8 @@
         }
       ],
       "mods": {},
-      "lifespan": 120
+      "lifespan": 120,
+      "size": "Small"
     },
     {
       "id": "lin-ogre",
