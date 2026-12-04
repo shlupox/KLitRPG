@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:40:57.415Z",
+  "savedAt": "2026-12-04T22:41:17.630Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -413,14 +413,19 @@
             "focus": -1,
             "charisma": -1
           },
-          "size": "Large"
+          "size": "Large",
+          "lifespan": 70
         },
         {
           "id": "sektin",
           "name": "Sektin",
           "desc": "",
-          "mods": {},
-          "size": "Medium"
+          "mods": {
+            "charisma": -3,
+            "dexterity": 2
+          },
+          "size": "Medium",
+          "lifespan": 40
         }
       ],
       "mods": {
