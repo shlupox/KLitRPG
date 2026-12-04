@@ -1,0 +1,26 @@
+# Working on KLitRPG
+
+A worldbuilding workbench for a LitRPG magic system. See `README.md` for what's here and how the app is used.
+
+## Before design work
+
+- Read `docs/DECISIONS.md` first. It records every rule the owner has decided, with dates, and what is only proposed. Whenever the owner decides or changes a rule, add it there with the date.
+- `docs/The System.md` is the setting's source document.
+
+## The data
+
+- `magic-library.json` is the source of truth for world data: latent rules, the Adjuration magic system, skill rules, skills, spells (base tier + per-tier effects) and the roster.
+- The hosted app (https://shlupox.github.io/KLitRPG/) commits straight to `main` as "Update library from the web app" whenever the owner edits. Pull before reading or editing the file, and expect it to change under you.
+- To evaluate spells or recommend tiers, read the `spells` array: each spell has `schoolId`, `tier` (base tier, 0 = F … 7 = SSS) and `scaling` (effect text keyed by tier index).
+- If you edit `magic-library.json` directly, keep the format the app writes (2-space JSON, `format: "latent-generator-library"`), and tell the owner to click **Load from repo** in the Library tab.
+
+## The app
+
+- `index.html` is the whole app: one self-contained file, no build step, no dependencies. Keep it that way.
+- Escape all data put into HTML with `esc()`. The page holds the owner's GitHub token in browser storage, so any injection would expose it.
+- Never put a token, or anything that reads one from somewhere other than the owner's own browser, into the repo.
+- GitHub Pages serves `main`, so pushing to `main` deploys within a minute or two. Prefer working on a branch and merging when the owner approves.
+
+## Commits
+
+- Author as `shlupox <shlupox@users.noreply.github.com>`. Never use the owner's personal email.

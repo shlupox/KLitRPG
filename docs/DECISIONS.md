@@ -94,8 +94,7 @@ Decided (2026-12-04):
 - **Known spells:** a character knows a spell at a level (base tier or higher). They cast it up to that level without a reagent. A spell they don't know, or a level above what they know, takes a reagent of the tier being cast.
 - **Future:** Claude will evaluate all spells and recommend base tiers based on relative power.
 
-Proposed (2026-12-04):
-- The page notes when a spell is known above the character's attained tier in its school, but doesn't block it. Whether known level should be capped by attained school tier is open.
+- **Known level is not capped by attained school tier** (2026-12-04). A character can know a spell at any level from its base tier up, regardless of how far they've attained in its school.
 
 ## Library file
 

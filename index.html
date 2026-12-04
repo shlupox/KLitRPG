@@ -334,7 +334,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .kspell .eff{font-size:13.5px;margin:6px 0 4px;white-space:pre-wrap}
 .kspell .eff.none{color:var(--faint);font-style:italic}
 .kspell .rule{font-size:12.5px;color:var(--muted)}
-.kspell .warn{font-size:12.5px;color:var(--gold-ink);margin-top:3px}
+
 .empty-ed{color:var(--faint);padding:40px 10px;text-align:center}
 .knownbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
 .knownbar span{flex:1;min-width:200px}
@@ -1715,19 +1715,15 @@ function renderKnownSpells(){
     : `<option value="">${unknown.length ? "Add a known spell…" : "All library spells are known"}</option>` + unknown.map(sp=>`<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("");
   sel.disabled = !unknown.length;
   $("#spellList").innerHTML = known.length ? known.map(sp => {
-    const k = ch.spells[sp.id], {sys, sc} = spellSchool(sp);
+    const k = ch.spells[sp.id], {sc} = spellSchool(sp);
     let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--; // fall back to the nearest lower tier that's written
     const eff = scaleText(sp, ek);
-    const steps = sys && sc ? (((ch.attained||{})[sys.id]||{})[sc.id] || 0) : 0;
-    const attIdx = steps ? Math.min(7, Math.floor(steps/STEPS)) : -1;
-    const above = sc && k > attIdx;
     return `<div class="kspell">
       <div class="kh"><span class="tierb">${TIERS[sp.tier]}</span><b>${esc(sp.name||"Untitled spell")}</b><span class="sch">${sc ? esc(sc.name) : "No school"}</span><span class="spacer"></span>
         <label>Known at <select class="selsm" data-ks-level="${esc(sp.id)}" aria-label="Level ${esc(sp.name)} is known at">${TIERS.map((t,i)=>i).filter(i=>i>=sp.tier).map(i=>`<option value="${i}" ${i===k?"selected":""}>${TIERS[i]}</option>`).join("")}</select></label>
         <button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button></div>
       <div class="eff ${eff ? "" : "none"}">${eff ? esc(eff) + (ek !== k ? ` <span class="faint">(as written for ${TIERS[ek]}; nothing for ${TIERS[k]} yet)</span>` : "") : `No effect written for ${TIERS[k]} yet.`}</div>
       <div class="rule">Casts it up to <b>${TIERS[k]}</b> without a reagent.${k < 7 ? ` Higher takes a reagent of the tier cast: ${TIERS.map((t,i)=>i).filter(i=>i>k).map(i=>`${TIERS[i]} <span class="rgchip">${REAGENTS[i]}</span>`).join(" ")}` : ""}</div>
-      ${above ? `<div class="warn">Known above this character's attained ${esc(sc.name)} tier (${attTierLabel(steps)}).</div>` : ""}
     </div>`;
   }).join("") : `<div class="empty">${lib.spells.length ? "This character doesn't know any spells yet. Add one from the menu." : "Create spells in the Library tab, then add them here as known."}</div>`;
 }

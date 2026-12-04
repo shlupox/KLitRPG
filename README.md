@@ -10,6 +10,7 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 | `magic-library.json` | The world data: latent rules, the Adjuration magic system, skills, spells and saved characters. |
 | `docs/The System.md` | The setting's source document: latents, experientials, logorrhea, primordial magics. |
 | `docs/DECISIONS.md` | Running log of design decisions, with dates and what is still only proposed. |
+| `CLAUDE.md` | Working notes for Claude sessions on this repo. |
 
 ## Using it
 
