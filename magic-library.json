@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:37:56.371Z",
+  "savedAt": "2026-12-04T22:38:09.598Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -336,8 +336,9 @@
           "id": "ddokin",
           "name": "Ddokin",
           "desc": "",
-          "mods": {},
-          "lifespan": 36
+          "mods": {
+            "dexterity": -2
+          }
         },
         {
           "id": "hune",
