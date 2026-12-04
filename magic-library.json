@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:32:56.917Z",
+  "savedAt": "2026-12-04T22:33:06.485Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -303,8 +303,11 @@
           "mods": {}
         }
       ],
-      "mods": {},
-      "lifespan": 320
+      "mods": {
+        "charisma": 1
+      },
+      "lifespan": 320,
+      "size": "Medium"
     },
     {
       "id": "lin-gnome",
