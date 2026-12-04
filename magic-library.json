@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:38:15.782Z",
+  "savedAt": "2026-12-04T22:38:28.348Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -345,7 +345,9 @@
           "id": "hune",
           "name": "Hune",
           "desc": "",
-          "mods": {},
+          "mods": {
+            "dexterity": 0
+          },
           "size": "Tiny"
         },
         {
