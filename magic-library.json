@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T23:22:59.107Z",
+  "savedAt": "2026-12-04T23:23:08.867Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -352,7 +352,9 @@
           "mods": {
             "dexterity": 0,
             "endurance": -1,
-            "strength": 0
+            "strength": 0,
+            "cognition": 1,
+            "charisma": 1
           },
           "size": "Tiny"
         },
