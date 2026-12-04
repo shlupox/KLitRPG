@@ -1,13 +1,13 @@
 # KLitRPG
 
-A worldbuilding workbench for a LitRPG magic system. Roll characters from nine latents, see how their latents shape their magic and skills, and keep a library of spells, skills and casting requirements.
+A worldbuilding workbench for a LitRPG magic system. Roll characters from nine latents, see how their latents shape their magic and skills, and keep a library of spells and skills.
 
 ## What's here
 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The app. One self-contained page, no build step or dependencies. |
-| `magic-library.json` | The world data: latent rules, the Adjuration magic system, skills, the requirement library, spells and saved characters. |
+| `magic-library.json` | The world data: latent rules, the Adjuration magic system, skills, spells and saved characters. |
 | `docs/The System.md` | The setting's source document: latents, experientials, logorrhea, primordial magics. |
 | `docs/DECISIONS.md` | Running log of design decisions, with dates and what is still only proposed. |
 
@@ -21,7 +21,7 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 
 ## Tabs
 
-- **Character**: latent sheet (current value big, latent potential small), experientials, the magic tier ladder (latent potential, current potential, attained in gold), known skills, roster.
-- **Library**: spells, skills and requirements.
+- **Character**: latent sheet (current value big, latent potential small), experientials, the magic tier ladder (latent potential, current potential, attained in gold), known skills, known spells and the level each is known at, roster.
+- **Library**: spells (base tier, plus an effect for each tier with its reagent class) and skills.
 - **Population**: how latents and magic tiers spread across thousands of random characters.
 - **Rules**: latent value tiers, noise share, magic system rules, skill rules.

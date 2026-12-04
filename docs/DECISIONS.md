@@ -85,20 +85,21 @@ Decided (2026-12-03):
 
 Proposed: the two latents count equally; skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
 
-## Spells and requirements
+## Spells and reagents
 
-Decided (2026-12-03):
-- **A spell has a school, a difficulty tier (F–SSS), a description and requirements.**
-- **Requirements come from a shared library** (reagents, ingredients, spoken words, poses, time of day, etc.) so spells stay comparable and power creep is visible.
-- **Future:** Claude will evaluate all spells and recommend tiers based on relative power.
+Decided (2026-12-04):
+- **No requirements.** Spells need no reagents, components or conditions: casting is psychosomatics plus language. The requirement library (and burden) is removed.
+- **Reagents modify casting** and are graded only by class, one per tier: Common (F), Uncommon (D), Rare (C), Epic (B), Legendary (A), Mythic (S), Primordial (SS), Celestial (SSS). Specific reagents aren't named.
+- **A spell has a school, a base tier (the lowest level it can be cast at), a description, and an effect for each tier from its base up to SSS** describing how its power scales.
+- **Known spells:** a character knows a spell at a level (base tier or higher). They cast it up to that level without a reagent. A spell they don't know, or a level above what they know, takes a reagent of the tier being cast.
+- **Future:** Claude will evaluate all spells and recommend base tiers based on relative power.
 
-Proposed:
-- Each requirement has a **category** and a **burden from 1 (trivial) to 5 (extreme)**: how much it limits the caster. A spell's total burden is the sum. A spell can add specifics to a requirement (e.g. Common reagent: "a pinch of ash").
-- Starter requirement library (20 entries): Reagent (Common reagent 1, Rare reagent 3, Primordial material 5), Focus (Focus object 1, Grammoire 3), Spoken (Spoken word 1, Full incantation 2, Primordial tongue 3), Gesture (Simple gesture 1, Held pose 2), Timing (Time of day 2, Celestial event 4), Place (Specific place 3), Casting time (Minutes 1, Hours 3, Multi-day ritual 5), Condition (Touch 1, Fasting 2), Cost (Caster's blood 2, Willing participant 3).
+Proposed (2026-12-04):
+- The page notes when a spell is known above the character's attained tier in its school, but doesn't block it. Whether known level should be capped by attained school tier is open.
 
 ## Library file
 
-- **`magic-library.json` at the repo root is the shared source of truth** (with GitHub saving, the copy on GitHub is the latest; `git pull` first) (2026-12-03): latent rules, magic systems, skill rules, skills, requirements, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
+- **`magic-library.json` at the repo root is the shared source of truth** (with GitHub saving, the copy on GitHub is the latest; `git pull` first) (2026-12-03): latent rules, magic systems, skill rules, skills, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
 - In Chrome or Edge the page links to the file once (Library tab → Open library file…) and saves every change to it automatically. When linking, the file's contents replace the browser's. Safari and Firefox use Export/Import instead.
 - The page shows a warning banner whenever changes can't be saved (blocked storage, file not linked, permission lost, write failed).
 - When Claude edits the file directly, the user reloads the page (or reconnects) to pick up the changes. Avoid editing in the page and in the file at the same time.
@@ -107,7 +108,7 @@ Proposed:
 
 - Single self-contained HTML file, no dependencies; rules, current character and roster saved in the browser, with JSON export/import.
 - Lock any latent or experiential to keep it when rerolling; any value can be set by hand (doing so locks it).
-- **Four tabs** (2026-12-03): **Character** (latent sheet, experientials, summary, magic tier ladder with shape chart and reading, known skills, roster); **Library** (spells, skills, requirements, and the library file link); **Population** (latent distributions plus magic potential tiers per school); **Rules** (latent value tiers, noise share, **Magic System Rules**, **Skill Rules**).
+- **Four tabs** (2026-12-03): **Character** (latent sheet, experientials, summary, magic tier ladder with shape chart and reading, known skills, roster); **Library** (spells, skills, and the library file link); **Population** (latent distributions plus magic potential tiers per school); **Rules** (latent value tiers, noise share, **Magic System Rules**, **Skill Rules**).
 - Population view summarizes distributions (key odds, totals, latents per tier, best/worst latent, row/column totals, realization) rather than listing individuals.
 - The Defense column (Endurance + Focus + Fortitude) doubles as logorrhea resistance.
 - **Not yet:** names (will come from a culture-specific name generator), age and species (species will vary age widely).
