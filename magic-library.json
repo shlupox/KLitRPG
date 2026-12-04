@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:36:57.040Z",
+  "savedAt": "2026-12-04T22:37:13.316Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -357,8 +357,13 @@
           "mods": {}
         }
       ],
-      "mods": {},
-      "lifespan": 260
+      "mods": {
+        "cognition": 2,
+        "strength": -1,
+        "dexterity": -1
+      },
+      "lifespan": 260,
+      "size": "Small"
     },
     {
       "id": "lin-dwarf",
