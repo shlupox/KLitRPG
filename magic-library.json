@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:44:01.905Z",
+  "savedAt": "2026-12-04T22:44:37.962Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -403,7 +403,8 @@
             "strength": 1,
             "endurance": 1
           },
-          "size": "Medium"
+          "size": "Medium",
+          "lifespan": 60
         },
         {
           "id": "darug",
