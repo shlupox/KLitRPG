@@ -1841,7 +1841,7 @@ function renderSyncUI(){
   } else if (sync.state !== "linked"){
     cls = "warn";
     if (FS_OK){ msg = `<b>Saved in this browser only.</b> Link <code>magic-library.json</code> so changes save to the Magic folder, where Claude can read them.`; btns = `<button class="btn small primary" data-sync="open">Open library file…</button><button class="btn small" data-sync="create">Create new…</button>`; }
-    else if (HOSTED){ msg = `<b>Changes stay on this device.</b> This page loads the library as of the last push to GitHub. To keep edits made here, export them and add the file to the Magic folder.`; btns = exportBtn; }
+    else if (HOSTED){ msg = `<b>Changes stay on this device.</b> This page loads the library as of the last push to GitHub. To keep edits made here, export them and commit the file to the repo as <code>magic-library.json</code>.`; btns = exportBtn; }
     else { msg = `<b>Saved in this browser only.</b> This browser can't write files directly. Export to save <code>magic-library.json</code> into the Magic folder, where Claude can read it.`; btns = exportBtn; }
   }
   banner.hidden = !cls; banner.className = "banner " + cls;
