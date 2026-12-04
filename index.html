@@ -269,6 +269,15 @@ details.editor[open] summary{margin-bottom:14px}
 .banner.warn{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
 .banner.bad{background:color-mix(in srgb,var(--danger) 13%,var(--panel));border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
 .banner .msg{flex:1;min-width:240px}
+#ghDlg{border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px;max-width:460px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#ghDlg::backdrop{background:rgba(0,0,0,.45)}
+#ghDlg h2{margin:0 0 8px;font-size:17px}
+#ghDlg p,#ghDlg ol{font-size:13.5px;color:var(--muted);margin:0 0 10px;line-height:1.45}
+#ghDlg ol{padding-left:20px}
+#ghDlg a{color:var(--accent)}
+#ghDlg input{padding:8px 10px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;width:100%;margin:4px 0 6px}
+#ghDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#ghDlg .err{color:var(--danger);font-size:13px;min-height:1em}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:0 4px;border-radius:4px}
 .libbar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px}
 .libbar .st{flex:1;font-size:13px;color:var(--muted);min-width:200px}
@@ -375,6 +384,22 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
     </nav>
   </header>
   <div id="saveBanner" class="banner" hidden></div>
+  <dialog id="ghDlg">
+    <form method="dialog" id="ghForm">
+      <h2>Save to GitHub</h2>
+      <p>Every change on this device is committed to <code>magic-library.json</code> in the KLitRPG repo. You paste a token once per device. It stays in this browser and is never saved to the repo.</p>
+      <ol>
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>.</li>
+        <li>Repository access: <b>Only select repositories → KLitRPG</b>.</li>
+        <li>Permissions: <b>Contents → Read and write</b>. Nothing else.</li>
+        <li>Pick an expiry date, generate, and paste it here.</li>
+      </ol>
+      <input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
+      <div class="err" id="ghErr"></div>
+      <p style="font-size:12.5px">Connecting replaces this browser's library with the one in the repo.</p>
+      <div class="row"><button class="btn small" value="cancel" formnovalidate>Cancel</button><button class="btn small primary" id="ghGo" value="go">Connect</button></div>
+    </form>
+  </dialog>
 
   <!-- CHARACTER -->
   <section id="tab-char">
@@ -780,7 +805,7 @@ function renderRoster(){
     return `<div class="rcard ${activeRoster===ri?"active":""}" data-load="${ri}" title="Load this character">
       <button class="del" data-del="${ri}" title="Remove from roster">×</button>
       <div class="mini">${r.latents.map(l=>`<span class="${tierClass(l.tier)}" title="${esc(l.label)}">${pair(l.cur, l.v)}</span>`).join("")}</div>
-      <div class="meta"><span>${ex[0]} · ${ex[1]} · ${ex[2]}</span></div>
+      <div class="meta"><span>${ex.map(esc).join(" · ")}</span></div>
       <div class="meta"><span>Total ${pair(TC, TL)}</span></div></div>`;
   }).join("");
 }
@@ -903,7 +928,7 @@ function renderPop(S){
   <div class="panel wide">
     <h2>Key odds</h2>
     <p class="note">Share of the population. With nine separate rolls, even a 10% tier shows up in most people at least once.</p>
-    <div class="odds">${odds.map(([p,k])=>`<div class="odd"><div class="v">${pct(p)}</div><div class="k">${k}</div><div class="one">${oneIn(p)}</div></div>`).join("")}</div>
+    <div class="odds">${odds.map(([p,k])=>`<div class="odd"><div class="v">${pct(p)}</div><div class="k">${esc(k)}</div><div class="one">${oneIn(p)}</div></div>`).join("")}</div>
   </div>
 
   <div class="panel wide">
@@ -1750,7 +1775,7 @@ function scheduleSave(){
   clearTimeout(sync.timer);
   sync.timer = setTimeout(writeLibFile, 400);
 }
-onSyncedChange = scheduleSave;
+onSyncedChange = () => { scheduleSave(); ghSchedule(); };
 async function writeLibFile(){
   if (!sync.handle) return;
   try{
@@ -1799,8 +1824,22 @@ async function syncAction(action){
     } else if (action === "unlink"){
       sync.handle = null; sync.name = ""; sync.state = "off"; await idbDel("libHandle");
     } else if (action === "site"){
-      if (!confirm("Replace this browser's rules, systems, skills, requirements, spells and roster with the library published on this site?")) return;
-      await loadFromSite();
+      if (gh.token){ if (!confirm("Replace this device's library with the version in the repo?")) return; await ghPull(); }
+      else { if (!confirm("Replace this browser's rules, systems, skills, requirements, spells and roster with the library published on this site?")) return; await loadFromSite(); }
+    } else if (action === "gh-connect"){
+      ghOpenDialog(); return;
+    } else if (action === "gh-disconnect"){
+      if (!confirm("Stop saving to GitHub on this device? The token is removed from this browser. Your library stays here.")) return;
+      ghDisconnect();
+    } else if (action === "gh-retry"){
+      if (gh.state === "auth"){ ghOpenDialog(); return; }
+      await ghInit();
+    } else if (action === "gh-pull"){
+      if (!confirm("Replace this device's library with the version in the repo? Changes made here since the last save are lost.")) return;
+      await ghPull();
+    } else if (action === "gh-overwrite"){
+      if (!confirm("Overwrite the repo's library with this device's version? Changes saved from other devices since this one last loaded are lost (they stay in the repo's history).")) return;
+      ghSet("dirty", true); await ghPush({force:true});
     } else if (action === "export"){
       const blob = new Blob([JSON.stringify(snapshot(), null, 2)], {type:"application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "magic-library.json"; a.click();
@@ -1809,7 +1848,7 @@ async function syncAction(action){
   }catch(e){
     if (e && e.name === "AbortError") return; // picker closed
     sync.err = e.message || String(e); if (sync.handle) sync.state = "error";
-    alert("Library file: " + sync.err);
+    alert((action.startsWith("gh-") || (action === "site" && gh.token) ? "GitHub: " : "Library file: ") + sync.err);
   }
   renderSyncUI();
 }
@@ -1828,11 +1867,127 @@ async function importLibrary(input){
     if (sync.state === "linked") writeLibFile();
   }catch(e){ alert("Could not import: " + (e.message || e)); }
 }
+
+// ---------------- saving: GitHub repo ----------------
+// The token lives only in this browser's storage (key latentgen:ghToken). It is never part of the
+// library snapshot, the export or the repo, so visitors to the public site have no way to write.
+const GH = {repo:"shlupox/KLitRPG", path:"magic-library.json", branch:"main",
+  committer:{name:"shlupox", email:"shlupox@users.noreply.github.com"}};
+const gh = {token: STORAGE_OK ? store.get("ghToken", "") : "", sha: store.get("ghSha", ""), dirty: store.get("ghDirty", false),
+  state:"off", err:"", savedAt:null, timer:null, busy:false};
+function ghSet(k, v){ gh[k] = v; store.set("gh"+k[0].toUpperCase()+k.slice(1), v); }
+async function ghApi(method, url, body){
+  const res = await fetch("https://api.github.com/repos/" + GH.repo + url, {
+    method, cache:"no-store",
+    headers:{"Authorization":"Bearer " + gh.token, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28",
+      ...(body ? {"Content-Type":"application/json"} : {})},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null; try{ data = await res.json(); }catch(e){}
+  if (!res.ok){
+    const err = new Error(res.status === 401 ? "GitHub rejected the token (expired or revoked?)."
+      : res.status === 403 || res.status === 404 ? "This token can't access the KLitRPG repo. Check it has Contents read and write on KLitRPG."
+      : (data && data.message) || `GitHub error ${res.status}.`);
+    err.status = res.status; throw err;
+  }
+  return data;
+}
+function b64encode(str){ const b = new TextEncoder().encode(str); let s = ""; for (let i=0; i<b.length; i+=0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i+0x8000)); return btoa(s); }
+function b64decode(b64){ const s = atob(b64.replace(/\s/g,"")); const b = new Uint8Array(s.length); for (let i=0; i<s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+async function ghFetchFile(){
+  const d = await ghApi("GET", `/contents/${GH.path}?ref=${GH.branch}`);
+  const text = d.content ? b64decode(d.content) : b64decode((await ghApi("GET", `/git/blobs/${d.sha}`)).content);
+  return {sha:d.sha, data:JSON.parse(text)};
+}
+async function ghPull(){ // repo wins
+  const f = await ghFetchFile();
+  applySnapshot(f.data);
+  ghSet("sha", f.sha); ghSet("dirty", false);
+  gh.state = "ok"; gh.err = ""; gh.savedAt = null;
+}
+function ghSchedule(){
+  if (sync.applying || !gh.token) return;
+  if (!gh.dirty) ghSet("dirty", true);
+  if (gh.state === "conflict" || gh.state === "auth") return;
+  clearTimeout(gh.timer);
+  gh.timer = setTimeout(ghPush, 4000);
+  gh.state = "pending"; renderSyncUI();
+}
+async function ghPush({force=false} = {}){
+  clearTimeout(gh.timer); gh.timer = null;
+  if (!gh.token || !gh.dirty) return;
+  if (gh.busy){ gh.timer = setTimeout(ghPush, 1000); return; }
+  gh.busy = true; gh.state = "saving"; renderSyncUI();
+  try{
+    if (force) gh.sha = (await ghApi("GET", `/contents/${GH.path}?ref=${GH.branch}`)).sha;
+    const r = await ghApi("PUT", `/contents/${GH.path}`, {
+      message:"Update library from the web app", branch:GH.branch, sha:gh.sha || undefined,
+      content:b64encode(JSON.stringify(snapshot(), null, 2) + "\n"), committer:GH.committer, author:GH.committer,
+    });
+    ghSet("sha", r.content.sha); ghSet("dirty", false);
+    gh.state = "ok"; gh.err = ""; gh.savedAt = new Date();
+  }catch(e){
+    if (e.status === 409 || e.status === 422){ gh.state = "conflict"; gh.err = ""; }
+    else if (e.status === 401 || e.status === 403 || e.status === 404){ gh.state = "auth"; gh.err = e.message; }
+    else { gh.state = "error"; gh.err = e.message || String(e); }
+  } finally { gh.busy = false; }
+  renderSyncUI();
+}
+async function ghConnect(token){
+  gh.token = token.trim();
+  const f = await ghFetchFile(); // checks the token can read; a write check happens on the first save
+  store.set("ghToken", gh.token);
+  if (sync.handle){ sync.handle = null; sync.name = ""; sync.state = "off"; await idbDel("libHandle"); } // one source of truth
+  applySnapshot(f.data); ghSet("sha", f.sha); ghSet("dirty", false);
+  gh.state = "ok"; gh.err = ""; gh.savedAt = null;
+}
+function ghDisconnect(){
+  clearTimeout(gh.timer);
+  gh.token = ""; gh.state = "off"; gh.err = "";
+  try{ localStorage.removeItem("latentgen:ghToken"); }catch(e){}
+}
+async function ghInit(){
+  try{
+    const f = await ghFetchFile();
+    if (f.sha === gh.sha){ gh.state = "ok"; if (gh.dirty) await ghPush(); }
+    else if (!gh.dirty){ applySnapshot(f.data); ghSet("sha", f.sha); gh.state = "ok"; }
+    else gh.state = "conflict"; // both this device and the repo changed
+  }catch(e){
+    gh.state = (e.status === 401 || e.status === 403 || e.status === 404) ? "auth" : "error";
+    gh.err = e.message || String(e);
+  }
+  renderSyncUI();
+}
+function ghOpenDialog(){
+  const dlg = $("#ghDlg"); $("#ghToken").value = ""; $("#ghErr").textContent = "";
+  dlg.showModal(); $("#ghToken").focus();
+}
+$("#ghForm").addEventListener("submit", async e => {
+  if (e.submitter && e.submitter.value === "cancel") return;
+  e.preventDefault();
+  const t = $("#ghToken").value.trim();
+  if (!t){ $("#ghErr").textContent = "Paste a token first."; return; }
+  $("#ghGo").disabled = true; $("#ghErr").textContent = "Checking…";
+  try{ await ghConnect(t); $("#ghToken").value = ""; $("#ghDlg").close(); renderSyncUI(); }
+  catch(err){ gh.token = ""; $("#ghErr").textContent = err.message || String(err); }
+  finally{ $("#ghGo").disabled = false; }
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && gh.timer) ghPush(); });
+window.addEventListener("beforeunload", e => { if (gh.token && gh.dirty && gh.state !== "conflict"){ ghPush(); e.preventDefault(); } });
 function renderSyncUI(){
   const banner = $("#saveBanner"), bar = $("#libBar");
   const exportBtn = `<button class="btn small" data-sync="export">Export library</button>`;
   let cls = "", msg = "", btns = "";
-  if (!STORAGE_OK){
+  const ghOn = STORAGE_OK && !!gh.token;
+  if (ghOn && gh.state === "conflict"){
+    cls = "bad"; msg = `<b>The repo changed on another device</b> since this one last loaded it, and this device has unsaved changes too. Pick which version to keep.`;
+    btns = `<button class="btn small primary" data-sync="gh-pull">Use the repo's</button><button class="btn small" data-sync="gh-overwrite">Keep this device's</button>` + exportBtn;
+  } else if (ghOn && (gh.state === "auth" || gh.state === "error")){
+    cls = "bad"; msg = `<b>Couldn't save to GitHub.</b> ${esc(gh.err)} Changes are kept in this browser until it works again.`;
+    btns = `<button class="btn small primary" data-sync="gh-retry">${gh.state === "auth" ? "Enter a new token" : "Try again"}</button>` + exportBtn;
+  } else if (ghOn){
+    // saving to GitHub: no banner
+  } else if (!STORAGE_OK){
     cls = "bad"; msg = `<b>This view can't save anything.</b> Changes here are lost when it closes. Open <code>index.html</code> in Chrome or Edge to keep your work, or export a copy now.`; btns = exportBtn;
   } else if (sync.state === "reconnect"){
     cls = "warn"; msg = `<b>Your library file needs permission again.</b> Reconnect <code>${esc(sync.name)}</code> so changes keep saving to the Magic folder.`; btns = `<button class="btn small primary" data-sync="reconnect">Reconnect</button>`;
@@ -1840,8 +1995,8 @@ function renderSyncUI(){
     cls = "bad"; msg = `<b>Couldn't save to ${esc(sync.name||"the library file")}.</b> ${esc(sync.err)}`; btns = `<button class="btn small primary" data-sync="reconnect">Try again</button>` + exportBtn;
   } else if (sync.state !== "linked"){
     cls = "warn";
-    if (FS_OK){ msg = `<b>Saved in this browser only.</b> Link <code>magic-library.json</code> so changes save to the Magic folder, where Claude can read them.`; btns = `<button class="btn small primary" data-sync="open">Open library file…</button><button class="btn small" data-sync="create">Create new…</button>`; }
-    else if (HOSTED){ msg = `<b>Changes stay on this device.</b> This page loads the library as of the last push to GitHub. To keep edits made here, export them and commit the file to the repo as <code>magic-library.json</code>.`; btns = exportBtn; }
+    if (FS_OK){ msg = `<b>Saved in this browser only.</b> Save to GitHub, or link <code>magic-library.json</code> in the Magic folder, so Claude can read your changes.`; btns = `<button class="btn small primary" data-sync="gh-connect">Save to GitHub…</button><button class="btn small" data-sync="open">Open library file…</button>`; }
+    else if (HOSTED){ msg = `<b>Changes stay on this device.</b> This page loads the library as of the last push to GitHub. Connect GitHub to save every change to the repo.`; btns = `<button class="btn small primary" data-sync="gh-connect">Save to GitHub…</button>` + exportBtn; }
     else { msg = `<b>Saved in this browser only.</b> This browser can't write files directly. Export to save <code>magic-library.json</code> into the Magic folder, where Claude can read it.`; btns = exportBtn; }
   }
   banner.hidden = !cls; banner.className = "banner " + cls;
@@ -1852,19 +2007,33 @@ function renderSyncUI(){
   else if (sync.state === "linked"){ dot = "ok"; st = `Saving to <b>${esc(sync.name)}</b>${sync.savedAt ? ` · saved ${sync.savedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"})}` : ""}`; }
   else if (sync.state === "reconnect"){ st = `<b>${esc(sync.name)}</b> needs permission again.`; }
   else if (sync.state === "error"){ dot = "bad"; st = `Save failed: ${esc(sync.err)}`; }
+  const t = d => d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
+  if (ghOn){
+    const s = gh.state;
+    dot = s === "ok" ? "ok" : (s === "pending" || s === "saving") ? "warn" : "bad";
+    st = s === "ok" ? `Saving to <b>GitHub</b>${gh.savedAt ? ` · saved ${t(gh.savedAt)}` : " · up to date"}`
+      : s === "pending" ? "Saving to <b>GitHub</b> · changes waiting…"
+      : s === "saving" ? "Saving to <b>GitHub</b>…"
+      : s === "conflict" ? "GitHub: the repo changed on another device."
+      : `GitHub save failed: ${esc(gh.err)}`;
+  }
   let fileBtns = "";
-  if (FS_OK && STORAGE_OK){
+  if (ghOn){
+    fileBtns = `<button class="btn small ghost" data-sync="gh-disconnect">Disconnect GitHub</button>`;
+  } else if (FS_OK && STORAGE_OK){
     fileBtns = sync.state === "linked" ? `<button class="btn small ghost" data-sync="unlink">Unlink</button>`
       : (sync.state === "reconnect" || sync.state === "error") ? `<button class="btn small primary" data-sync="reconnect">Reconnect</button>`
       : `<button class="btn small primary" data-sync="open">Open library file…</button><button class="btn small" data-sync="create">Create new…</button>`;
   }
-  const siteBtn = HOSTED ? `<button class="btn small" data-sync="site">Load from site</button>` : "";
-  bar.innerHTML = `<span class="st"><span class="dot ${dot}"></span>${st}</span>${fileBtns}${siteBtn}${exportBtn}<label class="btn small">Import<input type="file" data-sync-import accept=".json,application/json" hidden></label>`;
+  const ghBtn = (!ghOn && STORAGE_OK && sync.state !== "linked") ? `<button class="btn small${HOSTED || !FS_OK ? " primary" : ""}" data-sync="gh-connect">Save to GitHub…</button>` : "";
+  const siteBtn = ghOn ? `<button class="btn small" data-sync="site">Load from repo</button>` : HOSTED ? `<button class="btn small" data-sync="site">Load from site</button>` : "";
+  bar.innerHTML = `<span class="st"><span class="dot ${dot}"></span>${st}</span>${ghBtn}${fileBtns}${siteBtn}${exportBtn}<label class="btn small">Import<input type="file" data-sync-import accept=".json,application/json" hidden></label>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-sync]"); if (b) syncAction(b.dataset.sync); });
 document.addEventListener("change", e => { if (e.target.matches && e.target.matches("[data-sync-import]")) importLibrary(e.target); });
 async function initSync(){
   renderSyncUI();
+  if (STORAGE_OK && gh.token){ await ghInit(); return; } // GitHub is the source of truth on this device
   if (HOSTED && !LIB_WAS_SAVED){ try{ await loadFromSite(); }catch(e){} }
   if (!FS_OK || !STORAGE_OK) return;
   const h = await idbGet("libHandle");
