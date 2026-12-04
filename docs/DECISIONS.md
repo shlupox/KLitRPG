@@ -98,7 +98,7 @@ Proposed:
 
 ## Library file
 
-- **`magic-library.json` at the repo root is the shared source of truth** (2026-12-03): latent rules, magic systems, skill rules, skills, requirements, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
+- **`magic-library.json` at the repo root is the shared source of truth** (with GitHub saving, the copy on GitHub is the latest; `git pull` first) (2026-12-03): latent rules, magic systems, skill rules, skills, requirements, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
 - In Chrome or Edge the page links to the file once (Library tab → Open library file…) and saves every change to it automatically. When linking, the file's contents replace the browser's. Safari and Firefox use Export/Import instead.
 - The page shows a warning banner whenever changes can't be saved (blocked storage, file not linked, permission lost, write failed).
 - When Claude edits the file directly, the user reloads the page (or reconnects) to pick up the changes. Avoid editing in the page and in the file at the same time.
@@ -115,8 +115,10 @@ Proposed:
 ## Repo and hosting
 
 - **Repo** (2026-12-03): https://github.com/shlupox/KLitRPG. Layout: `index.html` (the app), `magic-library.json` (world data), `docs/` (The System, this log), `README.md`. Old one-off exports (`latent-roster-*.json`) and editor/OS clutter are gitignored.
-- **Hosting:** GitHub Pages serves `index.html` from `main`, root. On a device's first visit the hosted page loads `magic-library.json` from the site; after that the browser's own copy wins until **Load from site** is clicked. Edits made on the hosted page stay on that device; to keep them, Export the library and commit it as `magic-library.json`.
-- **Not yet:** saving straight back to the repo from any device (would need a GitHub token or a small backend).
+- **Hosting:** GitHub Pages serves `index.html` from `main`, root, at https://shlupox.github.io/KLitRPG/. The repo is public (decided 2026-12-03); only the owner can push.
+- **Saving to the repo** (2026-12-04): each device connects once with a fine-grained GitHub token (KLitRPG only, Contents read/write, with an expiry). The token is kept only in that browser's storage, never in the library, exports or repo, so visitors can't write. Changes are committed to `magic-library.json` about 4 seconds after editing stops, as "shlupox" with the GitHub noreply address. Connecting replaces the browser's library with the repo's. If the repo changed on another device while this one has unsaved edits, the page asks which version to keep. Connecting GitHub unlinks any local library file so there is one source of truth.
+- Without a token, the hosted page loads `magic-library.json` on a device's first visit and edits stay on that device.
+- **For Claude:** the repo is the source of truth. Run `git pull` before reading or editing `magic-library.json`; after editing it, commit and push, and the user clicks **Load from repo**.
 
 ## Document cleanup
 

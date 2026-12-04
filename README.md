@@ -13,9 +13,11 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 
 ## Using it
 
-**On this computer:** open `index.html` in Chrome or Edge, then click **Open library file…** and pick `magic-library.json`. From then on every change saves straight into that file. Safari and Firefox can't write files; use **Export library** and save over `magic-library.json` instead.
+**Offline on this computer:** open `index.html` in Chrome or Edge, then click **Open library file…** and pick `magic-library.json`. From then on every change saves straight into that file. Safari and Firefox can't write files; use **Export library** and save over `magic-library.json` instead.
 
-**On other devices:** the hosted copy (GitHub Pages) loads `magic-library.json` as of the last push. Edits made there stay on that device unless you export them and add the file back to the repo.
+**Anywhere:** open https://shlupox.github.io/KLitRPG/. Click **Save to GitHub…** and paste a fine-grained token (only the KLitRPG repo, Contents read and write) once per device. Every change is then committed to `magic-library.json`. The token stays in that browser and is never saved to the repo. Without a token, edits stay on that device.
+
+**Claude:** run `git pull` before reading `magic-library.json`, since the web app commits straight to GitHub.
 
 ## Tabs
 
