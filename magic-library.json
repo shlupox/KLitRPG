@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:12:17.024Z",
+  "savedAt": "2026-12-04T22:12:23.725Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -255,7 +255,8 @@
           "name": "Varnal",
           "desc": "",
           "gain": {},
-          "decay": {}
+          "decay": {},
+          "lifespan": 50
         }
       ],
       "gain": {},
