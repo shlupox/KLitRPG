@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:40:20.199Z",
+  "savedAt": "2026-12-04T22:40:31.459Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -399,7 +399,8 @@
           "id": "orc",
           "name": "Orc",
           "desc": "",
-          "mods": {}
+          "mods": {},
+          "size": "Medium"
         },
         {
           "id": "darug",
