@@ -111,6 +111,14 @@ Decided (2026-12-04):
   | Dwarf | Dwarf, Orc, Darug, Sektin |
   | Ogre | Ogre, Theerkin |
 
+- **Lineage parameters, inherited by every sub-species, which can override any of them** (2026-12-04):
+  - **Lifespan** (years).
+  - **Size:** Tiny, Small, Medium, Large, Huge, Gigantic.
+  - **Gain modifier**, per latent: how much noise it takes to raise a point.
+  - **Decay modifier**, per latent: how fast points diminish with neglect.
+  - Modifiers are percentages, 0% by default. A blank sub-species field inherits the lineage value.
+  - **On the character sheet** the modifiers appear only in the latent boxes, as two bare percentages (gain, then decay) with no label. Size and lifespan show under the species.
+  - Not decided: which sign is easier (does +gain mean more noise per point, or faster gains?), and how decay works over time. Neither changes any numbers yet.
 - A character's species is one sub-species. A lineage with no sub-species (Primordial, for now) can be picked directly.
 - **Not yet:** features and mechanics for any lineage or sub-species, age ranges by species, and whether species affect latents. Species are picked by hand; rolling keeps the chosen species.
 

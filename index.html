@@ -370,7 +370,19 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .ed .scrow textarea{min-height:44px;font-size:13px;background:var(--panel)}
 .rgchip{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:10px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .kspells{display:flex;flex-direction:column;gap:8px}
-.subsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.subsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mgrid label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted)}
+.ed .mgrid input{padding:4px 7px;font-size:13px;text-align:right}
+.ed .spcard .mgrid input{background:var(--panel)}
+.ovr summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ovr summary .faint{font-weight:400;margin-left:4px}
+.ovr[open]{display:flex;flex-direction:column;gap:8px}
+.ovr h4{margin-top:4px}
+.mods{display:flex;justify-content:flex-end;gap:8px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+.scell .mods{justify-content:flex-start;margin-top:2px}
+.traits{font-size:12.5px;color:var(--muted);margin-top:6px}
+.traits:empty{display:none}
 .spcard{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .ed .spcard input.sp-name{flex:1;font-family:ui-serif,Georgia,serif;font-size:16px;font-weight:600;background:var(--panel)}
 .ed .spcard textarea{min-height:64px;font-size:13px;background:var(--panel)}
@@ -482,6 +494,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
             <label>Species<select id="genSpecies"></select></label>
             <label>Age<input id="genAge" type="number" min="0" step="1" placeholder="—"></label>
           </div>
+          <div class="traits" id="genTraits"></div>
           <p class="note" style="margin:8px 0 0">Species come from the lineages in the Library and stay set when you roll. Names will come from a culture name generator; type names and ages by hand for now.</p>
         </div>
         <div class="panel">
@@ -589,6 +602,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
             <label>Species<select id="shSpecies"></select></label>
             <label>Age<input id="shAge" type="number" min="0" step="1" placeholder="—"></label>
           </div>
+          <div class="traits" id="shTraits" style="margin:-8px 0 12px"></div>
           <div class="sgrid" id="shLatents"></div>
           <p class="faint" style="font-size:12px;margin:10px 0 0">Big number = current value (edit it as they grow); small number = latent.</p>
         </div>
@@ -821,7 +835,7 @@ function latentOptions(sel){
 const pair = (cur, lat, cls="") => `<span class="pair ${cls}"><b>${fmt(cur)}</b><small>/${fmt(lat)}</small></span>`;
 
 function renderChar(){
-  const g = $("#grid");
+  const g = $("#grid"), traits = speciesTraits(ch.species);
   let h = `<div></div>` + COLS.map(c=>`<div class="gh">${c}</div>`).join("") + `<div class="gh rowtot">Row Σ</div>`;
   for (let r=0;r<3;r++){
     h += `<div class="rh">${ROWS[r]}</div>`;
@@ -840,6 +854,7 @@ function renderChar(){
         </div>
         <div class="descline"><span class="desc">${esc(l.label)}</span><span class="pct">${l.v ? Math.round(ratio*100)+"%" : "—"}</span></div>
         <div class="meter"><i style="width:${(ratio*100).toFixed(1)}%"></i></div>
+        ${modsHTML(traits, i)}
       </div>`;
     }
     const rl = [0,1,2].reduce((s,c)=>s+ch.latents[r*3+c].v,0), rc = [0,1,2].reduce((s,c)=>s+ch.latents[r*3+c].cur,0);
@@ -882,13 +897,14 @@ function renderChar(){
   // identity (don't clobber a field being typed in)
   if (document.activeElement !== $("#genName")) $("#genName").value = ch.name || "";
   if (document.activeElement !== $("#genAge")) $("#genAge").value = ch.age ?? "";
-  $("#genSpecies").innerHTML = speciesOptions(ch.species);
+  if (document.activeElement !== $("#genSpecies")) $("#genSpecies").innerHTML = speciesOptions(ch.species);
+  $("#genTraits").innerHTML = traitsLine(ch.species);
   renderMagic();
   renderPop(); renderMagicPop();
 }
 $("#genName").oninput = e => { ch.name = e.target.value; persist(); };
 $("#genAge").oninput = e => { ch.age = ageValue(e.target.value); persist(); };
-$("#genSpecies").onchange = e => { ch.species = e.target.value; persist(); };
+$("#genSpecies").onchange = e => { ch.species = e.target.value; persist(); renderChar(); };
 function ageValue(s){ return s === "" || !isFinite(+s) ? null : Math.max(0, Math.round(+s)); }
 
 $("#grid").addEventListener("click", e => {
@@ -1009,11 +1025,13 @@ function renderSheet(c){
   if (document.activeElement !== $("#shName")) $("#shName").value = c.name || "";
   if (document.activeElement !== $("#shAge")) $("#shAge").value = c.age ?? "";
   $("#shSpecies").innerHTML = speciesOptions(c.species);
+  $("#shTraits").innerHTML = traitsLine(c.species);
+  const traits = speciesTraits(c.species);
   $("#shSaved").textContent = c.saved ? "Saved " + new Date(c.saved).toLocaleDateString() : "";
   $("#shLatents").innerHTML = c.latents.map((l,i)=>`<div class="scell ${tierClass(l.tier)}">
       <span class="attr">${ATTRS[i][1]}</span>
       <div class="v"><input type="number" min="0" max="${l.v}" value="${l.cur}" data-shcur="${i}" style="--w:${String(l.cur).length}ch" aria-label="${ATTRS[i][1]} current value"><small>/${l.v}</small></div>
-      <div class="d">${esc(l.label)}</div></div>`).join("");
+      <div class="d">${esc(l.label)}</div>${modsHTML(traits, i)}</div>`).join("");
   $("#shExps").innerHTML = (c.exps||[]).map((id,i)=>{ const e = EXPS.find(x=>x.id===id) || {name:id, act:""};
     return `<div class="shexp"><span class="slot">${SLOTS[i]}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
   renderSheetMagic(c); renderSheetSkills(c); renderSheetSpells(c);
@@ -1070,7 +1088,7 @@ function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidde
 $("#shBack").onclick = () => { setOpen(null); renderRosterView(); };
 $("#shName").oninput = e => { const c = sheetChar(); if (c){ c.name = e.target.value; saveRoster(); } };
 $("#shAge").oninput = e => { const c = sheetChar(); if (c){ c.age = ageValue(e.target.value); saveRoster(); } };
-$("#shSpecies").onchange = e => { const c = sheetChar(); if (c){ c.species = e.target.value; saveRoster(); } };
+$("#shSpecies").onchange = e => { const c = sheetChar(); if (c){ c.species = e.target.value; saveRoster(); renderSheet(c); } };
 $("#shDel").onclick = () => {
   const c = sheetChar(); if (!c || !confirm(`Remove ${charName(c) || "this unnamed character"} from the roster? Everything on their sheet will be lost.`)) return;
   roster = roster.filter(x => x !== c); setOpen(null); saveRoster(); renderRosterView();
@@ -1486,6 +1504,8 @@ const DEFAULT_LINEAGES = [
   {id:"lin-dwarf", name:"Dwarf", desc:"", species:[sp_("dwarf","Dwarf"), sp_("orc","Orc"), sp_("darug","Darug"), sp_("sektin","Sektin")]},
   {id:"lin-ogre",  name:"Ogre",  desc:"", species:[sp_("ogre","Ogre"), sp_("theerkin","Theerkin")]},
 ];
+const SIZES = ["Tiny","Small","Medium","Large","Huge","Gigantic"];
+const MOD_KINDS = ["gain","decay"];
 const LIB_WAS_SAVED = store.get("library", null) !== null; // false on a first visit
 let lib = store.get("library", null);
 if (!lib || !lib.version) lib = clone(DEFAULT_LIBRARY);
@@ -1495,7 +1515,10 @@ if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
 function cleanLib(){
   delete lib.requirements;
   if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
-  lib.lineages.forEach(ln => { if (!Array.isArray(ln.species)) ln.species = []; });
+  lib.lineages.forEach(ln => {
+    if (!Array.isArray(ln.species)) ln.species = [];
+    [ln, ...ln.species].forEach(x => MOD_KINDS.forEach(k => { if (!x[k] || typeof x[k] !== "object") x[k] = {}; }));
+  });
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -1524,6 +1547,27 @@ function speciesOptions(sel){
   return `<option value="">None</option>` + lib.lineages.map(ln => ln.species.length
     ? `<optgroup label="${esc(ln.name || "Unnamed")} lineage">${ln.id===sel ? `<option value="${esc(ln.id)}" selected>${esc(ln.name || "Unnamed")} (no sub-species)</option>` : ""}${ln.species.map(sp=>`<option value="${esc(sp.id)}" ${sp.id===sel?"selected":""}>${esc(sp.name || "Unnamed")}</option>`).join("")}</optgroup>`
     : `<option value="${esc(ln.id)}" ${ln.id===sel?"selected":""}>${esc(ln.name || "Unnamed")}</option>`).join("");
+}
+// Lineage parameters, inherited by every sub-species; a sub-species may override any of them.
+//   lifespan (years), size, gain {latentId: %} (noise needed to raise a point), decay {latentId: %} (how fast points fade with neglect)
+const numOrNull = v => v === "" || v == null || !isFinite(+v) ? null : +v;
+function speciesTraits(id){
+  const i = speciesInfo(id); if (!i) return null;
+  const ln = i.lineage, sp = i.species || {};
+  const t = {lifespan: numOrNull(sp.lifespan) ?? numOrNull(ln.lifespan), size: sp.size || ln.size || ""};
+  MOD_KINDS.forEach(k => t[k] = Object.fromEntries(ATTRS.map(([a]) => [a, numOrNull((sp[k]||{})[a]) ?? numOrNull((ln[k]||{})[a]) ?? 0])));
+  return t;
+}
+const fmtMod = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%";
+// shown in each latent box: gain then decay, as plain percentages
+function modsHTML(traits, i){
+  if (!traits) return "";
+  const a = ATTRS[i][0], g = traits.gain[a], d = traits.decay[a];
+  return `<div class="mods" data-tip="Gain ${fmtMod(g)} · Decay ${fmtMod(d)}"><span>${fmtMod(g)}</span><span>${fmtMod(d)}</span></div>`;
+}
+function traitsLine(id){
+  const t = speciesTraits(id); if (!t) return "";
+  return [t.size, t.lifespan != null ? `lifespan ${fmt(t.lifespan)} years` : ""].filter(Boolean).map(esc).join(" · ");
 }
 const speciesUsers = ids => roster.filter(r => ids.includes(r.species)).length + (ids.includes(ch.species) ? 1 : 0);
 function spellSchool(sp){ const sys = systems.list.find(x=>x.id===sp.systemId); const sc = sys && sys.schools.find(x=>x.id===sp.schoolId); return {sys, sc}; }
@@ -1841,8 +1885,9 @@ function knownByLine(kind, id, detail){
   if (!who.length) return `No one on the roster knows it yet. Add it from a character's sheet in the Roster tab.`;
   return `Known by ` + who.map(r => `<button class="linkbtn" data-goto-sheet="${esc(rid(r))}">${esc(charName(r) || "Unnamed")}</button> <span class="faint">(${esc(detail(r[kind][id]))})</span>`).join(", ");
 }
+let genStale = false;
 function refreshSpeciesUI(){
-  if (document.activeElement !== $("#genSpecies")) $("#genSpecies").innerHTML = speciesOptions(ch.species);
+  if ($("#tab-char").hidden) genStale = true; else renderChar();
   renderRosterView();
 }
 function renderLibrary(){
@@ -1895,6 +1940,39 @@ function renderLibItems(){
       `<button class="litem ${libSel.skills===sk.id?"on":""}" data-pick="${esc(sk.id)}"><div class="t">${esc(sk.name||"Untitled skill")}${knowers("skills", sk.id).length ? `<span class="knownb">known by ${knowers("skills", sk.id).length}</span>` : ""}</div><div class="m">${esc(skillLatentLabel(sk))}</div></button>`).join("");
   }
 }
+// a 3×3 grid of per-latent % inputs; blank = 0 (lineage) or inherited (sub-species)
+function modGrid(attrs, vals, inherit){
+  return `<div class="mgrid">${ATTRS.map(([a,nm]) => `<label>${nm}<input type="number" step="1" ${attrs(a)} value="${(vals||{})[a] ?? ""}" placeholder="${inherit ? (inherit[a] ?? 0) : 0}" aria-label="${nm}"></label>`).join("")}</div>`;
+}
+const openOvr = new Set(); // sub-species whose overrides are expanded
+function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + !!sp.size + MOD_KINDS.reduce((n,k) => n + Object.keys(sp[k]||{}).length, 0); }
+function overridesHTML(ln, sp, i){
+  const n = overrideCount(sp);
+  return `<details class="ovr" data-ovr="${esc(sp.id)}" ${openOvr.has(sp.id)?"open":""}>
+    <summary>Overrides <span class="faint ovrn">${n ? n + " set" : "none, inherits everything"}</span></summary>
+    <p class="usedby" style="margin:6px 0">Leave a field blank to inherit the ${esc(ln.name||"lineage")} value shown in grey.</p>
+    <div class="ed-row">
+      <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-ss="${i}" data-o="lifespan" value="${sp.lifespan ?? ""}" placeholder="${ln.lifespan ?? "Not set"}"></label>
+      <label class="f">Size<select data-ss="${i}" data-o="size"><option value="" class="inh">Inherit (${esc(ln.size || "not set")})</option>${SIZES.map(z=>`<option ${sp.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
+    </div>
+    <h4>Gain modifier</h4>
+    ${modGrid(a => `data-ss="${i}" data-og="gain" data-lat="${a}"`, sp.gain, ln.gain)}
+    <h4>Decay modifier</h4>
+    ${modGrid(a => `data-ss="${i}" data-og="decay" data-lat="${a}"`, sp.decay, ln.decay)}
+  </details>`;
+}
+// keep sub-species "inherit" hints in step with the lineage without redrawing (so focus stays put)
+function updateInherited(ln){
+  const ed = $("#libEditor");
+  ed.querySelectorAll('[data-o="lifespan"]').forEach(x => x.placeholder = ln.lifespan ?? "Not set");
+  ed.querySelectorAll('[data-o="size"] option.inh').forEach(x => x.textContent = `Inherit (${ln.size || "not set"})`);
+  ed.querySelectorAll("[data-og]").forEach(x => x.placeholder = (ln[x.dataset.og]||{})[x.dataset.lat] ?? 0);
+  ln.species.forEach((sp,i) => { const c = ed.querySelectorAll(".ovr .ovrn")[i]; if (c){ const n = overrideCount(sp); c.textContent = n ? n + " set" : "none, inherits everything"; } });
+}
+$("#libEditor").addEventListener("toggle", e => {
+  const d = e.target.closest && e.target.closest("[data-ovr]"); if (!d) return;
+  if (d.open) openOvr.add(d.dataset.ovr); else openOvr.delete(d.dataset.ovr);
+}, true);
 function renderLibEditor(){
   const el = $("#libEditor");
   if (libView === "lineages"){
@@ -1903,11 +1981,21 @@ function renderLibEditor(){
     const users = id => roster.filter(r => r.species === id).map(r => charName(r) || "Unnamed");
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-ln="name" value="${esc(ln.name||"")}" placeholder="Lineage name" aria-label="Lineage name"><button class="btn small ghost" data-del-lineage>Delete</button></div>
-      <label class="f">Shared features: what every sub-species in this lineage has in common<textarea data-ln="desc" placeholder="Body plan, lifespan, senses, temperament, ancestral traits…">${esc(ln.desc||"")}</textarea></label>
+      <label class="f">Shared features: what every sub-species in this lineage has in common<textarea data-ln="desc" placeholder="Body plan, senses, temperament, ancestral traits…">${esc(ln.desc||"")}</textarea></label>
+      <h4>Parameters <span class="sub">every sub-species inherits these unless it overrides them</span></h4>
+      <div class="ed-row">
+        <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-lp="lifespan" value="${ln.lifespan ?? ""}" placeholder="Not set"></label>
+        <label class="f">Size<select data-lp="size"><option value="">Not set</option>${SIZES.map(z=>`<option ${ln.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
+      </div>
+      <h4>Gain modifier <span class="sub">% change to the noise needed to raise a point, per latent</span></h4>
+      ${modGrid(a => `data-lg="gain" data-lat="${a}"`, ln.gain, null)}
+      <h4>Decay modifier <span class="sub">% change to how fast points fade with neglect, per latent</span></h4>
+      ${modGrid(a => `data-lg="decay" data-lat="${a}"`, ln.decay, null)}
       <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
       ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ const u = users(sp.id); return `<div class="spcard">
         <div class="edhead"><input class="sp-name" data-ss="${i}" data-f="name" value="${esc(sp.name||"")}" placeholder="Sub-species name" aria-label="Sub-species name"><button class="btn small ghost" data-rm-ss="${i}">Remove</button></div>
         <textarea data-ss="${i}" data-f="desc" placeholder="Distinct features: how it differs from the rest of the ${esc(ln.name||"")} lineage" aria-label="${esc(sp.name)} features">${esc(sp.desc||"")}</textarea>
+        ${overridesHTML(ln, sp, i)}
         ${u.length ? `<div class="usedby">Roster: ${u.map(esc).join(", ")}</div>` : ""}
       </div>`; }).join("")}</div>`
       : `<p class="usedby" style="margin:0">No sub-species yet. Characters can belong to the ${esc(ln.name||"")} lineage directly until sub-species are added.${users(ln.id).length ? " Roster: " + users(ln.id).map(esc).join(", ") : ""}</p>`}
@@ -1966,7 +2054,7 @@ $("#libListHead").addEventListener("click", e => {
   if (e.target.id !== "libNew") return;
   let item;
   if (libView === "lineages"){
-    item = {id:uid("lin"), name:"New lineage", desc:"", species:[]};
+    item = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", gain:{}, decay:{}, species:[]};
   } else if (libView === "spells"){
     const sys = curSystem();
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId:(sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
@@ -1984,9 +2072,16 @@ $("#libEditor").addEventListener("input", e => {
   const t = e.target, d = t.dataset;
   if (libView === "lineages"){
     const ln = curLineage(); if (!ln) return;
+    const setMod = (obj, k, a, v) => { obj[k] = obj[k] || {}; if (numOrNull(v) == null) delete obj[k][a]; else obj[k][a] = +v; };
     if (d.ln) ln[d.ln] = t.value;
+    else if (d.lp === "lifespan") ln.lifespan = numOrNull(t.value);
+    else if (d.lp === "size") ln.size = t.value;
+    else if (d.lg) setMod(ln, d.lg, d.lat, t.value);
     else if (d.ss != null && d.f) ln.species[+d.ss][d.f] = t.value;
+    else if (d.ss != null && d.o){ const sp = ln.species[+d.ss]; const v = d.o === "lifespan" ? numOrNull(t.value) : t.value; if (v == null || v === "") delete sp[d.o]; else sp[d.o] = v; }
+    else if (d.ss != null && d.og) setMod(ln.species[+d.ss], d.og, d.lat, t.value);
     else return;
+    updateInherited(ln);
     saveLib(); renderLibItems(); refreshSpeciesUI(); return;
   }
   if (libView === "spells"){
@@ -2033,7 +2128,7 @@ $("#libEditor").addEventListener("click", e => {
     refreshSpeciesUI();
   } else if (d.addSs != null){
     const ln = curLineage(); if (!ln) return;
-    ln.species.push({id:uid("species"), name:"New sub-species", desc:""});
+    ln.species.push({id:uid("species"), name:"New sub-species", desc:"", gain:{}, decay:{}});
     saveLib(); renderLibrary(); refreshSpeciesUI();
     const ins = $("#libEditor").querySelectorAll(".sp-name"); const last = ins[ins.length-1]; if (last){ last.focus(); last.select(); }
     return;
@@ -2370,6 +2465,7 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on", x===b));
   if (b.dataset.tab==="roster" && !$("#tab-roster").hidden && openId != null){ setOpen(null); } // Roster again = back to the list
   ["char","rules","lib","roster"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab==="char" && genStale){ genStale = false; renderChar(); }
   if (b.dataset.tab==="roster"){ renderRosterView(); window.scrollTo(0,0); }
   store.set("tab", b.dataset.tab);
   if (b.dataset.tab==="lib") renderLibrary();
