@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T23:24:03.330Z",
+  "savedAt": "2026-12-04T23:24:14.934Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -338,7 +338,7 @@
       "species": [
         {
           "id": "ddokin",
-          "name": "Ddokin",
+          "name": "Gnome",
           "desc": "",
           "mods": {
             "dexterity": -2,
