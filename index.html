@@ -375,6 +375,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .mgrid label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted)}
 .ed .mgrid input{padding:4px 7px;font-size:13px;text-align:right}
 .ed .spcard .mgrid input{background:var(--panel)}
+.ed .mgrid input.good{color:var(--good);font-weight:700}
+.ed .mgrid input.bad{color:var(--danger);font-weight:700}
 .ovr summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
 .ovr summary .faint{font-weight:400;margin-left:4px}
 .ovr[open]{display:flex;flex-direction:column;gap:8px}
@@ -1508,7 +1510,6 @@ const DEFAULT_LINEAGES = [
   {id:"lin-ogre",  name:"Ogre",  desc:"", species:[sp_("ogre","Ogre"), sp_("theerkin","Theerkin")]},
 ];
 const SIZES = ["Tiny","Small","Medium","Large","Huge","Gigantic"];
-const MOD_KINDS = ["gain","decay"];
 const LIB_WAS_SAVED = store.get("library", null) !== null; // false on a first visit
 let lib = store.get("library", null);
 if (!lib || !lib.version) lib = clone(DEFAULT_LIBRARY);
@@ -1520,7 +1521,12 @@ function cleanLib(){
   if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
   lib.lineages.forEach(ln => {
     if (!Array.isArray(ln.species)) ln.species = [];
-    [ln, ...ln.species].forEach(x => MOD_KINDS.forEach(k => { if (!x[k] || typeof x[k] !== "object") x[k] = {}; }));
+    [ln, ...ln.species].forEach(x => {
+      // one modifier per latent: + is gain (easier to train), − is decay (harder to keep trained).
+      // Older data kept separate gain and decay maps; fold them in, gain winning where both are set.
+      if (!x.mods || typeof x.mods !== "object") x.mods = {...(x.decay||{}), ...(x.gain||{})};
+      delete x.gain; delete x.decay;
+    });
   });
   lib.spells.forEach(sp => {
     delete sp.reqs;
@@ -1552,26 +1558,22 @@ function speciesOptions(sel){
     : `<option value="${esc(ln.id)}" ${ln.id===sel?"selected":""}>${esc(ln.name || "Unnamed")}</option>`).join("");
 }
 // Lineage parameters, inherited by every sub-species; a sub-species may override any of them.
-//   lifespan (years), size, gain {latentId: %} (noise needed to raise a point), decay {latentId: %} (how fast points fade with neglect)
+//   lifespan (years), size, mods {latentId: %}: + = gain (that much easier to train), − = decay (that much harder to keep trained)
 const numOrNull = v => v === "" || v == null || !isFinite(+v) ? null : +v;
 function speciesTraits(id){
   const i = speciesInfo(id); if (!i) return null;
   const ln = i.lineage, sp = i.species || {};
   const t = {lifespan: numOrNull(sp.lifespan) ?? numOrNull(ln.lifespan), size: sp.size || ln.size || ""};
-  MOD_KINDS.forEach(k => t[k] = Object.fromEntries(ATTRS.map(([a]) => [a, numOrNull((sp[k]||{})[a]) ?? numOrNull((ln[k]||{})[a]) ?? 0])));
+  t.mods = Object.fromEntries(ATTRS.map(([a]) => [a, numOrNull((sp.mods||{})[a]) ?? numOrNull((ln.mods||{})[a]) ?? 0]));
   return t;
 }
 const fmtMod = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%";
-// shown in each latent box: gain then decay, as bare percentages. + is good (green), − is bad (red).
-const MOD_TIP = {gain:"to train this attribute", decay:"to keep this attribute trained"};
-function modSpan(kind, v){
-  const tip = v ? `${Math.abs(v)}% ${v > 0 ? "easier" : "harder"} ${MOD_TIP[kind]}` : `No change ${kind === "gain" ? "in how hard it is to train this attribute" : "in how hard it is to keep this attribute trained"}`;
-  return `<span class="${v > 0 ? "good" : v < 0 ? "bad" : ""}" data-tip="${tip}">${fmtMod(v)}</span>`;
-}
+// shown in each latent box as a bare percentage: + gain in green, − decay in red
 function modsHTML(traits, i){
   if (!traits) return "";
-  const a = ATTRS[i][0];
-  return `<div class="mods">${modSpan("gain", traits.gain[a])}${modSpan("decay", traits.decay[a])}</div>`;
+  const v = traits.mods[ATTRS[i][0]];
+  const tip = v > 0 ? `${v}% easier to train this attribute` : v < 0 ? `${-v}% harder to keep this attribute trained` : "No gain or decay modifier";
+  return `<div class="mods"><span class="${v > 0 ? "good" : v < 0 ? "bad" : ""}" data-tip="${tip}">${fmtMod(v)}</span></div>`;
 }
 function traitsLine(id){
   const t = speciesTraits(id); if (!t) return "";
@@ -1949,11 +1951,13 @@ function renderLibItems(){
   }
 }
 // a 3×3 grid of per-latent % inputs; blank = 0 (lineage) or inherited (sub-species)
+const signCls = v => v == null || v === "" ? "" : +v > 0 ? "good" : +v < 0 ? "bad" : "";
 function modGrid(attrs, vals, inherit){
-  return `<div class="mgrid">${ATTRS.map(([a,nm]) => `<label>${nm}<input type="number" step="1" ${attrs(a)} value="${(vals||{})[a] ?? ""}" placeholder="${inherit ? (inherit[a] ?? 0) : 0}" aria-label="${nm}"></label>`).join("")}</div>`;
+  return `<div class="mgrid">${ATTRS.map(([a,nm]) => { const v = (vals||{})[a] ?? "";
+    return `<label>${nm}<input type="number" step="1" class="${signCls(v)}" ${attrs(a)} value="${v}" placeholder="${inherit ? (inherit[a] ?? 0) : 0}" aria-label="${nm}"></label>`; }).join("")}</div>`;
 }
 const openOvr = new Set(); // sub-species whose overrides are expanded
-function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + !!sp.size + MOD_KINDS.reduce((n,k) => n + Object.keys(sp[k]||{}).length, 0); }
+function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + !!sp.size + Object.keys(sp.mods||{}).length; }
 function overridesHTML(ln, sp, i){
   const n = overrideCount(sp);
   return `<details class="ovr" data-ovr="${esc(sp.id)}" ${openOvr.has(sp.id)?"open":""}>
@@ -1963,10 +1967,8 @@ function overridesHTML(ln, sp, i){
       <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-ss="${i}" data-o="lifespan" value="${sp.lifespan ?? ""}" placeholder="${ln.lifespan ?? "Not set"}"></label>
       <label class="f">Size<select data-ss="${i}" data-o="size"><option value="" class="inh">Inherit (${esc(ln.size || "not set")})</option>${SIZES.map(z=>`<option ${sp.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
     </div>
-    <h4>Gain modifier</h4>
-    ${modGrid(a => `data-ss="${i}" data-og="gain" data-lat="${a}"`, sp.gain, ln.gain)}
-    <h4>Decay modifier</h4>
-    ${modGrid(a => `data-ss="${i}" data-og="decay" data-lat="${a}"`, sp.decay, ln.decay)}
+    <h4>Gain / decay</h4>
+    ${modGrid(a => `data-ss="${i}" data-og="mods" data-lat="${a}"`, sp.mods, ln.mods)}
   </details>`;
 }
 // keep sub-species "inherit" hints in step with the lineage without redrawing (so focus stays put)
@@ -1995,10 +1997,8 @@ function renderLibEditor(){
         <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-lp="lifespan" value="${ln.lifespan ?? ""}" placeholder="Not set"></label>
         <label class="f">Size<select data-lp="size"><option value="">Not set</option>${SIZES.map(z=>`<option ${ln.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
       </div>
-      <h4>Gain modifier <span class="sub">per latent: + makes it easier to train (less noise per point), − harder</span></h4>
-      ${modGrid(a => `data-lg="gain" data-lat="${a}"`, ln.gain, null)}
-      <h4>Decay modifier <span class="sub">per latent: + makes it easier to keep trained (slower fading with neglect), − harder</span></h4>
-      ${modGrid(a => `data-lg="decay" data-lat="${a}"`, ln.decay, null)}
+      <h4>Gain / decay <span class="sub">% per latent: + is gain (easier to train), − is decay (harder to keep trained)</span></h4>
+      ${modGrid(a => `data-lg="mods" data-lat="${a}"`, ln.mods, null)}
       <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
       ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ const u = users(sp.id); return `<div class="spcard">
         <div class="edhead"><input class="sp-name" data-ss="${i}" data-f="name" value="${esc(sp.name||"")}" placeholder="Sub-species name" aria-label="Sub-species name"><button class="btn small ghost" data-rm-ss="${i}">Remove</button></div>
@@ -2062,7 +2062,7 @@ $("#libListHead").addEventListener("click", e => {
   if (e.target.id !== "libNew") return;
   let item;
   if (libView === "lineages"){
-    item = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", gain:{}, decay:{}, species:[]};
+    item = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", mods:{}, species:[]};
   } else if (libView === "spells"){
     const sys = curSystem();
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId:(sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
@@ -2084,10 +2084,10 @@ $("#libEditor").addEventListener("input", e => {
     if (d.ln) ln[d.ln] = t.value;
     else if (d.lp === "lifespan") ln.lifespan = numOrNull(t.value);
     else if (d.lp === "size") ln.size = t.value;
-    else if (d.lg) setMod(ln, d.lg, d.lat, t.value);
+    else if (d.lg){ setMod(ln, d.lg, d.lat, t.value); t.className = signCls(t.value); }
     else if (d.ss != null && d.f) ln.species[+d.ss][d.f] = t.value;
     else if (d.ss != null && d.o){ const sp = ln.species[+d.ss]; const v = d.o === "lifespan" ? numOrNull(t.value) : t.value; if (v == null || v === "") delete sp[d.o]; else sp[d.o] = v; }
-    else if (d.ss != null && d.og) setMod(ln.species[+d.ss], d.og, d.lat, t.value);
+    else if (d.ss != null && d.og){ setMod(ln.species[+d.ss], d.og, d.lat, t.value); t.className = signCls(t.value); }
     else return;
     updateInherited(ln);
     saveLib(); renderLibItems(); refreshSpeciesUI(); return;
@@ -2136,7 +2136,7 @@ $("#libEditor").addEventListener("click", e => {
     refreshSpeciesUI();
   } else if (d.addSs != null){
     const ln = curLineage(); if (!ln) return;
-    ln.species.push({id:uid("species"), name:"New sub-species", desc:"", gain:{}, decay:{}});
+    ln.species.push({id:uid("species"), name:"New sub-species", desc:"", mods:{}});
     saveLib(); renderLibrary(); refreshSpeciesUI();
     const ins = $("#libEditor").querySelectorAll(".sp-name"); const last = ins[ins.length-1]; if (last){ last.focus(); last.select(); }
     return;

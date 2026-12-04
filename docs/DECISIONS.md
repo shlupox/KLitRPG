@@ -114,11 +114,10 @@ Decided (2026-12-04):
 - **Lineage parameters, inherited by every sub-species, which can override any of them** (2026-12-04):
   - **Lifespan** (years).
   - **Size:** Tiny, Small, Medium, Large, Huge, Gigantic.
-  - **Gain modifier**, per latent: how much noise it takes to raise a point.
-  - **Decay modifier**, per latent: how fast points diminish with neglect.
+  - **Gain / decay**, one modifier per latent (2026-12-04; was separate gain and decay sets). A **positive** number is a **gain**: that much easier to train the attribute (less noise per point). A **negative** number is a **decay**: that much harder to keep the attribute trained (points fade faster with neglect).
   - Modifiers are percentages, 0% by default. A blank sub-species field inherits the lineage value.
-  - **On the character sheet** the modifiers appear only in the latent boxes, as two bare percentages (gain, then decay) with no label. Size and lifespan show under the species.
-  - **+ is good, − is bad** (2026-12-04). +10% gain = 10% easier to train the attribute (less noise per point); +10% decay = 10% easier to keep it trained (it fades slower). In the latent boxes, positive values are green and negative red; hovering says e.g. "10% easier to train this attribute" or "10% harder to keep this attribute trained".
+  - **On the character sheet** the modifier appears only in the latent box, as a bare percentage with no label: green for positive, red for negative. Hovering says e.g. "10% easier to train this attribute" or "10% harder to keep this attribute trained". Size and lifespan show under the species.
+  - Earlier data with separate gain and decay values is merged into one per latent (the gain value wins if both were set).
   - Not decided: how decay works over time. The modifiers don't change any numbers yet.
 - A character's species is one sub-species. A lineage with no sub-species (Primordial, for now) can be picked directly.
 - **Not yet:** features and mechanics for any lineage or sub-species, age ranges by species, and whether species affect latents. Species are picked by hand; rolling keeps the chosen species.
