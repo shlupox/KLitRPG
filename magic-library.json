@@ -213,5 +213,138 @@
   },
   "skills": [],
   "spells": [],
+  "lineages": [
+    {
+      "id": "lin-primordial",
+      "name": "Primordial",
+      "desc": "",
+      "species": []
+    },
+    {
+      "id": "lin-human",
+      "name": "Human",
+      "desc": "",
+      "species": [
+        {
+          "id": "human",
+          "name": "Human",
+          "desc": ""
+        },
+        {
+          "id": "teufel",
+          "name": "Teufel",
+          "desc": ""
+        },
+        {
+          "id": "forod",
+          "name": "Forod",
+          "desc": ""
+        },
+        {
+          "id": "varnal",
+          "name": "Varnal",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lin-elf",
+      "name": "Elf",
+      "desc": "",
+      "species": [
+        {
+          "id": "elf",
+          "name": "Elf",
+          "desc": ""
+        },
+        {
+          "id": "elohin",
+          "name": "Elohin",
+          "desc": ""
+        },
+        {
+          "id": "guenir",
+          "name": "Guenir",
+          "desc": ""
+        },
+        {
+          "id": "mapokante",
+          "name": "Mapokante",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lin-gnome",
+      "name": "Gnome",
+      "desc": "",
+      "species": [
+        {
+          "id": "ddokin",
+          "name": "Ddokin",
+          "desc": ""
+        },
+        {
+          "id": "hune",
+          "name": "Hune",
+          "desc": ""
+        },
+        {
+          "id": "goblin",
+          "name": "Goblin",
+          "desc": ""
+        },
+        {
+          "id": "shelvet",
+          "name": "Shelvet",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lin-dwarf",
+      "name": "Dwarf",
+      "desc": "",
+      "species": [
+        {
+          "id": "dwarf",
+          "name": "Dwarf",
+          "desc": ""
+        },
+        {
+          "id": "orc",
+          "name": "Orc",
+          "desc": ""
+        },
+        {
+          "id": "darug",
+          "name": "Darug",
+          "desc": ""
+        },
+        {
+          "id": "sektin",
+          "name": "Sektin",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lin-ogre",
+      "name": "Ogre",
+      "desc": "",
+      "species": [
+        {
+          "id": "ogre",
+          "name": "Ogre",
+          "desc": ""
+        },
+        {
+          "id": "theerkin",
+          "name": "Theerkin",
+          "desc": ""
+        }
+      ]
+    }
+  ],
   "roster": []
 }

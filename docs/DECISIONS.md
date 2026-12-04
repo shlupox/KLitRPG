@@ -96,6 +96,24 @@ Decided (2026-12-04):
 
 - **Known level is not capped by attained school tier** (2026-12-04). A character can know a spell at any level from its base tier up, regardless of how far they've attained in its school.
 
+## Lineages and species
+
+Decided (2026-12-04):
+- **Lineages are evolutionary paths** that house sub-species. All sub-species of a lineage share related features: the lineage records the shared features, each sub-species its distinct ones.
+- **Lineages and their sub-species:**
+
+  | Lineage | Sub-species |
+  | --- | --- |
+  | Primordial | none yet |
+  | Human | Human, Teufel, Forod, Varnal |
+  | Elf | Elf, Elohin, Guenir, Mapokante |
+  | Gnome | Ddokin, Hune, Goblin, Shelvet |
+  | Dwarf | Dwarf, Orc, Darug, Sektin |
+  | Ogre | Ogre, Theerkin |
+
+- A character's species is one sub-species. A lineage with no sub-species (Primordial, for now) can be picked directly.
+- **Not yet:** features and mechanics for any lineage or sub-species, age ranges by species, and whether species affect latents. Species are picked by hand; rolling keeps the chosen species.
+
 ## Library file
 
 - **`magic-library.json` at the repo root is the shared source of truth** (with GitHub saving, the copy on GitHub is the latest; `git pull` first) (2026-12-03): latent rules, magic systems, skill rules, skills, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
@@ -116,6 +134,7 @@ Decided (2026-12-04):
   - **Roster** shows a card per saved character; opening one shows that character's own sheet with only what they know. A saved character starts knowing no schools, skills or spells; they are added on the sheet. Schools are now "known" per character like skills, and attained is tracked only for known schools and skills.
   - **Space for identity:** name and age are typed by hand in the Generator and on the sheet; species is shown but not selectable until species are defined.
   - The Library shows which roster characters know each spell or skill, with links to their sheets.
+- **Population moves into the Generator; tabs are Generator, Rules, Library, Roster** (2026-12-04). The Population tab is gone: its charts sit at the bottom of the Generator and mark where the current character falls (outlined in gold, with percentiles). The population is simulated once and re-simulated when rules change or on **Simulate again**; rolling only redraws the markers. Species are picked from lineages (see Lineages and species).
 
 ## Repo and hosting
 

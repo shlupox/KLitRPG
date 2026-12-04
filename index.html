@@ -199,6 +199,19 @@ table.t td.heat{position:relative}
 .query b{font-variant-numeric:tabular-nums;min-width:60px;display:inline-block}
 .runbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .runbar input,.runbar select{padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.popsec{margin-top:32px;padding-top:20px;border-top:1px solid var(--line2)}
+.popsec .runbar h2{font-size:20px}
+/* this character on the population charts */
+.youc{color:var(--gold-ink)}
+.youkey{display:inline-block;padding:0 5px;border-radius:4px;outline:2px solid var(--gold);outline-offset:-2px;color:var(--gold-ink);font-weight:600}
+.hist .b.you{background:var(--gold);opacity:1;box-shadow:0 0 0 1.5px var(--gold-ink)}
+.hist .mark.you{border-left:2px solid var(--gold-ink);opacity:1}
+.hist .mark.you span{top:16px;color:var(--gold-ink);font-weight:700;background:var(--panel);padding:0 3px;border-radius:3px}
+.hist .mark.you.left span{left:auto;right:4px}
+.xl span.you{color:var(--gold-ink);font-weight:700}
+table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700;color:var(--gold-ink)}
+.odd.you{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--gold-soft)}
+.odd .youtag{font-size:11px;font-weight:700;color:var(--gold-ink);margin-top:2px}
 .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 
@@ -357,6 +370,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .ed .scrow textarea{min-height:44px;font-size:13px;background:var(--panel)}
 .rgchip{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:10px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .kspells{display:flex;flex-direction:column;gap:8px}
+.subsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.spcard{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.ed .spcard input.sp-name{flex:1;font-family:ui-serif,Georgia,serif;font-size:16px;font-weight:600;background:var(--panel)}
+.ed .spcard textarea{min-height:64px;font-size:13px;background:var(--panel)}
 .kspell{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
 .kspell .kh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kspell .kh b{font-size:14.5px}
@@ -419,10 +436,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
     </div>
     <nav class="tabs" role="tablist">
       <button data-tab="char" class="on">Generator</button>
-      <button data-tab="roster">Roster</button>
-      <button data-tab="lib">Library</button>
-      <button data-tab="pop">Population</button>
       <button data-tab="rules">Rules</button>
+      <button data-tab="lib">Library</button>
+      <button data-tab="roster">Roster</button>
     </nav>
   </header>
   <div id="saveBanner" class="banner" hidden></div>
@@ -463,10 +479,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
           <h2 style="margin-bottom:10px">Identity</h2>
           <div class="idf">
             <label>Name<input id="genName" autocomplete="off" spellcheck="false" placeholder="Unnamed"></label>
-            <label>Species<select id="genSpecies" disabled title="Species aren't defined yet"><option>None yet</option></select></label>
+            <label>Species<select id="genSpecies"></select></label>
             <label>Age<input id="genAge" type="number" min="0" step="1" placeholder="—"></label>
           </div>
-          <p class="note" style="margin:8px 0 0">Names will come from a culture name generator and species will set age ranges. Until then, type them by hand.</p>
+          <p class="note" style="margin:8px 0 0">Species come from the lineages in the Library and stay set when you roll. Names will come from a culture name generator; type names and ages by hand for now.</p>
         </div>
         <div class="panel">
           <h2 style="margin-bottom:6px">Experientials</h2>
@@ -519,6 +535,31 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       </div>
       <div class="ladder" id="skillLadder"></div>
     </div>
+    <div class="popsec" id="popSec">
+    <div class="runbar">
+      <h2 style="margin-right:6px">Population</h2>
+      <span class="muted" style="font-size:13px">where this character falls among random people</span>
+      <span style="flex:1"></span>
+      <label>Population size
+        <select id="popN">
+          <option value="1000">1,000</option>
+          <option value="10000" selected>10,000</option>
+          <option value="100000">100,000</option>
+          <option value="1000000">1,000,000</option>
+        </select>
+      </label>
+      <button class="btn" id="runPop" title="Roll a fresh population">Simulate again</button>
+      <span class="muted" id="popStatus"></span>
+    </div>
+    <div id="popOut" class="pop-grid"></div>
+    <div class="panel" style="margin-top:16px">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <h2>Magic potential tiers</h2><span class="muted" id="magicPopSys"></span><span class="faint" id="magicPopStatus"></span>
+      </div>
+      <p class="note">Share of 20,000 random characters whose latent potential lands in each tier, per school. <span class="youkey">Outlined</span> = this character's latent potential.</p>
+      <div style="overflow-x:auto"><table class="t" id="magicPop"></table></div>
+    </div>
+      </div>
   </section>
 
   <!-- ROSTER -->
@@ -545,7 +586,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
         <div class="panel">
           <input class="sh-name" id="shName" autocomplete="off" spellcheck="false" placeholder="Unnamed" aria-label="Name">
           <div class="idf" style="margin:6px 0 14px">
-            <label>Species<select id="shSpecies" disabled title="Species aren't defined yet"><option>None yet</option></select></label>
+            <label>Species<select id="shSpecies"></select></label>
             <label>Age<input id="shAge" type="number" min="0" step="1" placeholder="—"></label>
           </div>
           <div class="sgrid" id="shLatents"></div>
@@ -599,34 +640,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
     <div class="seg" id="libSeg" role="tablist">
       <button data-libview="spells">Spells<span class="n"></span></button>
       <button data-libview="skills">Skills<span class="n"></span></button>
+      <button data-libview="lineages">Lineages<span class="n"></span></button>
     </div>
     <div class="lib-layout">
       <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
       <div class="panel" id="libEditor"></div>
-    </div>
-  </section>
-
-  <!-- POPULATION -->
-  <section id="tab-pop" hidden>
-    <div class="runbar">
-      <label>Population size
-        <select id="popN">
-          <option value="1000">1,000</option>
-          <option value="10000" selected>10,000</option>
-          <option value="100000">100,000</option>
-          <option value="1000000">1,000,000</option>
-        </select>
-      </label>
-      <button class="btn primary" id="runPop">Simulate</button>
-      <span class="muted" id="popStatus"></span>
-    </div>
-    <div id="popOut" class="pop-grid"></div>
-    <div class="panel" style="margin-top:16px">
-      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-        <h2>Magic potential tiers</h2><span class="muted" id="magicPopSys"></span><span class="faint" id="magicPopStatus"></span>
-      </div>
-      <p class="note">Share of 20,000 random characters whose latent potential lands in each tier, per school.</p>
-      <div style="overflow-x:auto"><table class="t" id="magicPop"></table></div>
     </div>
   </section>
 
@@ -864,10 +882,13 @@ function renderChar(){
   // identity (don't clobber a field being typed in)
   if (document.activeElement !== $("#genName")) $("#genName").value = ch.name || "";
   if (document.activeElement !== $("#genAge")) $("#genAge").value = ch.age ?? "";
+  $("#genSpecies").innerHTML = speciesOptions(ch.species);
   renderMagic();
+  renderPop(); renderMagicPop();
 }
 $("#genName").oninput = e => { ch.name = e.target.value; persist(); };
 $("#genAge").oninput = e => { ch.age = ageValue(e.target.value); persist(); };
+$("#genSpecies").onchange = e => { ch.species = e.target.value; persist(); };
 function ageValue(s){ return s === "" || !isFinite(+s) ? null : Math.max(0, Math.round(+s)); }
 
 $("#grid").addEventListener("click", e => {
@@ -924,7 +945,7 @@ const charName = c => (c.name || "").trim();
 const knownSchoolIds = (c, sys) => Object.keys((c.attained||{})[sys.id]||{}).filter(id => sys.schools.some(s=>s.id===id));
 const plural = (n, w) => `${n} ${w}${n===1?"":"s"}`;
 function identityLine(c){
-  return `${c.species ? esc(c.species) : "Species —"} · ${c.age != null && c.age !== "" ? "Age " + esc(c.age) : "Age —"}`;
+  return `${speciesInfo(c.species) ? esc(speciesLabel(c.species)) : "Species —"} · ${c.age != null && c.age !== "" ? "Age " + esc(c.age) : "Age —"}`;
 }
 
 function renderRosterView(){
@@ -987,6 +1008,7 @@ $("#clearRoster").onclick = () => {
 function renderSheet(c){
   if (document.activeElement !== $("#shName")) $("#shName").value = c.name || "";
   if (document.activeElement !== $("#shAge")) $("#shAge").value = c.age ?? "";
+  $("#shSpecies").innerHTML = speciesOptions(c.species);
   $("#shSaved").textContent = c.saved ? "Saved " + new Date(c.saved).toLocaleDateString() : "";
   $("#shLatents").innerHTML = c.latents.map((l,i)=>`<div class="scell ${tierClass(l.tier)}">
       <span class="attr">${ATTRS[i][1]}</span>
@@ -1048,6 +1070,7 @@ function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidde
 $("#shBack").onclick = () => { setOpen(null); renderRosterView(); };
 $("#shName").oninput = e => { const c = sheetChar(); if (c){ c.name = e.target.value; saveRoster(); } };
 $("#shAge").oninput = e => { const c = sheetChar(); if (c){ c.age = ageValue(e.target.value); saveRoster(); } };
+$("#shSpecies").onchange = e => { const c = sheetChar(); if (c){ c.species = e.target.value; saveRoster(); } };
 $("#shDel").onclick = () => {
   const c = sheetChar(); if (!c || !confirm(`Remove ${charName(c) || "this unnamed character"} from the roster? Everything on their sheet will be lost.`)) return;
   roster = roster.filter(x => x !== c); setOpen(null); saveRoster(); renderRosterView();
@@ -1135,20 +1158,42 @@ function sortedCopy(a){ return Int32Array.from(a).sort(); }
 function q(sorted, p){ return sorted[Math.min(sorted.length-1, Math.floor(p*sorted.length))]; }
 function mean(a){ let s=0; for (const x of a) s+=x; return s/a.length; }
 
-let lastSim = null;
+let lastSim = null, popTimer = null;
 function runPop(){
-  if (!FLAT.length){ $("#popStatus").textContent = "No latent values defined."; return; }
+  clearTimeout(popTimer);
+  if (!FLAT.length){ $("#popStatus").textContent = "No latent values defined."; $("#popOut").innerHTML = ""; return; }
   const N = +$("#popN").value;
   $("#popStatus").textContent = "Simulating…";
-  setTimeout(()=>{
+  popTimer = setTimeout(()=>{
     const t0 = performance.now();
-    lastSim = simulate(N);
-    renderPop(lastSim);
+    const S = simulate(N);
+    // sorted copies, kept so the charts can redraw for each new character without simulating again
+    S.sT = sortedCopy(S.totals); S.sC = sortedCopy(S.curTot);
+    S.sGroups = [...S.rowS, ...S.colS].map(sortedCopy);
+    lastSim = S;
+    renderPop();
     $("#popStatus").textContent = `${fmt(N)} characters in ${Math.round(performance.now()-t0)} ms`;
   }, 20);
 }
+// share of the population below x (ties count half): 0.63 means this beats 63% of people
+function rankIn(sorted, x){
+  let lo = 0, hi = sorted.length;
+  while (lo < hi){ const m = (lo+hi)>>1; if (sorted[m] < x) lo = m+1; else hi = m; }
+  let up = lo, hi2 = sorted.length;
+  while (up < hi2){ const m = (up+hi2)>>1; if (sorted[m] <= x) up = m+1; else hi2 = m; }
+  return (lo + (up-lo)/2) / sorted.length;
+}
+const pRank = r => r >= 0.995 ? "top 0.5%" : r < 0.005 ? "bottom 0.5%" : "p" + Math.round(r*100);
+// this character's numbers, in the shapes the population charts use
+function charStats(c){
+  const v = c.latents.map(l=>l.v), cur = c.latents.map(l=>l.cur);
+  const TL = v.reduce((a,b)=>a+b,0), TC = cur.reduce((a,b)=>a+b,0);
+  const tiers = config.tiers.map(()=>0); c.latents.forEach(l => { if (tiers[l.tier] != null) tiers[l.tier]++; });
+  const groups = [0,1,2].map(r=>v[r*3]+v[r*3+1]+v[r*3+2]).concat([0,1,2].map(k=>v[k]+v[k+3]+v[k+6]));
+  return {v, TL, TC, tiers, groups, best:Math.max(...v), worst:Math.min(...v), realBin: TL ? Math.min(9, Math.floor(TC/TL*10)) : 9};
+}
 
-function histogram(values, sorted, {bins=36, color="", marks=[]}){
+function histogram(values, sorted, {bins=36, color="", marks=[], you=null}){
   const lo = 0, hiRaw = q(sorted, 0.995);
   const niceSteps = [1,2,5,10,20,25,50,100,200,250,500,1000];
   const step = niceSteps.find(s => hiRaw/s <= bins) || 1000;
@@ -1158,30 +1203,34 @@ function histogram(values, sorted, {bins=36, color="", marks=[]}){
   const N = values.length, max = Math.max(...counts);
   const cap = counts[nb] > 0;
   const total = cap ? nb+1 : nb;
+  const youBin = you == null ? -1 : Math.min(nb, Math.floor(you/step));
   let bars = "";
   for (let b=0;b<total;b++){
     const from = b*step, to = from+step-1;
     const label = b===nb ? `≥ ${fmt(nb*step)}` : (step===1 ? `${from}` : `${fmt(from)}–${fmt(to)}`);
-    bars += `<div class="b ${color}" style="height:${(counts[b]/max*100).toFixed(2)}%" data-tip="${label}: ${pct(counts[b]/N)} (${fmt(counts[b])})"></div>`;
+    bars += `<div class="b ${color} ${b===youBin?"you":""}" style="height:${(counts[b]/max*100).toFixed(2)}%" data-tip="${label}: ${pct(counts[b]/N)} (${fmt(counts[b])})${b===youBin?" · this character":""}"></div>`;
   }
-  const markH = marks.map(([p,name])=>{
-    const v = q(sorted,p); const x = Math.min(total, v/step) / total * 100;
-    return `<div class="mark" style="left:${x.toFixed(2)}%"><span>${name} ${fmt(v)}</span></div>`;
-  }).join("");
+  const at = v => Math.min(total, v/step) / total * 100;
+  let markH = marks.map(([p,name])=>{ const v = q(sorted,p); return `<div class="mark" style="left:${at(v).toFixed(2)}%"><span>${name} ${fmt(v)}</span></div>`; }).join("");
+  if (you != null){
+    const x = at(youBin*step + step/2);
+    markH += `<div class="mark you ${x>70?"left":""}" style="left:${x.toFixed(2)}%"><span>This character ${fmt(you)} · ${pRank(rankIn(sorted, you))}</span></div>`;
+  }
   return `<div class="hist">${bars}${markH}</div>
     <div class="axis"><span>0</span><span>${fmt(Math.round(total*step/2))}</span><span>${cap ? "≥ "+fmt(nb*step) : fmt(total*step)}</span></div>`;
 }
 
-function valueBars(counts, N, flat){
+function valueBars(counts, N, flat, you){
   const max = Math.max(...counts) || 1;
-  return `<div class="hist" style="height:140px">${flat.map((f,i)=>`<div class="b ${tierClass(f.tier)}" style="height:${(counts[i]/max*100).toFixed(2)}%" data-tip="${f.v} ${esc(f.label)}: ${pct(counts[i]/N)} ${oneIn(counts[i]/N)}"></div>`).join("")}</div>
-    <div class="xl">${flat.map(f=>`<span>${f.v}</span>`).join("")}</div>`;
+  return `<div class="hist" style="height:140px">${flat.map((f,i)=>`<div class="b ${tierClass(f.tier)} ${f.v===you?"you":""}" style="height:${(counts[i]/max*100).toFixed(2)}%" data-tip="${f.v} ${esc(f.label)}: ${pct(counts[i]/N)} ${oneIn(counts[i]/N)}${f.v===you?" · this character":""}"></div>`).join("")}</div>
+    <div class="xl">${flat.map(f=>`<span class="${f.v===you?"you":""}">${f.v}</span>`).join("")}</div>`;
 }
 
-function renderPop(S){
-  const {N, flat} = S;
-  const sT = sortedCopy(S.totals), sC = sortedCopy(S.curTot);
-  const nT = config.tiers.length;
+function renderPop(){
+  const S = lastSim; if (!S) return;
+  const {N, flat, sT, sC} = S;
+  const me = charStats(ch);
+  const keep = ["qTot","qMax","qMin"].map(id => $("#"+id) ? $("#"+id).value : null); // keep typed queries across rolls
   const topTier = flat.length ? Math.max(...flat.map(f=>f.tier)) : 0;
   const botTier = flat.length ? Math.min(...flat.map(f=>f.tier)) : 0;
   const maxVal = Math.max(...flat.map(f=>f.v)), minVal = Math.min(...flat.map(f=>f.v));
@@ -1193,76 +1242,75 @@ function renderPop(S){
   const botHi = Math.max(...flat.filter(f=>f.tier===botTier).map(f=>f.v));
   const nextLo = Math.min(...flat.filter(f=>f.tier!==botTier).map(f=>f.v));
   const odds = [
-    [atLeast(topTier,1), `have at least one latent of ${topLo} or more`],
-    [atLeast(topTier,2), `have two or more latents of ${topLo} or more`],
-    [anyMax/N, `have at least one ${maxVal} (${maxLab})`],
-    [anyMin/N, `have at least one ${minVal} (${minLab})`],
-    [tc[botTier][9]/N, `have all nine latents at ${botHi} or less`],
-    [tc[botTier][0]/N, isFinite(nextLo) ? `have all nine latents at ${nextLo} or more` : `have no latents at ${botHi} or less`],
+    [atLeast(topTier,1), `have at least one latent of ${topLo} or more`, me.tiers[topTier] >= 1],
+    [atLeast(topTier,2), `have two or more latents of ${topLo} or more`, me.tiers[topTier] >= 2],
+    [anyMax/N, `have at least one ${maxVal} (${maxLab})`, me.v.includes(maxVal)],
+    [anyMin/N, `have at least one ${minVal} (${minLab})`, me.v.includes(minVal)],
+    [tc[botTier][9]/N, `have all nine latents at ${botHi} or less`, me.tiers[botTier] === 9],
+    [tc[botTier][0]/N, isFinite(nextLo) ? `have all nine latents at ${nextLo} or more` : `have no latents at ${botHi} or less`, me.tiers[botTier] === 0],
   ];
-
-  const groups = [["Physical",S.rowS[0]],["Mental",S.rowS[1]],["Emotional",S.rowS[2]],["Offense",S.colS[0]],["Pliability",S.colS[1]],["Defense · logorrhea resistance",S.colS[2]]];
-
+  const groupNames = ["Physical","Mental","Emotional","Offense","Pliability","Defense · logorrhea resistance"];
+  const groups = [...S.rowS, ...S.colS];
   const realMax = Math.max(...S.realBins);
   $("#popOut").innerHTML = `
   <div class="panel wide">
     <h2>Key odds</h2>
-    <p class="note">Share of the population. With nine separate rolls, even a 10% tier shows up in most people at least once.</p>
-    <div class="odds">${odds.map(([p,k])=>`<div class="odd"><div class="v">${pct(p)}</div><div class="k">${esc(k)}</div><div class="one">${oneIn(p)}</div></div>`).join("")}</div>
+    <p class="note">Share of the population. With nine separate rolls, even a 10% tier shows up in most people at least once. <span class="youkey">Outlined</span> = true of this character.</p>
+    <div class="odds">${odds.map(([p,k,mine])=>`<div class="odd ${mine?"you":""}"><div class="v">${pct(p)}</div><div class="k">${esc(k)}</div><div class="one">${oneIn(p)}</div>${mine?`<div class="youtag">This character</div>`:""}</div>`).join("")}</div>
   </div>
 
   <div class="panel wide">
     <h2>Total potential</h2>
-    <p class="note">Sum of all nine latents. Mean ${fmt(Math.round(mean(S.totals)))}, median ${fmt(q(sT,.5))}, 90th percentile ${fmt(q(sT,.9))}, 99th ${fmt(q(sT,.99))}, max ${fmt(sT[N-1])}.</p>
-    ${histogram(S.totals, sT, {bins:40, marks:[[.5,"median"],[.9,"p90"],[.99,"p99"]]})}
+    <p class="note">Sum of all nine latents. Mean ${fmt(Math.round(mean(S.totals)))}, median ${fmt(q(sT,.5))}, 90th percentile ${fmt(q(sT,.9))}, 99th ${fmt(q(sT,.99))}, max ${fmt(sT[N-1])}. <b class="youc">This character: ${fmt(me.TL)}, ${pRank(rankIn(sT, me.TL))}.</b></p>
+    ${histogram(S.totals, sT, {bins:40, marks:[[.5,"median"],[.9,"p90"],[.99,"p99"]], you:me.TL})}
   </div>
 
   <div class="panel">
     <h2>Latents per tier</h2>
-    <p class="note">How many of a person's nine latents land in each value range.</p>
+    <p class="note">How many of a person's nine latents land in each value range. <span class="youkey">Outlined</span> = this character.</p>
     <table class="t"><thead><tr><th>Count</th>${config.tiers.map((t,ti)=>`<th><span class="chip ${tierClass(ti)}"><span class="dot"></span>${tierRange(t)}</span></th>`).join("")}</tr></thead>
     <tbody>${Array.from({length:10},(_,k)=>`<tr><td>${k} of 9</td>${config.tiers.map((t,ti)=>{
       const p = tc[ti][k]/N, cls = tierClass(ti);
-      return `<td style="background:color-mix(in srgb, var(--${cls}) ${Math.min(60,Math.sqrt(p)*90).toFixed(0)}%, transparent)">${p ? pct(p) : "<span class='faint'>—</span>"}</td>`;
+      return `<td class="${me.tiers[ti]===k?"you":""}" style="background:color-mix(in srgb, var(--${cls}) ${Math.min(60,Math.sqrt(p)*90).toFixed(0)}%, transparent)">${p ? pct(p) : "<span class='faint'>—</span>"}</td>`;
     }).join("")}</tr>`).join("")}</tbody></table>
   </div>
 
   <div class="panel">
     <h2>Row & column totals</h2>
     <p class="note">The Defense column (Endurance + Focus + Fortitude) is exactly the logorrhea resistance trio.</p>
-    <table class="t"><thead><tr><th>Group</th><th>Mean</th><th>p10</th><th>Median</th><th>p90</th><th>p99</th></tr></thead>
-    <tbody>${groups.map(([name,arr])=>{ const s = sortedCopy(arr); return `<tr><td>${name}</td><td>${Math.round(mean(arr))}</td><td>${q(s,.1)}</td><td>${q(s,.5)}</td><td>${q(s,.9)}</td><td>${q(s,.99)}</td></tr>`; }).join("")}</tbody></table>
+    <table class="t"><thead><tr><th>Group</th><th>Mean</th><th>p10</th><th>Median</th><th>p90</th><th>p99</th><th class="youc">This character</th></tr></thead>
+    <tbody>${groupNames.map((name,gi)=>{ const s = S.sGroups[gi]; return `<tr><td>${name}</td><td>${Math.round(mean(groups[gi]))}</td><td>${q(s,.1)}</td><td>${q(s,.5)}</td><td>${q(s,.9)}</td><td>${q(s,.99)}</td><td class="youc"><b>${me.groups[gi]}</b> <span class="faint">${pRank(rankIn(s, me.groups[gi]))}</span></td></tr>`; }).join("")}</tbody></table>
   </div>
 
   <div class="panel">
     <h2>Best latent</h2>
-    <p class="note">Each person's single highest latent value.</p>
-    ${valueBars(S.bestIdx, N, flat)}
+    <p class="note">Each person's single highest latent value. <b class="youc">This character: ${me.best}.</b></p>
+    ${valueBars(S.bestIdx, N, flat, me.best)}
   </div>
   <div class="panel">
     <h2>Worst latent</h2>
-    <p class="note">Each person's single lowest latent value.</p>
-    ${valueBars(S.worstIdx, N, flat)}
+    <p class="note">Each person's single lowest latent value. <b class="youc">This character: ${me.worst}.</b></p>
+    ${valueBars(S.worstIdx, N, flat, me.worst)}
   </div>
 
   <div class="panel">
     <h2>Total current value</h2>
-    <p class="note">Sum of the nine current values. Median ${fmt(q(sC,.5))}, p90 ${fmt(q(sC,.9))}, p99 ${fmt(q(sC,.99))}.</p>
-    ${histogram(S.curTot, sC, {bins:30, marks:[[.5,"median"],[.9,"p90"]]})}
+    <p class="note">Sum of the nine current values. Median ${fmt(q(sC,.5))}, p90 ${fmt(q(sC,.9))}, p99 ${fmt(q(sC,.99))}. <b class="youc">This character: ${fmt(me.TC)}, ${pRank(rankIn(sC, me.TC))}.</b></p>
+    ${histogram(S.curTot, sC, {bins:30, marks:[[.5,"median"],[.9,"p90"]], you:me.TC})}
   </div>
   <div class="panel">
     <h2>Potential realized</h2>
-    <p class="note">Total current ÷ total potential. Current values are rolled evenly between 0 and the latent.</p>
-    <div class="hist" style="height:140px">${Array.from(S.realBins).map((c,i)=>`<div class="b" style="height:${(c/realMax*100).toFixed(2)}%" data-tip="${i*10}–${i*10+9}%: ${pct(c/N)}"></div>`).join("")}</div>
-    <div class="xl">${Array.from({length:10},(_,i)=>`<span>${i*10}%</span>`).join("")}</div>
+    <p class="note">Total current ÷ total potential. Current values are rolled evenly between 0 and the latent. <b class="youc">This character: ${me.TL ? Math.round(me.TC/me.TL*100) : 0}%.</b></p>
+    <div class="hist" style="height:140px">${Array.from(S.realBins).map((c,i)=>`<div class="b ${i===me.realBin?"you":""}" style="height:${(c/realMax*100).toFixed(2)}%" data-tip="${i*10}–${i*10+9}%: ${pct(c/N)}${i===me.realBin?" · this character":""}"></div>`).join("")}</div>
+    <div class="xl">${Array.from({length:10},(_,i)=>`<span class="${i===me.realBin?"you":""}">${i*10}%</span>`).join("")}</div>
   </div>
 
   <div class="panel wide">
     <h2>Ask the population</h2>
     <div class="query">
-      <label>Total potential ≥ <input type="number" id="qTot" value="${q(sT,.9)}"></label><b id="aTot"></b>
-      <label>Some latent ≥ <input type="number" id="qMax" value="89"></label><b id="aMax"></b>
-      <label>Every latent ≥ <input type="number" id="qMin" value="5"></label><b id="aMin"></b>
+      <label>Total potential ≥ <input type="number" id="qTot" value="${keep[0] ?? q(sT,.9)}"></label><b id="aTot"></b>
+      <label>Some latent ≥ <input type="number" id="qMax" value="${keep[1] ?? 89}"></label><b id="aMax"></b>
+      <label>Every latent ≥ <input type="number" id="qMin" value="${keep[2] ?? 5}"></label><b id="aMin"></b>
     </div>
   </div>`;
   updateQueries();
@@ -1278,6 +1326,7 @@ function updateQueries(){
 }
 $("#popOut").addEventListener("input", e => { if (e.target.closest(".query")) updateQueries(); });
 $("#runPop").onclick = runPop;
+$("#popN").onchange = runPop;
 
 // tooltip
 const tip = $("#tip");
@@ -1293,8 +1342,8 @@ document.addEventListener("mousemove", e => {
 // ---------------- rules ----------------
 function rulesChanged(){
   FLAT = table(); store.set("config", config);
-  renderRules(); renderChar(); magicPopDirty = true; if (!$("#tab-pop").hidden) renderMagicPop();
-  lastSim = null; $("#popOut").innerHTML = ""; $("#popStatus").textContent = "Rules changed. Simulate again.";
+  magicPopDirty = true;
+  renderRules(); renderChar(); runPop();
 }
 function renderRules(){
   const total = config.tiers.reduce((s,t)=>s+ +t.chance,0);
@@ -1427,6 +1476,16 @@ const DEFAULT_LIBRARY = {
   skills:[],
   spells:[],
 };
+// Lineages are evolutionary paths; each houses sub-species that share its features.
+const sp_ = (id, name) => ({id, name, desc:""});
+const DEFAULT_LINEAGES = [
+  {id:"lin-primordial", name:"Primordial", desc:"", species:[]},
+  {id:"lin-human", name:"Human", desc:"", species:[sp_("human","Human"), sp_("teufel","Teufel"), sp_("forod","Forod"), sp_("varnal","Varnal")]},
+  {id:"lin-elf",   name:"Elf",   desc:"", species:[sp_("elf","Elf"), sp_("elohin","Elohin"), sp_("guenir","Guenir"), sp_("mapokante","Mapokante")]},
+  {id:"lin-gnome", name:"Gnome", desc:"", species:[sp_("ddokin","Ddokin"), sp_("hune","Hune"), sp_("goblin","Goblin"), sp_("shelvet","Shelvet")]},
+  {id:"lin-dwarf", name:"Dwarf", desc:"", species:[sp_("dwarf","Dwarf"), sp_("orc","Orc"), sp_("darug","Darug"), sp_("sektin","Sektin")]},
+  {id:"lin-ogre",  name:"Ogre",  desc:"", species:[sp_("ogre","Ogre"), sp_("theerkin","Theerkin")]},
+];
 const LIB_WAS_SAVED = store.get("library", null) !== null; // false on a first visit
 let lib = store.get("library", null);
 if (!lib || !lib.version) lib = clone(DEFAULT_LIBRARY);
@@ -1435,6 +1494,8 @@ if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
 // Spells: drop the old requirement model; each spell has a base tier and per-tier effect text.
 function cleanLib(){
   delete lib.requirements;
+  if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
+  lib.lineages.forEach(ln => { if (!Array.isArray(ln.species)) ln.species = []; });
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -1445,6 +1506,26 @@ function cleanLib(){
 cleanLib();
 function saveLib(){ store.set("library", lib); }
 const uid = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+// A character's species is a sub-species id, or a lineage id when that lineage has no sub-species.
+function speciesInfo(id){
+  if (!id) return null;
+  for (const ln of lib.lineages){
+    if (ln.id === id) return {lineage:ln, species:null};
+    const sp = ln.species.find(x=>x.id===id); if (sp) return {lineage:ln, species:sp};
+  }
+  return null;
+}
+function speciesLabel(id){
+  const i = speciesInfo(id); if (!i) return "";
+  const n = (i.species ? i.species.name : i.lineage.name) || "Unnamed";
+  return i.species && i.species.name !== i.lineage.name ? `${n} · ${i.lineage.name || "Unnamed"} lineage` : n;
+}
+function speciesOptions(sel){
+  return `<option value="">None</option>` + lib.lineages.map(ln => ln.species.length
+    ? `<optgroup label="${esc(ln.name || "Unnamed")} lineage">${ln.id===sel ? `<option value="${esc(ln.id)}" selected>${esc(ln.name || "Unnamed")} (no sub-species)</option>` : ""}${ln.species.map(sp=>`<option value="${esc(sp.id)}" ${sp.id===sel?"selected":""}>${esc(sp.name || "Unnamed")}</option>`).join("")}</optgroup>`
+    : `<option value="${esc(ln.id)}" ${ln.id===sel?"selected":""}>${esc(ln.name || "Unnamed")}</option>`).join("");
+}
+const speciesUsers = ids => roster.filter(r => ids.includes(r.species)).length + (ids.includes(ch.species) ? 1 : 0);
 function spellSchool(sp){ const sys = systems.list.find(x=>x.id===sp.systemId); const sc = sys && sys.schools.find(x=>x.id===sp.schoolId); return {sys, sc}; }
 const reagentName = k => REAGENTS[k] + " reagent";
 const scaleText = (sp, k) => ((sp.scaling||{})[k] || "").trim();
@@ -1596,13 +1677,13 @@ function radar(rows){
 
 // population of potential tiers
 let magicPopTimer = null;
+let magicPopData = null; // {sysId, counts, med, none, M}: simulated once, redrawn for each character
 function renderMagicPop(){
-  if (!magicPopDirty) return;
+  if (!magicPopDirty && magicPopData && magicPopData.sysId === curSystem().id){ drawMagicPop(); return; }
   clearTimeout(magicPopTimer);
   $("#magicPopStatus").textContent = "Simulating…";
   magicPopTimer = setTimeout(()=>{
     const sys = curSystem(), S = sys.schools, M = 20000;
-    $("#magicPopSys").textContent = sys.name;
     const counts = S.map(()=>new Float64Array(8));
     const bplus = new Float64Array(S.length+1);
     const fake = {latents:ATTRS.map(()=>({v:0,cur:0}))};
@@ -1612,17 +1693,28 @@ function renderMagicPop(){
       S.forEach((s,i)=>{ const t=schoolScore(sys,s,fake).potTier; counts[i][t]++; if (t>=3) k++; });
       bplus[k]++;
     }
-    const head = `<thead><tr><th>School</th>${TIERS.map(t=>`<th>${t}</th>`).join("")}<th>B or better</th></tr></thead>`;
-    const body = S.map((s,i)=>{
-      const b = counts[i].slice(3).reduce((a,x)=>a+x,0)/M;
-      return `<tr><td>${esc(s.name)}</td>${Array.from(counts[i]).map(c=>{ const p=c/M;
-        return `<td style="background:color-mix(in srgb, var(--accent) ${Math.min(55,Math.sqrt(p)*80).toFixed(0)}%, transparent)">${p?pct(p):"<span class='faint'>—</span>"}</td>`; }).join("")}<td><b>${pct(b)}</b></td></tr>`;
-    }).join("");
     let med=0, acc=0; for (let k=0;k<bplus.length;k++){ acc+=bplus[k]; if (acc>=M/2){ med=k; break; } }
-    $("#magicPop").innerHTML = head + `<tbody>${body}</tbody>`;
-    $("#magicPopStatus").textContent = S.length ? `Median person has ${med} of ${S.length} schools at B or better; ${pct(bplus[0]/M)} have none.` : "";
+    magicPopData = {sysId:sys.id, counts, med, none:bplus[0]/M, M};
     magicPopDirty = false;
+    drawMagicPop();
   }, 30);
+}
+function drawMagicPop(){
+  const d = magicPopData, sys = curSystem(); if (!d) return;
+  const S = sys.schools, M = d.M;
+  $("#magicPopSys").textContent = sys.name;
+  const head = `<thead><tr><th>School</th>${TIERS.map(t=>`<th>${t}</th>`).join("")}<th>B or better</th><th class="youc">This character</th></tr></thead>`;
+  const body = S.map((s,i)=>{
+    const counts = d.counts[i] || new Float64Array(8);
+    const b = counts.slice(3).reduce((a,x)=>a+x,0)/M;
+    const mine = schoolScore(sys, s, ch).potTier;
+    const above = counts.slice(mine+1).reduce((a,x)=>a+x,0)/M;
+    return `<tr><td>${esc(s.name)}</td>${Array.from(counts).map((c,k)=>{ const p=c/M;
+      return `<td class="${k===mine?"you":""}" style="background:color-mix(in srgb, var(--accent) ${Math.min(55,Math.sqrt(p)*80).toFixed(0)}%, transparent)">${p?pct(p):"<span class='faint'>—</span>"}</td>`; }).join("")}<td><b>${pct(b)}</b></td>
+      <td class="youc"><b>${TIERS[mine]}</b> <span class="faint">${above ? pct(above) + " higher" : "none higher"}</span></td></tr>`;
+  }).join("");
+  $("#magicPop").innerHTML = head + `<tbody>${body}</tbody>`;
+  $("#magicPopStatus").textContent = S.length ? `Median person has ${d.med} of ${S.length} schools at B or better; ${pct(d.none)} have none.` : "";
 }
 
 // ---------------- magic system rules (editor) ----------------
@@ -1670,7 +1762,7 @@ function systemsChanged(structural){
   saveSystems(); magicPopDirty = true;
   if (structural){ renderEditor(); if (!$("#tab-lib").hidden) renderLibrary(); }
   renderMagic();
-  if (!$("#tab-pop").hidden) renderMagicPop();
+  renderMagicPop();
 }
 $("#editorBody").addEventListener("change", e => {
   const t = e.target, d = t.dataset, sys = curSystem();
@@ -1734,10 +1826,11 @@ $("#skillRulesBody").addEventListener("change", e => {
 
 // ---------------- library tab ----------------
 let libView = store.get("libView", "spells");
-if (!["spells","skills"].includes(libView)) libView = "spells";
-const libSel = {spells:null, skills:null};
+if (!["spells","skills","lineages"].includes(libView)) libView = "spells";
+const libSel = {spells:null, skills:null, lineages:null};
 const libFilter = {q:"", school:"", tier:""};
-const NOUN = {spells:"spell", skills:"skill"};
+const NOUN = {spells:"spell", skills:"skill", lineages:"lineage"};
+const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
 const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
 const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
 
@@ -1747,6 +1840,10 @@ function knownByLine(kind, id, detail){
   const who = knowers(kind, id);
   if (!who.length) return `No one on the roster knows it yet. Add it from a character's sheet in the Roster tab.`;
   return `Known by ` + who.map(r => `<button class="linkbtn" data-goto-sheet="${esc(rid(r))}">${esc(charName(r) || "Unnamed")}</button> <span class="faint">(${esc(detail(r[kind][id]))})</span>`).join(", ");
+}
+function refreshSpeciesUI(){
+  if (document.activeElement !== $("#genSpecies")) $("#genSpecies").innerHTML = speciesOptions(ch.species);
+  renderRosterView();
 }
 function renderLibrary(){
   document.querySelectorAll("#libSeg button").forEach(b => {
@@ -1769,6 +1866,11 @@ function renderLibHead(){
 }
 function renderLibItems(){
   const el = $("#libItems");
+  if (libView === "lineages"){
+    if (!lib.lineages.length){ el.innerHTML = `<div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
+    el.innerHTML = lib.lineages.map(ln => `<button class="litem ${libSel.lineages===ln.id?"on":""}" data-pick="${esc(ln.id)}"><div class="t">${esc(ln.name||"Untitled lineage")}<span class="faint" style="font-weight:400;font-size:12px">${ln.species.length || ""}</span></div><div class="m">${ln.species.length ? ln.species.map(sp=>esc(sp.name||"Unnamed")).join(", ") : "No sub-species yet"}</div></button>`).join("");
+    return;
+  }
   if (libView === "spells"){
     if (!lib.spells.length){ el.innerHTML = `<div class="empty">No spells yet. Create one to start the library.</div>`; return; }
     const q = libFilter.q.trim().toLowerCase();
@@ -1795,6 +1897,24 @@ function renderLibItems(){
 }
 function renderLibEditor(){
   const el = $("#libEditor");
+  if (libView === "lineages"){
+    const ln = curLineage();
+    if (!ln){ el.innerHTML = `<div class="empty-ed">Select a lineage, or create a new one.</div>`; return; }
+    const users = id => roster.filter(r => r.species === id).map(r => charName(r) || "Unnamed");
+    el.innerHTML = `<div class="ed">
+      <div class="edhead"><input class="ed-title" data-ln="name" value="${esc(ln.name||"")}" placeholder="Lineage name" aria-label="Lineage name"><button class="btn small ghost" data-del-lineage>Delete</button></div>
+      <label class="f">Shared features: what every sub-species in this lineage has in common<textarea data-ln="desc" placeholder="Body plan, lifespan, senses, temperament, ancestral traits…">${esc(ln.desc||"")}</textarea></label>
+      <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
+      ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ const u = users(sp.id); return `<div class="spcard">
+        <div class="edhead"><input class="sp-name" data-ss="${i}" data-f="name" value="${esc(sp.name||"")}" placeholder="Sub-species name" aria-label="Sub-species name"><button class="btn small ghost" data-rm-ss="${i}">Remove</button></div>
+        <textarea data-ss="${i}" data-f="desc" placeholder="Distinct features: how it differs from the rest of the ${esc(ln.name||"")} lineage" aria-label="${esc(sp.name)} features">${esc(sp.desc||"")}</textarea>
+        ${u.length ? `<div class="usedby">Roster: ${u.map(esc).join(", ")}</div>` : ""}
+      </div>`; }).join("")}</div>`
+      : `<p class="usedby" style="margin:0">No sub-species yet. Characters can belong to the ${esc(ln.name||"")} lineage directly until sub-species are added.${users(ln.id).length ? " Roster: " + users(ln.id).map(esc).join(", ") : ""}</p>`}
+      <div><button class="btn small" data-add-ss>+ Sub-species</button></div>
+    </div>`;
+    return;
+  }
   if (libView === "spells"){
     const sp = curSpell();
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
@@ -1845,7 +1965,9 @@ $("#libListHead").addEventListener("input", e => {
 $("#libListHead").addEventListener("click", e => {
   if (e.target.id !== "libNew") return;
   let item;
-  if (libView === "spells"){
+  if (libView === "lineages"){
+    item = {id:uid("lin"), name:"New lineage", desc:"", species:[]};
+  } else if (libView === "spells"){
     const sys = curSystem();
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId:(sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
   } else {
@@ -1860,6 +1982,13 @@ $("#libItems").addEventListener("click", e => {
 });
 $("#libEditor").addEventListener("input", e => {
   const t = e.target, d = t.dataset;
+  if (libView === "lineages"){
+    const ln = curLineage(); if (!ln) return;
+    if (d.ln) ln[d.ln] = t.value;
+    else if (d.ss != null && d.f) ln.species[+d.ss][d.f] = t.value;
+    else return;
+    saveLib(); renderLibItems(); refreshSpeciesUI(); return;
+  }
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
     if (d.sp === "name" || d.sp === "desc"){ sp[d.sp] = t.value; saveLib(); renderLibItems(); renderRosterView(); }
@@ -1890,7 +2019,25 @@ $("#libEditor").addEventListener("change", e => {
 $("#libEditor").addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   const d = t.dataset;
-  if (d.delSpell != null){
+  if (d.delLineage != null || d.rmSs != null){
+    const ln = curLineage(); if (!ln) return;
+    const gone = d.delLineage != null ? [ln.id, ...ln.species.map(x=>x.id)] : [ln.species[+d.rmSs].id];
+    const label = d.delLineage != null ? `the ${ln.name} lineage and its sub-species` : `${ln.species[+d.rmSs].name}`;
+    const n = speciesUsers(gone);
+    if (!confirm(`Delete ${label}?${n ? ` ${n} character${n>1?"s":""} will have no species.` : ""}`)) return;
+    roster.forEach(r => { if (gone.includes(r.species)) r.species = ""; });
+    if (gone.includes(ch.species)){ ch.species = ""; persist(); }
+    if (d.delLineage != null){ lib.lineages = lib.lineages.filter(x=>x!==ln); libSel.lineages = null; }
+    else ln.species.splice(+d.rmSs, 1);
+    if (n) saveRoster();
+    refreshSpeciesUI();
+  } else if (d.addSs != null){
+    const ln = curLineage(); if (!ln) return;
+    ln.species.push({id:uid("species"), name:"New sub-species", desc:""});
+    saveLib(); renderLibrary(); refreshSpeciesUI();
+    const ins = $("#libEditor").querySelectorAll(".sp-name"); const last = ins[ins.length-1]; if (last){ last.focus(); last.select(); }
+    return;
+  } else if (d.delSpell != null){
     const sp = curSpell(); if (!sp || !confirm(`Delete the spell "${sp.name}"? Characters who know it will lose it.`)) return;
     lib.spells = lib.spells.filter(x=>x!==sp); libSel.spells = null;
     roster.forEach(c => { if (c.spells) delete c.spells[sp.id]; }); saveRoster();
@@ -1917,6 +2064,7 @@ function snapshot(){
     magicSystems:systems.list, activeSystemId:systems.activeId,
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
+    lineages:lib.lineages,
     roster,
   };
 }
@@ -1933,14 +2081,14 @@ function applySnapshot(d){
       store.set("systems", systems);
     }
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
-    ["skills","spells"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
+    ["skills","spells","lineages"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
     cleanLib();
     store.set("library", lib);
     if (Array.isArray(d.roster)){ roster = d.roster.filter(r => Array.isArray(r.latents) && r.latents.length===9); store.set("roster", roster); }
   } finally { sync.applying = false; }
-  FLAT = table(); magicPopDirty = true; lastSim = null;
-  ["spells","skills"].forEach(k => { if (!lib[k].some(x=>x.id===libSel[k])) libSel[k] = null; });
-  $("#popOut").innerHTML = "";
+  FLAT = table(); magicPopDirty = true;
+  ["spells","skills","lineages"].forEach(k => { if (!lib[k].some(x=>x.id===libSel[k])) libSel[k] = null; });
+  runPop();
   renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary();
 }
 function scheduleSave(){
@@ -2221,15 +2369,13 @@ async function initSync(){
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on", x===b));
   if (b.dataset.tab==="roster" && !$("#tab-roster").hidden && openId != null){ setOpen(null); } // Roster again = back to the list
-  ["char","roster","lib","pop","rules"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
+  ["char","rules","lib","roster"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
   if (b.dataset.tab==="roster"){ renderRosterView(); window.scrollTo(0,0); }
   store.set("tab", b.dataset.tab);
-  if (b.dataset.tab==="pop" && !lastSim) runPop();
-  if (b.dataset.tab==="pop") renderMagicPop();
   if (b.dataset.tab==="lib") renderLibrary();
 });
 
-renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary(); initSync();
+renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary(); runPop(); initSync();
 const savedTab = store.get("tab","char");
 const tb = document.querySelector(`nav.tabs button[data-tab="${savedTab}"]`); if (tb && savedTab!=="char") tb.click();
 })();
