@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:34:16.879Z",
+  "savedAt": "2026-12-04T22:34:32.750Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -288,7 +288,12 @@
           "id": "elohin",
           "name": "Elohin",
           "desc": "",
-          "mods": {}
+          "mods": {
+            "adaptability": 2,
+            "cognition": 0,
+            "focus": -1
+          },
+          "lifespan": 180
         },
         {
           "id": "guenir",
