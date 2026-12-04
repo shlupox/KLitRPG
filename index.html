@@ -106,6 +106,10 @@ nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc);margin-right:5px;vertical-align:0}
 .meter{height:6px;border-radius:4px;background:var(--bar);margin-top:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--cur);border-radius:4px}
+.meter{position:relative;overflow:visible}
+.meter .capm{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px;z-index:1}
+.meter.thin{height:4px;margin-top:4px}
+.good{color:var(--good)}
 .side{display:flex;flex-direction:column;gap:16px}
 .exp{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 0;border-top:1px solid var(--line)}
 .exp:first-of-type{border-top:0;padding-top:4px}
@@ -520,10 +524,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
           <div class="idf">
             <label>Name<input id="genName" autocomplete="off" spellcheck="false" placeholder="Unnamed"></label>
             <label>Species<select id="genSpecies"></select></label>
-            <label>Age<input id="genAge" type="number" min="0" step="1" placeholder="—"></label>
+            <label>Age<select id="genAge"></select></label>
           </div>
           <div class="traits" id="genTraits"></div>
-          <p class="note" style="margin:8px 0 0">Species come from the lineages in the Library and stay set when you roll. Names will come from a culture name generator; type names and ages by hand for now.</p>
+          <p class="note" style="margin:8px 0 0">Species and age stay set when you roll. Babies' current values are capped at 2, Children's at 20% of latent, Adolescents' at 70%. Names will come from a culture name generator; type them by hand for now.</p>
         </div>
         <div class="panel">
           <h2 style="margin-bottom:6px">Experientials</h2>
@@ -628,7 +632,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
           <input class="sh-name" id="shName" autocomplete="off" spellcheck="false" placeholder="Unnamed" aria-label="Name">
           <div class="idf" style="margin:6px 0 14px">
             <label>Species<select id="shSpecies"></select></label>
-            <label>Age<input id="shAge" type="number" min="0" step="1" placeholder="—"></label>
+            <label>Age<select id="shAge"></select></label>
           </div>
           <div class="traits" id="shTraits" style="margin:-8px 0 12px"></div>
           <div class="sgrid" id="shLatents"></div>
@@ -815,11 +819,26 @@ function pick(){
   for (const f of FLAT) if (r < f.cum) return f;
   return FLAT[FLAT.length-1];
 }
-const rollCur = v => Math.floor(Math.random()*(v+1));
+// Age categories. Younger characters' current values are capped; Elders gain more noise.
+const AGES = [
+  {name:"Baby",       cap:v => Math.min(2, v),          rule:"current values capped at 2"},
+  {name:"Child",      cap:v => Math.floor(v * 0.2),     rule:"current values capped at 20% of latent"},
+  {name:"Adolescent", cap:v => Math.floor(v * 0.7),     rule:"current values capped at 70% of latent"},
+  {name:"Adult",      cap:v => v,                       rule:"no cap"},
+  {name:"Elder",      cap:v => v,                       rule:"no cap; 25% more noise from experientials"},
+];
+const ELDER_NOISE = 1.25;
+const ageOf = c => AGES.find(a => a.name === c.age) || null;
+const capFor = (c, v) => { const a = ageOf(c); return a ? a.cap(v) : v; }; // no age set = no cap
+function ageOptions(sel){ return `<option value="">Not set</option>` + AGES.map(a=>`<option ${a.name===sel?"selected":""} title="${a.rule}">${a.name}</option>`).join(""); }
+// lower current values that are above the cap for the character's age; returns how many changed
+function clampToAge(c){ let n = 0; c.latents.forEach(l => { const m = capFor(c, l.v); if (l.cur > m){ l.cur = m; n++; } }); return n; }
+const rollCur = (v, c) => Math.floor(Math.random()*(capFor(c||{}, v)+1));
 
 function newChar(){
   return {
     latents: ATTRS.map(() => { const f = pick(); return {v:f.v,label:f.label,tier:f.tier,cur:rollCur(f.v),lock:false}; }),
+    age:null,
     exps: shuffle(EXPS.map(e=>e.id)).slice(0,3),
     expLock:[false,false,false],
     name:"", species:"", age:null, // species not defined yet; names will come from a culture generator
@@ -835,21 +854,22 @@ function roll(){
   ch.latents.forEach((l,i) => {
     if (l.lock) return;
     const f = pick();
-    ch.latents[i] = {v:f.v,label:f.label,tier:f.tier,cur:rollCur(f.v),lock:false};
+    ch.latents[i] = {v:f.v,label:f.label,tier:f.tier,cur:rollCur(f.v, ch),lock:false};
   });
   const kept = ch.exps.filter((e,i)=>ch.expLock[i]);
   const pool = shuffle(EXPS.map(e=>e.id).filter(id=>!kept.includes(id)));
   ch.exps = ch.exps.map((e,i)=> ch.expLock[i] ? e : pool.shift());
-  ch.name = ""; ch.age = null; // a new person
+  ch.name = ""; // a new person; species and age stay as chosen
   persist(); renderChar();
 }
 function rollCurrent(){
-  ch.latents.forEach(l => { if (!l.lock) l.cur = rollCur(l.v); });
+  ch.latents.forEach(l => { if (!l.lock) l.cur = rollCur(l.v, ch); });
   persist(); renderChar();
 }
 
 let ch = store.get("current", null) || newChar();
 delete ch.attained; delete ch.skills; delete ch.spells; // from before the generator/roster split
+if (ch.age != null && !AGES.some(a => a.name === ch.age)) ch.age = null; // ages were numbers before categories
 let roster = store.get("roster", []);
 function persist(){ store.set("current", ch); }
 
@@ -863,6 +883,12 @@ function latentOptions(sel){
 // current value leads, latent (potential) trails smaller
 const pair = (cur, lat, cls="") => `<span class="pair ${cls}"><b>${fmt(cur)}</b><small>/${fmt(lat)}</small></span>`;
 
+// a tick on the realization bar where the age cap sits
+function capMark(c, l){
+  const a = ageOf(c), m = capFor(c, l.v);
+  if (!a || !l.v || m >= l.v) return "";
+  return `<b class="capm" style="left:${(m/l.v*100).toFixed(1)}%" data-tip="${a.name}: ${a.rule} (max ${m})"></b>`;
+}
 function renderChar(){
   const g = $("#grid"), traits = speciesTraits(ch.species);
   let h = `<div></div>` + COLS.map(c=>`<div class="gh">${c}</div>`).join("") + `<div class="gh rowtot">Row Σ</div>`;
@@ -875,14 +901,14 @@ function renderChar(){
         <div class="cell-top"><span class="attr">${name}</span>
           <button class="lock ${l.lock?"on":""}" data-lock="${i}" title="${l.lock?"Unlock":"Lock"} ${name}" aria-pressed="${l.lock}">${l.lock?LOCK_ON:LOCK_OFF}</button></div>
         <div class="vals">
-          <input class="curbig" style="width:calc(${String(l.cur).length + 0.7}ch + 18px)" type="number" min="0" max="${l.v}" value="${l.cur}" data-cur="${i}" aria-label="${name} current value" title="Current value: click to edit">
+          <input class="curbig" style="width:calc(${String(l.cur).length + 0.7}ch + 18px)" type="number" min="0" max="${capFor(ch, l.v)}" value="${l.cur}" data-cur="${i}" aria-label="${name} current value" title="Current value: click to edit">
           <label class="latent" title="Latent (potential): click to set">
             <span class="slash">/</span><span class="num">${l.v}</span>
             <select data-latent="${i}" aria-label="${name} latent">${latentOptions(l)}</select>
           </label>
         </div>
         <div class="descline"><span class="desc">${esc(l.label)}</span><span class="pct">${l.v ? Math.round(ratio*100)+"%" : "—"}</span></div>
-        <div class="meter"><i style="width:${(ratio*100).toFixed(1)}%"></i></div>
+        <div class="meter">${capMark(ch, l)}<i style="width:${(ratio*100).toFixed(1)}%"></i></div>
         ${modsHTML(traits, i)}
       </div>`;
     }
@@ -902,7 +928,7 @@ function renderChar(){
   $("#exps").innerHTML = ch.exps.map((id,i)=>{
     const e = EXPS.find(x=>x.id===id) || EXPS[0];
     return `<div class="exp">
-      <div class="slot">${SLOTS[i]}<span class="share">${config.shares[i]}% of noise</span></div>
+      <div class="slot">${SLOTS[i]}<span class="share">${config.shares[i]}% of noise${ch.age==="Elder" ? ` <b class="good" data-tip="Elders gain 25% more noise from their experientials">+25%</b>` : ""}</span></div>
       <button class="lock ${ch.expLock[i]?"on":""}" data-explock="${i}" title="${ch.expLock[i]?"Unlock":"Lock"} ${SLOTS[i].toLowerCase()} experiential">${ch.expLock[i]?LOCK_ON:LOCK_OFF}</button>
       <select data-exp="${i}" aria-label="${SLOTS[i]} experiential">${EXPS.map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${x.name}</option>`).join("")}</select>
       <div class="desc">${e.act}</div></div>`;
@@ -925,16 +951,15 @@ function renderChar(){
     <dt style="grid-column:1/3;margin-top:4px"><div class="chips">${config.tiers.map((t,i)=>`<span class="chip ${tierClass(i)}" title="Latents from ${tierRange(t)}"><span class="dot"></span>${counts[i]}</span>`).join("")}</div></dt>`;
   // identity (don't clobber a field being typed in)
   if (document.activeElement !== $("#genName")) $("#genName").value = ch.name || "";
-  if (document.activeElement !== $("#genAge")) $("#genAge").value = ch.age ?? "";
+  if (document.activeElement !== $("#genAge")) $("#genAge").innerHTML = ageOptions(ch.age);
   if (document.activeElement !== $("#genSpecies")) $("#genSpecies").innerHTML = speciesOptions(ch.species);
   $("#genTraits").innerHTML = traitsLine(ch.species);
   renderMagic();
   renderPop(); renderMagicPop();
 }
 $("#genName").oninput = e => { ch.name = e.target.value; persist(); };
-$("#genAge").oninput = e => { ch.age = ageValue(e.target.value); persist(); };
+$("#genAge").onchange = e => { ch.age = e.target.value || null; clampToAge(ch); persist(); renderChar(); };
 $("#genSpecies").onchange = e => { ch.species = e.target.value; persist(); renderChar(); };
-function ageValue(s){ return s === "" || !isFinite(+s) ? null : Math.max(0, Math.round(+s)); }
 
 $("#grid").addEventListener("click", e => {
   const b = e.target.closest("[data-lock]"); if (!b) return;
@@ -945,10 +970,10 @@ $("#grid").addEventListener("change", e => {
   if (t.dataset.latent != null){
     const i = +t.dataset.latent, [ti,vi] = t.value.split(":").map(Number), [v,label] = config.tiers[ti].values[vi];
     const l = ch.latents[i];
-    Object.assign(l, {v:+v,label,tier:ti,cur:Math.min(l.cur,+v),lock:true});
+    Object.assign(l, {v:+v,label,tier:ti,cur:Math.min(l.cur,capFor(ch,+v)),lock:true});
   } else if (t.dataset.cur != null){
     const l = ch.latents[+t.dataset.cur];
-    l.cur = Math.max(0, Math.min(l.v, Math.round(+t.value || 0)));
+    l.cur = Math.max(0, Math.min(capFor(ch, l.v), Math.round(+t.value || 0)));
   } else return;
   const refocus = document.activeElement === t && t.dataset.cur != null ? t.dataset.cur : null;
   persist(); renderChar();
@@ -990,7 +1015,7 @@ const charName = c => (c.name || "").trim();
 const knownSchoolIds = (c, sys) => Object.keys((c.attained||{})[sys.id]||{}).filter(id => sys.schools.some(s=>s.id===id));
 const plural = (n, w) => `${n} ${w}${n===1?"":"s"}`;
 function identityLine(c){
-  return `${speciesInfo(c.species) ? esc(speciesLabel(c.species)) : "Species —"} · ${c.age != null && c.age !== "" ? "Age " + esc(c.age) : "Age —"}`;
+  return `${speciesInfo(c.species) ? esc(speciesLabel(c.species)) : "Species —"} · ${ageOf(c) ? ageOf(c).name : "Age —"}`;
 }
 
 function renderRosterView(){
@@ -1021,7 +1046,7 @@ function renderRoster(){
   }).join("");
 }
 $("#save").onclick = () => {
-  const c = {id:uid("char"), name:(ch.name||"").trim(), species:ch.species||"", age:ch.age ?? null,
+  const c = {id:uid("char"), name:(ch.name||"").trim(), species:ch.species||"", age:ageOf(ch) ? ch.age : null,
     latents:ch.latents.map(l=>({v:l.v, label:l.label, tier:l.tier, cur:l.cur})), exps:[...ch.exps],
     attained:{}, skills:{}, spells:{}, saved:Date.now()};
   roster.unshift(c); saveRoster(); renderRosterView();
@@ -1052,17 +1077,17 @@ $("#clearRoster").onclick = () => {
 // ---- one character's sheet ----
 function renderSheet(c){
   if (document.activeElement !== $("#shName")) $("#shName").value = c.name || "";
-  if (document.activeElement !== $("#shAge")) $("#shAge").value = c.age ?? "";
+  if (document.activeElement !== $("#shAge")) $("#shAge").innerHTML = ageOptions(ageOf(c) ? c.age : "");
   $("#shSpecies").innerHTML = speciesOptions(c.species);
   $("#shTraits").innerHTML = traitsLine(c.species);
   const traits = speciesTraits(c.species);
   $("#shSaved").textContent = c.saved ? "Saved " + new Date(c.saved).toLocaleDateString() : "";
   $("#shLatents").innerHTML = c.latents.map((l,i)=>`<div class="scell ${tierClass(l.tier)}">
       <span class="attr">${ATTRS[i][1]}</span>
-      <div class="v"><input type="number" min="0" max="${l.v}" value="${l.cur}" data-shcur="${i}" style="--w:${String(l.cur).length}ch" aria-label="${ATTRS[i][1]} current value"><small>/${l.v}</small></div>
-      <div class="d">${esc(l.label)}</div>${modsHTML(traits, i)}</div>`).join("");
+      <div class="v"><input type="number" min="0" max="${capFor(c, l.v)}" value="${l.cur}" data-shcur="${i}" title="${capFor(c, l.v) < l.v ? ageOf(c).name + ": capped at " + capFor(c, l.v) : ""}" style="--w:${String(l.cur).length}ch" aria-label="${ATTRS[i][1]} current value"><small>/${l.v}</small></div>
+      <div class="d">${esc(l.label)}</div><div class="meter thin">${capMark(c, l)}<i style="width:${l.v ? (l.cur/l.v*100).toFixed(1) : 0}%"></i></div>${modsHTML(traits, i)}</div>`).join("");
   $("#shExps").innerHTML = (c.exps||[]).map((id,i)=>{ const e = EXPS.find(x=>x.id===id) || {name:id, act:""};
-    return `<div class="shexp"><span class="slot">${SLOTS[i]}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
+    return `<div class="shexp"><span class="slot">${SLOTS[i]}${c.age==="Elder" ? ` <b class="good" style="text-transform:none;letter-spacing:0" data-tip="Elders gain 25% more noise from their experientials">+25% noise</b>` : ""}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
   renderSheetMagic(c); renderSheetSkills(c); renderSheetSpells(c);
 }
 function renderSheetMagic(c){
@@ -1116,7 +1141,13 @@ function renderSheetSpells(c){
 function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidden) renderLibrary(); }
 $("#shBack").onclick = () => { setOpen(null); renderRosterView(); };
 $("#shName").oninput = e => { const c = sheetChar(); if (c){ c.name = e.target.value; saveRoster(); } };
-$("#shAge").oninput = e => { const c = sheetChar(); if (c){ c.age = ageValue(e.target.value); saveRoster(); } };
+$("#shAge").onchange = e => {
+  const c = sheetChar(); if (!c) return;
+  const next = {...c, age:e.target.value || null};
+  const over = c.latents.filter(l => l.cur > capFor(next, l.v)).length;
+  if (over && !confirm(`As ${/^[AEIOU]/.test(next.age) ? "an" : "a"} ${next.age}, ${over} of ${charName(c) || "this character"}'s current values are over the cap and will be lowered. Continue?`)){ e.target.value = c.age || ""; return; }
+  c.age = next.age; clampToAge(c); sheetChanged(c);
+};
 $("#shSpecies").onchange = e => { const c = sheetChar(); if (c){ c.species = e.target.value; saveRoster(); renderSheet(c); } };
 $("#shDel").onclick = () => {
   const c = sheetChar(); if (!c || !confirm(`Remove ${charName(c) || "this unnamed character"} from the roster? Everything on their sheet will be lost.`)) return;
@@ -1124,7 +1155,7 @@ $("#shDel").onclick = () => {
 };
 $("#shLatents").addEventListener("change", e => {
   const c = sheetChar(), i = e.target.dataset.shcur; if (!c || i == null) return;
-  const l = c.latents[+i]; l.cur = Math.max(0, Math.min(l.v, Math.round(+e.target.value || 0)));
+  const l = c.latents[+i]; l.cur = Math.max(0, Math.min(capFor(c, l.v), Math.round(+e.target.value || 0)));
   sheetChanged(c);
 });
 $("#shLatents").addEventListener("input", e => { if (e.target.dataset.shcur != null) e.target.style.setProperty("--w", e.target.value.length + "ch"); });

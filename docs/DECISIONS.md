@@ -123,6 +123,15 @@ Decided (2026-12-04):
 - A character's species is one sub-species. A lineage with no sub-species (Primordial, for now) can be picked directly.
 - **Not yet:** features and mechanics for any lineage or sub-species, age ranges by species, and whether species affect latents. Species are picked by hand; rolling keeps the chosen species.
 
+## Age
+
+Decided (2026-12-04):
+- **Age is a category, not a number:** Baby, Child, Adolescent, Adult, Elder.
+- **Current values are capped by age, for every character:** Baby at 2, Child at 20% of the latent, Adolescent at 70% of the latent, Adult and Elder no cap. (The cap never exceeds the latent; percentages round down, so e.g. a Child with latent 8 caps at 1.)
+- **Elders gain 25% more noise from their experientials.**
+
+How the app applies it: rolling and rerolling current values stay under the cap; typed values are held to it; changing a character's age lowers any current value above the new cap (a saved character's sheet asks first). Each latent's bar shows a tick where the cap sits. Age and species stay set when rolling. A character with no age set is uncapped. The Population charts still simulate uncapped (adult) characters.
+
 ## Library file
 
 - **`magic-library.json` at the repo root is the shared source of truth** (with GitHub saving, the copy on GitHub is the latest; `git pull` first) (2026-12-03): latent rules, magic systems, skill rules, skills, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
