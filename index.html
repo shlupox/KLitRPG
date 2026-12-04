@@ -820,13 +820,20 @@ function pick(){
   return FLAT[FLAT.length-1];
 }
 // Age categories. Younger characters' current values are capped; Elders gain more noise.
+// Caps (before the latent limit): Baby 2; Child 20% of latent, rounded, at least 3;
+// Adolescent 70% of latent, rounded, at least 1 above the Child cap; Adult and Elder uncapped.
+// So each age step raises the cap by at least 1 point, as far as the latent allows.
+function ageCaps(v){
+  const baby = 2, child = Math.max(baby + 1, Math.round(v * 0.2)), teen = Math.max(child + 1, Math.round(v * 0.7));
+  return [baby, child, teen, v, v].map(x => Math.min(v, x));
+}
 const AGES = [
-  {name:"Baby",       cap:v => Math.min(2, v),          rule:"current values capped at 2"},
-  {name:"Child",      cap:v => Math.floor(v * 0.2),     rule:"current values capped at 20% of latent"},
-  {name:"Adolescent", cap:v => Math.floor(v * 0.7),     rule:"current values capped at 70% of latent"},
-  {name:"Adult",      cap:v => v,                       rule:"no cap"},
-  {name:"Elder",      cap:v => v,                       rule:"no cap; 25% more noise from experientials"},
-];
+  {name:"Baby",       rule:"current values capped at 2"},
+  {name:"Child",      rule:"current values capped at 20% of latent (at least 3)"},
+  {name:"Adolescent", rule:"current values capped at 70% of latent (at least 1 above the Child cap)"},
+  {name:"Adult",      rule:"no cap"},
+  {name:"Elder",      rule:"no cap; 25% more noise from experientials"},
+].map((a, i) => ({...a, cap: v => ageCaps(v)[i]}));
 const ELDER_NOISE = 1.25;
 const ageOf = c => AGES.find(a => a.name === c.age) || null;
 const capFor = (c, v) => { const a = ageOf(c); return a ? a.cap(v) : v; }; // no age set = no cap

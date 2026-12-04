@@ -127,7 +127,19 @@ Decided (2026-12-04):
 
 Decided (2026-12-04):
 - **Age is a category, not a number:** Baby, Child, Adolescent, Adult, Elder.
-- **Current values are capped by age, for every character:** Baby at 2, Child at 20% of the latent, Adolescent at 70% of the latent, Adult and Elder no cap. (The cap never exceeds the latent; percentages round down, so e.g. a Child with latent 8 caps at 1.)
+- **Current values are capped by age, for every character** (rounding and minimums decided 2026-12-04):
+  - Baby: 2.
+  - Child: 20% of the latent, rounded to the nearest whole number, at least 3.
+  - Adolescent: 70% of the latent, rounded, at least 1 above the Child cap.
+  - Adult and Elder: no cap.
+  - Every cap is limited by the latent. **Crossing an age boundary always raises the cap by at least 1 point** if the latent allows; 2 is the lowest cap.
+
+  | Latent | 1 | 2 | 3 | 5 | 8 | 13 | 21 | 34 | 55 | 89 | 144 | 233 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Baby | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+  | Child | 1 | 2 | 3 | 3 | 3 | 3 | 4 | 7 | 11 | 18 | 29 | 47 |
+  | Adolescent | 1 | 2 | 3 | 4 | 6 | 9 | 15 | 24 | 39 | 62 | 101 | 163 |
+  | Adult / Elder | 1 | 2 | 3 | 5 | 8 | 13 | 21 | 34 | 55 | 89 | 144 | 233 |
 - **Elders gain 25% more noise from their experientials.**
 
 How the app applies it: rolling and rerolling current values stay under the cap; typed values are held to it; changing a character's age lowers any current value above the new cap (a saved character's sheet asks first). Each latent's bar shows a tick where the cap sits. Age and species stay set when rolling. A character with no age set is uncapped. The Population charts still simulate uncapped (adult) characters.
