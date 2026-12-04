@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T05:28:52.728Z",
+  "savedAt": "2026-12-04T14:11:10.700Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -185,9 +185,11 @@
           "name": "Primordials",
           "desc": "Rendering intent, system clarity, telegraphing, terrestrial magic, dead reckoning, weather",
           "latents": {
-            "dexterity": 0.35,
+            "dexterity": 0.2,
             "awareness": 0.3,
-            "adaptability": 0.35
+            "adaptability": 0.35,
+            "strength": 0.1,
+            "endurance": 0.1
           }
         }
       ]
