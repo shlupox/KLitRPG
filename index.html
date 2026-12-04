@@ -394,13 +394,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .mtab .ch{font-size:11.5px;padding:2px 0 4px;min-width:46px}
 .mtab .gap{width:8px;min-width:8px;padding:0}
 .mtab .rn{text-align:left;white-space:nowrap;padding:0 14px 0 4px;color:var(--ink);font-weight:500;cursor:pointer}
-.mtab tr.lin .rn{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:14px;padding-top:8px}
-.mtab tr.lin .rn .faint{font-family:inherit;font-weight:400;font-size:11px}
+.mtab tr.lhead .rn,.mtab tr.lin .rn{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:14px;padding-top:10px}
+.mtab tr.lhead .rn{border-bottom:1px solid var(--line)}
+.mtab tr.lhead .rn .faint,.mtab tr.lin .rn .faint{font-family:inherit;font-weight:400;font-size:11px}
 .mtab tr.sub .rn{padding-left:18px}
 .mtab tr.sel .rn{color:var(--accent)}
 .mtab tr:hover .rn{text-decoration:underline;text-underline-offset:3px}
 .mtab td.mc{position:relative;text-align:center;height:26px;border-radius:4px;color:var(--ink);font-weight:600;cursor:pointer;background:var(--bg)}
-.mtab tr.lin td.mc{box-shadow:inset 0 0 0 1px var(--line2)}
 .mtab td.mc.zero{color:var(--faint);font-weight:400}
 .mtab td.own::after{content:"";position:absolute;top:3px;right:3px}
 .mtab td.mc:hover{outline:2px solid var(--ink);outline-offset:-2px}
@@ -1937,9 +1937,12 @@ function renderLinMap(){
   const el = $("#linMap");
   el.hidden = libView !== "lineages";
   if (el.hidden) return;
+  // Lineages are group headings; each sub-species row shows its full values, inherited or its own.
+  // A lineage with no sub-species is picked as a species itself, so it gets a row of values.
   const rows = [];
   lib.lineages.forEach(ln => {
-    rows.push({ln, sp:null, id:ln.id, name:ln.name || "Unnamed lineage"});
+    if (!ln.species.length){ rows.push({ln, sp:null, id:ln.id, name:ln.name || "Unnamed lineage"}); return; }
+    rows.push({ln, head:true, name:ln.name || "Unnamed lineage"});
     ln.species.forEach(sp => rows.push({ln, sp, id:sp.id, name:sp.name || "Unnamed"}));
   });
   if (!rows.length){ el.innerHTML = `<h2>Gain / decay map</h2><div class="empty">No lineages yet.</div>`; return; }
@@ -1948,7 +1951,7 @@ function renderLinMap(){
     if (r.sp && own == null) return {v: numOrNull((r.ln.mods||{})[a]) ?? 0, set:false};
     return {v: own ?? 0, set: own != null};
   };
-  let max = 0; rows.forEach(r => ATTRS.forEach(([a]) => { max = Math.max(max, Math.abs(val(r,a).v)); }));
+  let max = 0; rows.filter(r => !r.head).forEach(r => ATTRS.forEach(([a]) => { max = Math.max(max, Math.abs(val(r,a).v)); }));
   const shade = v => max ? Math.round(14 + 50 * Math.abs(v) / max) : 0;
   const cell = (r, a, nm) => {
     const {v, set} = val(r, a);
@@ -1960,15 +1963,16 @@ function renderLinMap(){
   const groupHead = ROWS.map(g => `<th colspan="3" class="gh2">${g}</th>`).join(`<th class="gap"></th>`);
   const colHead = [0,1,2].map(r => [0,1,2].map(c => { const [, nm] = ATTRS[r*3+c]; return `<th class="ch" title="${nm}">${nm.slice(0,3)}</th>`; }).join("")).join(`<th class="gap"></th>`);
   const body = rows.map(r => {
+    if (r.head) return `<tr class="lhead ${libSel.lineages === r.ln.id ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}"><th class="rn" colspan="12" title="Open the ${esc(r.name)} lineage">${esc(r.name)} <span class="faint">lineage</span></th></tr>`;
     const cells = [0,1,2].map(g => [0,1,2].map(c => { const [a, nm] = ATTRS[g*3+c]; return cell(r, a, nm); }).join("")).join(`<td class="gap"></td>`);
     const sel = libSel.lineages === r.ln.id;
     return `<tr class="${r.sp ? "sub" : "lin"} ${sel ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}" ${r.sp ? `data-map-sp="${esc(r.sp.id)}"` : ""}>
-      <th class="rn" title="${r.sp ? "Open " + esc(r.name) + "'s overrides" : "Open the " + esc(r.name) + " lineage"}">${esc(r.name)}${!r.sp && r.ln.species.length ? ` <span class="faint">lineage</span>` : ""}</th>${cells}</tr>`;
+      <th class="rn" title="${r.sp ? "Open " + esc(r.name) + "'s overrides" : "Open the " + esc(r.name) + " lineage"}">${esc(r.name)}${r.sp ? "" : ` <span class="faint">lineage, no sub-species</span>`}</th>${cells}</tr>`;
   }).join("");
   el.innerHTML = `<div class="linmap-head"><h2>Gain / decay map</h2>
       <div class="mlegend"><span>Decay ${max ? "−" + max + "%" : ""}</span><i class="ramp"></i><span>Gain ${max ? "+" + max + "%" : ""}</span>
       <span class="ownkey"><i></i>set on the sub-species; others inherit from the lineage</span></div></div>
-    <p class="note">Every lineage and sub-species against the nine latents. Shade shows size relative to the largest value on the map. Hover a cell for details; click a row to edit it.</p>
+    <p class="note">Every sub-species against the nine latents, grouped by lineage, with inherited values filled in. Shade shows size relative to the largest value on the map. Hover a cell for details; click a row to edit it.</p>
     <div style="overflow-x:auto"><table class="mtab"><thead><tr><th></th>${groupHead}</tr><tr><th></th>${colHead}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 $("#linMap").addEventListener("click", e => {
