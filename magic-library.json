@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T23:23:26.758Z",
+  "savedAt": "2026-12-04T23:23:51.290Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -342,7 +342,8 @@
           "desc": "",
           "mods": {
             "dexterity": -2,
-            "focus": 1
+            "focus": 1,
+            "strength": 1
           }
         },
         {
