@@ -19,7 +19,7 @@ A worldbuilding workbench for a LitRPG magic system. See `README.md` for what's 
 - `index.html` is the whole app: one self-contained file, no build step, no dependencies. Keep it that way.
 - Escape all data put into HTML with `esc()`. The page holds the owner's GitHub token in browser storage, so any injection would expose it.
 - Never put a token, or anything that reads one from somewhere other than the owner's own browser, into the repo.
-- GitHub Pages serves `main`, so pushing to `main` deploys within a minute or two. Prefer working on a branch and merging when the owner approves.
+- GitHub Pages serves `main`, so pushing to `main` deploys within a minute or two. **Merge finished work to `main` (live) right away** unless the owner says they want to review first (owner's standing instruction, 2026-12-04: move fast; a bad change can be rolled back). Test in a browser before merging.
 
 ## Commits
 
