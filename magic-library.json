@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:32:13.885Z",
+  "savedAt": "2026-12-04T22:32:26.002Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -249,7 +249,9 @@
           "lifespan": 130,
           "mods": {
             "charisma": -1,
-            "focus": 1
+            "focus": 1,
+            "adaptability": -1,
+            "endurance": 1
           }
         },
         {
