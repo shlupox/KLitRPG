@@ -132,7 +132,39 @@ nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .mini .t0{--tc:var(--t0);--tb:var(--t0-bg)}.mini .t1{--tc:var(--t1);--tb:var(--t1-bg)}.mini .t2{--tc:var(--t2);--tb:var(--t2-bg)}
 .rcard .meta{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
 .rcard .del{position:absolute;top:2px;right:4px;border:0;background:none;color:var(--faint);cursor:pointer;font-size:15px;line-height:1;padding:4px;display:none}
-.rcard:hover .del{display:block}
+.rcard:hover .del,.rcard:focus-within .del{display:block}
+.rcard:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.roster-list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.rcard{padding:11px 12px;background:var(--panel);box-shadow:var(--shadow)}
+.rcard .rname{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:17px;padding-right:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard .rname.unnamed{color:var(--faint);font-style:italic}
+.rcard .rid{font-size:12px;color:var(--muted);margin:1px 0 8px}
+.rcard .known{font-size:12px;color:var(--gold-ink);margin-top:4px}
+.rcard .known.none{color:var(--faint)}
+.idf{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.idf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.idf input,.idf select{padding:5px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13.5px;min-width:0;width:100%}
+.idf select:disabled{color:var(--faint)}
+#genName{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:15px}
+.idf label:has(#genName){grid-column:1/-1}
+.sh-name{font-family:ui-serif,Georgia,serif;font-size:26px;font-weight:600;border:1px solid transparent;border-radius:7px;background:none;padding:2px 6px;margin-left:-7px;width:100%;color:var(--ink)}
+.sh-name:hover{border-color:var(--line2)}
+.sh-name:focus{border-color:var(--accent);background:var(--bg);outline:none}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.scell{border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:8px;padding:6px 9px;background:var(--bg);min-width:0}
+.scell.t0{--tc:var(--t0)}.scell.t1{--tc:var(--t1)}.scell.t2{--tc:var(--t2)}
+.scell .attr{font-size:12px}
+.scell .v{display:flex;align-items:baseline;gap:2px}
+.scell input{font-family:ui-serif,Georgia,serif;font-size:22px;font-weight:600;width:calc(var(--w) + 22px);min-width:2.4ch;border:1px solid transparent;border-radius:5px;background:none;padding:0 2px;margin-left:-3px;font-variant-numeric:tabular-nums}
+.scell input:hover{border-color:var(--line2)}
+.scell input:focus{outline:none;border-color:var(--accent);background:var(--panel)}
+.scell small{color:var(--tc);font-weight:600;font-size:13px}
+.scell .d{font-size:11.5px;color:var(--tc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shexp{padding:8px 0;border-top:1px solid var(--line)}
+.shexp:first-child{border-top:0;padding-top:2px}
+.shexp .slot{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.shexp b{font-family:ui-serif,Georgia,serif;font-size:16px;display:block}
+.shexp .desc{font-size:12px;color:var(--muted)}
 .empty{color:var(--faint);font-size:13px;padding:8px 0}
 
 /* ---------- population ---------- */
@@ -386,7 +418,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       <div class="sub">Roll characters and study populations under the rules of The System</div>
     </div>
     <nav class="tabs" role="tablist">
-      <button data-tab="char" class="on">Character</button>
+      <button data-tab="char" class="on">Generator</button>
+      <button data-tab="roster">Roster</button>
       <button data-tab="lib">Library</button>
       <button data-tab="pop">Population</button>
       <button data-tab="rules">Rules</button>
@@ -417,6 +450,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       <button class="btn" id="rollCur" title="Keep latents, reroll current values of unlocked attributes">Reroll current values</button>
       <button class="btn" id="unlockAll">Unlock all</button>
       <span class="spacer"></span>
+      <span class="muted" id="savedNote" style="font-size:13px"></span>
       <button class="btn" id="save">Save to roster</button>
     </div>
     <div class="char-layout">
@@ -425,6 +459,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
         <p class="faint" style="font-size:12px;margin:12px 0 0">Big number = current value; small colored number = latent (maximum potential). Click either to set it by hand. The bar shows how much of the latent is realized. Lock an attribute to keep it when rolling.</p>
       </div>
       <div class="side">
+        <div class="panel">
+          <h2 style="margin-bottom:10px">Identity</h2>
+          <div class="idf">
+            <label>Name<input id="genName" autocomplete="off" spellcheck="false" placeholder="Unnamed"></label>
+            <label>Species<select id="genSpecies" disabled title="Species aren't defined yet"><option>None yet</option></select></label>
+            <label>Age<input id="genAge" type="number" min="0" step="1" placeholder="—"></label>
+          </div>
+          <p class="note" style="margin:8px 0 0">Names will come from a culture name generator and species will set age ranges. Until then, type them by hand.</p>
+        </div>
         <div class="panel">
           <h2 style="margin-bottom:6px">Experientials</h2>
           <div id="exps"></div>
@@ -448,7 +491,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
           <div class="ladder-head">
             <h3>Tier ladder</h3>
             <div class="legend">
-              <span><i class="lg gold"></i>Attained</span>
               <span><i class="lg have"></i>Current potential</span>
               <span><i class="lg nat"></i>Latent potential</span>
               <span><i class="lg cap"></i>Latent cap</span>
@@ -461,7 +503,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
         <div class="side">
           <div class="subpanel">
             <h3 style="margin-bottom:4px">Shape of their magic</h3>
-            <p class="note">Dashed = latent potential, purple = current potential, gold = attained.</p>
+            <p class="note">Dashed = latent potential, purple = current potential.</p>
             <div id="radar"></div>
           </div>
           <div class="subpanel">
@@ -473,27 +515,81 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
     </div>
     <div class="panel magic-wrap">
       <div class="magic-head">
-        <h2>Skills</h2><span class="faint" style="font-size:13px">known skills only</span>
-        <span class="spacer"></span>
-        <select id="addSkill" class="selsm" aria-label="Add a known skill"></select>
+        <h2>Skills</h2><span class="faint" style="font-size:13px">potential in every library skill</span>
       </div>
       <div class="ladder" id="skillLadder"></div>
     </div>
-    <div class="panel magic-wrap">
-      <div class="magic-head">
-        <h2>Spells</h2><span class="faint" style="font-size:13px">known spells and the level they're known at</span>
-        <span class="spacer"></span>
-        <select id="addSpell" class="selsm" aria-label="Add a known spell"></select>
+  </section>
+
+  <!-- ROSTER -->
+  <section id="tab-roster" hidden>
+    <div id="rosterList">
+      <div class="panel roster">
+        <div class="roster-head">
+          <h2>Roster</h2><span class="faint" id="rosterCount"></span>
+          <span style="flex:1"></span>
+          <button class="btn small ghost" id="clearRoster">Clear</button>
+        </div>
+        <p class="note">Each saved character has their own sheet. Open one to add the magic, skills and spells they know.</p>
+        <div class="roster-list" id="roster"></div>
       </div>
-      <div class="kspells" id="spellList"></div>
     </div>
-    <div class="panel roster">
-      <div class="roster-head">
-        <h2>Roster</h2><span class="faint" id="rosterCount"></span>
-        <span style="flex:1"></span>
-        <button class="btn small ghost" id="clearRoster">Clear</button>
+    <div id="sheet" hidden>
+      <div class="toolbar">
+        <button class="btn" id="shBack">← Roster</button>
+        <span class="spacer"></span>
+        <span class="faint" id="shSaved" style="font-size:12.5px"></span>
+        <button class="btn small ghost" id="shDel">Remove from roster</button>
       </div>
-      <div class="roster-list" id="roster"></div>
+      <div class="char-layout">
+        <div class="panel">
+          <input class="sh-name" id="shName" autocomplete="off" spellcheck="false" placeholder="Unnamed" aria-label="Name">
+          <div class="idf" style="margin:6px 0 14px">
+            <label>Species<select id="shSpecies" disabled title="Species aren't defined yet"><option>None yet</option></select></label>
+            <label>Age<input id="shAge" type="number" min="0" step="1" placeholder="—"></label>
+          </div>
+          <div class="sgrid" id="shLatents"></div>
+          <p class="faint" style="font-size:12px;margin:10px 0 0">Big number = current value (edit it as they grow); small number = latent.</p>
+        </div>
+        <div class="side">
+          <div class="panel">
+            <h2 style="margin-bottom:6px">Experientials</h2>
+            <div id="shExps"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel magic-wrap">
+        <div class="magic-head">
+          <h2>Magic</h2><span class="faint" style="font-size:13px">known schools</span>
+          <label class="syspick">System <select id="shSys" aria-label="Magic system"></select></label>
+          <span class="spacer"></span>
+          <select id="shAddSchool" class="selsm" aria-label="Add a known school"></select>
+        </div>
+        <div class="legend" style="margin:0 0 12px">
+          <span><i class="lg gold"></i>Attained</span>
+          <span><i class="lg have"></i>Current potential</span>
+          <span><i class="lg nat"></i>Latent potential</span>
+          <span><i class="lg cap"></i>Latent cap</span>
+          <span><i class="lg hard"></i>Beyond latent</span>
+        </div>
+        <div class="ladder" id="shSchools"></div>
+      </div>
+      <div class="panel magic-wrap">
+        <div class="magic-head">
+          <h2>Skills</h2><span class="faint" style="font-size:13px">known skills</span>
+          <span class="spacer"></span>
+          <select id="shAddSkill" class="selsm" aria-label="Add a known skill"></select>
+        </div>
+        <div class="ladder" id="shSkills"></div>
+      </div>
+      <div class="panel magic-wrap">
+        <div class="magic-head">
+          <h2>Spells</h2><span class="faint" style="font-size:13px">known spells and the level they're known at</span>
+          <span class="spacer"></span>
+          <select id="shAddSpell" class="selsm" aria-label="Add a known spell"></select>
+        </div>
+        <div class="kspells" id="shSpells"></div>
+      </div>
     </div>
   </section>
 
@@ -665,11 +761,13 @@ function newChar(){
     latents: ATTRS.map(() => { const f = pick(); return {v:f.v,label:f.label,tier:f.tier,cur:rollCur(f.v),lock:false}; }),
     exps: shuffle(EXPS.map(e=>e.id)).slice(0,3),
     expLock:[false,false,false],
-    attained:{},
-    skills:{},
-    spells:{}, // spellId -> tier index the character knows it at
+    name:"", species:"", age:null, // species not defined yet; names will come from a culture generator
   };
 }
+// What a character on the roster knows. The generator only shows potential; knowledge lives on sheets.
+//   attained: {systemId: {schoolId: steps}}  (a key present = the school is known)
+//   skills:   {skillId: steps}
+//   spells:   {spellId: tier index known at}
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 function roll(){
@@ -681,10 +779,7 @@ function roll(){
   const kept = ch.exps.filter((e,i)=>ch.expLock[i]);
   const pool = shuffle(EXPS.map(e=>e.id).filter(id=>!kept.includes(id)));
   ch.exps = ch.exps.map((e,i)=> ch.expLock[i] ? e : pool.shift());
-  ch.attained = {};
-  ch.skills = {};
-  ch.spells = {};
-  activeRoster = null;
+  ch.name = ""; ch.age = null; // a new person
   persist(); renderChar();
 }
 function rollCurrent(){
@@ -693,8 +788,8 @@ function rollCurrent(){
 }
 
 let ch = store.get("current", null) || newChar();
+delete ch.attained; delete ch.skills; delete ch.spells; // from before the generator/roster split
 let roster = store.get("roster", []);
-let activeRoster = null;
 function persist(){ store.set("current", ch); }
 
 // ---------------- character render ----------------
@@ -766,9 +861,14 @@ function renderChar(){
     <dt>Weakest</dt><dd>${ATTRS[worst][1]} ${pair(wl.cur, wl.v)}</dd>
     <dt title="Fortitude + Focus + Endurance: the Defense column">Logorrhea resistance</dt><dd>${pair(res.reduce((s,l)=>s+l.cur,0), res.reduce((s,l)=>s+l.v,0))}</dd>
     <dt style="grid-column:1/3;margin-top:4px"><div class="chips">${config.tiers.map((t,i)=>`<span class="chip ${tierClass(i)}" title="Latents from ${tierRange(t)}"><span class="dot"></span>${counts[i]}</span>`).join("")}</div></dt>`;
-  renderRoster();
+  // identity (don't clobber a field being typed in)
+  if (document.activeElement !== $("#genName")) $("#genName").value = ch.name || "";
+  if (document.activeElement !== $("#genAge")) $("#genAge").value = ch.age ?? "";
   renderMagic();
 }
+$("#genName").oninput = e => { ch.name = e.target.value; persist(); };
+$("#genAge").oninput = e => { ch.age = ageValue(e.target.value); persist(); };
+function ageValue(s){ return s === "" || !isFinite(+s) ? null : Math.max(0, Math.round(+s)); }
 
 $("#grid").addEventListener("click", e => {
   const b = e.target.closest("[data-lock]"); if (!b) return;
@@ -785,7 +885,7 @@ $("#grid").addEventListener("change", e => {
     l.cur = Math.max(0, Math.min(l.v, Math.round(+t.value || 0)));
   } else return;
   const refocus = document.activeElement === t && t.dataset.cur != null ? t.dataset.cur : null;
-  activeRoster = null; persist(); renderChar();
+  persist(); renderChar();
   if (refocus != null) document.querySelector(`[data-cur="${refocus}"]`).focus();
 });
 $("#grid").addEventListener("input", e => {
@@ -800,7 +900,7 @@ $("#exps").addEventListener("change", e => {
   const i = +t.dataset.exp, other = ch.exps.indexOf(t.value);
   if (other > -1 && other !== i) ch.exps[other] = ch.exps[i]; // swap to keep them distinct
   ch.exps[i] = t.value; ch.expLock[i] = true;
-  activeRoster = null; persist(); renderChar();
+  persist(); renderChar();
 });
 $("#roll").onclick = roll;
 $("#rollCur").onclick = rollCurrent;
@@ -812,36 +912,198 @@ document.addEventListener("keydown", e => {
   e.preventDefault(); roll();
 });
 
-// ---------------- roster ----------------
+// ---------------- roster: list of saved characters + one sheet each ----------------
+// The generator shows potential only. A saved character's sheet shows only what they know:
+// a new character knows no schools, no skills and no spells until they're added there.
 function saveRoster(){ store.set("roster", roster); }
+const rid = r => r.id || ("saved-" + r.saved);
+let openId = store.get("rosterOpen", null);
+function setOpen(id){ openId = id; store.set("rosterOpen", id); }
+const sheetChar = () => openId == null ? null : roster.find(r => rid(r) === openId) || null;
+const charName = c => (c.name || "").trim();
+const knownSchoolIds = (c, sys) => Object.keys((c.attained||{})[sys.id]||{}).filter(id => sys.schools.some(s=>s.id===id));
+const plural = (n, w) => `${n} ${w}${n===1?"":"s"}`;
+function identityLine(c){
+  return `${c.species ? esc(c.species) : "Species —"} · ${c.age != null && c.age !== "" ? "Age " + esc(c.age) : "Age —"}`;
+}
+
+function renderRosterView(){
+  if (openId != null && !sheetChar()) setOpen(null);
+  const c = sheetChar();
+  $("#rosterList").hidden = !!c; $("#sheet").hidden = !c;
+  if (c) renderSheet(c); else renderRoster();
+}
 function renderRoster(){
   $("#rosterCount").textContent = roster.length ? `${roster.length} saved` : "";
-  if (!roster.length){ $("#roster").innerHTML = `<div class="empty">No saved characters yet. Roll someone interesting and save them here.</div>`; return; }
+  $("#clearRoster").hidden = !roster.length;
+  if (!roster.length){ $("#roster").innerHTML = `<div class="empty">No saved characters yet. Roll someone interesting in the Generator and save them to the roster.</div>`; return; }
+  const sys = curSystem();
   $("#roster").innerHTML = roster.map((r,ri)=>{
-    const TL = r.latents.reduce((s,l)=>s+l.v,0), TC = r.latents.reduce((s,l)=>s+l.cur,0);
-    const ex = r.exps.map(id=>(EXPS.find(x=>x.id===id)||{name:id}).name);
-    return `<div class="rcard ${activeRoster===ri?"active":""}" data-load="${ri}" title="Load this character">
-      <button class="del" data-del="${ri}" title="Remove from roster">×</button>
+    const ex = (r.exps||[]).map(id=>(EXPS.find(x=>x.id===id)||{name:id}).name);
+    const nSch = knownSchoolIds(r, sys).length;
+    const nSk = lib.skills.filter(sk => r.skills && sk.id in r.skills).length;
+    const nSp = lib.spells.filter(sp => r.spells && sp.id in r.spells).length;
+    const known = nSch + nSk + nSp ? `Knows ${[nSch && plural(nSch,"school"), nSk && plural(nSk,"skill"), nSp && plural(nSp,"spell")].filter(Boolean).join(" · ")}` : "Knows no magic, skills or spells yet";
+    const nm = charName(r);
+    return `<div class="rcard" data-open="${esc(rid(r))}" role="button" tabindex="0" aria-label="Open ${esc(nm || "unnamed character")}">
+      <button class="del" data-del="${ri}" title="Remove from roster" aria-label="Remove ${esc(nm || "unnamed character")} from roster">×</button>
+      <div class="rname ${nm ? "" : "unnamed"}">${nm ? esc(nm) : "Unnamed"}</div>
+      <div class="rid">${identityLine(r)}</div>
       <div class="mini">${r.latents.map(l=>`<span class="${tierClass(l.tier)}" title="${esc(l.label)}">${pair(l.cur, l.v)}</span>`).join("")}</div>
       <div class="meta"><span>${ex.map(esc).join(" · ")}</span></div>
-      <div class="meta"><span>Total ${pair(TC, TL)}</span></div></div>`;
+      <div class="known ${nSch + nSk + nSp ? "" : "none"}">${known}</div></div>`;
   }).join("");
 }
 $("#save").onclick = () => {
-  const c = clone(ch); c.latents.forEach(l=>l.lock=false); c.expLock=[false,false,false]; c.saved = Date.now();
-  roster.unshift(c); activeRoster = 0; saveRoster(); renderRoster();
+  const c = {id:uid("char"), name:(ch.name||"").trim(), species:ch.species||"", age:ch.age ?? null,
+    latents:ch.latents.map(l=>({v:l.v, label:l.label, tier:l.tier, cur:l.cur})), exps:[...ch.exps],
+    attained:{}, skills:{}, spells:{}, saved:Date.now()};
+  roster.unshift(c); saveRoster(); renderRosterView();
+  $("#savedNote").innerHTML = `Saved ${c.name ? esc(c.name) : "an unnamed character"}. <button class="linkbtn" data-goto-sheet="${esc(c.id)}">Open their sheet</button>`;
 };
-$("#roster").addEventListener("click", e => {
-  const d = e.target.closest("[data-del]");
-  if (d){ roster.splice(+d.dataset.del,1); activeRoster=null; saveRoster(); renderRoster(); return; }
-  const c = e.target.closest("[data-load]"); if (!c) return;
-  activeRoster = +c.dataset.load; ch = clone(roster[activeRoster]); persist(); renderChar();
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-goto-sheet]"); if (!b) return;
+  setOpen(b.dataset.gotoSheet); $("#savedNote").innerHTML = "";
+  document.querySelector('nav.tabs button[data-tab="roster"]').click();
 });
+function openCard(e){
+  const d = e.target.closest("[data-del]");
+  if (d){
+    const r = roster[+d.dataset.del];
+    if (!confirm(`Remove ${charName(r) || "this unnamed character"} from the roster?`)) return;
+    roster.splice(+d.dataset.del,1); saveRoster(); renderRosterView(); return;
+  }
+  const c = e.target.closest("[data-open]"); if (!c) return;
+  setOpen(c.dataset.open); renderRosterView(); window.scrollTo(0,0);
+}
+$("#roster").addEventListener("click", openCard);
+$("#roster").addEventListener("keydown", e => { if ((e.key==="Enter" || e.key===" ") && e.target.matches("[data-open]")){ e.preventDefault(); openCard(e); } });
 $("#clearRoster").onclick = () => {
   if (!roster.length || !confirm(`Remove all ${roster.length} saved characters? This cannot be undone unless you exported them.`)) return;
-  roster = []; activeRoster=null; saveRoster(); renderRoster();
+  roster = []; setOpen(null); saveRoster(); renderRosterView();
 };
-// ---------------- population ----------------
+
+// ---- one character's sheet ----
+function renderSheet(c){
+  if (document.activeElement !== $("#shName")) $("#shName").value = c.name || "";
+  if (document.activeElement !== $("#shAge")) $("#shAge").value = c.age ?? "";
+  $("#shSaved").textContent = c.saved ? "Saved " + new Date(c.saved).toLocaleDateString() : "";
+  $("#shLatents").innerHTML = c.latents.map((l,i)=>`<div class="scell ${tierClass(l.tier)}">
+      <span class="attr">${ATTRS[i][1]}</span>
+      <div class="v"><input type="number" min="0" max="${l.v}" value="${l.cur}" data-shcur="${i}" style="--w:${String(l.cur).length}ch" aria-label="${ATTRS[i][1]} current value"><small>/${l.v}</small></div>
+      <div class="d">${esc(l.label)}</div></div>`).join("");
+  $("#shExps").innerHTML = (c.exps||[]).map((id,i)=>{ const e = EXPS.find(x=>x.id===id) || {name:id, act:""};
+    return `<div class="shexp"><span class="slot">${SLOTS[i]}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
+  renderSheetMagic(c); renderSheetSkills(c); renderSheetSpells(c);
+}
+function renderSheetMagic(c){
+  const sys = curSystem();
+  $("#shSys").innerHTML = systems.list.map(x=>`<option value="${esc(x.id)}" ${x.id===sys.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  const known = knownSchoolIds(c, sys);
+  const unknown = sys.schools.filter(s => !known.includes(s.id));
+  $("#shAddSchool").innerHTML = `<option value="">${unknown.length ? "Add a known school…" : "Knows every school"}</option>` + unknown.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  $("#shAddSchool").disabled = !unknown.length;
+  const att = (c.attained||{})[sys.id] || {};
+  const rows = sys.schools.filter(s => known.includes(s.id));
+  $("#shSchools").innerHTML = rows.length
+    ? rows.map(s => ladderRow({kind:"school", id:s.id, name:s.name, desc:s.desc, r:schoolScore(sys,s,c), steps:att[s.id]||0, growth:sys.growth, weights:true, removable:true})).join("")
+    : `<div class="empty">Knows no ${esc(sys.name)} magic yet. Add a school from the menu.</div>`;
+}
+function renderSheetSkills(c){
+  c.skills = c.skills || {};
+  const known = lib.skills.filter(sk => sk.id in c.skills);
+  const unknown = lib.skills.filter(sk => !(sk.id in c.skills)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  $("#shAddSkill").innerHTML = !lib.skills.length
+    ? `<option value="">No skills in the library yet</option>`
+    : `<option value="">${unknown.length ? "Add a known skill…" : "Knows every library skill"}</option>` + unknown.map(sk=>`<option value="${esc(sk.id)}">${esc(sk.name||"Untitled skill")}</option>`).join("");
+  $("#shAddSkill").disabled = !unknown.length;
+  $("#shSkills").innerHTML = known.length
+    ? known.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join("")
+    : `<div class="empty">${lib.skills.length ? "Knows no skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here."}</div>`;
+}
+function renderSheetSpells(c){
+  c.spells = c.spells || {};
+  const known = lib.spells.filter(sp => sp.id in c.spells).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const unknown = lib.spells.filter(sp => !(sp.id in c.spells)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const sel = $("#shAddSpell");
+  sel.innerHTML = !lib.spells.length
+    ? `<option value="">No spells in the library yet</option>`
+    : `<option value="">${unknown.length ? "Add a known spell…" : "Knows every library spell"}</option>` + unknown.map(sp=>`<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("");
+  sel.disabled = !unknown.length;
+  $("#shSpells").innerHTML = known.length ? known.map(sp => {
+    const k = c.spells[sp.id], {sc} = spellSchool(sp);
+    let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--; // fall back to the nearest lower tier that's written
+    const eff = scaleText(sp, ek);
+    return `<div class="kspell">
+      <div class="kh"><span class="tierb">${TIERS[sp.tier]}</span><b>${esc(sp.name||"Untitled spell")}</b><span class="sch">${sc ? esc(sc.name) : "No school"}</span><span class="spacer"></span>
+        <label>Known at <select class="selsm" data-ks-level="${esc(sp.id)}" aria-label="Level ${esc(sp.name)} is known at">${TIERS.map((t,i)=>i).filter(i=>i>=sp.tier).map(i=>`<option value="${i}" ${i===k?"selected":""}>${TIERS[i]}</option>`).join("")}</select></label>
+        <button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button></div>
+      <div class="eff ${eff ? "" : "none"}">${eff ? esc(eff) + (ek !== k ? ` <span class="faint">(as written for ${TIERS[ek]}; nothing for ${TIERS[k]} yet)</span>` : "") : `No effect written for ${TIERS[k]} yet.`}</div>
+      <div class="rule">Casts it up to <b>${TIERS[k]}</b> without a reagent.${k < 7 ? ` Higher takes a reagent of the tier cast: ${TIERS.map((t,i)=>i).filter(i=>i>k).map(i=>`${TIERS[i]} <span class="rgchip">${REAGENTS[i]}</span>`).join(" ")}` : ""}</div>
+    </div>`;
+  }).join("") : `<div class="empty">${lib.spells.length ? "Knows no spells yet. Add one from the menu." : "Create spells in the Library tab, then add them here."}</div>`;
+}
+// sheet edits: change the roster entry, save, redraw
+function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidden) renderLibrary(); }
+$("#shBack").onclick = () => { setOpen(null); renderRosterView(); };
+$("#shName").oninput = e => { const c = sheetChar(); if (c){ c.name = e.target.value; saveRoster(); } };
+$("#shAge").oninput = e => { const c = sheetChar(); if (c){ c.age = ageValue(e.target.value); saveRoster(); } };
+$("#shDel").onclick = () => {
+  const c = sheetChar(); if (!c || !confirm(`Remove ${charName(c) || "this unnamed character"} from the roster? Everything on their sheet will be lost.`)) return;
+  roster = roster.filter(x => x !== c); setOpen(null); saveRoster(); renderRosterView();
+};
+$("#shLatents").addEventListener("change", e => {
+  const c = sheetChar(), i = e.target.dataset.shcur; if (!c || i == null) return;
+  const l = c.latents[+i]; l.cur = Math.max(0, Math.min(l.v, Math.round(+e.target.value || 0)));
+  sheetChanged(c);
+});
+$("#shLatents").addEventListener("input", e => { if (e.target.dataset.shcur != null) e.target.style.setProperty("--w", e.target.value.length + "ch"); });
+$("#shSys").onchange = e => { systems.activeId = e.target.value; systemsChanged(true); };
+$("#shAddSchool").onchange = e => {
+  const c = sheetChar(), id = e.target.value; if (!c || !id) return;
+  const sys = curSystem(); c.attained = c.attained || {}; (c.attained[sys.id] = c.attained[sys.id] || {})[id] = 0;
+  sheetChanged(c);
+};
+$("#shAddSkill").onchange = e => {
+  const c = sheetChar(), id = e.target.value; if (!c || !id) return;
+  c.skills = c.skills || {}; c.skills[id] = 0; sheetChanged(c);
+};
+$("#shAddSpell").onchange = e => {
+  const c = sheetChar(), id = e.target.value; if (!c || !id) return;
+  const sp = lib.spells.find(x=>x.id===id); if (!sp) return;
+  c.spells = c.spells || {}; c.spells[id] = sp.tier; sheetChanged(c);
+};
+$("#shSpells").addEventListener("change", e => {
+  const c = sheetChar(), id = e.target.dataset.ksLevel; if (!c || id == null) return;
+  c.spells[id] = +e.target.value; sheetChanged(c);
+});
+$("#shSpells").addEventListener("click", e => {
+  const c = sheetChar(), b = e.target.closest("[data-ks-rm]"); if (!c || !b) return;
+  delete c.spells[b.dataset.ksRm]; sheetChanged(c);
+});
+// attained ticks and forgetting a school or skill (sheet ladders)
+$("#sheet").addEventListener("click", e => {
+  const c = sheetChar(); if (!c) return;
+  const b = e.target.closest("[data-att-kind]");
+  if (b){
+    const d = (+b.dataset.d) * (e.shiftKey ? STEPS : 1), id = b.dataset.attId, kind = b.dataset.attKind;
+    const map = kind === "school" ? ((c.attained = c.attained || {})[curSystem().id] = c.attained[curSystem().id] || {}) : (c.skills = c.skills || {});
+    map[id] = Math.max(0, Math.min(MAX_STEPS, (map[id]||0) + d));
+    sheetChanged(c);
+    const again = document.querySelector(`#sheet [data-att-kind="${kind}"][data-att-id="${CSS.escape(id)}"][data-d="${b.dataset.d}"]`);
+    if (again && !again.disabled) again.focus();
+    return;
+  }
+  const u = e.target.closest("[data-forget]");
+  if (u){
+    const id = u.dataset.forgetId, kind = u.dataset.forget, sys = curSystem();
+    const map = kind === "school" ? (c.attained||{})[sys.id] || {} : c.skills || {};
+    const item = kind === "school" ? sys.schools.find(x=>x.id===id) : lib.skills.find(x=>x.id===id);
+    if ((map[id]||0) > 0 && !confirm(`Remove ${item ? item.name : "this " + kind} from ${charName(c) || "this character"}? Their attained progress in it will be lost.`)) return;
+    delete map[id]; sheetChanged(c);
+  }
+});
+
 function simulate(N){
   const flat = FLAT, F = flat.length, nT = config.tiers.length;
   const cum = Float64Array.from(flat.map(f=>f.cum)), val = Int32Array.from(flat.map(f=>f.v)), tierOf = Int32Array.from(flat.map(f=>f.tier));
@@ -1228,13 +1490,6 @@ const skillLatentLabel = sk => (sk.latents||[]).filter(Boolean).map(latentName).
 
 const STEPS = 4; // attained ticks per tier
 const MAX_STEPS = TIERS.length*STEPS;
-function attainedSteps(sys, sc){ return ((ch.attained||{})[sys.id]||{})[sc.id] || 0; }
-function setAttained(sys, sc, steps){
-  ch.attained = ch.attained || {};
-  const m = ch.attained[sys.id] = ch.attained[sys.id] || {};
-  m[sc.id] = Math.max(0, Math.min(MAX_STEPS, steps));
-  activeRoster = null; persist();
-}
 const fmtMult = x => x < 1000 ? "×"+(Math.round(x*10)/10) : x < 1e6 ? "×"+(x/1000).toFixed(x<1e4?1:0)+"k" : "×"+(x/1e6).toFixed(1)+"M";
 const attTierLabel = steps => steps ? TIERS[Math.min(7,Math.floor(steps/STEPS))] : "none";
 
@@ -1272,14 +1527,14 @@ function ladderRow(o){
   const attLabel = steps ? `${TIERS[atFull?7:at]} <span class="frac">${atFull?"max":(steps%STEPS)+"/"+STEPS}</span>` : "none";
   const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
-      <div class="sn">${esc(o.name)}${o.removable?` <button class="skrow-x" data-unknow="${esc(o.id)}" title="Remove from this character's known skills" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
+      <div class="sn">${esc(o.name)}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
       <div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · current <b>${TIERS[ct]}</b></div>
-      <div class="att">
+      ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
         <span class="attv" data-tip="Attained: learning actually done. ${STEPS} steps per tier.">attained <b>${attLabel}</b></span>
         <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
         ${atFull ? "" : `<span class="next ${nextMult>1?"hard":""}" data-tip="Effort for the next step. Tiers cost more until current potential reaches them.">next ${fmtMult(nextMult)}</span>`}
-      </div>
+      </div>`}
     </div><div class="rungs">${rungs}</div>`;
 }
 
@@ -1289,11 +1544,11 @@ function renderMagic(){
   $("#magicSort").value = magicSort;
   $("#sysNote").textContent = sys.note || "";
   $("#sysNote").hidden = !sys.note;
-  const rows = sys.schools.map((s,i)=>{ const st = attainedSteps(sys,s); return {s,i,...schoolScore(sys,s,ch),steps:st,att:st/STEPS}; });
+  const rows = sys.schools.map((s,i)=>({s,i,...schoolScore(sys,s,ch),steps:0,att:0}));
   const order = magicSort==="potential" ? [...rows].sort((a,b)=>b.pot-a.pot || b.cur-a.cur) : rows;
 
   $("#ladder").innerHTML = order.length
-    ? order.map(r=>ladderRow({kind:"school", id:r.s.id, name:r.s.name, desc:r.s.desc, r, steps:r.steps, growth:sys.growth, weights:true})).join("")
+    ? order.map(r=>ladderRow({kind:"school", id:r.s.id, name:r.s.name, desc:r.s.desc, r, steps:0, growth:sys.growth, weights:true, readonly:true})).join("")
     : `<div class="empty">This system has no schools yet. Add one in Rules → Magic System Rules.</div>`;
 
   $("#radar").innerHTML = rows.length >= 3 ? radar(rows) : `<div class="empty">Add at least three schools to see the shape.</div>`;
@@ -1303,34 +1558,22 @@ function renderMagic(){
     const reachB = rows.filter(r=>r.potTier>=3).length;
     const res = scoreFor(sys, {endurance:1,focus:1,fortitude:1}, ch);
     const best = byPot[0], worst = byPot[byPot.length-1];
-    const furthest = [...rows].sort((x,y)=>y.att-x.att)[0];
     $("#magicStats").innerHTML = `
       <dt>Strongest school</dt><dd>${esc(best.s.name)} ${TIERS[best.potTier]}</dd>
       <dt>Weakest school</dt><dd>${esc(worst.s.name)} ${TIERS[worst.potTier]}</dd>
-      <dt>Furthest attained</dt><dd>${furthest.steps ? `<span class="gold">${esc(furthest.s.name)} ${attTierLabel(furthest.steps)}</span>` : "nothing yet"}</dd>
       <dt>Schools with B+ potential</dt><dd>${reachB} of ${rows.length}</dd>
       <dt title="Endurance, Focus and Fortitude combined the same way as a school">Logorrhea resistance</dt><dd>${TIERS[res.curTier]} <span class="faint" style="font-weight:400">/ ${TIERS[res.potTier]}</span></dd>`;
   } else $("#magicStats").innerHTML = "";
-  renderSkills(); renderKnownSpells();
+  renderGenSkills(); renderRosterView();
 }
 
-function renderSkills(){
-  ch.skills = ch.skills || {};
-  const known = lib.skills.filter(sk => sk.id in ch.skills);
-  const unknown = lib.skills.filter(sk => !(sk.id in ch.skills)).sort((a,b)=>a.name.localeCompare(b.name));
-  $("#addSkill").innerHTML = !lib.skills.length
-    ? `<option value="">No skills in the library yet</option>`
-    : `<option value="">${unknown.length ? "Add a known skill…" : "All library skills are known"}</option>` + unknown.map(sk=>`<option value="${esc(sk.id)}">${esc(sk.name)}</option>`).join("");
-  $("#addSkill").disabled = !unknown.length;
-  $("#skillLadder").innerHTML = known.length
-    ? known.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name, desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,ch), steps:ch.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join("")
-    : `<div class="empty">${lib.skills.length ? "This character doesn't know any skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here as known."}</div>`;
+// generator: potential in every library skill (what a character knows lives on their roster sheet)
+function renderGenSkills(){
+  const list = [...lib.skills].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  $("#skillLadder").innerHTML = list.length
+    ? list.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,ch), steps:0, growth:lib.skillRules.growth, readonly:true})).join("")
+    : `<div class="empty">No skills in the library yet. Create them in the Library tab.</div>`;
 }
-$("#addSkill").onchange = e => {
-  const id = e.target.value; if (!id) return;
-  ch.skills = ch.skills || {}; ch.skills[id] = 0; activeRoster = null; persist(); renderSkills();
-  if (!$("#tab-lib").hidden) renderLibrary();
-};
 
 function radar(rows){
   const N = rows.length, R = 112, step = 2*Math.PI/N;
@@ -1486,34 +1729,7 @@ $("#skillRulesBody").addEventListener("change", e => {
   else if (d.skr) r[d.skr] = t.value;
   else if (d.skrThr != null) setThreshold(r, +d.skrThr, t.value, $("#skillRulesBody"));
   else return;
-  saveLib(); renderSkills();
-});
-
-// attained ticks (schools and skills) and forgetting skills
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-att-kind]");
-  if (b){
-    const d = (+b.dataset.d) * (e.shiftKey ? STEPS : 1), id = b.dataset.attId, kind = b.dataset.attKind;
-    if (kind === "school"){
-      const sys = curSystem(), sc = sys.schools.find(x=>x.id===id);
-      if (sc) setAttained(sys, sc, attainedSteps(sys, sc) + d);
-    } else {
-      ch.skills = ch.skills || {};
-      ch.skills[id] = Math.max(0, Math.min(MAX_STEPS, (ch.skills[id]||0) + d));
-      activeRoster = null; persist();
-    }
-    renderMagic();
-    const again = document.querySelector(`[data-att-kind="${kind}"][data-att-id="${CSS.escape(id)}"][data-d="${b.dataset.d}"]`);
-    if (again && !again.disabled) again.focus();
-    return;
-  }
-  const u = e.target.closest("[data-unknow]");
-  if (u){
-    const sk = lib.skills.find(x=>x.id===u.dataset.unknow);
-    if ((ch.skills[u.dataset.unknow]||0) > 0 && !confirm(`Remove ${sk?sk.name:"this skill"} from this character? Their attained progress in it will be lost.`)) return;
-    delete ch.skills[u.dataset.unknow]; activeRoster = null; persist(); renderSkills();
-    if (!$("#tab-lib").hidden) renderLibrary();
-  }
+  saveLib(); renderGenSkills(); renderRosterView();
 });
 
 // ---------------- library tab ----------------
@@ -1525,6 +1741,13 @@ const NOUN = {spells:"spell", skills:"skill"};
 const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
 const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
 
+// roster characters who know a spell or skill
+const knowers = (kind, id) => roster.filter(r => r[kind] && id in r[kind]);
+function knownByLine(kind, id, detail){
+  const who = knowers(kind, id);
+  if (!who.length) return `No one on the roster knows it yet. Add it from a character's sheet in the Roster tab.`;
+  return `Known by ` + who.map(r => `<button class="linkbtn" data-goto-sheet="${esc(rid(r))}">${esc(charName(r) || "Unnamed")}</button> <span class="faint">(${esc(detail(r[kind][id]))})</span>`).join(", ");
+}
 function renderLibrary(){
   document.querySelectorAll("#libSeg button").forEach(b => {
     b.classList.toggle("on", b.dataset.libview===libView);
@@ -1561,13 +1784,13 @@ function renderLibItems(){
     list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
     el.innerHTML = [...groups].map(([k,arr]) => `<div class="lgroup">${esc(k)} · ${arr.length}</div>` + arr.map(sp => {
       const lv = TIERS.filter((t,i)=>i>=sp.tier && scaleText(sp,i));
-      const known = ch.spells && sp.id in ch.spells;
-      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}${known ? `<span class="knownb">known ${TIERS[ch.spells[sp.id]]}</span>` : ""}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`;
+      const n = knowers("spells", sp.id).length;
+      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}${n ? `<span class="knownb">known by ${n}</span>` : ""}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`;
     }).join("")).join("");
   } else {
     if (!lib.skills.length){ el.innerHTML = `<div class="empty">No skills yet. A skill has a description and two influencing latents.</div>`; return; }
     el.innerHTML = [...lib.skills].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(sk =>
-      `<button class="litem ${libSel.skills===sk.id?"on":""}" data-pick="${esc(sk.id)}"><div class="t">${esc(sk.name||"Untitled skill")}${ch.skills && sk.id in ch.skills ? `<span class="knownb">known</span>` : ""}</div><div class="m">${esc(skillLatentLabel(sk))}</div></button>`).join("");
+      `<button class="litem ${libSel.skills===sk.id?"on":""}" data-pick="${esc(sk.id)}"><div class="t">${esc(sk.name||"Untitled skill")}${knowers("skills", sk.id).length ? `<span class="knownb">known by ${knowers("skills", sk.id).length}</span>` : ""}</div><div class="m">${esc(skillLatentLabel(sk))}</div></button>`).join("");
   }
 }
 function renderLibEditor(){
@@ -1576,8 +1799,7 @@ function renderLibEditor(){
     const sp = curSpell();
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
     const schoolOpts = systems.list.map(sys=>`<optgroup label="${esc(sys.name)}">${sys.schools.map(sc=>`<option value="${esc(sys.id)}|${esc(sc.id)}" ${sp.systemId===sys.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("")}</optgroup>`).join("");
-    const known = ch.spells && sp.id in ch.spells, kl = known ? ch.spells[sp.id] : -1;
-    const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""} ${known && k<=kl ? "kn" : ""}">
+    const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""}">
         <div class="lv"><span><span class="tierb">${TIERS[k]}</span>${k===sp.tier ? ` <span class="rg">base</span>` : ""}</span><span class="rg">${reagentName(k)}</span></div>
         <textarea data-scal="${k}" placeholder="${k===sp.tier ? "Effect at its base tier" : "How the effect grows at " + TIERS[k]}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea>
       </div>`).join("");
@@ -1590,16 +1812,12 @@ function renderLibEditor(){
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
       <h4>Power by tier <span class="sub">casting it unknown, or above the level it's known at, takes a reagent of the tier cast</span></h4>
       <div class="scal">${rows}</div>
-      <div class="subpanel knownbar">
-        <span>Current character: ${known ? `knows it at <b class="gold">${TIERS[kl]}</b>, so casts it up to ${TIERS[kl]} without a reagent` : `doesn't know it; casting it takes a reagent (${reagentName(sp.tier)} at ${TIERS[sp.tier]})`}</span>
-        <button class="btn small ${known?"":"primary"}" data-toggle-known-spell>${known ? "Remove from character" : "Add to character as known"}</button>
-      </div>
+      <div class="subpanel knownbar"><span>${knownByLine("spells", sp.id, k => "knows it at " + TIERS[k])}</span></div>
     </div>`;
   } else {
     const sk = curSkill();
     if (!sk){ el.innerHTML = `<div class="empty-ed">Select a skill, or create a new one.</div>`; return; }
     const opt = sel => `<option value="">Choose a latent</option>` + ROWS.map((rw,r)=>`<optgroup label="${rw}">${[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c]; return `<option value="${id}" ${sel===id?"selected":""}>${nm}</option>`; }).join("")}</optgroup>`).join("");
-    const known = ch.skills && sk.id in ch.skills;
     const r = skillScore(sk, ch);
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sk="name" value="${esc(sk.name||"")}" placeholder="Skill name" aria-label="Skill name"><button class="btn small ghost" data-del-skill>Delete</button></div>
@@ -1608,10 +1826,8 @@ function renderLibEditor(){
         <label class="f">Second latent<select data-sk="l1">${opt(sk.latents[1])}</select></label>
       </div>
       <label class="f">Description<textarea data-sk="desc" placeholder="What the skill covers">${esc(sk.desc||"")}</textarea></label>
-      <div class="subpanel knownbar">
-        <span>Current character: latent <b>${TIERS[r.potTier]}</b> · current <b>${TIERS[r.curTier]}</b>${known ? ` · attained <b class="gold">${attTierLabel(ch.skills[sk.id]||0)}</b>` : ""}</span>
-        <button class="btn small ${known?"":"primary"}" data-toggle-known>${known ? "Remove from character" : "Add to character as known"}</button>
-      </div>
+      <div class="subpanel knownbar"><span>Generator character: latent <b>${TIERS[r.potTier]}</b> · current <b>${TIERS[r.curTier]}</b></span></div>
+      <div class="subpanel knownbar"><span>${knownByLine("skills", sk.id, st => "attained " + attTierLabel(st))}</span></div>
     </div>`;
   }
 }
@@ -1646,11 +1862,11 @@ $("#libEditor").addEventListener("input", e => {
   const t = e.target, d = t.dataset;
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
-    if (d.sp === "name" || d.sp === "desc"){ sp[d.sp] = t.value; saveLib(); renderLibItems(); renderKnownSpells(); }
-    else if (d.scal != null){ sp.scaling = sp.scaling || {}; if (t.value) sp.scaling[d.scal] = t.value; else delete sp.scaling[d.scal]; saveLib(); renderLibItems(); renderKnownSpells(); }
+    if (d.sp === "name" || d.sp === "desc"){ sp[d.sp] = t.value; saveLib(); renderLibItems(); renderRosterView(); }
+    else if (d.scal != null){ sp.scaling = sp.scaling || {}; if (t.value) sp.scaling[d.scal] = t.value; else delete sp.scaling[d.scal]; saveLib(); renderLibItems(); renderRosterView(); }
   } else {
     const sk = curSkill(); if (!sk) return;
-    if (d.sk === "name" || d.sk === "desc"){ sk[d.sk] = t.value; saveLib(); renderLibItems(); renderSkills(); }
+    if (d.sk === "name" || d.sk === "desc"){ sk[d.sk] = t.value; saveLib(); renderLibItems(); renderGenSkills(); renderRosterView(); }
   }
 });
 $("#libEditor").addEventListener("change", e => {
@@ -1661,14 +1877,14 @@ $("#libEditor").addEventListener("change", e => {
     else if (d.sp === "tier"){
       sp.tier = +t.value;
       // anyone who knew it below the new base now knows it at the base
-      [ch, ...roster].forEach(c => { if (c.spells && sp.id in c.spells && c.spells[sp.id] < sp.tier) c.spells[sp.id] = sp.tier; });
-      persist(); store.set("roster", roster);
+      roster.forEach(c => { if (c.spells && sp.id in c.spells && c.spells[sp.id] < sp.tier) c.spells[sp.id] = sp.tier; });
+      saveRoster();
     }
     else return;
-    saveLib(); renderLibItems(); renderLibEditor(); renderKnownSpells();
+    saveLib(); renderLibItems(); renderLibEditor(); renderRosterView();
   } else {
     const sk = curSkill(); if (!sk) return;
-    if (d.sk === "l0" || d.sk === "l1"){ sk.latents[+d.sk.slice(1)] = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderSkills(); }
+    if (d.sk === "l0" || d.sk === "l1"){ sk.latents[+d.sk.slice(1)] = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); }
   }
 });
 $("#libEditor").addEventListener("click", e => {
@@ -1677,71 +1893,15 @@ $("#libEditor").addEventListener("click", e => {
   if (d.delSpell != null){
     const sp = curSpell(); if (!sp || !confirm(`Delete the spell "${sp.name}"? Characters who know it will lose it.`)) return;
     lib.spells = lib.spells.filter(x=>x!==sp); libSel.spells = null;
-    if (ch.spells) delete ch.spells[sp.id];
-    roster.forEach(c => { if (c.spells) delete c.spells[sp.id]; }); store.set("roster", roster); persist();
-    renderKnownSpells();
-  } else if (d.toggleKnownSpell != null){
-    const sp = curSpell(); if (!sp) return;
-    ch.spells = ch.spells || {};
-    if (sp.id in ch.spells) delete ch.spells[sp.id]; else ch.spells[sp.id] = sp.tier;
-    activeRoster = null; persist(); renderKnownSpells(); renderLibItems(); renderLibEditor(); return;
+    roster.forEach(c => { if (c.spells) delete c.spells[sp.id]; }); saveRoster();
+    renderRosterView();
   } else if (d.delSkill != null){
     const sk = curSkill(); if (!sk || !confirm(`Delete the skill "${sk.name}"? Characters who know it will lose it.`)) return;
     lib.skills = lib.skills.filter(x=>x!==sk); libSel.skills = null;
-    if (ch.skills) delete ch.skills[sk.id];
-    roster.forEach(c => { if (c.skills) delete c.skills[sk.id]; }); store.set("roster", roster); persist();
-    renderSkills();
-  } else if (d.toggleKnown != null){
-    const sk = curSkill(); if (!sk) return;
-    ch.skills = ch.skills || {};
-    if (sk.id in ch.skills){
-      if ((ch.skills[sk.id]||0) > 0 && !confirm(`Remove ${sk.name} from this character? Their attained progress in it will be lost.`)) return;
-      delete ch.skills[sk.id];
-    } else ch.skills[sk.id] = 0;
-    activeRoster = null; persist(); renderSkills(); renderLibItems(); renderLibEditor(); return;
+    roster.forEach(c => { if (c.skills) delete c.skills[sk.id]; }); saveRoster();
+    renderGenSkills(); renderRosterView();
   } else return;
   saveLib(); renderLibrary();
-});
-
-// ---------------- known spells (character tab) ----------------
-function renderKnownSpells(){
-  ch.spells = ch.spells || {};
-  Object.keys(ch.spells).forEach(id => { if (!lib.spells.some(sp=>sp.id===id)) delete ch.spells[id]; });
-  const known = lib.spells.filter(sp => sp.id in ch.spells).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  const unknown = lib.spells.filter(sp => !(sp.id in ch.spells)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  const sel = $("#addSpell");
-  sel.innerHTML = !lib.spells.length
-    ? `<option value="">No spells in the library yet</option>`
-    : `<option value="">${unknown.length ? "Add a known spell…" : "All library spells are known"}</option>` + unknown.map(sp=>`<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("");
-  sel.disabled = !unknown.length;
-  $("#spellList").innerHTML = known.length ? known.map(sp => {
-    const k = ch.spells[sp.id], {sc} = spellSchool(sp);
-    let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--; // fall back to the nearest lower tier that's written
-    const eff = scaleText(sp, ek);
-    return `<div class="kspell">
-      <div class="kh"><span class="tierb">${TIERS[sp.tier]}</span><b>${esc(sp.name||"Untitled spell")}</b><span class="sch">${sc ? esc(sc.name) : "No school"}</span><span class="spacer"></span>
-        <label>Known at <select class="selsm" data-ks-level="${esc(sp.id)}" aria-label="Level ${esc(sp.name)} is known at">${TIERS.map((t,i)=>i).filter(i=>i>=sp.tier).map(i=>`<option value="${i}" ${i===k?"selected":""}>${TIERS[i]}</option>`).join("")}</select></label>
-        <button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button></div>
-      <div class="eff ${eff ? "" : "none"}">${eff ? esc(eff) + (ek !== k ? ` <span class="faint">(as written for ${TIERS[ek]}; nothing for ${TIERS[k]} yet)</span>` : "") : `No effect written for ${TIERS[k]} yet.`}</div>
-      <div class="rule">Casts it up to <b>${TIERS[k]}</b> without a reagent.${k < 7 ? ` Higher takes a reagent of the tier cast: ${TIERS.map((t,i)=>i).filter(i=>i>k).map(i=>`${TIERS[i]} <span class="rgchip">${REAGENTS[i]}</span>`).join(" ")}` : ""}</div>
-    </div>`;
-  }).join("") : `<div class="empty">${lib.spells.length ? "This character doesn't know any spells yet. Add one from the menu." : "Create spells in the Library tab, then add them here as known."}</div>`;
-}
-$("#addSpell").onchange = e => {
-  const id = e.target.value; if (!id) return;
-  const sp = lib.spells.find(x=>x.id===id); if (!sp) return;
-  ch.spells = ch.spells || {}; ch.spells[id] = sp.tier; activeRoster = null; persist(); renderKnownSpells();
-  if (!$("#tab-lib").hidden) renderLibrary();
-};
-$("#spellList").addEventListener("change", e => {
-  const id = e.target.dataset.ksLevel; if (id == null) return;
-  ch.spells[id] = +e.target.value; activeRoster = null; persist(); renderKnownSpells();
-  if (!$("#tab-lib").hidden){ renderLibItems(); renderLibEditor(); }
-});
-$("#spellList").addEventListener("click", e => {
-  const b = e.target.closest("[data-ks-rm]"); if (!b) return;
-  delete ch.spells[b.dataset.ksRm]; activeRoster = null; persist(); renderKnownSpells();
-  if (!$("#tab-lib").hidden) renderLibrary();
 });
 
 // ---------------- saving: browser storage + library file ----------------
@@ -2060,7 +2220,9 @@ async function initSync(){
 // ---------------- tabs ----------------
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on", x===b));
-  ["char","lib","pop","rules"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab==="roster" && !$("#tab-roster").hidden && openId != null){ setOpen(null); } // Roster again = back to the list
+  ["char","roster","lib","pop","rules"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab==="roster"){ renderRosterView(); window.scrollTo(0,0); }
   store.set("tab", b.dataset.tab);
   if (b.dataset.tab==="pop" && !lastSim) runPop();
   if (b.dataset.tab==="pop") renderMagicPop();

@@ -111,6 +111,11 @@ Decided (2026-12-04):
 - Population view summarizes distributions (key odds, totals, latents per tier, best/worst latent, row/column totals, realization) rather than listing individuals.
 - The Defense column (Endurance + Focus + Fortitude) doubles as logorrhea resistance.
 - **Not yet:** names (will come from a culture-specific name generator), age and species (species will vary age widely).
+- **Generator and Roster are separate tabs** (2026-12-04). Tabs are now Generator, Roster, Library, Population, Rules.
+  - **Generator** (was Character) shows everything about a rolled character's potential: latents, experientials, summary, every school's tier ladder and every library skill's potential. It has no attained, known skills or known spells.
+  - **Roster** shows a card per saved character; opening one shows that character's own sheet with only what they know. A saved character starts knowing no schools, skills or spells; they are added on the sheet. Schools are now "known" per character like skills, and attained is tracked only for known schools and skills.
+  - **Space for identity:** name and age are typed by hand in the Generator and on the sheet; species is shown but not selectable until species are defined.
+  - The Library shows which roster characters know each spell or skill, with links to their sheets.
 
 ## Repo and hosting
 

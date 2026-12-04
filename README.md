@@ -22,7 +22,8 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 
 ## Tabs
 
-- **Character**: latent sheet (current value big, latent potential small), experientials, the magic tier ladder (latent potential, current potential, attained in gold), known skills, known spells and the level each is known at, roster.
+- **Generator**: roll a character and see everything about their potential: identity (name, age; species not defined yet), latent sheet (current value big, latent potential small), experientials, the magic tier ladder for every school, and potential in every library skill. **Save to roster** keeps them.
+- **Roster**: a card for each saved character. Opening one shows their sheet: identity, latents (current values editable as they grow), experientials, and only what they know: schools (with attained, in gold), skills, and spells with the level each is known at. A new character knows nothing; add schools, skills and spells from the sheet.
 - **Library**: spells (base tier, plus an effect for each tier with its reagent class) and skills.
 - **Population**: how latents and magic tiers spread across thousands of random characters.
 - **Rules**: latent value tiers, noise share, magic system rules, skill rules.
