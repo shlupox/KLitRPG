@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:19:45.390Z",
+  "savedAt": "2026-12-04T22:20:06.924Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -241,14 +241,18 @@
           "gain": {
             "cognition": 1
           },
-          "decay": {},
+          "decay": {
+            "dexterity": -1
+          },
           "lifespan": 5000
         },
         {
           "id": "forod",
           "name": "Forod",
           "desc": "",
-          "gain": {},
+          "gain": {
+            "focus": 1
+          },
           "decay": {},
           "lifespan": 130
         },
