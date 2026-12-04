@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:40:45.415Z",
+  "savedAt": "2026-12-04T22:40:57.415Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -407,7 +407,11 @@
           "name": "Darug",
           "desc": "",
           "mods": {
-            "strength": 2
+            "strength": 2,
+            "dexterity": 1,
+            "cognition": -1,
+            "focus": -1,
+            "charisma": -1
           },
           "size": "Large"
         },
