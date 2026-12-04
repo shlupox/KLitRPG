@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:36:31.234Z",
+  "savedAt": "2026-12-04T22:36:46.115Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -312,7 +312,9 @@
           "name": "Mapokante",
           "desc": "",
           "mods": {
-            "awareness": 1
+            "awareness": 1,
+            "adaptability": 1,
+            "focus": -2
           }
         }
       ],
