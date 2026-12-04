@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:40:31.459Z",
+  "savedAt": "2026-12-04T22:40:45.415Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -406,13 +406,17 @@
           "id": "darug",
           "name": "Darug",
           "desc": "",
-          "mods": {}
+          "mods": {
+            "strength": 2
+          },
+          "size": "Large"
         },
         {
           "id": "sektin",
           "name": "Sektin",
           "desc": "",
-          "mods": {}
+          "mods": {},
+          "size": "Medium"
         }
       ],
       "mods": {
