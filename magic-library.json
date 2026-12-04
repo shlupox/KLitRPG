@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:32:00.669Z",
+  "savedAt": "2026-12-04T22:32:13.885Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -260,7 +260,8 @@
           "mods": {
             "cognition": 0,
             "strength": 1,
-            "endurance": -1
+            "endurance": -2,
+            "awareness": 1
           }
         }
       ],
