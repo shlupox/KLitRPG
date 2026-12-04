@@ -11,7 +11,7 @@
   --t0:#857f73; --t0-bg:#efece5;
   --t1:#1d7670; --t1-bg:#d9eeeb;
   --t2:#a0600b; --t2-bg:#f6e5c8;
-  --bar:#ddd6c7; --cur:#5b45b0; --danger:#b23b3b; --gold:#c99a1e; --gold-ink:#8a6508; --gold-soft:#f6ebc9;
+  --bar:#ddd6c7; --cur:#5b45b0; --good:#2f8a4e; --danger:#b23b3b; --gold:#c99a1e; --gold-ink:#8a6508; --gold-soft:#f6ebc9;
   --shadow:0 1px 2px rgba(40,30,10,.06),0 2px 8px rgba(40,30,10,.04);
   color-scheme:light;
 }
@@ -22,7 +22,7 @@
     --t0:#a39d92; --t0-bg:#2b292e;
     --t1:#5cc4bb; --t1-bg:#183330;
     --t2:#e2a24a; --t2-bg:#3a2c16;
-    --bar:#3a3740; --cur:#a593f0; --danger:#e07070; --gold:#e3b53f; --gold-ink:#f0c95c; --gold-soft:#3d3218;
+    --bar:#3a3740; --cur:#a593f0; --good:#62c584; --danger:#e07070; --gold:#e3b53f; --gold-ink:#f0c95c; --gold-soft:#3d3218;
     --shadow:none; color-scheme:dark;
   }
 }
@@ -32,7 +32,7 @@
   --t0:#a39d92; --t0-bg:#2b292e;
   --t1:#5cc4bb; --t1-bg:#183330;
   --t2:#e2a24a; --t2-bg:#3a2c16;
-  --bar:#3a3740; --cur:#a593f0; --danger:#e07070; --gold:#e3b53f; --gold-ink:#f0c95c; --gold-soft:#3d3218;
+  --bar:#3a3740; --cur:#a593f0; --good:#62c584; --danger:#e07070; --gold:#e3b53f; --gold-ink:#f0c95c; --gold-soft:#3d3218;
   --shadow:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -379,7 +379,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .ovr summary .faint{font-weight:400;margin-left:4px}
 .ovr[open]{display:flex;flex-direction:column;gap:8px}
 .ovr h4{margin-top:4px}
-.mods{display:flex;justify-content:flex-end;gap:8px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+.mods{display:flex;justify-content:flex-end;gap:8px;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:4px}
+.mods span{cursor:default}
+.mods .good{color:var(--good);font-weight:700}
+.mods .bad{color:var(--danger);font-weight:700}
 .scell .mods{justify-content:flex-start;margin-top:2px}
 .traits{font-size:12.5px;color:var(--muted);margin-top:6px}
 .traits:empty{display:none}
@@ -1559,11 +1562,16 @@ function speciesTraits(id){
   return t;
 }
 const fmtMod = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%";
-// shown in each latent box: gain then decay, as plain percentages
+// shown in each latent box: gain then decay, as bare percentages. + is good (green), − is bad (red).
+const MOD_TIP = {gain:"to train this attribute", decay:"to keep this attribute trained"};
+function modSpan(kind, v){
+  const tip = v ? `${Math.abs(v)}% ${v > 0 ? "easier" : "harder"} ${MOD_TIP[kind]}` : `No change ${kind === "gain" ? "in how hard it is to train this attribute" : "in how hard it is to keep this attribute trained"}`;
+  return `<span class="${v > 0 ? "good" : v < 0 ? "bad" : ""}" data-tip="${tip}">${fmtMod(v)}</span>`;
+}
 function modsHTML(traits, i){
   if (!traits) return "";
-  const a = ATTRS[i][0], g = traits.gain[a], d = traits.decay[a];
-  return `<div class="mods" data-tip="Gain ${fmtMod(g)} · Decay ${fmtMod(d)}"><span>${fmtMod(g)}</span><span>${fmtMod(d)}</span></div>`;
+  const a = ATTRS[i][0];
+  return `<div class="mods">${modSpan("gain", traits.gain[a])}${modSpan("decay", traits.decay[a])}</div>`;
 }
 function traitsLine(id){
   const t = speciesTraits(id); if (!t) return "";
@@ -1987,9 +1995,9 @@ function renderLibEditor(){
         <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-lp="lifespan" value="${ln.lifespan ?? ""}" placeholder="Not set"></label>
         <label class="f">Size<select data-lp="size"><option value="">Not set</option>${SIZES.map(z=>`<option ${ln.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
       </div>
-      <h4>Gain modifier <span class="sub">% change to the noise needed to raise a point, per latent</span></h4>
+      <h4>Gain modifier <span class="sub">per latent: + makes it easier to train (less noise per point), − harder</span></h4>
       ${modGrid(a => `data-lg="gain" data-lat="${a}"`, ln.gain, null)}
-      <h4>Decay modifier <span class="sub">% change to how fast points fade with neglect, per latent</span></h4>
+      <h4>Decay modifier <span class="sub">per latent: + makes it easier to keep trained (slower fading with neglect), − harder</span></h4>
       ${modGrid(a => `data-lg="decay" data-lat="${a}"`, ln.decay, null)}
       <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
       ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ const u = users(sp.id); return `<div class="spcard">
