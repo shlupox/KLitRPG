@@ -1,0 +1,356 @@
+{
+  "format": "latent-generator-library",
+  "version": 1,
+  "savedAt": "2026-12-04T05:28:52.728Z",
+  "latentRules": {
+    "version": 2,
+    "tiers": [
+      {
+        "chance": 60,
+        "values": [
+          [
+            0,
+            "Catastrophic",
+            1
+          ],
+          [
+            1,
+            "Sickly",
+            2
+          ],
+          [
+            2,
+            "Frail",
+            3
+          ],
+          [
+            3,
+            "Weak",
+            4
+          ],
+          [
+            5,
+            "Average",
+            5
+          ],
+          [
+            8,
+            "Capable",
+            6
+          ]
+        ]
+      },
+      {
+        "chance": 30,
+        "values": [
+          [
+            13,
+            "Athletic",
+            1
+          ],
+          [
+            21,
+            "Collegiate",
+            2
+          ],
+          [
+            34,
+            "Professional",
+            2
+          ],
+          [
+            55,
+            "Champion",
+            1
+          ]
+        ]
+      },
+      {
+        "chance": 10,
+        "values": [
+          [
+            89,
+            "Unnatural",
+            3
+          ],
+          [
+            144,
+            "Superhuman",
+            2
+          ],
+          [
+            233,
+            "Mythological",
+            1
+          ]
+        ]
+      }
+    ],
+    "shares": [
+      75,
+      19,
+      6
+    ]
+  },
+  "magicSystems": [
+    {
+      "id": "adjuration",
+      "name": "Adjuration",
+      "note": "",
+      "combine": "value",
+      "growth": 3,
+      "thresholds": [
+        0,
+        3,
+        13,
+        34,
+        55,
+        89,
+        144,
+        233
+      ],
+      "schools": [
+        {
+          "id": "palladium",
+          "name": "Palladium",
+          "desc": "Dispelling, wards, shields, anti-magic purification",
+          "latents": {
+            "fortitude": 0.4,
+            "endurance": 0.3,
+            "focus": 0.3
+          }
+        },
+        {
+          "id": "animation",
+          "name": "Animation",
+          "desc": "Shaping, manipulating objects, telekinesis, automation",
+          "latents": {
+            "cognition": 0.35,
+            "adaptability": 0.35,
+            "dexterity": 0.3
+          }
+        },
+        {
+          "id": "panosophy",
+          "name": "Panosophy",
+          "desc": "Knowledge of all things, revealing truths, historical state restoration, foresight",
+          "latents": {
+            "awareness": 0.5,
+            "cognition": 0.3,
+            "focus": 0.2
+          }
+        },
+        {
+          "id": "enchantment",
+          "name": "Enchantment",
+          "desc": "Binding spells to objects, places, or people. Magical charges and batteries",
+          "latents": {
+            "charisma": 0.5,
+            "awareness": 0.25,
+            "adaptability": 0.25
+          }
+        },
+        {
+          "id": "adjuration",
+          "name": "Adjuration",
+          "desc": "Manifesting raw elements, states of matter, or arcane energy.",
+          "latents": {
+            "strength": 0.4,
+            "cognition": 0.4,
+            "charisma": 0.2
+          }
+        },
+        {
+          "id": "neuromancy",
+          "name": "Neuromancy",
+          "desc": "Stimulating the senses and nervous system, creating illusions, reading and writing to the mind.",
+          "latents": {
+            "awareness": 0.4,
+            "charisma": 0.3,
+            "focus": 0.3
+          }
+        },
+        {
+          "id": "necromancy",
+          "name": "Necromancy",
+          "desc": "Body magic, healing, decay, aging, speak with or raise the dead",
+          "latents": {
+            "endurance": 0.35,
+            "fortitude": 0.35,
+            "cognition": 0.3
+          }
+        },
+        {
+          "id": "primordials",
+          "name": "Primordials",
+          "desc": "Rendering intent, system clarity, telegraphing, terrestrial magic, dead reckoning, weather",
+          "latents": {
+            "dexterity": 0.35,
+            "awareness": 0.3,
+            "adaptability": 0.35
+          }
+        }
+      ]
+    }
+  ],
+  "activeSystemId": "adjuration",
+  "skillRules": {
+    "combine": "value",
+    "growth": 3,
+    "thresholds": [
+      0,
+      3,
+      13,
+      34,
+      55,
+      89,
+      144,
+      233
+    ]
+  },
+  "skills": [],
+  "requirements": [
+    {
+      "id": "req-common-reagent",
+      "category": "Reagent",
+      "burden": 1,
+      "name": "Common reagent",
+      "desc": "A cheap, widely available material consumed by the casting (salt, chalk, ash, water)."
+    },
+    {
+      "id": "req-rare-reagent",
+      "category": "Reagent",
+      "burden": 3,
+      "name": "Rare reagent",
+      "desc": "A scarce or costly material consumed by the casting."
+    },
+    {
+      "id": "req-primordial",
+      "category": "Reagent",
+      "burden": 5,
+      "name": "Primordial material",
+      "desc": "An organ or material harvested from a primordial creature or dungeon, consumed by the casting."
+    },
+    {
+      "id": "req-focus-object",
+      "category": "Focus",
+      "burden": 1,
+      "name": "Focus object",
+      "desc": "An object held or worn while casting. Not consumed."
+    },
+    {
+      "id": "req-grammoire",
+      "category": "Focus",
+      "burden": 3,
+      "name": "Grammoire",
+      "desc": "The caster's own grammoire or lexonomicon must be at hand."
+    },
+    {
+      "id": "req-word",
+      "category": "Spoken",
+      "burden": 1,
+      "name": "Spoken word",
+      "desc": "A single word or short phrase spoken aloud."
+    },
+    {
+      "id": "req-incantation",
+      "category": "Spoken",
+      "burden": 2,
+      "name": "Full incantation",
+      "desc": "Several sentences spoken without error."
+    },
+    {
+      "id": "req-primordial-tongue",
+      "category": "Spoken",
+      "burden": 3,
+      "name": "Primordial tongue",
+      "desc": "The words must be spoken in a primordial language."
+    },
+    {
+      "id": "req-gesture",
+      "category": "Gesture",
+      "burden": 1,
+      "name": "Simple gesture",
+      "desc": "A brief hand or body movement."
+    },
+    {
+      "id": "req-pose",
+      "category": "Gesture",
+      "burden": 2,
+      "name": "Held pose",
+      "desc": "A specific posture held for the whole casting."
+    },
+    {
+      "id": "req-time-of-day",
+      "category": "Timing",
+      "burden": 2,
+      "name": "Time of day",
+      "desc": "Only at a specific time: dawn, noon, dusk or midnight."
+    },
+    {
+      "id": "req-celestial",
+      "category": "Timing",
+      "burden": 4,
+      "name": "Celestial event",
+      "desc": "Only during a specific moon phase, eclipse or alignment."
+    },
+    {
+      "id": "req-place",
+      "category": "Place",
+      "burden": 3,
+      "name": "Specific place",
+      "desc": "Must be cast at a particular kind of location, such as running water, a crossroads or a dungeon."
+    },
+    {
+      "id": "req-minutes",
+      "category": "Casting time",
+      "burden": 1,
+      "name": "Minutes to cast",
+      "desc": "Takes several minutes of uninterrupted casting."
+    },
+    {
+      "id": "req-hours",
+      "category": "Casting time",
+      "burden": 3,
+      "name": "Hours to cast",
+      "desc": "Takes hours of uninterrupted casting."
+    },
+    {
+      "id": "req-ritual",
+      "category": "Casting time",
+      "burden": 5,
+      "name": "Multi-day ritual",
+      "desc": "Takes days of ritual work to complete."
+    },
+    {
+      "id": "req-touch",
+      "category": "Condition",
+      "burden": 1,
+      "name": "Touch",
+      "desc": "The caster must touch the target."
+    },
+    {
+      "id": "req-fasting",
+      "category": "Condition",
+      "burden": 2,
+      "name": "Fasting",
+      "desc": "The caster must not have eaten for a full day."
+    },
+    {
+      "id": "req-blood",
+      "category": "Cost",
+      "burden": 2,
+      "name": "Caster's blood",
+      "desc": "A few drops of the caster's own blood."
+    },
+    {
+      "id": "req-willing",
+      "category": "Cost",
+      "burden": 3,
+      "name": "Willing participant",
+      "desc": "A second person must take part willingly."
+    }
+  ],
+  "spells": [],
+  "roster": []
+}

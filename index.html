@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latent Generator</title>
+<style>
+:root{
+  --bg:#f5f3ee; --panel:#fffdf9; --ink:#1f1d1a; --muted:#6c665c; --faint:#9a9488; --line:#e2ddd2; --line2:#d3ccbe;
+  --accent:#5b45b0; --accent-ink:#fff; --accent-soft:#ebe6fa;
+  --t0:#857f73; --t0-bg:#efece5;
+  --t1:#1d7670; --t1-bg:#d9eeeb;
+  --t2:#a0600b; --t2-bg:#f6e5c8;
+  --bar:#ddd6c7; --cur:#5b45b0; --danger:#b23b3b; --gold:#c99a1e; --gold-ink:#8a6508; --gold-soft:#f6ebc9;
+  --shadow:0 1px 2px rgba(40,30,10,.06),0 2px 8px rgba(40,30,10,.04);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17161a; --panel:#211f25; --ink:#ece8e1; --muted:#a59f95; --faint:#7a756c; --line:#34313a; --line2:#45414b;
+    --accent:#a593f0; --accent-ink:#17161a; --accent-soft:#2e2944;
+    --t0:#a39d92; --t0-bg:#2b292e;
+    --t1:#5cc4bb; --t1-bg:#183330;
+    --t2:#e2a24a; --t2-bg:#3a2c16;
+    --bar:#3a3740; --cur:#a593f0; --danger:#e07070; --gold:#e3b53f; --gold-ink:#f0c95c; --gold-soft:#3d3218;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17161a; --panel:#211f25; --ink:#ece8e1; --muted:#a59f95; --faint:#7a756c; --line:#34313a; --line2:#45414b;
+  --accent:#a593f0; --accent-ink:#17161a; --accent-soft:#2e2944;
+  --t0:#a39d92; --t0-bg:#2b292e;
+  --t1:#5cc4bb; --t1-bg:#183330;
+  --t2:#e2a24a; --t2-bg:#3a2c16;
+  --bar:#3a3740; --cur:#a593f0; --danger:#e07070; --gold:#e3b53f; --gold-ink:#f0c95c; --gold-soft:#3d3218;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:ui-serif,Georgia,"Iowan Old Style",serif;font-weight:600;margin:0}
+h1{font-size:22px;letter-spacing:.2px}
+h2{font-size:17px}
+h3{font-size:14px;font-family:inherit;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+header .sub{color:var(--muted);font-size:13px}
+nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:auto}
+nav.tabs button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--muted)}
+nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.btn{border:1px solid var(--line2);background:var(--panel);padding:7px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none}
+.kbd{font-size:11px;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+[hidden]{display:none!important}
+
+/* ---------- character ---------- */
+.char-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.char-layout{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr)) 92px;gap:8px}
+.gh{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.rh{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);justify-content:center}
+.tot{display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px dashed var(--line2);border-radius:10px;padding:8px 4px;text-align:center}
+.tot .a{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tot .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tot .l{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.cell{position:relative;border-radius:10px;padding:10px 11px 11px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--tc);box-shadow:var(--shadow);min-width:0}
+.cell{container-type:inline-size}
+@container (max-width:150px){.descline .pct{display:none}}
+.cell.t0{--tc:var(--t0);--tb:var(--t0-bg)}
+.cell.t1{--tc:var(--t1);--tb:var(--t1-bg)}
+.cell.t2{--tc:var(--t2);--tb:var(--t2-bg)}
+.cell.locked{background:linear-gradient(var(--tb),var(--tb)) top/100% 3px no-repeat,var(--panel);outline:1.5px solid var(--tc);outline-offset:-1px}
+.cell-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.attr{font-weight:600;font-size:13px}
+.lock{border:0;background:none;cursor:pointer;padding:3px;border-radius:6px;color:var(--faint);display:inline-flex}
+.lock:hover{background:var(--bg);color:var(--ink)}
+.lock.on{color:var(--tc)}
+.lock svg{width:15px;height:15px}
+.vals{display:flex;align-items:baseline;gap:2px;margin:6px 0 2px;min-width:0}
+.curbig{font-family:ui-serif,Georgia,serif;font-size:34px;font-weight:600;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums;
+  min-width:1.7ch;padding:0 2px;margin-left:-3px;border:1px solid transparent;border-radius:6px;background:none}
+.curbig::-webkit-inner-spin-button{opacity:1;height:28px;margin-left:2px}
+.curbig:hover{border-color:var(--line2)}
+.curbig:focus{outline:none;border-color:var(--accent);background:var(--bg)}
+.latent{position:relative;display:inline-flex;align-items:baseline;gap:1px;font-size:15px;color:var(--tc);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.latent .slash{color:var(--faint);font-weight:400;margin-right:1px}
+.latent select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.latent:hover .num{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px}
+.descline{display:flex;align-items:baseline;gap:6px;font-size:12px;margin-top:4px;min-width:0}
+.descline .desc{color:var(--tc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.descline .pct{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.pair{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pair b{font-weight:600}
+.pair small{font-size:.68em;color:var(--muted);font-weight:500;margin-left:1px}
+.tot .pair b{font-size:20px}
+.tot .pair small{font-size:12px}
+.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc);margin-right:5px;vertical-align:0}
+.meter{height:6px;border-radius:4px;background:var(--bar);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--cur);border-radius:4px}
+.side{display:flex;flex-direction:column;gap:16px}
+.exp{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 0;border-top:1px solid var(--line)}
+.exp:first-of-type{border-top:0;padding-top:4px}
+.exp .slot{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.exp .share{font-size:11px;color:var(--faint);margin-left:6px;text-transform:none;letter-spacing:0}
+.exp select{grid-column:1;border:1px solid var(--line2);background:var(--bg);border-radius:7px;padding:5px 7px;font-weight:600;font-family:ui-serif,Georgia,serif;font-size:16px}
+.exp .lock{grid-column:2;grid-row:1/3;align-self:end;--tc:var(--accent)}
+.exp .desc{grid-column:1/3;font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}
+.stats dt{color:var(--muted)}
+.stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--tb);color:var(--tc);font-weight:600}
+.chip.t0{--tc:var(--t0);--tb:var(--t0-bg)}.chip.t1{--tc:var(--t1);--tb:var(--t1-bg)}.chip.t2{--tc:var(--t2);--tb:var(--t2-bg)}
+
+.roster{margin-top:16px}
+.roster-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.roster-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.rcard{border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer;background:var(--bg);position:relative}
+.rcard:hover{border-color:var(--faint)}
+.rcard.active{outline:2px solid var(--accent);outline-offset:-1px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:6px}
+.mini>span{text-align:center;font-size:12px;font-weight:600;border-radius:4px;padding:2px 0;font-variant-numeric:tabular-nums;background:var(--tb);color:var(--tc)}
+.mini .t0{--tc:var(--t0);--tb:var(--t0-bg)}.mini .t1{--tc:var(--t1);--tb:var(--t1-bg)}.mini .t2{--tc:var(--t2);--tb:var(--t2-bg)}
+.rcard .meta{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.rcard .del{position:absolute;top:2px;right:4px;border:0;background:none;color:var(--faint);cursor:pointer;font-size:15px;line-height:1;padding:4px;display:none}
+.rcard:hover .del{display:block}
+.empty{color:var(--faint);font-size:13px;padding:8px 0}
+
+/* ---------- population ---------- */
+.pop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pop-grid .wide{grid-column:1/-1}
+@media (max-width:820px){.pop-grid{grid-template-columns:1fr}}
+.panel h2{margin-bottom:2px}
+.panel .note{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line2);position:relative}
+.hist .b{flex:1;background:var(--accent);opacity:.85;border-radius:2px 2px 0 0;min-height:1px;position:relative}
+.hist .b:hover{opacity:1}
+.hist .b.t0{background:var(--t0)}.hist .b.t1{background:var(--t1)}.hist .b.t2{background:var(--t2)}
+.hist .mark{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--ink);opacity:.45;pointer-events:none}
+.hist .mark span{position:absolute;top:-2px;left:3px;font-size:10.5px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:4px;font-variant-numeric:tabular-nums}
+.xl{display:flex;gap:2px;font-size:10.5px;color:var(--faint);margin-top:4px}
+.xl span{flex:1;text-align:center;font-variant-numeric:tabular-nums;overflow:hidden}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;z-index:10;white-space:nowrap;display:none}
+table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+table.t td.heat{position:relative}
+.odds{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.odd{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.odd .v{font-size:22px;font-weight:600;font-family:ui-serif,Georgia,serif;font-variant-numeric:tabular-nums}
+.odd .k{font-size:12px;color:var(--muted)}
+.odd .one{font-size:11.5px;color:var(--faint)}
+.query{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:13px}
+.query label{display:flex;gap:6px;align-items:center}
+.query input{width:70px;padding:4px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--bg)}
+.query b{font-variant-numeric:tabular-nums;min-width:60px;display:inline-block}
+.runbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.runbar input,.runbar select{padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+/* ---------- magic ---------- */
+.magic-wrap{margin-top:16px}
+.magic-head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:6px}
+.magic-head .spacer{flex:1}
+.subpanel{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.syspick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.syspick select,.selsm{padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)}
+.syspick select{font-weight:600;font-family:ui-serif,Georgia,serif;font-size:15px;max-width:260px}
+.sysnote{color:var(--muted);font-size:13px;margin:-4px 0 14px;max-width:820px}
+.magic-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media (max-width:980px){.magic-layout{grid-template-columns:1fr}}
+.ladder-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.ladder-head .legend{margin:0}
+.lg{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.lg.have{background:var(--accent)}
+.lg.gold{background:var(--gold)}
+.att{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.att b{color:var(--gold-ink);font-weight:700}
+.att .frac{font-weight:500;color:var(--muted);font-size:11px}
+.tick{width:22px;height:22px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-weight:700;line-height:1;padding:0;color:var(--ink)}
+.tick:hover:not(:disabled){border-color:var(--gold);background:var(--gold-soft)}
+.tick:disabled{opacity:.35;cursor:default}
+.next{font-size:11px;color:var(--faint)}
+.next.hard{color:var(--danger);font-weight:600}
+.gold{color:var(--gold-ink)}
+#radar .attp{fill:var(--gold);fill-opacity:.28;stroke:var(--gold);stroke-width:2}
+#radar .altg{font-size:10px;fill:var(--gold-ink);font-weight:700}
+.lg.nat{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.lg.cap{width:3px;background:var(--ink)}
+.lg.hard{background:color-mix(in srgb,var(--danger) 40%,var(--panel))}
+.ladder{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:12px 16px;align-items:center}
+.lname{min-width:0}
+.lname .sn{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lname .ss{font-size:12px;color:var(--muted);margin-top:1px}
+.lname .ss b{color:var(--ink);font-weight:600}
+.rungs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.rung{height:34px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1.05;position:relative;background:var(--bar);color:var(--muted);letter-spacing:.02em}
+.rung small{font-size:10px;font-weight:600;opacity:.9;letter-spacing:0}
+.rung.have{background:var(--accent);color:var(--accent-ink)}
+.rung.part{background:linear-gradient(var(--accent),var(--accent)) left top/var(--f) 5px no-repeat,var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.rung.nat{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+.rung.hard{background:color-mix(in srgb,var(--danger) var(--h),var(--panel));color:color-mix(in srgb,var(--danger) 80%,var(--ink))}
+.rung.hard.deep{color:#fff}
+.rung::before{content:"";position:absolute;left:0;bottom:0;height:7px;width:var(--g,0%);background:var(--gold);border-radius:0 0 0 5px;pointer-events:none}
+.rung[style*="--g:100%"]::before{border-radius:0 0 5px 5px}
+.rung.cost small{color:var(--danger);opacity:1}
+.rung.cap::after{content:"";position:absolute;right:-4px;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--ink)}
+.side .note,.panel .note{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+#radar svg{width:100%;height:auto;display:block}
+#radar .ring{fill:none;stroke:var(--line2);stroke-width:1}
+#radar .axis{stroke:var(--line);stroke-width:1}
+#radar .rl{font-size:9.5px;fill:var(--faint);font-weight:600}
+#radar .al{font-size:11.5px;fill:var(--ink);font-weight:600}
+#radar .alt{font-size:10px;fill:var(--muted)}
+#radar .pot{fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3}
+#radar .cur{fill:var(--accent);fill-opacity:.42;stroke:var(--accent);stroke-width:1.5}
+#magicChar{margin-bottom:8px}
+details.editor{margin-top:16px}
+details.editor summary{cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;list-style:none}
+details.editor summary::-webkit-details-marker{display:none}
+details.editor summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.editor[open] summary::before{transform:rotate(90deg)}
+details.editor[open] summary{margin-bottom:14px}
+.ed-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.ed-top label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ed-top input,.ed-top select,.ed-top textarea,.scard input,.scard textarea{padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;width:100%;min-width:0}
+.ed-top textarea{resize:vertical;min-height:54px}
+.thr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.thr label{font-size:11px;font-weight:700;text-align:center;color:var(--muted);gap:2px}
+.thr input{text-align:center;padding:4px 2px}
+.schools-ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.scard{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.scard input,.scard textarea{background:var(--panel)}
+.scard .sname-in{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:15px}
+.scard textarea{resize:vertical;min-height:38px;font-size:12.5px}
+.scard h4{margin:2px 0 0;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.wgrid{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:3px;font-size:11px;align-items:center}
+.wgrid .h{color:var(--faint);text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.wgrid .r{color:var(--faint);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.wgrid label{display:flex;flex-direction:column;font-size:10.5px;color:var(--muted)}
+.wgrid input{padding:3px 5px;text-align:right}
+.wgrid input.on{border-color:var(--accent);background:var(--accent-soft)}
+.egrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.egrid label{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11.5px;color:var(--muted)}
+.egrid input{width:52px;padding:3px 5px;text-align:right}
+.egrid input.on{border-color:var(--accent);background:var(--accent-soft)}
+.scard .row{display:flex;justify-content:flex-end}
+@media (max-width:640px){
+  .ladder{grid-template-columns:1fr;gap:4px}
+  .lname{margin-top:8px}
+  .rung{height:30px;font-size:11px}
+  .rung small{font-size:8.5px}
+}
+
+/* ---------- saving + library ---------- */
+.banner{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;margin:-4px 0 16px;font-size:13px;border:1px solid var(--line2);background:var(--panel)}
+.banner.warn{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.banner.bad{background:color-mix(in srgb,var(--danger) 13%,var(--panel));border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
+.banner .msg{flex:1;min-width:240px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:0 4px;border-radius:4px}
+.libbar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px}
+.libbar .st{flex:1;font-size:13px;color:var(--muted);min-width:200px}
+.libbar .st b{color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;background:var(--faint);vertical-align:1px}
+.dot.ok{background:#3a9a5b}.dot.warn{background:var(--gold)}.dot.bad{background:var(--danger)}
+.seg{display:inline-flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg .n{font-size:11px;opacity:.7;margin-left:6px;font-weight:500}
+.lib-layout{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.lib-layout{grid-template-columns:1fr}}
+.lib-list .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.lib-list .filters input,.lib-list .filters select{padding:5px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px;min-width:0}
+.lib-list .filters input{flex:1 1 100%}
+.lib-list .filters select{flex:1 1 40%}
+.lgroup{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 4px;padding-left:2px}
+.litem{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:7px 9px;cursor:pointer;color:var(--ink)}
+.litem:hover{background:var(--bg)}
+.litem.on{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.litem .t{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.litem .m{font-size:12px;color:var(--muted);margin-top:1px}
+.tierb{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--ink);color:var(--bg);letter-spacing:.03em;min-width:26px;text-align:center}
+.knownb{font-size:10.5px;font-weight:700;padding:0 6px;border-radius:10px;background:var(--gold-soft);color:var(--gold-ink)}
+.dots{letter-spacing:1px;color:var(--danger);font-size:10px;font-weight:400;white-space:nowrap}
+.dots i{font-style:normal;color:var(--line2)}
+.ed{display:flex;flex-direction:column;gap:14px}
+.ed .f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ed input,.ed select,.ed textarea{padding:6px 9px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;width:100%;min-width:0}
+.ed textarea{resize:vertical;min-height:100px;line-height:1.45}
+.edhead{display:flex;align-items:center;gap:8px}
+.ed .ed-title{flex:1;font-family:ui-serif,Georgia,serif;font-size:21px;font-weight:600;background:none;border-color:transparent;padding:3px 6px;margin-left:-7px}
+.ed .ed-title:hover{border-color:var(--line2)}
+.ed .ed-title:focus{border-color:var(--accent);background:var(--bg);outline:none}
+.ed-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.ed h4{margin:0;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;display:flex;gap:10px;align-items:baseline}
+.ed h4 .sub{text-transform:none;letter-spacing:0;font-weight:400;font-size:12px}
+.ed h4 .sub b{color:var(--danger)}
+.reqlist{display:flex;flex-direction:column;gap:6px}
+.reqrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto 22px;gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.reqrow .cat{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ed .reqrow input{grid-column:1/-1;font-size:12.5px;padding:4px 8px;background:var(--panel)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
+.burden{display:flex;gap:4px;align-items:center}
+.burden button{width:34px;height:30px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:700}
+.burden button.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.burden .blabel{margin-left:6px;color:var(--ink);font-size:12.5px}
+.usedby{font-size:12.5px;color:var(--muted)}
+.empty-ed{color:var(--faint);padding:40px 10px;text-align:center}
+.knownbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.knownbar span{flex:1;min-width:200px}
+.skrow-x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;font-family:inherit}
+.skrow-x:hover{color:var(--danger)}
+
+/* ---------- rules ---------- */
+.rules-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:900px){.rules-grid{grid-template-columns:1fr}}
+.tiercard{border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--bg)}
+.tiercard.t0{--tc:var(--t0)}.tiercard.t1{--tc:var(--t1)}.tiercard.t2{--tc:var(--t2)}
+.tierhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tierhead input{padding:4px 7px;border:1px solid var(--line2);border-radius:6px;background:var(--panel)}
+.tierhead .swatch{width:14px;height:14px;border-radius:4px;background:var(--tc)}
+.tierhead .range{font-weight:600;font-family:ui-serif,Georgia,serif;font-size:16px;color:var(--tc);min-width:64px}
+.tierhead .chance{width:70px;text-align:right}
+.vrow{display:grid;grid-template-columns:70px minmax(0,1fr) 64px 96px 24px;gap:6px;align-items:center;margin-bottom:4px}
+.vrow.vhead{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:2px}
+.vrow input{padding:4px 7px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);width:100%;min-width:0}
+.vrow .p{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;position:relative;height:22px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.vrow .p i{position:absolute;left:0;top:3px;bottom:3px;background:var(--tc);opacity:.22;border-radius:3px}
+.vrow .p b{position:relative;font-weight:600}
+@media (max-width:560px){.vrow{grid-template-columns:52px minmax(0,1fr) 48px 64px 20px}}
+.x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:16px;line-height:1}
+.x:hover{color:var(--danger)}
+.warn{color:var(--danger);font-size:12.5px}
+.sharerow{display:grid;grid-template-columns:1fr 80px;gap:8px;align-items:center;margin-bottom:6px}
+.sharerow input{padding:4px 7px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);text-align:right}
+.ev{font-size:13px}
+@media (max-width:560px){
+  .grid{grid-template-columns:22px repeat(3,minmax(0,1fr));gap:5px}
+  .grid .tot.rowtot,.grid .gh.rowtot{display:none}
+  .grid .tot.coltot .c,.grid .tot.coltot .l{display:none}
+  .cell{padding:7px 6px 8px;border-left-width:3px}
+  .curbig{font-size:26px}
+  .latent{font-size:13px}
+  .attr{font-size:12px}
+  .descline{font-size:11px}
+  .tot .pair b{font-size:16px}
+  nav.tabs{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Latent Generator</h1>
+      <div class="sub">Roll characters and study populations under the rules of The System</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="char" class="on">Character</button>
+      <button data-tab="lib">Library</button>
+      <button data-tab="pop">Population</button>
+      <button data-tab="rules">Rules</button>
+    </nav>
+  </header>
+  <div id="saveBanner" class="banner" hidden></div>
+
+  <!-- CHARACTER -->
+  <section id="tab-char">
+    <div class="toolbar">
+      <button class="btn primary" id="roll">Roll <span class="kbd">Space</span></button>
+      <button class="btn" id="rollCur" title="Keep latents, reroll current values of unlocked attributes">Reroll current values</button>
+      <button class="btn" id="unlockAll">Unlock all</button>
+      <span class="spacer"></span>
+      <button class="btn" id="save">Save to roster</button>
+    </div>
+    <div class="char-layout">
+      <div class="panel">
+        <div class="grid" id="grid"></div>
+        <p class="faint" style="font-size:12px;margin:12px 0 0">Big number = current value; small colored number = latent (maximum potential). Click either to set it by hand. The bar shows how much of the latent is realized. Lock an attribute to keep it when rolling.</p>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h2 style="margin-bottom:6px">Experientials</h2>
+          <div id="exps"></div>
+        </div>
+        <div class="panel">
+          <h2 style="margin-bottom:10px">Summary</h2>
+          <dl class="stats" id="summary"></dl>
+        </div>
+      </div>
+    </div>
+    <div class="panel magic-wrap">
+      <div class="magic-head">
+        <h2>Magic</h2>
+        <label class="syspick">System <select id="sysSel" aria-label="Magic system"></select></label>
+        <span class="spacer"></span>
+        <label class="muted" style="font-size:13px">Sort <select id="magicSort" class="selsm"><option value="system">as defined</option><option value="potential">by potential</option></select></label>
+      </div>
+      <p class="sysnote" id="sysNote"></p>
+      <div class="magic-layout">
+        <div>
+          <div class="ladder-head">
+            <h3>Tier ladder</h3>
+            <div class="legend">
+              <span><i class="lg gold"></i>Attained</span>
+              <span><i class="lg have"></i>Current potential</span>
+              <span><i class="lg nat"></i>Latent potential</span>
+              <span><i class="lg cap"></i>Latent cap</span>
+              <span><i class="lg hard"></i>Beyond latent</span>
+              <span><b style="color:var(--danger);font-size:11px">×3</b>&nbsp;Effort until current potential reaches it</span>
+            </div>
+          </div>
+          <div class="ladder" id="ladder"></div>
+        </div>
+        <div class="side">
+          <div class="subpanel">
+            <h3 style="margin-bottom:4px">Shape of their magic</h3>
+            <p class="note">Dashed = latent potential, purple = current potential, gold = attained.</p>
+            <div id="radar"></div>
+          </div>
+          <div class="subpanel">
+            <h3 style="margin-bottom:10px">Reading</h3>
+            <dl class="stats" id="magicStats"></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel magic-wrap">
+      <div class="magic-head">
+        <h2>Skills</h2><span class="faint" style="font-size:13px">known skills only</span>
+        <span class="spacer"></span>
+        <select id="addSkill" class="selsm" aria-label="Add a known skill"></select>
+      </div>
+      <div class="ladder" id="skillLadder"></div>
+    </div>
+    <div class="panel roster">
+      <div class="roster-head">
+        <h2>Roster</h2><span class="faint" id="rosterCount"></span>
+        <span style="flex:1"></span>
+        <button class="btn small ghost" id="clearRoster">Clear</button>
+      </div>
+      <div class="roster-list" id="roster"></div>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="tab-lib" hidden>
+    <div class="panel libbar" id="libBar"></div>
+    <div class="seg" id="libSeg" role="tablist">
+      <button data-libview="spells">Spells<span class="n"></span></button>
+      <button data-libview="skills">Skills<span class="n"></span></button>
+      <button data-libview="requirements">Requirements<span class="n"></span></button>
+    </div>
+    <div class="lib-layout">
+      <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
+      <div class="panel" id="libEditor"></div>
+    </div>
+  </section>
+
+  <!-- POPULATION -->
+  <section id="tab-pop" hidden>
+    <div class="runbar">
+      <label>Population size
+        <select id="popN">
+          <option value="1000">1,000</option>
+          <option value="10000" selected>10,000</option>
+          <option value="100000">100,000</option>
+          <option value="1000000">1,000,000</option>
+        </select>
+      </label>
+      <button class="btn primary" id="runPop">Simulate</button>
+      <span class="muted" id="popStatus"></span>
+    </div>
+    <div id="popOut" class="pop-grid"></div>
+    <div class="panel" style="margin-top:16px">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <h2>Magic potential tiers</h2><span class="muted" id="magicPopSys"></span><span class="faint" id="magicPopStatus"></span>
+      </div>
+      <p class="note">Share of 20,000 random characters whose latent potential lands in each tier, per school.</p>
+      <div style="overflow-x:auto"><table class="t" id="magicPop"></table></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section id="tab-rules" hidden>
+    <div class="rules-grid">
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+          <h2>Latent value tiers</h2><span style="flex:1"></span>
+          <button class="btn small" id="addTier">+ Tier</button>
+          <button class="btn small ghost" id="resetRules">Reset to The System</button>
+        </div>
+        <p class="note" style="font-size:12.5px;color:var(--muted)">A tier is picked by its chance, then a value inside that tier is picked by weight: a value with weight 2 is twice as likely as one with weight 1. Changes apply right away to new rolls and simulations.</p>
+        <div id="chanceWarn" class="warn"></div>
+        <div id="tiers"></div>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h2 style="margin-bottom:6px">Noise share</h2>
+          <p class="note" style="font-size:12.5px;color:var(--muted);margin:0 0 10px">How much of a character's gained noise comes from each experiential slot. Noise only raises latent actuals; it never feeds magic.</p>
+          <div id="shares"></div>
+        </div>
+        <div class="panel ev" id="evPanel"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="magic-head">
+        <h2>Magic System Rules</h2>
+        <label class="syspick">System <select id="sysSel2" aria-label="Magic system to edit"></select></label>
+        <button class="btn small" id="sysDup">Duplicate</button>
+        <button class="btn small" id="sysNew">New</button>
+        <button class="btn small ghost" id="sysDel">Delete</button>
+      </div>
+      <p class="note">How each school draws its potential from latents. Learning magic always takes study, practice and experimentation.</p>
+      <div id="editorBody"></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Skill Rules</h2>
+      <p class="note">How a skill's two latents become its tiers. Skills themselves are created in the Library tab.</p>
+      <div id="skillRulesBody"></div>
+    </div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+"use strict";
+
+// ---------------- constants ----------------
+const ROWS = ["Physical","Mental","Emotional"];
+const COLS = ["Offense","Pliability","Defense"];
+const ATTRS = [
+  ["strength","Strength"],["dexterity","Dexterity"],["endurance","Endurance"],
+  ["cognition","Cognition"],["awareness","Awareness"],["focus","Focus"],
+  ["charisma","Charisma"],["adaptability","Adaptability"],["fortitude","Fortitude"],
+]; // index = row*3 + col
+const EXPS = [
+  {id:"diligence", name:"Diligence", act:"The act of making"},
+  {id:"generosity",name:"Generosity",act:"The act of sharing"},
+  {id:"lust",      name:"Lust",      act:"The act of providing"},
+  {id:"wrath",     name:"Wrath",     act:"The act of breaking"},
+  {id:"greed",     name:"Greed",     act:"The act of taking"},
+  {id:"gluttony",  name:"Gluttony",  act:"The act of consuming"},
+];
+const SLOTS = ["Primary","Secondary","Tertiary"];
+// Each value is [value, descriptor, weight]. Weight sets odds inside its tier.
+const DEFAULT_CONFIG = {
+  version:2,
+  tiers:[
+    {chance:60,values:[[0,"Catastrophic",1],[1,"Sickly",2],[2,"Frail",3],[3,"Weak",4],[5,"Average",5],[8,"Capable",6]]},
+    {chance:30,values:[[13,"Athletic",1],[21,"Collegiate",2],[34,"Professional",2],[55,"Champion",1]]},
+    {chance:10,values:[[89,"Unnatural",3],[144,"Superhuman",2],[233,"Mythological",1]]},
+  ],
+  shares:[75,19,6],
+};
+const LOCK_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const LOCK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+
+// ---------------- storage ----------------
+const STORAGE_OK = (() => { try{ localStorage.setItem("latentgen:__t","1"); localStorage.removeItem("latentgen:__t"); return true; }catch(e){ return false; } })();
+const SYNCED_KEYS = new Set(["config","systems","roster","library"]); // saved to the library file too
+let onSyncedChange = () => {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("latentgen:"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("latentgen:"+k, JSON.stringify(v)); }catch(e){} if (SYNCED_KEYS.has(k)) onSyncedChange(); },
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString();
+const pct = (x, d=1) => {
+  if (x === 0) return "0%";
+  const p = x*100;
+  if (p < 0.01) return "<0.01%";
+  if (p < 1) return p.toFixed(2)+"%";
+  return p.toFixed(d)+"%";
+};
+const oneIn = x => x <= 0 ? "never seen" : x >= 0.5 ? "" : "≈ 1 in " + fmt(Math.round(1/x));
+const tierClass = t => "t" + Math.min(Math.max(t,0), 2);
+
+let config = store.get("config", null);
+if (!config || config.version !== DEFAULT_CONFIG.version) config = clone(DEFAULT_CONFIG);
+const weight = val => Math.max(0, val[2] == null ? 1 : +val[2]);
+const tierRange = t => { const vs = (t.values||[]).map(v=>+v[0]); return vs.length ? (Math.min(...vs)===Math.max(...vs) ? `${Math.min(...vs)}` : `${Math.min(...vs)}–${Math.max(...vs)}`) : "empty"; };
+
+// ---------------- rolling ----------------
+function table(){
+  // flat list of every possible value with its probability
+  const live = config.tiers.map((t,i)=>({t,i,w:t.values.reduce((s,x)=>s+weight(x),0)})).filter(x => x.w > 0 && x.t.chance > 0);
+  const total = live.reduce((s,x)=>s+ +x.t.chance, 0) || 1;
+  const flat = [];
+  for (const {t,i,w} of live){
+    for (const val of t.values){
+      if (!weight(val)) continue;
+      flat.push({v:+val[0], label:val[1], tier:i, p:(+t.chance/total)*weight(val)/w});
+    }
+  }
+  let c = 0; for (const f of flat){ c += f.p; f.cum = c; }
+  if (flat.length) flat[flat.length-1].cum = 1;
+  return flat;
+}
+let FLAT = table();
+function pick(){
+  const r = Math.random();
+  for (const f of FLAT) if (r < f.cum) return f;
+  return FLAT[FLAT.length-1];
+}
+const rollCur = v => Math.floor(Math.random()*(v+1));
+
+function newChar(){
+  return {
+    latents: ATTRS.map(() => { const f = pick(); return {v:f.v,label:f.label,tier:f.tier,cur:rollCur(f.v),lock:false}; }),
+    exps: shuffle(EXPS.map(e=>e.id)).slice(0,3),
+    expLock:[false,false,false],
+    attained:{},
+    skills:{},
+  };
+}
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function roll(){
+  ch.latents.forEach((l,i) => {
+    if (l.lock) return;
+    const f = pick();
+    ch.latents[i] = {v:f.v,label:f.label,tier:f.tier,cur:rollCur(f.v),lock:false};
+  });
+  const kept = ch.exps.filter((e,i)=>ch.expLock[i]);
+  const pool = shuffle(EXPS.map(e=>e.id).filter(id=>!kept.includes(id)));
+  ch.exps = ch.exps.map((e,i)=> ch.expLock[i] ? e : pool.shift());
+  ch.attained = {};
+  ch.skills = {};
+  activeRoster = null;
+  persist(); renderChar();
+}
+function rollCurrent(){
+  ch.latents.forEach(l => { if (!l.lock) l.cur = rollCur(l.v); });
+  persist(); renderChar();
+}
+
+let ch = store.get("current", null) || newChar();
+let roster = store.get("roster", []);
+let activeRoster = null;
+function persist(){ store.set("current", ch); }
+
+// ---------------- character render ----------------
+const $ = s => document.querySelector(s);
+function latentOptions(sel){
+  return config.tiers.map((t,ti) => t.values.length ? `<optgroup label="${tierRange(t)} · ${t.chance}%">` +
+    t.values.map(([v,label],vi)=>`<option value="${ti}:${vi}" ${sel && sel.tier===ti && sel.v===+v ? "selected":""}>${v} · ${esc(label)}</option>`).join("") +
+    "</optgroup>" : "").join("");
+}
+// current value leads, latent (potential) trails smaller
+const pair = (cur, lat, cls="") => `<span class="pair ${cls}"><b>${fmt(cur)}</b><small>/${fmt(lat)}</small></span>`;
+
+function renderChar(){
+  const g = $("#grid");
+  let h = `<div></div>` + COLS.map(c=>`<div class="gh">${c}</div>`).join("") + `<div class="gh rowtot">Row Σ</div>`;
+  for (let r=0;r<3;r++){
+    h += `<div class="rh">${ROWS[r]}</div>`;
+    for (let c=0;c<3;c++){
+      const i = r*3+c, l = ch.latents[i], [,name] = ATTRS[i];
+      const ratio = l.v ? l.cur/l.v : 0;
+      h += `<div class="cell ${tierClass(l.tier)} ${l.lock?"locked":""}">
+        <div class="cell-top"><span class="attr">${name}</span>
+          <button class="lock ${l.lock?"on":""}" data-lock="${i}" title="${l.lock?"Unlock":"Lock"} ${name}" aria-pressed="${l.lock}">${l.lock?LOCK_ON:LOCK_OFF}</button></div>
+        <div class="vals">
+          <input class="curbig" style="width:calc(${String(l.cur).length + 0.7}ch + 18px)" type="number" min="0" max="${l.v}" value="${l.cur}" data-cur="${i}" aria-label="${name} current value" title="Current value: click to edit">
+          <label class="latent" title="Latent (potential): click to set">
+            <span class="slash">/</span><span class="num">${l.v}</span>
+            <select data-latent="${i}" aria-label="${name} latent">${latentOptions(l)}</select>
+          </label>
+        </div>
+        <div class="descline"><span class="desc">${esc(l.label)}</span><span class="pct">${l.v ? Math.round(ratio*100)+"%" : "—"}</span></div>
+        <div class="meter"><i style="width:${(ratio*100).toFixed(1)}%"></i></div>
+      </div>`;
+    }
+    const rl = [0,1,2].reduce((s,c)=>s+ch.latents[r*3+c].v,0), rc = [0,1,2].reduce((s,c)=>s+ch.latents[r*3+c].cur,0);
+    h += `<div class="tot rowtot"><span class="l">${ROWS[r]}</span>${pair(rc, rl)}</div>`;
+  }
+  h += `<div></div>`;
+  for (let c=0;c<3;c++){
+    const cl = [0,1,2].reduce((s,r)=>s+ch.latents[r*3+c].v,0), cc = [0,1,2].reduce((s,r)=>s+ch.latents[r*3+c].cur,0);
+    h += `<div class="tot coltot"><span class="l">${COLS[c]}</span>${pair(cc, cl)}</div>`;
+  }
+  const TL = ch.latents.reduce((s,l)=>s+l.v,0), TC = ch.latents.reduce((s,l)=>s+l.cur,0);
+  h += `<div class="tot rowtot" style="border-style:solid"><span class="l">Total</span>${pair(TC, TL)}</div>`;
+  g.innerHTML = h;
+
+  // experientials
+  $("#exps").innerHTML = ch.exps.map((id,i)=>{
+    const e = EXPS.find(x=>x.id===id) || EXPS[0];
+    return `<div class="exp">
+      <div class="slot">${SLOTS[i]}<span class="share">${config.shares[i]}% of noise</span></div>
+      <button class="lock ${ch.expLock[i]?"on":""}" data-explock="${i}" title="${ch.expLock[i]?"Unlock":"Lock"} ${SLOTS[i].toLowerCase()} experiential">${ch.expLock[i]?LOCK_ON:LOCK_OFF}</button>
+      <select data-exp="${i}" aria-label="${SLOTS[i]} experiential">${EXPS.map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${x.name}</option>`).join("")}</select>
+      <div class="desc">${e.act}</div></div>`;
+  }).join("");
+
+  // summary
+  const counts = config.tiers.map(()=>0);
+  ch.latents.forEach(l => { if (counts[l.tier] != null) counts[l.tier]++; });
+  const best = ch.latents.reduce((b,l,i)=> l.v > ch.latents[b].v ? i : b, 0);
+  const worst = ch.latents.reduce((b,l,i)=> l.v < ch.latents[b].v ? i : b, 0);
+  const res = [2,5,8].map(i=>ch.latents[i]);
+  const bl = ch.latents[best], wl = ch.latents[worst];
+  $("#summary").innerHTML = `
+    <dt>Total <span class="faint">current / potential</span></dt><dd>${pair(TC, TL)}</dd>
+    <dt>Potential realized</dt><dd>${TL ? Math.round(TC/TL*100) : 0}%</dd>
+    <dt>Room to grow</dt><dd>${TL-TC}</dd>
+    <dt>Strongest</dt><dd>${ATTRS[best][1]} ${pair(bl.cur, bl.v)}</dd>
+    <dt>Weakest</dt><dd>${ATTRS[worst][1]} ${pair(wl.cur, wl.v)}</dd>
+    <dt title="Fortitude + Focus + Endurance: the Defense column">Logorrhea resistance</dt><dd>${pair(res.reduce((s,l)=>s+l.cur,0), res.reduce((s,l)=>s+l.v,0))}</dd>
+    <dt style="grid-column:1/3;margin-top:4px"><div class="chips">${config.tiers.map((t,i)=>`<span class="chip ${tierClass(i)}" title="Latents from ${tierRange(t)}"><span class="dot"></span>${counts[i]}</span>`).join("")}</div></dt>`;
+  renderRoster();
+  renderMagic();
+}
+
+$("#grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-lock]"); if (!b) return;
+  const l = ch.latents[+b.dataset.lock]; l.lock = !l.lock; persist(); renderChar();
+});
+$("#grid").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.latent != null){
+    const i = +t.dataset.latent, [ti,vi] = t.value.split(":").map(Number), [v,label] = config.tiers[ti].values[vi];
+    const l = ch.latents[i];
+    Object.assign(l, {v:+v,label,tier:ti,cur:Math.min(l.cur,+v),lock:true});
+  } else if (t.dataset.cur != null){
+    const l = ch.latents[+t.dataset.cur];
+    l.cur = Math.max(0, Math.min(l.v, Math.round(+t.value || 0)));
+  } else return;
+  const refocus = document.activeElement === t && t.dataset.cur != null ? t.dataset.cur : null;
+  activeRoster = null; persist(); renderChar();
+  if (refocus != null) document.querySelector(`[data-cur="${refocus}"]`).focus();
+});
+$("#grid").addEventListener("input", e => {
+  if (e.target.classList.contains("curbig")) e.target.style.width = `calc(${e.target.value.length + 0.7}ch + 18px)`;
+});
+$("#exps").addEventListener("click", e => {
+  const b = e.target.closest("[data-explock]"); if (!b) return;
+  const i = +b.dataset.explock; ch.expLock[i] = !ch.expLock[i]; persist(); renderChar();
+});
+$("#exps").addEventListener("change", e => {
+  const t = e.target; if (t.dataset.exp == null) return;
+  const i = +t.dataset.exp, other = ch.exps.indexOf(t.value);
+  if (other > -1 && other !== i) ch.exps[other] = ch.exps[i]; // swap to keep them distinct
+  ch.exps[i] = t.value; ch.expLock[i] = true;
+  activeRoster = null; persist(); renderChar();
+});
+$("#roll").onclick = roll;
+$("#rollCur").onclick = rollCurrent;
+$("#unlockAll").onclick = () => { ch.latents.forEach(l=>l.lock=false); ch.expLock=[false,false,false]; persist(); renderChar(); };
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space" || e.repeat) return;
+  if ($("#tab-char").hidden) return;
+  if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); roll();
+});
+
+// ---------------- roster ----------------
+function saveRoster(){ store.set("roster", roster); }
+function renderRoster(){
+  $("#rosterCount").textContent = roster.length ? `${roster.length} saved` : "";
+  if (!roster.length){ $("#roster").innerHTML = `<div class="empty">No saved characters yet. Roll someone interesting and save them here.</div>`; return; }
+  $("#roster").innerHTML = roster.map((r,ri)=>{
+    const TL = r.latents.reduce((s,l)=>s+l.v,0), TC = r.latents.reduce((s,l)=>s+l.cur,0);
+    const ex = r.exps.map(id=>(EXPS.find(x=>x.id===id)||{name:id}).name);
+    return `<div class="rcard ${activeRoster===ri?"active":""}" data-load="${ri}" title="Load this character">
+      <button class="del" data-del="${ri}" title="Remove from roster">×</button>
+      <div class="mini">${r.latents.map(l=>`<span class="${tierClass(l.tier)}" title="${esc(l.label)}">${pair(l.cur, l.v)}</span>`).join("")}</div>
+      <div class="meta"><span>${ex[0]} · ${ex[1]} · ${ex[2]}</span></div>
+      <div class="meta"><span>Total ${pair(TC, TL)}</span></div></div>`;
+  }).join("");
+}
+$("#save").onclick = () => {
+  const c = clone(ch); c.latents.forEach(l=>l.lock=false); c.expLock=[false,false,false]; c.saved = Date.now();
+  roster.unshift(c); activeRoster = 0; saveRoster(); renderRoster();
+};
+$("#roster").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]");
+  if (d){ roster.splice(+d.dataset.del,1); activeRoster=null; saveRoster(); renderRoster(); return; }
+  const c = e.target.closest("[data-load]"); if (!c) return;
+  activeRoster = +c.dataset.load; ch = clone(roster[activeRoster]); persist(); renderChar();
+});
+$("#clearRoster").onclick = () => {
+  if (!roster.length || !confirm(`Remove all ${roster.length} saved characters? This cannot be undone unless you exported them.`)) return;
+  roster = []; activeRoster=null; saveRoster(); renderRoster();
+};
+// ---------------- population ----------------
+function simulate(N){
+  const flat = FLAT, F = flat.length, nT = config.tiers.length;
+  const cum = Float64Array.from(flat.map(f=>f.cum)), val = Int32Array.from(flat.map(f=>f.v)), tierOf = Int32Array.from(flat.map(f=>f.tier));
+  const totals = new Int32Array(N), curTot = new Int32Array(N), minV = new Int32Array(N), maxV = new Int32Array(N);
+  const rowS = [0,1,2].map(()=>new Int32Array(N)), colS = [0,1,2].map(()=>new Int32Array(N));
+  const tierCount = Array.from({length:nT}, ()=>new Float64Array(10));
+  const bestIdx = new Float64Array(F), worstIdx = new Float64Array(F);
+  const realBins = new Float64Array(10);
+  const perTier = new Int32Array(nT);
+  for (let n=0;n<N;n++){
+    perTier.fill(0);
+    let tl=0, tc=0, bi=-1, wi=-1;
+    for (let a=0;a<9;a++){
+      const r = Math.random(); let k=0; while (k<F-1 && r>=cum[k]) k++;
+      const v = val[k], c = Math.floor(Math.random()*(v+1));
+      tl+=v; tc+=c; perTier[tierOf[k]]++;
+      rowS[(a/3)|0][n]+=v; colS[a%3][n]+=v;
+      if (bi<0 || v>val[bi]) bi=k;
+      if (wi<0 || v<val[wi]) wi=k;
+    }
+    totals[n]=tl; curTot[n]=tc; minV[n]=val[wi]; maxV[n]=val[bi];
+    bestIdx[bi]++; worstIdx[wi]++;
+    for (let t=0;t<nT;t++) tierCount[t][perTier[t]]++;
+    realBins[tl ? Math.min(9, Math.floor(tc/tl*10)) : 9]++;
+  }
+  return {N, flat, totals, curTot, minV, maxV, rowS, colS, tierCount, bestIdx, worstIdx, realBins};
+}
+function sortedCopy(a){ return Int32Array.from(a).sort(); }
+function q(sorted, p){ return sorted[Math.min(sorted.length-1, Math.floor(p*sorted.length))]; }
+function mean(a){ let s=0; for (const x of a) s+=x; return s/a.length; }
+
+let lastSim = null;
+function runPop(){
+  if (!FLAT.length){ $("#popStatus").textContent = "No latent values defined."; return; }
+  const N = +$("#popN").value;
+  $("#popStatus").textContent = "Simulating…";
+  setTimeout(()=>{
+    const t0 = performance.now();
+    lastSim = simulate(N);
+    renderPop(lastSim);
+    $("#popStatus").textContent = `${fmt(N)} characters in ${Math.round(performance.now()-t0)} ms`;
+  }, 20);
+}
+
+function histogram(values, sorted, {bins=36, color="", marks=[]}){
+  const lo = 0, hiRaw = q(sorted, 0.995);
+  const niceSteps = [1,2,5,10,20,25,50,100,200,250,500,1000];
+  const step = niceSteps.find(s => hiRaw/s <= bins) || 1000;
+  const nb = Math.max(1, Math.ceil((hiRaw+1)/step));
+  const counts = new Float64Array(nb+1);
+  for (const v of values){ const b = Math.floor((v-lo)/step); counts[b>=nb ? nb : b]++; }
+  const N = values.length, max = Math.max(...counts);
+  const cap = counts[nb] > 0;
+  const total = cap ? nb+1 : nb;
+  let bars = "";
+  for (let b=0;b<total;b++){
+    const from = b*step, to = from+step-1;
+    const label = b===nb ? `≥ ${fmt(nb*step)}` : (step===1 ? `${from}` : `${fmt(from)}–${fmt(to)}`);
+    bars += `<div class="b ${color}" style="height:${(counts[b]/max*100).toFixed(2)}%" data-tip="${label}: ${pct(counts[b]/N)} (${fmt(counts[b])})"></div>`;
+  }
+  const markH = marks.map(([p,name])=>{
+    const v = q(sorted,p); const x = Math.min(total, v/step) / total * 100;
+    return `<div class="mark" style="left:${x.toFixed(2)}%"><span>${name} ${fmt(v)}</span></div>`;
+  }).join("");
+  return `<div class="hist">${bars}${markH}</div>
+    <div class="axis"><span>0</span><span>${fmt(Math.round(total*step/2))}</span><span>${cap ? "≥ "+fmt(nb*step) : fmt(total*step)}</span></div>`;
+}
+
+function valueBars(counts, N, flat){
+  const max = Math.max(...counts) || 1;
+  return `<div class="hist" style="height:140px">${flat.map((f,i)=>`<div class="b ${tierClass(f.tier)}" style="height:${(counts[i]/max*100).toFixed(2)}%" data-tip="${f.v} ${esc(f.label)}: ${pct(counts[i]/N)} ${oneIn(counts[i]/N)}"></div>`).join("")}</div>
+    <div class="xl">${flat.map(f=>`<span>${f.v}</span>`).join("")}</div>`;
+}
+
+function renderPop(S){
+  const {N, flat} = S;
+  const sT = sortedCopy(S.totals), sC = sortedCopy(S.curTot);
+  const nT = config.tiers.length;
+  const topTier = flat.length ? Math.max(...flat.map(f=>f.tier)) : 0;
+  const botTier = flat.length ? Math.min(...flat.map(f=>f.tier)) : 0;
+  const maxVal = Math.max(...flat.map(f=>f.v)), minVal = Math.min(...flat.map(f=>f.v));
+  const maxLab = flat.find(f=>f.v===maxVal).label, minLab = flat.find(f=>f.v===minVal).label;
+  let anyMax=0, anyMin=0; for (let i=0;i<N;i++){ if (S.maxV[i]===maxVal) anyMax++; if (S.minV[i]===minVal) anyMin++; }
+  const tc = S.tierCount;
+  const atLeast = (t,k) => { let s=0; for (let j=k;j<=9;j++) s+=tc[t][j]; return s/N; };
+  const topLo = Math.min(...flat.filter(f=>f.tier===topTier).map(f=>f.v));
+  const botHi = Math.max(...flat.filter(f=>f.tier===botTier).map(f=>f.v));
+  const nextLo = Math.min(...flat.filter(f=>f.tier!==botTier).map(f=>f.v));
+  const odds = [
+    [atLeast(topTier,1), `have at least one latent of ${topLo} or more`],
+    [atLeast(topTier,2), `have two or more latents of ${topLo} or more`],
+    [anyMax/N, `have at least one ${maxVal} (${maxLab})`],
+    [anyMin/N, `have at least one ${minVal} (${minLab})`],
+    [tc[botTier][9]/N, `have all nine latents at ${botHi} or less`],
+    [tc[botTier][0]/N, isFinite(nextLo) ? `have all nine latents at ${nextLo} or more` : `have no latents at ${botHi} or less`],
+  ];
+
+  const groups = [["Physical",S.rowS[0]],["Mental",S.rowS[1]],["Emotional",S.rowS[2]],["Offense",S.colS[0]],["Pliability",S.colS[1]],["Defense · logorrhea resistance",S.colS[2]]];
+
+  const realMax = Math.max(...S.realBins);
+  $("#popOut").innerHTML = `
+  <div class="panel wide">
+    <h2>Key odds</h2>
+    <p class="note">Share of the population. With nine separate rolls, even a 10% tier shows up in most people at least once.</p>
+    <div class="odds">${odds.map(([p,k])=>`<div class="odd"><div class="v">${pct(p)}</div><div class="k">${k}</div><div class="one">${oneIn(p)}</div></div>`).join("")}</div>
+  </div>
+
+  <div class="panel wide">
+    <h2>Total potential</h2>
+    <p class="note">Sum of all nine latents. Mean ${fmt(Math.round(mean(S.totals)))}, median ${fmt(q(sT,.5))}, 90th percentile ${fmt(q(sT,.9))}, 99th ${fmt(q(sT,.99))}, max ${fmt(sT[N-1])}.</p>
+    ${histogram(S.totals, sT, {bins:40, marks:[[.5,"median"],[.9,"p90"],[.99,"p99"]]})}
+  </div>
+
+  <div class="panel">
+    <h2>Latents per tier</h2>
+    <p class="note">How many of a person's nine latents land in each value range.</p>
+    <table class="t"><thead><tr><th>Count</th>${config.tiers.map((t,ti)=>`<th><span class="chip ${tierClass(ti)}"><span class="dot"></span>${tierRange(t)}</span></th>`).join("")}</tr></thead>
+    <tbody>${Array.from({length:10},(_,k)=>`<tr><td>${k} of 9</td>${config.tiers.map((t,ti)=>{
+      const p = tc[ti][k]/N, cls = tierClass(ti);
+      return `<td style="background:color-mix(in srgb, var(--${cls}) ${Math.min(60,Math.sqrt(p)*90).toFixed(0)}%, transparent)">${p ? pct(p) : "<span class='faint'>—</span>"}</td>`;
+    }).join("")}</tr>`).join("")}</tbody></table>
+  </div>
+
+  <div class="panel">
+    <h2>Row & column totals</h2>
+    <p class="note">The Defense column (Endurance + Focus + Fortitude) is exactly the logorrhea resistance trio.</p>
+    <table class="t"><thead><tr><th>Group</th><th>Mean</th><th>p10</th><th>Median</th><th>p90</th><th>p99</th></tr></thead>
+    <tbody>${groups.map(([name,arr])=>{ const s = sortedCopy(arr); return `<tr><td>${name}</td><td>${Math.round(mean(arr))}</td><td>${q(s,.1)}</td><td>${q(s,.5)}</td><td>${q(s,.9)}</td><td>${q(s,.99)}</td></tr>`; }).join("")}</tbody></table>
+  </div>
+
+  <div class="panel">
+    <h2>Best latent</h2>
+    <p class="note">Each person's single highest latent value.</p>
+    ${valueBars(S.bestIdx, N, flat)}
+  </div>
+  <div class="panel">
+    <h2>Worst latent</h2>
+    <p class="note">Each person's single lowest latent value.</p>
+    ${valueBars(S.worstIdx, N, flat)}
+  </div>
+
+  <div class="panel">
+    <h2>Total current value</h2>
+    <p class="note">Sum of the nine current values. Median ${fmt(q(sC,.5))}, p90 ${fmt(q(sC,.9))}, p99 ${fmt(q(sC,.99))}.</p>
+    ${histogram(S.curTot, sC, {bins:30, marks:[[.5,"median"],[.9,"p90"]]})}
+  </div>
+  <div class="panel">
+    <h2>Potential realized</h2>
+    <p class="note">Total current ÷ total potential. Current values are rolled evenly between 0 and the latent.</p>
+    <div class="hist" style="height:140px">${Array.from(S.realBins).map((c,i)=>`<div class="b" style="height:${(c/realMax*100).toFixed(2)}%" data-tip="${i*10}–${i*10+9}%: ${pct(c/N)}"></div>`).join("")}</div>
+    <div class="xl">${Array.from({length:10},(_,i)=>`<span>${i*10}%</span>`).join("")}</div>
+  </div>
+
+  <div class="panel wide">
+    <h2>Ask the population</h2>
+    <div class="query">
+      <label>Total potential ≥ <input type="number" id="qTot" value="${q(sT,.9)}"></label><b id="aTot"></b>
+      <label>Some latent ≥ <input type="number" id="qMax" value="89"></label><b id="aMax"></b>
+      <label>Every latent ≥ <input type="number" id="qMin" value="5"></label><b id="aMin"></b>
+    </div>
+  </div>`;
+  updateQueries();
+}
+function updateQueries(){
+  if (!lastSim) return;
+  const S = lastSim, N = S.N;
+  const count = (arr, x) => { let c=0; for (const v of arr) if (v>=x) c++; return c/N; };
+  const show = (id, p) => { $(id).textContent = pct(p); $(id).title = oneIn(p); };
+  show("#aTot", count(S.totals, +$("#qTot").value));
+  show("#aMax", count(S.maxV, +$("#qMax").value));
+  show("#aMin", count(S.minV, +$("#qMin").value));
+}
+$("#popOut").addEventListener("input", e => { if (e.target.closest(".query")) updateQueries(); });
+$("#runPop").onclick = runPop;
+
+// tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && !e.target.closest(".tick,.skrow-x") && e.target.closest("[data-tip]");
+  if (!t){ tip.style.display="none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display="block";
+  const w = tip.offsetWidth;
+  tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 12) + "px";
+  tip.style.top = (e.clientY - 34) + "px";
+});
+
+// ---------------- rules ----------------
+function rulesChanged(){
+  FLAT = table(); store.set("config", config);
+  renderRules(); renderChar(); magicPopDirty = true; if (!$("#tab-pop").hidden) renderMagicPop();
+  lastSim = null; $("#popOut").innerHTML = ""; $("#popStatus").textContent = "Rules changed. Simulate again.";
+}
+function renderRules(){
+  const total = config.tiers.reduce((s,t)=>s+ +t.chance,0);
+  $("#chanceWarn").textContent = Math.abs(total-100) > 1e-9 ? `Tier chances add up to ${total}%. They will be scaled to 100% when rolling.` : "";
+  const flatByKey = new Map(FLAT.map(f=>[f.tier+":"+f.v+":"+f.label, f.p]));
+  $("#tiers").innerHTML = config.tiers.map((t,ti)=>{
+    const maxP = Math.max(...t.values.map(([v,label])=>flatByKey.get(ti+":"+(+v)+":"+label) || 0), 1e-9);
+    return `
+    <div class="tiercard ${tierClass(ti)}">
+      <div class="tierhead">
+        <span class="swatch"></span><span class="range">${tierRange(t)}</span>
+        <label><input class="chance" type="number" min="0" step="0.1" value="${t.chance}" data-tchance="${ti}" aria-label="Tier chance"> % chance</label>
+        <span style="flex:1"></span>
+        <button class="btn small ghost" data-rmtier="${ti}">Remove tier</button>
+      </div>
+      <div class="vrow vhead"><span>Value</span><span>Descriptor</span><span>Weight</span><span>Per roll</span><span></span></div>
+      ${t.values.map((val,vi)=>{ const [v,label] = val, p = flatByKey.get(ti+":"+(+v)+":"+label) || 0; return `<div class="vrow">
+        <input type="number" min="0" value="${v}" data-vv="${ti}:${vi}" aria-label="Value">
+        <input value="${esc(label)}" data-vl="${ti}:${vi}" aria-label="Descriptor">
+        <input type="number" min="0" step="0.5" value="${weight(val)}" data-vw="${ti}:${vi}" aria-label="Weight within tier">
+        <span class="p" title="Chance per latent roll"><i style="width:${(p/maxP*100).toFixed(1)}%"></i><b>${pct(p, 2)}</b></span>
+        <button class="x" data-rmv="${ti}:${vi}" title="Remove value">×</button></div>`; }).join("")}
+      <button class="btn small ghost" data-addv="${ti}">+ Value</button>
+    </div>`; }).join("");
+  $("#shares").innerHTML = SLOTS.map((s,i)=>`<div class="sharerow"><span>${s}</span><input type="number" min="0" value="${config.shares[i]}" data-share="${i}" aria-label="${s} noise share"></div>`).join("") +
+    `<div class="faint" style="font-size:12px">${config.shares.reduce((a,b)=>a+ +b,0)}% total</div>`;
+  const ev = FLAT.reduce((s,f)=>s+f.p*f.v,0);
+  const evCur = FLAT.reduce((s,f)=>s+f.p*f.v/2,0);
+  $("#evPanel").innerHTML = `<h2 style="margin-bottom:8px">Expected values</h2>
+    <dl class="stats"><dt>Mean latent</dt><dd>${ev.toFixed(1)}</dd>
+    <dt>Mean total potential</dt><dd>${(ev*9).toFixed(0)}</dd>
+    <dt>Mean current value</dt><dd>${evCur.toFixed(1)}</dd>
+    <dt>Values defined</dt><dd>${FLAT.length}</dd></dl>`;
+}
+$("#tiers").addEventListener("change", e => {
+  const d = e.target.dataset;
+  if (d.vw != null){ const [ti,vi]=d.vw.split(":").map(Number); config.tiers[ti].values[vi][2] = Math.max(0, +e.target.value || 0); }
+  else if (d.tchance != null) config.tiers[+d.tchance].chance = Math.max(0, +e.target.value || 0);
+  else if (d.vv != null){ const [ti,vi]=d.vv.split(":").map(Number); config.tiers[ti].values[vi][0] = Math.max(0, Math.round(+e.target.value||0)); config.tiers[ti].values.sort((a,b)=>a[0]-b[0]); }
+  else if (d.vl != null){ const [ti,vi]=d.vl.split(":").map(Number); config.tiers[ti].values[vi][1] = e.target.value; }
+  else return;
+  rulesChanged();
+});
+$("#tiers").addEventListener("click", e => {
+  const d = e.target.dataset;
+  if (d.rmtier != null){ if (config.tiers.length<=1) return; config.tiers.splice(+d.rmtier,1); }
+  else if (d.rmv != null){ const [ti,vi]=d.rmv.split(":").map(Number); config.tiers[ti].values.splice(vi,1); }
+  else if (d.addv != null){ const t = config.tiers[+d.addv]; const last = t.values.length ? t.values[t.values.length-1][0] : 0; t.values.push([last+1,"New value",1]); }
+  else return;
+  rulesChanged();
+});
+$("#shares").addEventListener("change", e => {
+  if (e.target.dataset.share == null) return;
+  config.shares[+e.target.dataset.share] = Math.max(0, +e.target.value || 0); rulesChanged();
+});
+$("#addTier").onclick = () => { config.tiers.push({chance:0,values:[]}); rulesChanged(); };
+$("#resetRules").onclick = () => { if (confirm("Reset tiers and noise shares to the values in The System?")){ config = clone(DEFAULT_CONFIG); rulesChanged(); } };
+
+// ---------------- magic ----------------
+const TIERS = ["F","D","C","B","A","S","SS","SSS"];
+const DEFAULT_THRESHOLDS = [0,3,13,34,55,89,144,233];
+const DEFAULT_SYSTEMS = { version:3, activeId:"adjuration", list:[{
+  id:"adjuration",
+  name:"Adjuration",
+  note:"",
+  combine:"value", growth:3,
+  thresholds:[...DEFAULT_THRESHOLDS],
+  schools:[
+    {id:"palladium",   name:"Palladium",   desc:"Dispelling, wards, shields, anti-magic purification",
+      latents:{fortitude:.4,endurance:.3,focus:.3}},
+    {id:"animation",   name:"Animation",   desc:"Shaping, manipulating objects, telekinesis, automation",
+      latents:{cognition:.35,adaptability:.35,dexterity:.3}},
+    {id:"panosophy",   name:"Panosophy",   desc:"Knowledge of all things, revealing truths, historical state restoration, foresight",
+      latents:{awareness:.5,cognition:.3,focus:.2}},
+    {id:"enchantment", name:"Enchantment", desc:"Binding spells to objects, places, or people. Magical charges and batteries",
+      latents:{charisma:.5,awareness:.25,adaptability:.25}},
+    {id:"adjuration",  name:"Adjuration",  desc:"Manifesting raw elements, states of matter, or arcane energy.",
+      latents:{strength:.4,cognition:.4,charisma:.2}},
+    {id:"neuromancy",  name:"Neuromancy",  desc:"Stimulating the senses and nervous system, creating illusions, reading and writing to the mind.",
+      latents:{awareness:.4,charisma:.3,focus:.3}},
+    {id:"necromancy",  name:"Necromancy",  desc:"Body magic, healing, decay, aging, speak with or raise the dead",
+      latents:{endurance:.35,fortitude:.35,cognition:.3}},
+    {id:"primordials", name:"Primordials", desc:"Rendering intent, system clarity, telegraphing, terrestrial magic, dead reckoning, weather",
+      latents:{dexterity:.35,awareness:.3,adaptability:.35}},
+  ],
+}]};
+const COMBINE = {
+  tier:"Average of tiers (balanced)",
+  value:"Average of values (rewards spikes)",
+  best:"Best latent only",
+};
+const LEGACY_SYSTEM_IDS = new Set(["eight-schools","sys-mx8g250j"]); // D&D placeholder, and the browser copy of Adjuration now built in
+
+function cleanSystem(x){
+  delete x.alignWeights;
+  if (!Array.isArray(x.thresholds) || x.thresholds.length !== TIERS.length) x.thresholds = [...DEFAULT_THRESHOLDS];
+  if (!x.combine) x.combine = "value";
+  if (!x.growth) x.growth = 3;
+  x.schools = Array.isArray(x.schools) ? x.schools : [];
+  x.schools.forEach(sc => {
+    delete sc.exps;
+    sc.latents = sc.latents || {};
+    if (!sc.id) sc.id = (sc.name||"school").toLowerCase().replace(/[^a-z0-9]+/g,"-") + "-" + Math.random().toString(36).slice(2,6);
+  });
+  return x;
+}
+function withBuiltIns(list){
+  list = list.filter(x => !LEGACY_SYSTEM_IDS.has(x.id)).map(cleanSystem);
+  if (!list.some(x=>x.id==="adjuration")) list.unshift(clone(DEFAULT_SYSTEMS.list[0]));
+  return list;
+}
+
+let systems = store.get("systems", null);
+if (!systems || !Array.isArray(systems.list) || !systems.list.length) systems = clone(DEFAULT_SYSTEMS);
+if ((systems.version||1) < 3) systems = {version:3, activeId:"adjuration", list:withBuiltIns(systems.list)};
+systems.list.forEach(cleanSystem);
+let magicSort = store.get("magicSort", "system");
+if (magicSort === "fit") magicSort = "system";
+let magicPopDirty = true;
+const curSystem = () => systems.list.find(x=>x.id===systems.activeId) || systems.list[0];
+function saveSystems(){ store.set("systems", systems); }
+
+// ---------------- library: skills, requirements, spells ----------------
+const REQ_CATEGORIES = ["Reagent","Focus","Spoken","Gesture","Timing","Place","Casting time","Condition","Cost"];
+const BURDEN = ["","Trivial","Minor","Notable","Severe","Extreme"];
+const DEFAULT_LIBRARY = {
+  version:1,
+  skillRules:{combine:"value", growth:3, thresholds:[...DEFAULT_THRESHOLDS]},
+  skills:[],
+  // Starter requirement library (proposed). Burden 1–5 = how much it limits a caster.
+  requirements:[
+    {id:"req-common-reagent",  category:"Reagent",      burden:1, name:"Common reagent",       desc:"A cheap, widely available material consumed by the casting (salt, chalk, ash, water)."},
+    {id:"req-rare-reagent",    category:"Reagent",      burden:3, name:"Rare reagent",         desc:"A scarce or costly material consumed by the casting."},
+    {id:"req-primordial",      category:"Reagent",      burden:5, name:"Primordial material",  desc:"An organ or material harvested from a primordial creature or dungeon, consumed by the casting."},
+    {id:"req-focus-object",    category:"Focus",        burden:1, name:"Focus object",         desc:"An object held or worn while casting. Not consumed."},
+    {id:"req-grammoire",       category:"Focus",        burden:3, name:"Grammoire",            desc:"The caster's own grammoire or lexonomicon must be at hand."},
+    {id:"req-word",            category:"Spoken",       burden:1, name:"Spoken word",          desc:"A single word or short phrase spoken aloud."},
+    {id:"req-incantation",     category:"Spoken",       burden:2, name:"Full incantation",     desc:"Several sentences spoken without error."},
+    {id:"req-primordial-tongue",category:"Spoken",      burden:3, name:"Primordial tongue",    desc:"The words must be spoken in a primordial language."},
+    {id:"req-gesture",         category:"Gesture",      burden:1, name:"Simple gesture",       desc:"A brief hand or body movement."},
+    {id:"req-pose",            category:"Gesture",      burden:2, name:"Held pose",            desc:"A specific posture held for the whole casting."},
+    {id:"req-time-of-day",     category:"Timing",       burden:2, name:"Time of day",          desc:"Only at a specific time: dawn, noon, dusk or midnight."},
+    {id:"req-celestial",       category:"Timing",       burden:4, name:"Celestial event",      desc:"Only during a specific moon phase, eclipse or alignment."},
+    {id:"req-place",           category:"Place",        burden:3, name:"Specific place",       desc:"Must be cast at a particular kind of location, such as running water, a crossroads or a dungeon."},
+    {id:"req-minutes",         category:"Casting time", burden:1, name:"Minutes to cast",      desc:"Takes several minutes of uninterrupted casting."},
+    {id:"req-hours",           category:"Casting time", burden:3, name:"Hours to cast",        desc:"Takes hours of uninterrupted casting."},
+    {id:"req-ritual",          category:"Casting time", burden:5, name:"Multi-day ritual",     desc:"Takes days of ritual work to complete."},
+    {id:"req-touch",           category:"Condition",    burden:1, name:"Touch",                desc:"The caster must touch the target."},
+    {id:"req-fasting",         category:"Condition",    burden:2, name:"Fasting",              desc:"The caster must not have eaten for a full day."},
+    {id:"req-blood",           category:"Cost",         burden:2, name:"Caster's blood",       desc:"A few drops of the caster's own blood."},
+    {id:"req-willing",         category:"Cost",         burden:3, name:"Willing participant",  desc:"A second person must take part willingly."},
+  ],
+  spells:[],
+};
+const LIB_WAS_SAVED = store.get("library", null) !== null; // false on a first visit
+let lib = store.get("library", null);
+if (!lib || !lib.version) lib = clone(DEFAULT_LIBRARY);
+["skills","requirements","spells"].forEach(k => { if (!Array.isArray(lib[k])) lib[k] = []; });
+if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
+function saveLib(){ store.set("library", lib); }
+const uid = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const reqById = id => lib.requirements.find(q=>q.id===id);
+const spellBurden = sp => (sp.reqs||[]).reduce((a,x)=>a+(+(reqById(x.id)||{}).burden||0),0);
+function spellSchool(sp){ const sys = systems.list.find(x=>x.id===sp.systemId); const sc = sys && sys.schools.find(x=>x.id===sp.schoolId); return {sys, sc}; }
+const dots = n => `<span class="dots" title="Burden ${n}: ${BURDEN[n]||""}">${"●".repeat(n)}<i>${"●".repeat(Math.max(0,5-n))}</i></span>`;
+function reqGroups(){
+  const cats = [...REQ_CATEGORIES, ...new Set(lib.requirements.map(q=>q.category).filter(c=>c && !REQ_CATEGORIES.includes(c)))];
+  return cats.map(c=>[c, lib.requirements.filter(q=>(q.category||"Other")===c).sort((a,b)=>(a.burden-b.burden)||a.name.localeCompare(b.name))]).filter(([,a])=>a.length)
+    .concat(lib.requirements.some(q=>!q.category) ? [["Other", lib.requirements.filter(q=>!q.category)]] : []);
+}
+
+// ---------------- tiers ----------------
+// continuous tier score: 0 = F … 7 = SSS, interpolated between thresholds
+function tierScore(v, th){
+  const n = th.length;
+  if (v >= th[n-1]) return n-1;
+  for (let k=n-2;k>=0;k--) if (v >= th[k]) return k + (v-th[k]) / Math.max(1e-9, th[k+1]-th[k]);
+  return 0;
+}
+// rules = {combine, thresholds}; weights = {latentId: weight}
+function scoreFor(rules, weights, c){
+  const th = rules.thresholds;
+  const parts = ATTRS.map(([id,name],i)=>({id,name,w:+(weights[id]||0),v:c.latents[i].v,cur:c.latents[i].cur})).filter(p=>p.w>0);
+  const W = parts.reduce((a,p)=>a+p.w,0);
+  let pot=0, cur=0;
+  if (W > 0){
+    if (rules.combine === "value"){
+      pot = tierScore(parts.reduce((a,p)=>a+p.w*p.v,0)/W, th);
+      cur = tierScore(parts.reduce((a,p)=>a+p.w*p.cur,0)/W, th);
+    } else if (rules.combine === "best"){
+      pot = Math.max(...parts.map(p=>tierScore(p.v,th)));
+      cur = Math.max(...parts.map(p=>tierScore(p.cur,th)));
+    } else {
+      pot = parts.reduce((a,p)=>a+p.w*tierScore(p.v,th),0)/W;
+      cur = parts.reduce((a,p)=>a+p.w*tierScore(p.cur,th),0)/W;
+    }
+  }
+  cur = Math.min(cur, pot);
+  const potTier = Math.min(7,Math.floor(pot+1e-9)), curTier = Math.min(7,Math.floor(cur+1e-9));
+  // Difficulty counts from the last tier current potential has fully reached. Once current
+  // potential is in the same tier as latent potential, that tier is forgiven (×1).
+  const reachedTier = curTier >= potTier ? potTier : curTier - 1;
+  return {pot, cur, potTier, curTier, reachedTier, parts, W};
+}
+const schoolScore = (sys, s, c) => scoreFor(sys, s.latents||{}, c);
+const skillWeights = sk => { const w = {}; (sk.latents||[]).forEach(id => { if (id) w[id] = (w[id]||0) + 1; }); return w; };
+const skillScore = (sk, c) => scoreFor(lib.skillRules, skillWeights(sk), c);
+const latentName = id => (ATTRS.find(a=>a[0]===id)||[,""])[1];
+const skillLatentLabel = sk => (sk.latents||[]).filter(Boolean).map(latentName).join(" + ") || "no latents set";
+
+const STEPS = 4; // attained ticks per tier
+const MAX_STEPS = TIERS.length*STEPS;
+function attainedSteps(sys, sc){ return ((ch.attained||{})[sys.id]||{})[sc.id] || 0; }
+function setAttained(sys, sc, steps){
+  ch.attained = ch.attained || {};
+  const m = ch.attained[sys.id] = ch.attained[sys.id] || {};
+  m[sc.id] = Math.max(0, Math.min(MAX_STEPS, steps));
+  activeRoster = null; persist();
+}
+const fmtMult = x => x < 1000 ? "×"+(Math.round(x*10)/10) : x < 1e6 ? "×"+(x/1000).toFixed(x<1e4?1:0)+"k" : "×"+(x/1e6).toFixed(1)+"M";
+const attTierLabel = steps => steps ? TIERS[Math.min(7,Math.floor(steps/STEPS))] : "none";
+
+// One ladder row: name block + eight tier rungs. Used for schools and skills.
+function ladderRow(o){
+  const r = o.r, pt=r.potTier, ct=r.curTier, frac=r.cur-ct;
+  const steps = o.steps, att = steps/STEPS;
+  const at = Math.min(7, Math.floor(att)), atFull = steps >= MAX_STEPS;
+  const R = r.reachedTier, growth = +o.growth||1;
+  const mult = k => k <= R ? 1 : Math.pow(growth, k - R);
+  const rungs = TIERS.map((T,k)=>{
+    let cls, inner=T, tip;
+    const g = att >= k+1 ? 100 : att > k ? Math.round((att-k)*100) : 0;
+    let style = `--g:${g}%;`;
+    if (k < ct){ cls="have"; tip=`${T}: reached`; }
+    else if (k<=pt){
+      const m = mult(k);
+      cls = k===ct ? "part" : "nat";
+      if (k===ct) style+=`--f:${Math.max(8,Math.round(frac*100))}%`;
+      if (m > 1){ cls += " cost"; inner = `${T}<small>${fmtMult(m)}</small>`; }
+      tip = k===ct ? `${T}: current potential is ${Math.round(frac*100)}% of the way through this tier` : `${T}: within latent potential, not yet reached by current potential`;
+      tip += m > 1 ? `, ${fmtMult(m)} the effort to learn` : `, normal effort`;
+    } else {
+      const m = mult(k), n = k-pt;
+      cls = "hard" + (n>=4?" deep":""); style+=`--h:${Math.min(85,14+n*11)}%`;
+      inner = `${T}<small>${fmtMult(m)}</small>`;
+      tip = `${T}: ${n} tier${n>1?"s":""} beyond latent potential, ${fmtMult(m)} the effort to learn`;
+    }
+    if (k===pt) cls += " cap";
+    if (g) tip += ` · attained ${g===100?"fully":g+"%"}`;
+    return `<div class="rung ${cls}" style="${style}" data-tip="${tip}">${inner}</div>`;
+  }).join("");
+  const contrib = r.parts.length ? r.parts.map(p=>`${p.name} ${p.cur}/${p.v}${o.weights?` (×${p.w})`:""}`).join(", ") : "No latents set";
+  const nextMult = mult(at);
+  const attLabel = steps ? `${TIERS[atFull?7:at]} <span class="frac">${atFull?"max":(steps%STEPS)+"/"+STEPS}</span>` : "none";
+  const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
+  return `<div class="lname" data-tip="${esc(o.desc||"")}">
+      <div class="sn">${esc(o.name)}${o.removable?` <button class="skrow-x" data-unknow="${esc(o.id)}" title="Remove from this character's known skills" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
+      <div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · current <b>${TIERS[ct]}</b></div>
+      <div class="att">
+        <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
+        <span class="attv" data-tip="Attained: learning actually done. ${STEPS} steps per tier.">attained <b>${attLabel}</b></span>
+        <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
+        ${atFull ? "" : `<span class="next ${nextMult>1?"hard":""}" data-tip="Effort for the next step. Tiers cost more until current potential reaches them.">next ${fmtMult(nextMult)}</span>`}
+      </div>
+    </div><div class="rungs">${rungs}</div>`;
+}
+
+function renderMagic(){
+  const sys = curSystem();
+  $("#sysSel").innerHTML = systems.list.map(x=>`<option value="${esc(x.id)}" ${x.id===sys.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  $("#magicSort").value = magicSort;
+  $("#sysNote").textContent = sys.note || "";
+  $("#sysNote").hidden = !sys.note;
+  const rows = sys.schools.map((s,i)=>{ const st = attainedSteps(sys,s); return {s,i,...schoolScore(sys,s,ch),steps:st,att:st/STEPS}; });
+  const order = magicSort==="potential" ? [...rows].sort((a,b)=>b.pot-a.pot || b.cur-a.cur) : rows;
+
+  $("#ladder").innerHTML = order.length
+    ? order.map(r=>ladderRow({kind:"school", id:r.s.id, name:r.s.name, desc:r.s.desc, r, steps:r.steps, growth:sys.growth, weights:true})).join("")
+    : `<div class="empty">This system has no schools yet. Add one in Rules → Magic System Rules.</div>`;
+
+  $("#radar").innerHTML = rows.length >= 3 ? radar(rows) : `<div class="empty">Add at least three schools to see the shape.</div>`;
+
+  if (rows.length){
+    const byPot = [...rows].sort((a,b)=>b.pot-a.pot);
+    const reachB = rows.filter(r=>r.potTier>=3).length;
+    const res = scoreFor(sys, {endurance:1,focus:1,fortitude:1}, ch);
+    const best = byPot[0], worst = byPot[byPot.length-1];
+    const furthest = [...rows].sort((x,y)=>y.att-x.att)[0];
+    $("#magicStats").innerHTML = `
+      <dt>Strongest school</dt><dd>${esc(best.s.name)} ${TIERS[best.potTier]}</dd>
+      <dt>Weakest school</dt><dd>${esc(worst.s.name)} ${TIERS[worst.potTier]}</dd>
+      <dt>Furthest attained</dt><dd>${furthest.steps ? `<span class="gold">${esc(furthest.s.name)} ${attTierLabel(furthest.steps)}</span>` : "nothing yet"}</dd>
+      <dt>Schools with B+ potential</dt><dd>${reachB} of ${rows.length}</dd>
+      <dt title="Endurance, Focus and Fortitude combined the same way as a school">Logorrhea resistance</dt><dd>${TIERS[res.curTier]} <span class="faint" style="font-weight:400">/ ${TIERS[res.potTier]}</span></dd>`;
+  } else $("#magicStats").innerHTML = "";
+  renderSkills();
+}
+
+function renderSkills(){
+  ch.skills = ch.skills || {};
+  const known = lib.skills.filter(sk => sk.id in ch.skills);
+  const unknown = lib.skills.filter(sk => !(sk.id in ch.skills)).sort((a,b)=>a.name.localeCompare(b.name));
+  $("#addSkill").innerHTML = !lib.skills.length
+    ? `<option value="">No skills in the library yet</option>`
+    : `<option value="">${unknown.length ? "Add a known skill…" : "All library skills are known"}</option>` + unknown.map(sk=>`<option value="${esc(sk.id)}">${esc(sk.name)}</option>`).join("");
+  $("#addSkill").disabled = !unknown.length;
+  $("#skillLadder").innerHTML = known.length
+    ? known.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name, desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,ch), steps:ch.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join("")
+    : `<div class="empty">${lib.skills.length ? "This character doesn't know any skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here as known."}</div>`;
+}
+$("#addSkill").onchange = e => {
+  const id = e.target.value; if (!id) return;
+  ch.skills = ch.skills || {}; ch.skills[id] = 0; activeRoster = null; persist(); renderSkills();
+  if (!$("#tab-lib").hidden) renderLibrary();
+};
+
+function radar(rows){
+  const N = rows.length, R = 112, step = 2*Math.PI/N;
+  const pt = (score,i) => { const r=(score+1)/8*R, a=-Math.PI/2+i*step; return [r*Math.cos(a), r*Math.sin(a)]; };
+  const poly = f => rows.map((r,i)=>pt(f(r),i).map(n=>n.toFixed(1)).join(",")).join(" ");
+  let g = "";
+  for (let t=0;t<8;t++) g += `<polygon class="ring" points="${rows.map((_,i)=>pt(t,i).map(n=>n.toFixed(1)).join(",")).join(" ")}"/>`;
+  rows.forEach((r,i)=>{ const [x,y]=pt(7,i); g += `<line class="axis" x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; });
+  for (let t=0;t<8;t++){ const [x,y]=pt(t,0); g += `<text class="rl" x="${(x+4).toFixed(1)}" y="${(y+3).toFixed(1)}">${TIERS[t]}</text>`; }
+  g += `<polygon class="pot" points="${poly(r=>r.pot)}"/><polygon class="cur" points="${poly(r=>r.cur)}"/>`;
+  if (rows.some(r=>r.steps)) g += `<polygon class="attp" points="${poly(r=>Math.min(7,r.att))}"/>`;
+  rows.forEach((r,i)=>{
+    const a=-Math.PI/2+i*step, x=(R+14)*Math.cos(a), y=(R+14)*Math.sin(a);
+    const anchor = Math.abs(Math.cos(a))<.2 ? "middle" : Math.cos(a)>0 ? "start" : "end";
+    const dy = Math.sin(a) < -.5 ? -6 : Math.sin(a) > .5 ? 10 : 2;
+    g += `<text class="al" text-anchor="${anchor}" x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}">${esc(r.s.name)}<tspan class="alt" dx="4">${TIERS[r.curTier]}/${TIERS[r.potTier]}</tspan>${r.steps?`<tspan class="altg" dx="4">${attTierLabel(r.steps)}</tspan>`:""}</text>`;
+  });
+  return `<svg viewBox="-245 -150 490 300" role="img" aria-label="Current and potential tier per school">${g}</svg>`;
+}
+
+// population of potential tiers
+let magicPopTimer = null;
+function renderMagicPop(){
+  if (!magicPopDirty) return;
+  clearTimeout(magicPopTimer);
+  $("#magicPopStatus").textContent = "Simulating…";
+  magicPopTimer = setTimeout(()=>{
+    const sys = curSystem(), S = sys.schools, M = 20000;
+    $("#magicPopSys").textContent = sys.name;
+    const counts = S.map(()=>new Float64Array(8));
+    const bplus = new Float64Array(S.length+1);
+    const fake = {latents:ATTRS.map(()=>({v:0,cur:0}))};
+    for (let n=0;n<M;n++){
+      for (let a=0;a<9;a++){ const f=pick(); fake.latents[a].v=f.v; }
+      let k=0;
+      S.forEach((s,i)=>{ const t=schoolScore(sys,s,fake).potTier; counts[i][t]++; if (t>=3) k++; });
+      bplus[k]++;
+    }
+    const head = `<thead><tr><th>School</th>${TIERS.map(t=>`<th>${t}</th>`).join("")}<th>B or better</th></tr></thead>`;
+    const body = S.map((s,i)=>{
+      const b = counts[i].slice(3).reduce((a,x)=>a+x,0)/M;
+      return `<tr><td>${esc(s.name)}</td>${Array.from(counts[i]).map(c=>{ const p=c/M;
+        return `<td style="background:color-mix(in srgb, var(--accent) ${Math.min(55,Math.sqrt(p)*80).toFixed(0)}%, transparent)">${p?pct(p):"<span class='faint'>—</span>"}</td>`; }).join("")}<td><b>${pct(b)}</b></td></tr>`;
+    }).join("");
+    let med=0, acc=0; for (let k=0;k<bplus.length;k++){ acc+=bplus[k]; if (acc>=M/2){ med=k; break; } }
+    $("#magicPop").innerHTML = head + `<tbody>${body}</tbody>`;
+    $("#magicPopStatus").textContent = S.length ? `Median person has ${med} of ${S.length} schools at B or better; ${pct(bplus[0]/M)} have none.` : "";
+    magicPopDirty = false;
+  }, 30);
+}
+
+// ---------------- magic system rules (editor) ----------------
+function rulesFields(r, prefix){
+  return `
+      <label>How latents combine<select data-${prefix}="combine">${Object.entries(COMBINE).map(([k,v])=>`<option value="${k}" ${r.combine===k?"selected":""}>${v}</option>`).join("")}</select></label>
+      <label>Effort multiplier per unreached tier<input data-${prefix}="growth" type="number" min="1" step="0.5" value="${r.growth}"></label>
+      <label style="grid-column:1/-1">Lowest latent value for each tier
+        <div class="thr">${TIERS.map((t,k)=>`<label>${t}<input type="number" min="0" data-${prefix}-thr="${k}" value="${r.thresholds[k]}"></label>`).join("")}</div>
+      </label>`;
+}
+function setThreshold(r, k, value, scope){
+  r.thresholds[k] = Math.max(0, +value || 0);
+  for (let i=1;i<r.thresholds.length;i++) if (r.thresholds[i] < r.thresholds[i-1]) r.thresholds[i] = r.thresholds[i-1];
+  scope.querySelectorAll("input").forEach(x => { const m = Object.keys(x.dataset).find(d=>/Thr$/.test(d)); if (m) x.value = r.thresholds[+x.dataset[m]]; });
+}
+function renderEditor(){
+  const sys = curSystem();
+  $("#sysSel2").innerHTML = systems.list.map(x=>`<option value="${esc(x.id)}" ${x.id===sys.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  $("#editorBody").innerHTML = `
+    <div class="ed-top">
+      <label>System name<input data-sys="name" value="${esc(sys.name)}"></label>
+      ${rulesFields(sys, "sys")}
+      <label style="grid-column:1/-1">Notes<textarea data-sys="note">${esc(sys.note||"")}</textarea></label>
+    </div>
+    <div class="schools-ed">${sys.schools.map((s,i)=>`
+      <div class="scard">
+        <input class="sname-in" data-sch="${i}" data-f="name" value="${esc(s.name)}" aria-label="School name">
+        <textarea data-sch="${i}" data-f="desc" aria-label="Description">${esc(s.desc||"")}</textarea>
+        <h4>Latent weights</h4>
+        <div class="wgrid"><span></span>${COLS.map(c=>`<span class="h">${c.slice(0,4)}</span>`).join("")}
+          ${ROWS.map((rw,r)=>`<span class="r">${rw}</span>`+[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c], w=s.latents[id]||0;
+            return `<label>${nm}<input type="number" min="0" step="0.05" data-sch="${i}" data-lw="${id}" value="${w}" class="${w>0?"on":""}"></label>`; }).join("")).join("")}
+        </div>
+        <div class="row"><button class="btn small ghost" data-rmsch="${i}">Remove school</button></div>
+      </div>`).join("")}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="addSchool">+ School</button>
+      <span style="flex:1"></span>
+      ${sys.id==="adjuration" ? `<button class="btn small ghost" id="resetSystems">Restore Adjuration defaults</button>` : ""}
+    </div>`;
+}
+function systemsChanged(structural){
+  saveSystems(); magicPopDirty = true;
+  if (structural){ renderEditor(); if (!$("#tab-lib").hidden) renderLibrary(); }
+  renderMagic();
+  if (!$("#tab-pop").hidden) renderMagicPop();
+}
+$("#editorBody").addEventListener("change", e => {
+  const t = e.target, d = t.dataset, sys = curSystem();
+  if (d.sys){
+    if (d.sys==="growth") sys.growth = Math.max(1, +t.value || 1);
+    else sys[d.sys] = t.value;
+  } else if (d.sysThr != null){
+    setThreshold(sys, +d.sysThr, t.value, $("#editorBody"));
+  } else if (d.sch != null){
+    const s = sys.schools[+d.sch];
+    if (d.f) s[d.f] = t.value;
+    else if (d.lw){ const w=Math.max(0,+t.value||0); if (w) s.latents[d.lw]=w; else delete s.latents[d.lw]; t.classList.toggle("on", w>0); }
+  } else return;
+  systemsChanged(false);
+});
+$("#editorBody").addEventListener("click", e => {
+  const sys = curSystem();
+  if (e.target.dataset.rmsch != null){
+    const s = sys.schools[+e.target.dataset.rmsch];
+    const used = lib.spells.filter(sp=>sp.systemId===sys.id && sp.schoolId===s.id).length;
+    if (used && !confirm(`${used} spell${used>1?"s use":" uses"} ${s.name}. Remove the school anyway? Those spells will show "No school".`)) return;
+    sys.schools.splice(+e.target.dataset.rmsch,1); systemsChanged(true);
+  }
+  else if (e.target.id === "addSchool"){ sys.schools.push({id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}); systemsChanged(true); }
+  else if (e.target.id === "resetSystems"){
+    if (!confirm("Restore Adjuration's schools, weights and tier rules to the built-in defaults?")) return;
+    const fresh = clone(DEFAULT_SYSTEMS.list[0]), i = systems.list.findIndex(x=>x.id===fresh.id);
+    if (i>-1) systems.list[i] = fresh; else systems.list.unshift(fresh);
+    systems.activeId = fresh.id; systemsChanged(true);
+  }
+});
+$("#sysSel").onchange = $("#sysSel2").onchange = e => { systems.activeId = e.target.value; systemsChanged(true); };
+$("#sysDup").onclick = () => {
+  const c = clone(curSystem()); c.id = "sys-" + Date.now().toString(36); c.name = c.name + " (copy)";
+  systems.list.push(c); systems.activeId = c.id; systemsChanged(true);
+};
+$("#sysNew").onclick = () => {
+  const c = {id:"sys-"+Date.now().toString(36), name:"New system", note:"", combine:"value", growth:3, thresholds:[...DEFAULT_THRESHOLDS], schools:[{id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}]};
+  systems.list.push(c); systems.activeId = c.id; systemsChanged(true);
+};
+$("#sysDel").onclick = () => {
+  if (systems.list.length <= 1){ alert("Keep at least one magic system."); return; }
+  const sys = curSystem();
+  if (!confirm(`Delete "${sys.name}"? This cannot be undone unless you exported it.`)) return;
+  systems.list = systems.list.filter(x=>x!==sys); systems.activeId = systems.list[0].id; systemsChanged(true);
+};
+$("#magicSort").onchange = e => { magicSort = e.target.value; store.set("magicSort", magicSort); renderMagic(); };
+
+// skill rules
+function renderSkillRules(){
+  $("#skillRulesBody").innerHTML = `<div class="ed-top">${rulesFields(lib.skillRules, "skr")}</div>`;
+}
+$("#skillRulesBody").addEventListener("change", e => {
+  const t = e.target, d = t.dataset, r = lib.skillRules;
+  if (d.skr === "growth") r.growth = Math.max(1, +t.value || 1);
+  else if (d.skr) r[d.skr] = t.value;
+  else if (d.skrThr != null) setThreshold(r, +d.skrThr, t.value, $("#skillRulesBody"));
+  else return;
+  saveLib(); renderSkills();
+});
+
+// attained ticks (schools and skills) and forgetting skills
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-att-kind]");
+  if (b){
+    const d = (+b.dataset.d) * (e.shiftKey ? STEPS : 1), id = b.dataset.attId, kind = b.dataset.attKind;
+    if (kind === "school"){
+      const sys = curSystem(), sc = sys.schools.find(x=>x.id===id);
+      if (sc) setAttained(sys, sc, attainedSteps(sys, sc) + d);
+    } else {
+      ch.skills = ch.skills || {};
+      ch.skills[id] = Math.max(0, Math.min(MAX_STEPS, (ch.skills[id]||0) + d));
+      activeRoster = null; persist();
+    }
+    renderMagic();
+    const again = document.querySelector(`[data-att-kind="${kind}"][data-att-id="${CSS.escape(id)}"][data-d="${b.dataset.d}"]`);
+    if (again && !again.disabled) again.focus();
+    return;
+  }
+  const u = e.target.closest("[data-unknow]");
+  if (u){
+    const sk = lib.skills.find(x=>x.id===u.dataset.unknow);
+    if ((ch.skills[u.dataset.unknow]||0) > 0 && !confirm(`Remove ${sk?sk.name:"this skill"} from this character? Their attained progress in it will be lost.`)) return;
+    delete ch.skills[u.dataset.unknow]; activeRoster = null; persist(); renderSkills();
+    if (!$("#tab-lib").hidden) renderLibrary();
+  }
+});
+
+// ---------------- library tab ----------------
+let libView = store.get("libView", "spells");
+if (!["spells","skills","requirements"].includes(libView)) libView = "spells";
+const libSel = {spells:null, skills:null, requirements:null};
+const libFilter = {q:"", school:"", tier:""};
+const NOUN = {spells:"spell", skills:"skill", requirements:"requirement"};
+const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
+const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
+const curReq = () => lib.requirements.find(x=>x.id===libSel.requirements);
+
+function renderLibrary(){
+  document.querySelectorAll("#libSeg button").forEach(b => {
+    b.classList.toggle("on", b.dataset.libview===libView);
+    b.querySelector(".n").textContent = lib[b.dataset.libview].length;
+  });
+  renderLibHead(); renderLibItems(); renderLibEditor();
+}
+function renderLibHead(){
+  let h = `<div style="margin-bottom:10px"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button></div>`;
+  if (libView === "spells"){
+    const schoolOpts = systems.list.map(sys=>`<optgroup label="${esc(sys.name)}">${sys.schools.map(sc=>{ const v=sys.id+"|"+sc.id; return `<option value="${esc(v)}" ${libFilter.school===v?"selected":""}>${esc(sc.name)}</option>`; }).join("")}</optgroup>`).join("");
+    h += `<div class="filters">
+      <input type="search" id="fQ" placeholder="Search spells" value="${esc(libFilter.q)}" aria-label="Search spells">
+      <select id="fSchool" aria-label="Filter by school"><option value="">All schools</option>${schoolOpts}</select>
+      <select id="fTier" aria-label="Filter by tier"><option value="">All tiers</option>${TIERS.map((t,k)=>`<option value="${k}" ${libFilter.tier===String(k)?"selected":""}>${t}</option>`).join("")}</select>
+    </div>`;
+  }
+  $("#libListHead").innerHTML = h;
+}
+function renderLibItems(){
+  const el = $("#libItems");
+  if (libView === "spells"){
+    if (!lib.spells.length){ el.innerHTML = `<div class="empty">No spells yet. Create one to start the library.</div>`; return; }
+    const q = libFilter.q.trim().toLowerCase();
+    const list = lib.spells.filter(sp =>
+      (!q || ((sp.name||"")+" "+(sp.desc||"")).toLowerCase().includes(q)) &&
+      (!libFilter.school || (sp.systemId+"|"+sp.schoolId)===libFilter.school) &&
+      (libFilter.tier==="" || String(sp.tier)===libFilter.tier));
+    if (!list.length){ el.innerHTML = `<div class="empty">No spells match.</div>`; return; }
+    const key = sp => { const {sys,sc} = spellSchool(sp); const si = systems.list.indexOf(sys), ci = sys ? sys.schools.indexOf(sc) : -1;
+      return [si<0||ci<0 ? 1e6 : si*1000+ci, sc ? (systems.list.length>1 ? sys.name+" · " : "")+sc.name : "No school"]; };
+    list.sort((a,b)=>(key(a)[0]-key(b)[0]) || ((a.tier||0)-(b.tier||0)) || (a.name||"").localeCompare(b.name||""));
+    const groups = new Map();
+    list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
+    el.innerHTML = [...groups].map(([k,arr]) => `<div class="lgroup">${esc(k)} · ${arr.length}</div>` + arr.map(sp => {
+      const n = (sp.reqs||[]).length;
+      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]||"?"}</span>${esc(sp.name||"Untitled spell")}</div><div class="m">${n} requirement${n===1?"":"s"} · burden ${spellBurden(sp)}</div></button>`;
+    }).join("")).join("");
+  } else if (libView === "skills"){
+    if (!lib.skills.length){ el.innerHTML = `<div class="empty">No skills yet. A skill has a description and two influencing latents.</div>`; return; }
+    el.innerHTML = [...lib.skills].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(sk =>
+      `<button class="litem ${libSel.skills===sk.id?"on":""}" data-pick="${esc(sk.id)}"><div class="t">${esc(sk.name||"Untitled skill")}${ch.skills && sk.id in ch.skills ? `<span class="knownb">known</span>` : ""}</div><div class="m">${esc(skillLatentLabel(sk))}</div></button>`).join("");
+  } else {
+    if (!lib.requirements.length){ el.innerHTML = `<div class="empty">No requirements yet.</div>`; return; }
+    el.innerHTML = reqGroups().map(([cat,arr]) => `<div class="lgroup">${esc(cat)} · ${arr.length}</div>` + arr.map(q => {
+      const used = lib.spells.filter(sp=>(sp.reqs||[]).some(x=>x.id===q.id)).length;
+      return `<button class="litem ${libSel.requirements===q.id?"on":""}" data-pick="${esc(q.id)}"><div class="t">${esc(q.name||"Untitled")} ${dots(+q.burden||0)}</div><div class="m">${used ? `used by ${used} spell${used>1?"s":""}` : "unused"}</div></button>`;
+    }).join("")).join("");
+  }
+}
+function renderLibEditor(){
+  const el = $("#libEditor");
+  if (libView === "spells"){
+    const sp = curSpell();
+    if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
+    const schoolOpts = systems.list.map(sys=>`<optgroup label="${esc(sys.name)}">${sys.schools.map(sc=>`<option value="${esc(sys.id)}|${esc(sc.id)}" ${sp.systemId===sys.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("")}</optgroup>`).join("");
+    const has = new Set((sp.reqs||[]).map(x=>x.id));
+    const addOpts = reqGroups().map(([cat,arr])=>`<optgroup label="${esc(cat)}">${arr.map(q=>`<option value="${esc(q.id)}" ${has.has(q.id)?"disabled":""}>${esc(q.name)} · burden ${q.burden}</option>`).join("")}</optgroup>`).join("");
+    el.innerHTML = `<div class="ed">
+      <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name"><button class="btn small ghost" data-del-spell>Delete</button></div>
+      <div class="ed-row">
+        <label class="f">School<select data-sp="school"><option value="">Choose a school</option>${schoolOpts}</select></label>
+        <label class="f">Difficulty tier<select data-sp="tier">${TIERS.map((t,k)=>`<option value="${k}" ${sp.tier===k?"selected":""}>${t}</option>`).join("")}</select></label>
+      </div>
+      <label class="f">Description<textarea data-sp="desc" placeholder="What the spell does: effect, range, duration, limits">${esc(sp.desc||"")}</textarea></label>
+      <h4>Requirements <span class="sub">total burden <b>${spellBurden(sp)}</b></span></h4>
+      <div class="reqlist">${(sp.reqs||[]).map((x,i)=>{ const q = reqById(x.id); return `<div class="reqrow">
+          <span class="cat">${esc(q ? (q.category||"Other") : "Missing")}</span><b>${esc(q ? q.name : "Deleted requirement")}</b>${q ? dots(+q.burden||0) : "<span></span>"}
+          <button class="x" data-spreq-rm="${i}" title="Remove requirement">×</button>
+          <input data-spreq-detail="${i}" value="${esc(x.detail||"")}" placeholder="Specifics for this spell (optional)" aria-label="Requirement detail"></div>`; }).join("") || `<div class="faint" style="font-size:13px">No requirements yet.</div>`}</div>
+      <div class="ed-row" style="align-items:end">
+        <label class="f">Add a requirement<select data-spreq-add><option value="">Choose from the library…</option>${addOpts}</select></label>
+        <div class="faint" style="font-size:12.5px;padding-bottom:7px">Missing one? <button class="linkbtn" data-goto-req>Create it in Requirements</button></div>
+      </div>
+    </div>`;
+  } else if (libView === "skills"){
+    const sk = curSkill();
+    if (!sk){ el.innerHTML = `<div class="empty-ed">Select a skill, or create a new one.</div>`; return; }
+    const opt = sel => `<option value="">Choose a latent</option>` + ROWS.map((rw,r)=>`<optgroup label="${rw}">${[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c]; return `<option value="${id}" ${sel===id?"selected":""}>${nm}</option>`; }).join("")}</optgroup>`).join("");
+    const known = ch.skills && sk.id in ch.skills;
+    const r = skillScore(sk, ch);
+    el.innerHTML = `<div class="ed">
+      <div class="edhead"><input class="ed-title" data-sk="name" value="${esc(sk.name||"")}" placeholder="Skill name" aria-label="Skill name"><button class="btn small ghost" data-del-skill>Delete</button></div>
+      <div class="ed-row">
+        <label class="f">First latent<select data-sk="l0">${opt(sk.latents[0])}</select></label>
+        <label class="f">Second latent<select data-sk="l1">${opt(sk.latents[1])}</select></label>
+      </div>
+      <label class="f">Description<textarea data-sk="desc" placeholder="What the skill covers">${esc(sk.desc||"")}</textarea></label>
+      <div class="subpanel knownbar">
+        <span>Current character: latent <b>${TIERS[r.potTier]}</b> · current <b>${TIERS[r.curTier]}</b>${known ? ` · attained <b class="gold">${attTierLabel(ch.skills[sk.id]||0)}</b>` : ""}</span>
+        <button class="btn small ${known?"":"primary"}" data-toggle-known>${known ? "Remove from character" : "Add to character as known"}</button>
+      </div>
+    </div>`;
+  } else {
+    const q = curReq();
+    if (!q){ el.innerHTML = `<div class="empty-ed">Select a requirement, or create a new one.</div>`; return; }
+    const used = lib.spells.filter(sp=>(sp.reqs||[]).some(x=>x.id===q.id));
+    const cats = [...new Set([...REQ_CATEGORIES, ...lib.requirements.map(x=>x.category).filter(Boolean)])];
+    el.innerHTML = `<div class="ed">
+      <div class="edhead"><input class="ed-title" data-rq="name" value="${esc(q.name||"")}" placeholder="Requirement name" aria-label="Requirement name"><button class="btn small ghost" data-del-req>Delete</button></div>
+      <div class="ed-row">
+        <label class="f">Category<input data-rq="category" list="reqCats" value="${esc(q.category||"")}"></label>
+        <div class="f"><span>Burden: how much it limits the caster</span>
+          <div class="burden">${[1,2,3,4,5].map(n=>`<button data-burden="${n}" class="${+q.burden===n?"on":""}" title="${BURDEN[n]}">${n}</button>`).join("")}<span class="blabel">${BURDEN[q.burden]||""}</span></div>
+        </div>
+      </div>
+      <label class="f">Description<textarea data-rq="desc" placeholder="What the caster must provide or do">${esc(q.desc||"")}</textarea></label>
+      <div class="usedby">${used.length ? `Used by ${used.length} spell${used.length>1?"s":""}: ` + used.map(sp=>`<button class="linkbtn" data-open-spell="${esc(sp.id)}">${esc(sp.name||"Untitled spell")}</button>`).join(", ") : "Not used by any spell yet."}</div>
+      <datalist id="reqCats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+    </div>`;
+  }
+}
+$("#libSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-libview]"); if (!b) return;
+  libView = b.dataset.libview; store.set("libView", libView); renderLibrary();
+});
+$("#libListHead").addEventListener("input", e => {
+  if (e.target.id === "fQ") libFilter.q = e.target.value;
+  else if (e.target.id === "fSchool") libFilter.school = e.target.value;
+  else if (e.target.id === "fTier") libFilter.tier = e.target.value;
+  else return;
+  renderLibItems();
+});
+$("#libListHead").addEventListener("click", e => {
+  if (e.target.id !== "libNew") return;
+  let item;
+  if (libView === "spells"){
+    const sys = curSystem();
+    item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId:(sys.schools[0]||{}).id||"", tier:0, desc:"", reqs:[]};
+  } else if (libView === "skills"){
+    item = {id:uid("skill"), name:"New skill", desc:"", latents:["",""]};
+  } else {
+    item = {id:uid("req"), name:"New requirement", category:"Reagent", burden:1, desc:""};
+  }
+  lib[libView].push(item); libSel[libView] = item.id; saveLib(); renderLibrary();
+  const title = $("#libEditor .ed-title"); if (title){ title.focus(); title.select(); }
+});
+$("#libItems").addEventListener("click", e => {
+  const b = e.target.closest("[data-pick]"); if (!b) return;
+  libSel[libView] = b.dataset.pick; renderLibItems(); renderLibEditor();
+});
+$("#libEditor").addEventListener("input", e => {
+  const t = e.target, d = t.dataset;
+  if (libView === "spells"){
+    const sp = curSpell(); if (!sp) return;
+    if (d.sp === "name" || d.sp === "desc"){ sp[d.sp] = t.value; saveLib(); renderLibItems(); }
+    else if (d.spreqDetail != null){ sp.reqs[+d.spreqDetail].detail = t.value; saveLib(); }
+  } else if (libView === "skills"){
+    const sk = curSkill(); if (!sk) return;
+    if (d.sk === "name" || d.sk === "desc"){ sk[d.sk] = t.value; saveLib(); renderLibItems(); renderSkills(); }
+  } else {
+    const q = curReq(); if (!q) return;
+    if (d.rq){ q[d.rq] = t.value; saveLib(); renderLibItems(); }
+  }
+});
+$("#libEditor").addEventListener("change", e => {
+  const t = e.target, d = t.dataset;
+  if (libView === "spells"){
+    const sp = curSpell(); if (!sp) return;
+    if (d.sp === "school"){ const [s,c] = t.value.split("|"); sp.systemId = s||""; sp.schoolId = c||""; }
+    else if (d.sp === "tier") sp.tier = +t.value;
+    else if (d.spreqAdd != null){ if (!t.value) return; sp.reqs = sp.reqs||[]; sp.reqs.push({id:t.value, detail:""}); }
+    else return;
+    saveLib(); renderLibItems(); renderLibEditor();
+  } else if (libView === "skills"){
+    const sk = curSkill(); if (!sk) return;
+    if (d.sk === "l0" || d.sk === "l1"){ sk.latents[+d.sk.slice(1)] = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderSkills(); }
+  } else if (d.rq === "category"){ renderLibItems(); }
+});
+$("#libEditor").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.delSpell != null){
+    const sp = curSpell(); if (!sp || !confirm(`Delete the spell "${sp.name}"?`)) return;
+    lib.spells = lib.spells.filter(x=>x!==sp); libSel.spells = null;
+  } else if (d.spreqRm != null){
+    curSpell().reqs.splice(+d.spreqRm, 1);
+  } else if (d.gotoReq != null){
+    libView = "requirements"; store.set("libView", libView); renderLibrary(); return;
+  } else if (d.delSkill != null){
+    const sk = curSkill(); if (!sk || !confirm(`Delete the skill "${sk.name}"? Characters who know it will lose it.`)) return;
+    lib.skills = lib.skills.filter(x=>x!==sk); libSel.skills = null;
+    if (ch.skills) delete ch.skills[sk.id];
+    roster.forEach(c => { if (c.skills) delete c.skills[sk.id]; }); store.set("roster", roster); persist();
+    renderSkills();
+  } else if (d.toggleKnown != null){
+    const sk = curSkill(); if (!sk) return;
+    ch.skills = ch.skills || {};
+    if (sk.id in ch.skills){
+      if ((ch.skills[sk.id]||0) > 0 && !confirm(`Remove ${sk.name} from this character? Their attained progress in it will be lost.`)) return;
+      delete ch.skills[sk.id];
+    } else ch.skills[sk.id] = 0;
+    activeRoster = null; persist(); renderSkills(); renderLibItems(); renderLibEditor(); return;
+  } else if (d.delReq != null){
+    const q = curReq(); if (!q) return;
+    const used = lib.spells.filter(sp=>(sp.reqs||[]).some(x=>x.id===q.id));
+    if (!confirm(used.length ? `"${q.name}" is used by ${used.length} spell${used.length>1?"s":""}. Delete it and remove it from them?` : `Delete the requirement "${q.name}"?`)) return;
+    used.forEach(sp => sp.reqs = sp.reqs.filter(x=>x.id!==q.id));
+    lib.requirements = lib.requirements.filter(x=>x!==q); libSel.requirements = null;
+  } else if (d.burden != null){
+    curReq().burden = +d.burden;
+  } else if (d.openSpell != null){
+    libView = "spells"; libSel.spells = d.openSpell; store.set("libView", libView); renderLibrary(); return;
+  } else return;
+  saveLib(); renderLibrary();
+});
+
+// ---------------- saving: browser storage + library file ----------------
+const HOSTED = /^https?:$/.test(location.protocol); // served from a website (e.g. GitHub Pages) rather than opened as a file
+const FS_OK = typeof window.showOpenFilePicker === "function" && typeof window.showSaveFilePicker === "function";
+const sync = {handle:null, name:"", state:"off", savedAt:null, err:"", timer:null, applying:false};
+const FILE_TYPES = [{description:"Magic library", accept:{"application/json":[".json"]}}];
+
+function snapshot(){
+  return {
+    format:"latent-generator-library", version:1, savedAt:new Date().toISOString(),
+    latentRules:config,
+    magicSystems:systems.list, activeSystemId:systems.activeId,
+    skillRules:lib.skillRules, skills:lib.skills,
+    requirements:lib.requirements, spells:lib.spells,
+    roster,
+  };
+}
+function applySnapshot(d){
+  if (!d || typeof d !== "object") throw new Error("This isn't a library file.");
+  const legacy = d.format !== "latent-generator-library";
+  sync.applying = true;
+  try{
+    const rules = d.latentRules || d.rules;
+    if (rules && Array.isArray(rules.tiers)){ config = rules; if (!config.version) config.version = DEFAULT_CONFIG.version; store.set("config", config); }
+    if (Array.isArray(d.magicSystems) && d.magicSystems.length){
+      const list = legacy ? withBuiltIns(d.magicSystems) : d.magicSystems.map(cleanSystem);
+      systems = {version:3, activeId:list.some(x=>x.id===d.activeSystemId) ? d.activeSystemId : list[0].id, list:list.length ? list : [clone(DEFAULT_SYSTEMS.list[0])]};
+      store.set("systems", systems);
+    }
+    if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
+    ["skills","requirements","spells"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
+    store.set("library", lib);
+    if (Array.isArray(d.roster)){ roster = d.roster.filter(r => Array.isArray(r.latents) && r.latents.length===9); store.set("roster", roster); }
+  } finally { sync.applying = false; }
+  FLAT = table(); magicPopDirty = true; lastSim = null;
+  ["spells","skills","requirements"].forEach(k => { if (!lib[k].some(x=>x.id===libSel[k])) libSel[k] = null; });
+  $("#popOut").innerHTML = "";
+  renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary();
+}
+function scheduleSave(){
+  if (sync.applying || sync.state !== "linked") return;
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(writeLibFile, 400);
+}
+onSyncedChange = scheduleSave;
+async function writeLibFile(){
+  if (!sync.handle) return;
+  try{
+    const w = await sync.handle.createWritable();
+    await w.write(JSON.stringify(snapshot(), null, 2));
+    await w.close();
+    sync.savedAt = new Date(); sync.err = ""; sync.state = "linked";
+  }catch(e){ sync.state = "error"; sync.err = e.message || String(e); }
+  renderSyncUI();
+}
+async function idb(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("latentgen", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(k){ try{ const db = await idb(); return await new Promise(res => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); }catch(e){ return null; } }
+async function idbSet(k, v){ try{ const db = await idb(); await new Promise(res => { const tx = db.transaction("kv","readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = res; tx.onerror = res; }); }catch(e){} }
+async function idbDel(k){ try{ const db = await idb(); await new Promise(res => { const tx = db.transaction("kv","readwrite"); tx.objectStore("kv").delete(k); tx.oncomplete = res; tx.onerror = res; }); }catch(e){} }
+
+// Connect to a library file. The file is the source of truth: its contents replace what's in the browser.
+async function connect(handle, {fromFile=true} = {}){
+  let perm = await handle.queryPermission({mode:"readwrite"});
+  if (perm !== "granted") perm = await handle.requestPermission({mode:"readwrite"});
+  if (perm !== "granted"){ sync.handle = handle; sync.name = handle.name; sync.state = "reconnect"; renderSyncUI(); return; }
+  sync.handle = handle; sync.name = handle.name;
+  if (fromFile){
+    const text = await (await handle.getFile()).text();
+    if (text.trim()) applySnapshot(JSON.parse(text));
+  }
+  sync.state = "linked"; sync.err = "";
+  await idbSet("libHandle", handle);
+  await writeLibFile();
+}
+async function syncAction(action){
+  try{
+    if (action === "open"){
+      const [h] = await window.showOpenFilePicker({types:FILE_TYPES, multiple:false});
+      await connect(h);
+    } else if (action === "create"){
+      const h = await window.showSaveFilePicker({suggestedName:"magic-library.json", types:FILE_TYPES});
+      await connect(h, {fromFile:false});
+    } else if (action === "reconnect"){
+      if (sync.handle) await connect(sync.handle);
+    } else if (action === "unlink"){
+      sync.handle = null; sync.name = ""; sync.state = "off"; await idbDel("libHandle");
+    } else if (action === "site"){
+      if (!confirm("Replace this browser's rules, systems, skills, requirements, spells and roster with the library published on this site?")) return;
+      await loadFromSite();
+    } else if (action === "export"){
+      const blob = new Blob([JSON.stringify(snapshot(), null, 2)], {type:"application/json"});
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "magic-library.json"; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    }
+  }catch(e){
+    if (e && e.name === "AbortError") return; // picker closed
+    sync.err = e.message || String(e); if (sync.handle) sync.state = "error";
+    alert("Library file: " + sync.err);
+  }
+  renderSyncUI();
+}
+// On the hosted site, magic-library.json sits next to the page: the library as of the last push.
+async function loadFromSite(){
+  const res = await fetch("magic-library.json", {cache:"no-store"});
+  if (!res.ok) throw new Error(`Couldn't load magic-library.json from the site (${res.status}).`);
+  applySnapshot(await res.json());
+}
+async function importLibrary(input){
+  const f = input.files[0]; input.value = ""; if (!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if (!confirm(`Replace your current rules, magic systems, skills, requirements, spells and roster with the contents of ${f.name}?`)) return;
+    applySnapshot(d);
+    if (sync.state === "linked") writeLibFile();
+  }catch(e){ alert("Could not import: " + (e.message || e)); }
+}
+function renderSyncUI(){
+  const banner = $("#saveBanner"), bar = $("#libBar");
+  const exportBtn = `<button class="btn small" data-sync="export">Export library</button>`;
+  let cls = "", msg = "", btns = "";
+  if (!STORAGE_OK){
+    cls = "bad"; msg = `<b>This view can't save anything.</b> Changes here are lost when it closes. Open <code>index.html</code> in Chrome or Edge to keep your work, or export a copy now.`; btns = exportBtn;
+  } else if (sync.state === "reconnect"){
+    cls = "warn"; msg = `<b>Your library file needs permission again.</b> Reconnect <code>${esc(sync.name)}</code> so changes keep saving to the Magic folder.`; btns = `<button class="btn small primary" data-sync="reconnect">Reconnect</button>`;
+  } else if (sync.state === "error"){
+    cls = "bad"; msg = `<b>Couldn't save to ${esc(sync.name||"the library file")}.</b> ${esc(sync.err)}`; btns = `<button class="btn small primary" data-sync="reconnect">Try again</button>` + exportBtn;
+  } else if (sync.state !== "linked"){
+    cls = "warn";
+    if (FS_OK){ msg = `<b>Saved in this browser only.</b> Link <code>magic-library.json</code> so changes save to the Magic folder, where Claude can read them.`; btns = `<button class="btn small primary" data-sync="open">Open library file…</button><button class="btn small" data-sync="create">Create new…</button>`; }
+    else if (HOSTED){ msg = `<b>Changes stay on this device.</b> This page loads the library as of the last push to GitHub. To keep edits made here, export them and add the file to the Magic folder.`; btns = exportBtn; }
+    else { msg = `<b>Saved in this browser only.</b> This browser can't write files directly. Export to save <code>magic-library.json</code> into the Magic folder, where Claude can read it.`; btns = exportBtn; }
+  }
+  banner.hidden = !cls; banner.className = "banner " + cls;
+  banner.innerHTML = cls ? `<span class="msg">${msg}</span>${btns}` : "";
+
+  let dot = "warn", st = "Saved in this browser only.";
+  if (!STORAGE_OK){ dot = "bad"; st = "Not saving: storage is blocked in this view."; }
+  else if (sync.state === "linked"){ dot = "ok"; st = `Saving to <b>${esc(sync.name)}</b>${sync.savedAt ? ` · saved ${sync.savedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"})}` : ""}`; }
+  else if (sync.state === "reconnect"){ st = `<b>${esc(sync.name)}</b> needs permission again.`; }
+  else if (sync.state === "error"){ dot = "bad"; st = `Save failed: ${esc(sync.err)}`; }
+  let fileBtns = "";
+  if (FS_OK && STORAGE_OK){
+    fileBtns = sync.state === "linked" ? `<button class="btn small ghost" data-sync="unlink">Unlink</button>`
+      : (sync.state === "reconnect" || sync.state === "error") ? `<button class="btn small primary" data-sync="reconnect">Reconnect</button>`
+      : `<button class="btn small primary" data-sync="open">Open library file…</button><button class="btn small" data-sync="create">Create new…</button>`;
+  }
+  const siteBtn = HOSTED ? `<button class="btn small" data-sync="site">Load from site</button>` : "";
+  bar.innerHTML = `<span class="st"><span class="dot ${dot}"></span>${st}</span>${fileBtns}${siteBtn}${exportBtn}<label class="btn small">Import<input type="file" data-sync-import accept=".json,application/json" hidden></label>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-sync]"); if (b) syncAction(b.dataset.sync); });
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches("[data-sync-import]")) importLibrary(e.target); });
+async function initSync(){
+  renderSyncUI();
+  if (HOSTED && !LIB_WAS_SAVED){ try{ await loadFromSite(); }catch(e){} }
+  if (!FS_OK || !STORAGE_OK) return;
+  const h = await idbGet("libHandle");
+  if (!h) return;
+  sync.handle = h; sync.name = h.name;
+  try{
+    if (await h.queryPermission({mode:"readwrite"}) === "granted") await connect(h);
+    else { sync.state = "reconnect"; renderSyncUI(); }
+  }catch(e){ sync.state = "reconnect"; renderSyncUI(); }
+}
+
+// ---------------- tabs ----------------
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on", x===b));
+  ["char","lib","pop","rules"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
+  store.set("tab", b.dataset.tab);
+  if (b.dataset.tab==="pop" && !lastSim) runPop();
+  if (b.dataset.tab==="pop") renderMagicPop();
+  if (b.dataset.tab==="lib") renderLibrary();
+});
+
+renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary(); initSync();
+const savedTab = store.get("tab","char");
+const tb = document.querySelector(`nav.tabs button[data-tab="${savedTab}"]`); if (tb && savedTab!=="char") tb.click();
+})();
+</script>
+</body>
+</html>

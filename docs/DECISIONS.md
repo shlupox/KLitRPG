@@ -1,0 +1,123 @@
+# Decisions
+
+A running log of design decisions for the magic system and the latent generator (`index.html`). The source of truth for the world is `The System.md`; this file records what we decided while iterating, and why. Newest entries go at the bottom of each section.
+
+## Latents
+
+- **Nine latents, rolled separately.** Each of the nine is an independent roll. No correlation between rows or columns.
+- **Mental pliability is Awareness** (renamed from Creativity, 2026-12-03). Grid:
+
+  |               | Offense   | Pliability   | Defense   |
+  | ------------- | --------- | ------------ | --------- |
+  | **Physical**  | Strength  | Dexterity    | Endurance |
+  | **Mental**    | Cognition | Awareness    | Focus     |
+  | **Emotional** | Charisma  | Adaptability | Fortitude |
+
+- **Tier chances: 60 / 30 / 10.** Unchanged from The System.
+- **Value descriptors** (2026-12-03): 55 is **Champion** (was Peak Performance), 89 is **Unnatural** (was Bounds of human capability).
+- **Values are weighted within each tier** (2026-12-03). Originally equal odds within a tier ("tragic luck of the draw"); changed to:
+  - 0–8: higher values more likely, falling off to 0. Weights 0→1, 1→2, 2→3, 3→4, 5→5, 8→6.
+  - 13–55: middle values more likely. Weights 13→1, 21→2, 34→2, 55→1.
+  - 89–233: lower values more likely, falling off to Mythological. Weights 89→3, 144→2, 233→1.
+  - Effect on a population: ~23% have at least one 0, ~14% have at least one 233, ~61% have at least one latent of 89+.
+- **No tier names.** Do not show "Common / Uncommon / Rare". Tiers are shown only by each value's descriptor and the tier color. Where a tier must be referred to, use its value range (e.g. "13–55").
+- **No firmage tiers yet.** Power tiers will be established through iteration; "firmage" may not be a relevant term anymore.
+
+## Current values
+
+- **Every latent has a current value**, rolled evenly between 0 and the latent. This shows the gap between actual and potential.
+- **Current values are visually primary; latents are smaller.** Everywhere the two appear together, the current value is the big number and the latent is shown small beside it (e.g. **12** /34).
+- **Current values have up/down arrows** so they can be ticked by hand (2026-12-03).
+
+## Experientials
+
+- **Three per person: Primary, Secondary, Tertiary**, always three different ones. All six are equally likely.
+- **Noise shares: 75% / 19% / 6%** (Secondary ≈ a quarter of Primary). Confirmed 2026-12-03.
+- **Noise is experience, and it only applies to latents** (2026-12-03). A character spends noise to level up their actuals in discrete steps. Noise never feeds magic. Magic is learned the hard way: study, practice and experimentation.
+- **Experientials are not a factor in magic** (2026-12-03). An earlier pass showed a "temperament alignment" between experientials and schools; it was removed. The latent cap already says everything about a character's natural fit with a school.
+
+## Magic
+
+Decided (2026-12-03):
+- **Magic is not hard-capped by latents.** Latents set a *tier* per magic category: F, D, C, B, A, S, SS, SSS.
+- **A character's tier is where learning gets much harder.** Each tier above their potential is exponentially harder to learn.
+- **Multiple magic systems** can be defined and switched between; the generator shows each system's strengths and weaknesses for the current character.
+- **Adjuration is the magic system** (2026-12-03). It replaced the D&D-style "Eight Schools" placeholder, which is gone. Schools and latent weights (user-authored):
+
+  | School | Covers | Latents (weight) |
+  | --- | --- | --- |
+  | Palladium | Dispelling, wards, shields, anti-magic purification | Fortitude .4, Endurance .3, Focus .3 |
+  | Animation | Shaping, manipulating objects, telekinesis, automation | Cognition .35, Adaptability .35, Dexterity .3 |
+  | Panosophy | Knowledge of all things, revealing truths, historical state restoration, foresight | Awareness .5, Cognition .3, Focus .2 |
+  | Enchantment | Binding spells to objects, places, or people; magical charges and batteries | Charisma .5, Awareness .25, Adaptability .25 |
+  | Adjuration | Manifesting raw elements, states of matter, or arcane energy | Strength .4, Cognition .4, Charisma .2 |
+  | Neuromancy | Stimulating the senses and nervous system, illusions, reading and writing to the mind | Awareness .4, Charisma .3, Focus .3 |
+  | Necromancy | Body magic, healing, decay, aging, speak with or raise the dead | Endurance .35, Fortitude .35, Cognition .3 |
+  | Primordials | Rendering intent, system clarity, telegraphing, terrestrial magic, dead reckoning, weather | Dexterity .35, Awareness .3, Adaptability .35 |
+- **Three magic measurements per school** (2026-12-03):
+  - **Latent potential:** from the combination of latents (shown faded, with a black cap marker).
+  - **Current potential:** from current values (shown solid purple).
+  - **Attained:** magic actually learned, shown in **gold**, ticked up by hand per school. Steps are quarter tiers. It can go past the latent cap; each step there costs the effort multiplier. A new roll starts with nothing attained.
+- **Difficulty is measured from current potential, not just the latent cap** (2026-12-03). Any tier current potential hasn't fully reached costs more, including the tier it is partway through, so raising actual values makes magic easier to learn. Multiplier = growth^(tier − last fully reached tier). When current potential is in the same tier as latent potential, that tier counts as reached, which gives the original behavior (×1 up to the latent cap, then ×3, ×9…). **Keep the jump:** when current potential enters the latent tier, costs drop all at once (e.g. ×9 → ×1); this is intentional, a breakthrough moment, not smoothed.
+- **Wider spread** (2026-12-03): the average person should land around C or D, while SS (144) and SSS (233) stay where they are and SSS stays near-impossible.
+
+Proposed in the first exploratory pass, not yet confirmed:
+- **Latent value → tier:** F 0–2, D 3–8, C 13–21, B 34, A 55, S 89, SS 144, SSS 233 (2026-12-03; was F 0–1, D 2–3, C 5–8, B 13–21, A 34–55).
+- **A school blends several latents by weighted average of values** (2026-12-03; was average of tiers). Averaging tiers squeezed everyone toward the middle; averaging values lets one strong latent lift a school, which widens the top while the new thresholds lower the middle. Alternatives in the editor: average of tiers, best latent only.
+- **Current magic tier** comes from current values through the same formula; potential tier from latents.
+- **Effort growth:** ×3 per unreached tier (×3, ×9, ×27…).
+- Population results (40,000 simulated characters, measured on the earlier Eight Schools weights; Adjuration's weights are close, see the Population tab for live numbers):
+
+  | Setup | F | D | C | B | A | S | SS | People with an S+ school | People with no B+ school |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Old: old thresholds, average of tiers | 2% | 23% | 42% | 25% | 7% | 0.9% | <0.1% | 6% | 17% |
+  | **New: new thresholds, average of values** | 4% | 38% | 34% | 13% | 8% | 2.8% | 0.1% | 15% | 35% |
+  | New thresholds, average of tiers | 10% | 46% | 29% | 12% | 3% | 0.4% | <0.1% | 3% | 46% |
+
+  SSS potential still essentially never happens (every weighted latent must be 233); it is reachable only through attained effort.
+
+## Skills
+
+Decided (2026-12-03):
+- **Skills are created in a library**, each with a name, a description and **two influencing latents**.
+- **Skills use the same tier ladder as schools:** latent potential, current potential and attained (gold), F through SSS, with the same difficulty rules.
+- **Skills can be unknown.** A skill appears on a character sheet only after it is added as **known**.
+
+Proposed: the two latents count equally; skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
+
+## Spells and requirements
+
+Decided (2026-12-03):
+- **A spell has a school, a difficulty tier (F–SSS), a description and requirements.**
+- **Requirements come from a shared library** (reagents, ingredients, spoken words, poses, time of day, etc.) so spells stay comparable and power creep is visible.
+- **Future:** Claude will evaluate all spells and recommend tiers based on relative power.
+
+Proposed:
+- Each requirement has a **category** and a **burden from 1 (trivial) to 5 (extreme)**: how much it limits the caster. A spell's total burden is the sum. A spell can add specifics to a requirement (e.g. Common reagent: "a pinch of ash").
+- Starter requirement library (20 entries): Reagent (Common reagent 1, Rare reagent 3, Primordial material 5), Focus (Focus object 1, Grammoire 3), Spoken (Spoken word 1, Full incantation 2, Primordial tongue 3), Gesture (Simple gesture 1, Held pose 2), Timing (Time of day 2, Celestial event 4), Place (Specific place 3), Casting time (Minutes 1, Hours 3, Multi-day ritual 5), Condition (Touch 1, Fasting 2), Cost (Caster's blood 2, Willing participant 3).
+
+## Library file
+
+- **`magic-library.json` at the repo root is the shared source of truth** (2026-12-03): latent rules, magic systems, skill rules, skills, requirements, spells and roster. Claude reads and edits this file; the browser's own storage is only a cache.
+- In Chrome or Edge the page links to the file once (Library tab → Open library file…) and saves every change to it automatically. When linking, the file's contents replace the browser's. Safari and Firefox use Export/Import instead.
+- The page shows a warning banner whenever changes can't be saved (blocked storage, file not linked, permission lost, write failed).
+- When Claude edits the file directly, the user reloads the page (or reconnects) to pick up the changes. Avoid editing in the page and in the file at the same time.
+
+## Generator tool
+
+- Single self-contained HTML file, no dependencies; rules, current character and roster saved in the browser, with JSON export/import.
+- Lock any latent or experiential to keep it when rerolling; any value can be set by hand (doing so locks it).
+- **Four tabs** (2026-12-03): **Character** (latent sheet, experientials, summary, magic tier ladder with shape chart and reading, known skills, roster); **Library** (spells, skills, requirements, and the library file link); **Population** (latent distributions plus magic potential tiers per school); **Rules** (latent value tiers, noise share, **Magic System Rules**, **Skill Rules**).
+- Population view summarizes distributions (key odds, totals, latents per tier, best/worst latent, row/column totals, realization) rather than listing individuals.
+- The Defense column (Endurance + Focus + Fortitude) doubles as logorrhea resistance.
+- **Not yet:** names (will come from a culture-specific name generator), age and species (species will vary age widely).
+
+## Repo and hosting
+
+- **Repo** (2026-12-03): https://github.com/shlupox/KLitRPG. Layout: `index.html` (the app), `magic-library.json` (world data), `docs/` (The System, this log), `README.md`. Old one-off exports (`latent-roster-*.json`) and editor/OS clutter are gitignored.
+- **Hosting:** GitHub Pages serves `index.html` from `main`, root. On a device's first visit the hosted page loads `magic-library.json` from the site; after that the browser's own copy wins until **Load from site** is clicked. Edits made on the hosted page stay on that device; to keep them, Export the library and commit it as `magic-library.json`.
+- **Not yet:** saving straight back to the repo from any device (would need a GitHub token or a small backend).
+
+## Document cleanup
+
+- Removed the stray table fragment from a previous draft and the "firmage around tier B" sentence from The System (2026-12-03). The settlement-stones paragraph still needs to say what activates the stones.

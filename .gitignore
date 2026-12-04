@@ -1,0 +1,11 @@
+# Old one-off exports (magic-library.json replaces them)
+latent-roster-*.json
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Claude settings
+.claude/
