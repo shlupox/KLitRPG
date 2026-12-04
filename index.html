@@ -397,7 +397,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       <input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
       <div class="err" id="ghErr"></div>
       <p style="font-size:12.5px">Connecting replaces this browser's library with the one in the repo.</p>
-      <div class="row"><button class="btn small" value="cancel" formnovalidate>Cancel</button><button class="btn small primary" id="ghGo" value="go">Connect</button></div>
+      <div class="row"><button class="btn small" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="btn small primary" id="ghGo" value="go">Connect</button></div>
     </form>
   </dialog>
 
@@ -1963,7 +1963,6 @@ function ghOpenDialog(){
   dlg.showModal(); $("#ghToken").focus();
 }
 $("#ghForm").addEventListener("submit", async e => {
-  if (e.submitter && e.submitter.value === "cancel") return;
   e.preventDefault();
   const t = $("#ghToken").value.trim();
   if (!t){ $("#ghErr").textContent = "Paste a token first."; return; }
