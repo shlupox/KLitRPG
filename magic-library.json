@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:43:37.497Z",
+  "savedAt": "2026-12-04T22:44:01.905Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -236,7 +236,7 @@
           "id": "teufel",
           "name": "Teufel",
           "desc": "",
-          "lifespan": 5000,
+          "lifespan": 700,
           "mods": {
             "dexterity": -1,
             "cognition": 1,
