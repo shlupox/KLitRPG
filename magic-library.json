@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:38:37.900Z",
+  "savedAt": "2026-12-04T22:38:48.379Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -355,7 +355,9 @@
           "id": "goblin",
           "name": "Goblin",
           "desc": "",
-          "mods": {},
+          "mods": {
+            "strength": 0
+          },
           "lifespan": 40
         },
         {
