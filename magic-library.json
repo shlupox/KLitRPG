@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:20:06.924Z",
+  "savedAt": "2026-12-04T22:20:25.406Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -253,14 +253,18 @@
           "gain": {
             "focus": 1
           },
-          "decay": {},
+          "decay": {
+            "charisma": -1
+          },
           "lifespan": 130
         },
         {
           "id": "varnal",
           "name": "Varnal",
           "desc": "",
-          "gain": {},
+          "gain": {
+            "cognition": 0
+          },
           "decay": {},
           "lifespan": 50
         }
