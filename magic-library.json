@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:43:05.983Z",
+  "savedAt": "2026-12-04T22:43:25.597Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -465,7 +465,9 @@
       ],
       "mods": {
         "strength": 1,
-        "fortitude": 1
+        "fortitude": 1,
+        "dexterity": -1,
+        "endurance": -1
       },
       "lifespan": 220,
       "size": "Huge"
