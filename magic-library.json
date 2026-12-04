@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:41:41.897Z",
+  "savedAt": "2026-12-04T22:42:00.100Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -400,7 +400,8 @@
           "name": "Orc",
           "desc": "",
           "mods": {
-            "strength": 1
+            "strength": 1,
+            "endurance": 1
           },
           "size": "Medium"
         },
