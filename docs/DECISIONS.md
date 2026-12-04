@@ -118,6 +118,7 @@ Decided (2026-12-04):
   - Modifiers are percentages, 0% by default. A blank sub-species field inherits the lineage value.
   - **On the character sheet** the modifier appears only in the latent box, as a bare percentage with no label: green for positive, red for negative. Hovering says e.g. "10% easier to train this attribute" or "10% harder to keep this attribute trained". Size and lifespan show under the species.
   - Earlier data with separate gain and decay values is merged into one per latent (the gain value wins if both were set).
+  - **Gain / decay map** (2026-12-04): the Lineages view opens with a heatmap of every lineage and sub-species against the nine latents (grouped Physical / Mental / Emotional): green = gain, red = decay, shade = size relative to the largest value on the map, numbers always shown. A dot marks values set on the sub-species itself; the rest are inherited. Hover for details; click a row to edit it.
   - Not decided: how decay works over time. The modifiers don't change any numbers yet.
 - A character's species is one sub-species. A lineage with no sub-species (Primordial, for now) can be picked directly.
 - **Not yet:** features and mechanics for any lineage or sub-species, age ranges by species, and whether species affect latents. Species are picked by hand; rolling keeps the chosen species.

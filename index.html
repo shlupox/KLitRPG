@@ -381,6 +381,29 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .ovr summary .faint{font-weight:400;margin-left:4px}
 .ovr[open]{display:flex;flex-direction:column;gap:8px}
 .ovr h4{margin-top:4px}
+.linmap{margin-bottom:14px}
+.linmap-head{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+.mlegend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.mlegend .ramp{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--danger) 64%,var(--panel)),var(--panel) 50%,color-mix(in srgb,var(--good) 64%,var(--panel)));box-shadow:inset 0 0 0 1px var(--line2)}
+.mlegend .ownkey{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
+.mlegend .ownkey i,.mtab td.own::after{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.55}
+.mlegend .ownkey i{display:inline-block}
+.mtab{border-collapse:separate;border-spacing:2px;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:640px;width:100%}
+.mtab th{font-weight:600;color:var(--muted)}
+.mtab .gh2{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:2px}
+.mtab .ch{font-size:11.5px;padding:2px 0 4px;min-width:46px}
+.mtab .gap{width:8px;min-width:8px;padding:0}
+.mtab .rn{text-align:left;white-space:nowrap;padding:0 14px 0 4px;color:var(--ink);font-weight:500;cursor:pointer}
+.mtab tr.lin .rn{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:14px;padding-top:8px}
+.mtab tr.lin .rn .faint{font-family:inherit;font-weight:400;font-size:11px}
+.mtab tr.sub .rn{padding-left:18px}
+.mtab tr.sel .rn{color:var(--accent)}
+.mtab tr:hover .rn{text-decoration:underline;text-underline-offset:3px}
+.mtab td.mc{position:relative;text-align:center;height:26px;border-radius:4px;color:var(--ink);font-weight:600;cursor:pointer;background:var(--bg)}
+.mtab tr.lin td.mc{box-shadow:inset 0 0 0 1px var(--line2)}
+.mtab td.mc.zero{color:var(--faint);font-weight:400}
+.mtab td.own::after{content:"";position:absolute;top:3px;right:3px}
+.mtab td.mc:hover{outline:2px solid var(--ink);outline-offset:-2px}
 .mods{display:flex;justify-content:flex-end;gap:8px;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:4px}
 .mods span{cursor:default}
 .mods .good{color:var(--good);font-weight:700}
@@ -661,6 +684,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       <button data-libview="skills">Skills<span class="n"></span></button>
       <button data-libview="lineages">Lineages<span class="n"></span></button>
     </div>
+    <div class="panel linmap" id="linMap" hidden></div>
     <div class="lib-layout">
       <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
       <div class="panel" id="libEditor"></div>
@@ -1905,8 +1929,56 @@ function renderLibrary(){
     b.classList.toggle("on", b.dataset.libview===libView);
     b.querySelector(".n").textContent = lib[b.dataset.libview].length;
   });
-  renderLibHead(); renderLibItems(); renderLibEditor();
+  renderLibHead(); renderLibItems(); renderLibEditor(); renderLinMap();
 }
+// Gain / decay map: every lineage and sub-species against the nine latents, as a diverging heatmap.
+// Green = gain (+), red = decay (−), shade = size relative to the largest value anywhere. Numbers always shown.
+function renderLinMap(){
+  const el = $("#linMap");
+  el.hidden = libView !== "lineages";
+  if (el.hidden) return;
+  const rows = [];
+  lib.lineages.forEach(ln => {
+    rows.push({ln, sp:null, id:ln.id, name:ln.name || "Unnamed lineage"});
+    ln.species.forEach(sp => rows.push({ln, sp, id:sp.id, name:sp.name || "Unnamed"}));
+  });
+  if (!rows.length){ el.innerHTML = `<h2>Gain / decay map</h2><div class="empty">No lineages yet.</div>`; return; }
+  const val = (r, a) => {
+    const own = numOrNull(((r.sp || r.ln).mods || {})[a]);
+    if (r.sp && own == null) return {v: numOrNull((r.ln.mods||{})[a]) ?? 0, set:false};
+    return {v: own ?? 0, set: own != null};
+  };
+  let max = 0; rows.forEach(r => ATTRS.forEach(([a]) => { max = Math.max(max, Math.abs(val(r,a).v)); }));
+  const shade = v => max ? Math.round(14 + 50 * Math.abs(v) / max) : 0;
+  const cell = (r, a, nm) => {
+    const {v, set} = val(r, a);
+    const what = v > 0 ? `${v}% easier to train` : v < 0 ? `${-v}% harder to keep trained` : "no modifier";
+    const src = !r.sp ? `${r.name} lineage` : set ? `set on ${r.name}` : `inherited from ${r.ln.name || "lineage"}`;
+    const bg = v ? `background:color-mix(in srgb, var(--${v > 0 ? "good" : "danger"}) ${shade(v)}%, var(--panel))` : "";
+    return `<td class="mc ${v ? "" : "zero"} ${r.sp && set ? "own" : ""}" style="${bg}" data-tip="${esc(r.name)} · ${nm}: ${fmtMod(v)}, ${what} (${esc(src)})">${v ? fmtMod(v) : "·"}</td>`;
+  };
+  const groupHead = ROWS.map(g => `<th colspan="3" class="gh2">${g}</th>`).join(`<th class="gap"></th>`);
+  const colHead = [0,1,2].map(r => [0,1,2].map(c => { const [, nm] = ATTRS[r*3+c]; return `<th class="ch" title="${nm}">${nm.slice(0,3)}</th>`; }).join("")).join(`<th class="gap"></th>`);
+  const body = rows.map(r => {
+    const cells = [0,1,2].map(g => [0,1,2].map(c => { const [a, nm] = ATTRS[g*3+c]; return cell(r, a, nm); }).join("")).join(`<td class="gap"></td>`);
+    const sel = libSel.lineages === r.ln.id;
+    return `<tr class="${r.sp ? "sub" : "lin"} ${sel ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}" ${r.sp ? `data-map-sp="${esc(r.sp.id)}"` : ""}>
+      <th class="rn" title="${r.sp ? "Open " + esc(r.name) + "'s overrides" : "Open the " + esc(r.name) + " lineage"}">${esc(r.name)}${!r.sp && r.ln.species.length ? ` <span class="faint">lineage</span>` : ""}</th>${cells}</tr>`;
+  }).join("");
+  el.innerHTML = `<div class="linmap-head"><h2>Gain / decay map</h2>
+      <div class="mlegend"><span>Decay ${max ? "−" + max + "%" : ""}</span><i class="ramp"></i><span>Gain ${max ? "+" + max + "%" : ""}</span>
+      <span class="ownkey"><i></i>set on the sub-species; others inherit from the lineage</span></div></div>
+    <p class="note">Every lineage and sub-species against the nine latents. Shade shows size relative to the largest value on the map. Hover a cell for details; click a row to edit it.</p>
+    <div style="overflow-x:auto"><table class="mtab"><thead><tr><th></th>${groupHead}</tr><tr><th></th>${colHead}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+$("#linMap").addEventListener("click", e => {
+  const tr = e.target.closest("[data-map-lin]"); if (!tr) return;
+  libSel.lineages = tr.dataset.mapLin;
+  if (tr.dataset.mapSp) openOvr.add(tr.dataset.mapSp);
+  renderLibItems(); renderLibEditor(); renderLinMap();
+  const target = tr.dataset.mapSp ? document.querySelector(`#libEditor [data-ovr="${CSS.escape(tr.dataset.mapSp)}"]`) : $("#libEditor");
+  if (target) target.scrollIntoView({behavior:"smooth", block:"center"});
+});
 function renderLibHead(){
   let h = `<div style="margin-bottom:10px"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button></div>`;
   if (libView === "spells"){
@@ -2074,7 +2146,7 @@ $("#libListHead").addEventListener("click", e => {
 });
 $("#libItems").addEventListener("click", e => {
   const b = e.target.closest("[data-pick]"); if (!b) return;
-  libSel[libView] = b.dataset.pick; renderLibItems(); renderLibEditor();
+  libSel[libView] = b.dataset.pick; renderLibItems(); renderLibEditor(); renderLinMap();
 });
 $("#libEditor").addEventListener("input", e => {
   const t = e.target, d = t.dataset;
@@ -2090,7 +2162,7 @@ $("#libEditor").addEventListener("input", e => {
     else if (d.ss != null && d.og){ setMod(ln.species[+d.ss], d.og, d.lat, t.value); t.className = signCls(t.value); }
     else return;
     updateInherited(ln);
-    saveLib(); renderLibItems(); refreshSpeciesUI(); return;
+    saveLib(); renderLibItems(); renderLinMap(); refreshSpeciesUI(); return;
   }
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
