@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:38:09.598Z",
+  "savedAt": "2026-12-04T22:38:15.782Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -337,7 +337,8 @@
           "name": "Ddokin",
           "desc": "",
           "mods": {
-            "dexterity": -2
+            "dexterity": -2,
+            "focus": 1
           }
         },
         {
