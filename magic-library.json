@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-04T22:33:30.485Z",
+  "savedAt": "2026-12-04T22:33:52.250Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -294,7 +294,10 @@
           "id": "guenir",
           "name": "Guenir",
           "desc": "",
-          "mods": {}
+          "mods": {
+            "cognition": 2,
+            "strength": -2
+          }
         },
         {
           "id": "mapokante",
