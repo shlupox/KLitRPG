@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:44:11.333Z",
+  "savedAt": "2026-12-05T01:44:32.583Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -559,6 +559,22 @@
       ],
       "name": "Uí",
       "autoName": "Uí"
+    },
+    {
+      "id": "lang-mx9r2278n7h",
+      "parentId": "lang-mx9qzqqnswq",
+      "seed": 4214696969,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Moö",
+      "autoName": "Moö"
     }
   ],
   "roster": []
