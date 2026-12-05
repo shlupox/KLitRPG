@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T17:41:51.993Z",
+  "savedAt": "2026-12-05T18:01:35.593Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -406,6 +406,15 @@
   "spells": [
     {
       "id": "spell-mxalp6urp5h",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
+    },
+    {
+      "id": "spell-mxapyk04wdi",
       "name": "New spell",
       "systemId": "adjuration",
       "schoolId": "palladium",
