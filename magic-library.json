@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:06:23.810Z",
+  "savedAt": "2026-12-05T05:06:35.674Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1829,7 +1829,10 @@
         "gv": 3
       },
       "name": "Tivøch",
-      "autoName": "Tivøch"
+      "autoName": "Tivøch",
+      "origins": [
+        "guenir"
+      ]
     }
   ],
   "roster": []
