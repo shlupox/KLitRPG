@@ -210,6 +210,7 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 - **Sample sentence:** "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again." Rendered in the language's word order and morphology with a word-by-word gloss and IPA.
 - **Word generator:** one word at a time from the language's sounds, for a typed English word or a random common one; **Generate name** compounds two sample words (e.g. "Stone-Hand"). Generated words are saved with the language.
 
+- **Living and dead languages** (2026-12-05): all generations of a family are treated as contemporary, and in modern times only the deepest generation of each family is spoken. A language at that deepest generation is **living**; one whose line continues down to a living language is **ancestral**; a branch that stops short is **dead**, marked with how many generations short it is (−1, −2…). The family header shows its number of generations and living languages, and each language page says how to keep a dead branch alive (extend it to the deepest generation). Adding a deeper generation anywhere in a family kills every branch that doesn't reach it.
 - **Origin languages** (2026-12-05): a language can be marked as the origin language of one or more species (a sub-species, or a whole lineage), on its detail page. The tree shows the species on the language, and a character's sheet suggests their species' origin languages.
 
 ## Character languages
@@ -228,6 +229,18 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - In testing with one native language: an unrelated language is about 7% Easy, 45% Challenging, 49% Difficult; a child of the native language about 26% Easy, 64% Challenging, 10% Difficult. Native plus a fluent language makes unrelated languages about 26% Easy; two natives about 51%; three about 85%.
   - No native language means no difficulty is shown.
 - A language's library page lists who on the roster speaks it, and at what level. Deleting a language removes it from every character.
+
+## Writing systems
+
+- **Writing systems** (2026-12-05) have their own Library tab, **Writing**, next to Languages, and are stored as `scripts` in `magic-library.json` (name, type, description). A language lists the scripts it uses (`languages[].scripts`): it can have several, including several of the same type, and several languages can share one script.
+- **Types (5):** Ideogram (symbols for the idea of a concept), Logography (symbols for morphemes), Syllabary (consonant + vowel syllables), Abjad (consonants only), Alphabet (phonemes). For learning they sit on a line, not a circle, in that order: each type's neighbors are the ones beside it (an ideogram and an alphabet share nothing).
+- **Reading and writing** is learned like a language, with the same five levels (Basic … Native), stored on a character as `scripts: {scriptId: level}`. On the sheet a script shows only inside the box of each language the character knows that uses it.
+- One skill per script, shared across the languages that use it, but **capped by the character's level in each language**: someone who reads a script at Native but speaks another language that uses it at Basic reads that language at Basic.
+- **Difficulty** works like a language's, with one system (the type): it starts at 100 and each script read at Native or Fluent cuts it (same type −35% / −20%, neighboring type −15% / −10%). **Other scripts of the same language don't help** learn a script of that language.
+
+## Linguistics
+
+- **Linguistics makes learning languages and scripts easier** (2026-12-05): −4% difficulty per attained tier of the Linguistics skill (attained steps ÷ 4), up to −32% at SSS, applied to the final language or script difficulty. Shown in the difficulty tooltip.
 
 ## Repo and hosting
 
