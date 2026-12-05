@@ -59,6 +59,7 @@ Decided (2026-12-03):
   - **Current potential:** from current values (shown solid purple).
   - **Attained:** magic actually learned, shown in **gold**, ticked up by hand per school. Steps are quarter tiers. It can go past the latent cap; each step there costs the effort multiplier. A new roll starts with nothing attained.
 - **Difficulty is measured from current potential, not just the latent cap** (2026-12-03). Any tier current potential hasn't fully reached costs more, including the tier it is partway through, so raising actual values makes magic easier to learn. Multiplier = growth^(tier − last fully reached tier). When current potential is in the same tier as latent potential, that tier counts as reached, which gives the original behavior (×1 up to the latent cap, then ×3, ×9…). **Keep the jump:** when current potential enters the latent tier, costs drop all at once (e.g. ×9 → ×1); this is intentional, a breakthrough moment, not smoothed.
+- **Aptitude** (named 2026-12-05) is current potential: the tier a character's current latent values reach for a school or skill (shown solid purple). Learning costs ×1 up to aptitude and more beyond it, so a character with high aptitude from a skill's latents learns that skill faster. Skills already followed this rule; the sheet and generator now call it aptitude.
 - **Wider spread** (2026-12-03): the average person should land around C or D, while SS (144) and SSS (233) stay where they are and SSS stays near-impossible.
 
 Proposed in the first exploratory pass, not yet confirmed:
@@ -94,6 +95,8 @@ Decided (2026-12-03):
   - People: Empathy (Adaptability / Awareness), Therapeutics (Cognition / Fortitude), Influence (Charisma / Adaptability; persuasion and deception), Performance (Charisma / Dexterity), Leadership (Strength / Charisma; includes intimidation and tactics)
   - Every latent is primary twice and secondary twice, except Charisma (primary three times) and Dexterity (secondary three times), from Performance getting its own skill. Merged: History into Lore, Nature into Survival and Beastology, Deception and Persuasion into Influence, Intimidation into Leadership.
 
+- **Skill groups** (2026-12-05): Body, Finesse, Senses, Mind, People (Senses was "Senses and wilds"). Each skill has a group, set in its library page; the library list, the generator and the sheet show skills by group. The ⅔ and ⅓ marks were dropped from skill lists (the editor still labels primary and secondary).
+
 Proposed: skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
 
 ## Spells and reagents
@@ -105,6 +108,7 @@ Decided (2026-12-04):
 - **Known spells:** a character knows a spell at a level (base tier or higher). They cast it up to that level without a reagent. A spell they don't know, or a level above what they know, takes a reagent of the tier being cast.
 - **Future:** Claude will evaluate all spells and recommend base tiers based on relative power.
 
+- **Spells sit inside their school on the sheet** (2026-12-05). Learning a spell from a school the character doesn't know adds the school at nothing attained. Forgetting a school forgets its spells. A spell's row has a rung per tier: blank below its base tier, gold up to the level it's known at; click a rung or use −/+ to set it.
 - **Known level is not capped by attained school tier** (2026-12-04). A character can know a spell at any level from its base tier up, regardless of how far they've attained in its school.
 
 ## Lineages and species
@@ -238,9 +242,20 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 
 - **Orthographies** (writing systems; renamed from "Writing" 2026-12-05) have their own Library tab next to Languages, and are stored as `scripts` in `magic-library.json` (name, type, description). A language lists the orthographies it uses (`languages[].scripts`): it can have several, including several of the same type, and several languages can share one.
 - **Types (5):** Ideogram (symbols for the idea of a concept), Logography (symbols for morphemes), Syllabary (consonant + vowel syllables), Abjad (consonants only), Alphabet (phonemes).
-- **Reading and writing** is learned like a language, with the same five levels (Basic … Native), stored on a character as `scripts: {scriptId: level}`. On the sheet an orthography shows only inside the box of each language the character knows that uses it.
-- One skill per orthography, shared across the languages that use it, but **capped by the character's level in each language**: someone who reads an orthography at Native but speaks another language that uses it at Basic reads that language at Basic.
+- **Reading and writing** levels (renamed 2026-12-05): Can't read, Basic, Functional, Professional, Philosophical, stored on a character as `scripts: {scriptId: 0–3}` (absent = can't read; older Native readings became Philosophical). On the sheet an orthography shows only inside the box of each language the character knows that uses it.
+- One skill per orthography, shared across the languages that use it, but **capped by the character's level in each language**: Basic speech caps reading at Basic, Intermediate at Functional, Advanced at Professional, Fluent or Native allows Philosophical.
 - **Difficulty** (changed 2026-12-05): every orthography starts at 100. **Knowing one orthography never helps learn another**, not of the same language and not of the same type. Only two things make it easier, and they stack (multiply): Linguistics attained (below) and **aptitude**, the raw current values of Linguistics' latents (Adaptability ⅔, Charisma ⅓) read as its current potential tier, −2.5% per tier (up to −20%).
+
+## Learning levels (languages and orthographies)
+
+- **Each level costs more than the one before** (2026-12-05), like tiers beyond aptitude in magic. The difficulty score (0–100, after every cut) sets how much more: growth = 1 + 2 × score/100 per level. A score of 100 grows ×3 a level, like magic (Basic ×1, then ×3, ×9, ×27); an easy 50 grows ×2. Native isn't learned. The sheet shows each level's cost on its rung, compared with Basic.
+- The difficulty tag keeps its Easy / Challenging / Difficult label; its tooltip is short: each system as familiar, close or new, any Linguistics or aptitude cut, and the growth per level.
+
+## Character sheet
+
+- **One look for every progression** (2026-12-05): spells, languages and orthographies use the same rung ladder as magic and skills. Gold marks what's reached; pale purple is normal effort; red, with a ×, is more effort.
+- **Collapsible** (2026-12-05): the Magic, Skills and Languages panels, each school's spells, each skill group, and each language's orthographies fold; folds are remembered.
+- **No roster information on library pages** (2026-12-05): spell, skill, lineage, language and orthography pages no longer list who knows them, and library lists no longer show "known by" counts.
 
 ## Linguistics
 

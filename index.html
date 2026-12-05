@@ -405,6 +405,19 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .lscript .diffb{margin-left:0}
 .lcap{font-size:11.5px;color:var(--gold-ink);background:var(--gold-soft);padding:1px 8px;border-radius:10px}
 .linkbtn.subtle{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.lname .sn .fold,.lgrp .fold,.magic-head .fold{padding:0;width:16px;font-size:12px}
+.lname.child{padding-left:22px;border-left:2px solid var(--line);margin-left:6px}
+.lname.child .sn{font-size:14px;font-family:inherit}
+.lgrp{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 0 3px;margin-top:4px}
+.lgrp .faint{font-weight:400;letter-spacing:0}
+button.rung{border:0;font-family:inherit;cursor:pointer}
+button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
+.rung.off{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--faint)}
+.rung.capd::before{opacity:.35}
+.rung.capd{background:repeating-linear-gradient(135deg,var(--accent-soft) 0 6px,var(--bar) 6px 12px)}
+.panel.folded>:not(.magic-head){display:none}
+.panel.folded .magic-head{margin-bottom:0}
+.lname .diffb{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
 .lcontact{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .lcontact select{width:auto}
 .lpath{font-size:13px;margin-top:-6px}
@@ -616,11 +629,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
           <div class="ladder-head">
             <h3>Tier ladder</h3>
             <div class="legend">
-              <span><i class="lg have"></i>Current potential</span>
+              <span><i class="lg have"></i>Aptitude (current values)</span>
               <span><i class="lg nat"></i>Latent potential</span>
               <span><i class="lg cap"></i>Latent cap</span>
               <span><i class="lg hard"></i>Beyond latent</span>
-              <span><b style="color:var(--danger);font-size:11px">×3</b>&nbsp;Effort until current potential reaches it</span>
+              <span><b style="color:var(--danger);font-size:11px">×3</b>&nbsp;Effort until aptitude reaches it</span>
             </div>
           </div>
           <div class="ladder" id="ladder"></div>
@@ -628,7 +641,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
         <div class="side">
           <div class="subpanel">
             <h3 style="margin-bottom:4px">Shape of their magic</h3>
-            <p class="note">Dashed = latent potential, purple = current potential.</p>
+            <p class="note">Dashed = latent potential, purple = aptitude (from current values).</p>
             <div id="radar"></div>
           </div>
           <div class="subpanel">
@@ -711,14 +724,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       </div>
       <div class="panel magic-wrap">
         <div class="magic-head">
-          <h2>Magic</h2><span class="faint" style="font-size:13px">known schools</span>
+          <button class="fold" data-sfold="panel:magic"></button><h2>Magic</h2><span class="faint" style="font-size:13px">known schools and their spells</span>
           <label class="syspick">System <select id="shSys" aria-label="Magic system"></select></label>
           <span class="spacer"></span>
           <select id="shAddSchool" class="selsm" aria-label="Add a known school"></select>
+          <select id="shAddSpell" class="selsm" aria-label="Add a known spell"></select>
         </div>
         <div class="legend" style="margin:0 0 12px">
           <span><i class="lg gold"></i>Attained</span>
-          <span><i class="lg have"></i>Current potential</span>
+          <span><i class="lg have"></i>Aptitude (current values)</span>
           <span><i class="lg nat"></i>Latent potential</span>
           <span><i class="lg cap"></i>Latent cap</span>
           <span><i class="lg hard"></i>Beyond latent</span>
@@ -727,7 +741,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       </div>
       <div class="panel magic-wrap">
         <div class="magic-head">
-          <h2>Skills</h2><span class="faint" style="font-size:13px">known skills</span>
+          <button class="fold" data-sfold="panel:skills"></button><h2>Skills</h2><span class="faint" style="font-size:13px">known skills</span>
           <span class="spacer"></span>
           <select id="shAddSkill" class="selsm" aria-label="Add a known skill"></select>
         </div>
@@ -735,19 +749,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       </div>
       <div class="panel magic-wrap">
         <div class="magic-head">
-          <h2>Spells</h2><span class="faint" style="font-size:13px">known spells and the level they're known at</span>
-          <span class="spacer"></span>
-          <select id="shAddSpell" class="selsm" aria-label="Add a known spell"></select>
-        </div>
-        <div class="kspells" id="shSpells"></div>
-      </div>
-      <div class="panel magic-wrap">
-        <div class="magic-head">
-          <h2>Languages</h2><span class="faint" style="font-size:13px">native languages and those being learned</span>
+          <button class="fold" data-sfold="panel:langs"></button><h2>Languages</h2><span class="faint" style="font-size:13px">native languages, those being learned, and their orthographies</span>
           <span class="spacer"></span>
           <select id="shAddLang" class="selsm" aria-label="Add a language"></select>
         </div>
-        <div class="kspells" id="shLangs"></div>
+        <div class="legend" style="margin:0 0 12px">
+          <span><i class="lg gold"></i>Reached</span>
+          <span><i class="lg nat"></i>Normal effort</span>
+          <span><i class="lg hard"></i>More effort (×: compared with the first level)</span>
+        </div>
+        <div id="shLangs"></div>
       </div>
     </div>
   </section>
@@ -1169,54 +1180,87 @@ function renderSheet(c){
       <div class="d">${esc(l.label)}</div><div class="meter thin">${capMark(c, l)}<i style="width:${l.v ? (l.cur/l.v*100).toFixed(1) : 0}%"></i></div>${modsHTML(traits, i)}</div>`).join("");
   $("#shExps").innerHTML = (c.exps||[]).map((id,i)=>{ const e = EXPS.find(x=>x.id===id) || {name:id, act:""};
     return `<div class="shexp"><span class="slot">${SLOTS[i]}${c.age==="Elder" ? ` <b class="good" style="text-transform:none;letter-spacing:0" data-tip="Elders gain 25% more noise from their experientials">+25% noise</b>` : ""}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
-  renderSheetMagic(c); renderSheetSkills(c); renderSheetSpells(c); renderSheetLanguages(c);
+  renderSheetMagic(c); renderSheetSkills(c); renderSheetLanguages(c);
+  document.querySelectorAll('#sheet [data-sfold^="panel:"]').forEach(b => { const shut = sheetFold.has(b.dataset.sfold);
+    b.textContent = shut ? "▸" : "▾"; b.setAttribute("aria-expanded", !shut); b.setAttribute("aria-label", (shut ? "Show " : "Hide ") + b.dataset.sfold.slice(6)); b.closest(".panel").classList.toggle("folded", shut); });
+}
+// Collapsible parts of the sheet: panels, a school's spells, skill groups, a language's orthographies
+const sheetFold = new Set(store.get("sheetFold", []));
+const foldBtn = (key, label) => { const shut = sheetFold.has(key);
+  return `<button class="fold" data-sfold="${esc(key)}" aria-expanded="${!shut}" aria-label="${shut ? "Show" : "Hide"} ${esc(label)}">${shut ? "▸" : "▾"}</button>`; };
+// Categorical progressions (spells, languages, orthographies) drawn like the magic and skill ladders: a name
+// block and a row of rungs. stages: [{label, cls, style, small, g (gold %), tip, act (attributes making it a button)}]
+function stageRow(o){
+  const rungs = o.stages.map(x => { const tag = x.act ? "button" : "div";
+    return `<${tag} class="rung ${x.cls || ""}" style="--g:${x.g || 0}%;${x.style || ""}" data-tip="${esc(x.tip || "")}" ${x.act || ""}>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ""}</${tag}>`; }).join("");
+  return `<div class="lname ${o.child ? "child" : ""}" ${o.tip ? `data-tip="${esc(o.tip)}"` : ""}>
+      <div class="sn">${o.fold || ""}${esc(o.name)}${o.badge || ""}${o.remove || ""}</div>
+      ${o.sub ? `<div class="ss">${o.sub}</div>` : ""}${o.ticks || ""}
+    </div><div class="rungs" style="grid-template-columns:repeat(${o.stages.length},minmax(0,1fr))">${rungs}</div>`;
+}
+function levelTicks(kind, id, label, down, up, next){
+  const key = `data-lv-kind="${kind}" data-lv-id="${esc(id)}"`;
+  return `<div class="att"><button class="tick" ${key} data-d="-1" ${down ? "" : "disabled"} aria-label="Lower">−</button><span class="attv">${label}</span><button class="tick" ${key} data-d="1" ${up ? "" : "disabled"} aria-label="Raise">+</button>${next || ""}</div>`;
+}
+// effort shading for a rung, like magic: normal effort is pale purple, more effort a deeper red
+const heat = m => m <= 1.0001 ? {cls:"nat", style:""} : {cls: "hard" + (m >= 27 ? " deep" : ""), style:`--h:${Math.min(85, Math.round(14 + Math.log(m) / Math.log(3) * 11))}%`};
+const groupHead = (key, label, n) => `<div class="lgrp">${foldBtn(key, label)}<span>${esc(label)}</span><span class="faint">${n}</span></div>`;
+
+function spellRow(c, sp){
+  const k = c.spells[sp.id]; let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--;
+  const eff = scaleText(sp, ek), act = i => `data-lv-kind="spell" data-lv-id="${esc(sp.id)}" data-lv-set="${i}"`;
+  const stages = TIERS.map((T, i) => i < sp.tier ? {label:"", cls:"off", tip:`${T}: below its base tier`}
+    : {label:T, cls: i <= k ? "nat" : "", g: i <= k ? 100 : 0, act: act(i),
+       tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
+  return stageRow({child:true, name: sp.name || "Untitled spell", stages,
+    tip: eff ? `At ${TIERS[ek]}: ${eff}` : (sp.desc || "No effect written yet"),
+    sub: `spell · base ${TIERS[sp.tier]}${k < 7 ? ` · above ${TIERS[k]} takes a reagent` : ""}`,
+    remove: `<button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button>`,
+    ticks: levelTicks("spell", sp.id, `known at <b>${TIERS[k]}</b>`, k > sp.tier, k < 7)});
 }
 function renderSheetMagic(c){
   const sys = curSystem();
   $("#shSys").innerHTML = systems.list.map(x=>`<option value="${esc(x.id)}" ${x.id===sys.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  c.spells = c.spells || {};
+  // a known spell puts its school on the sheet (at nothing attained)
+  let added = false;
+  lib.spells.filter(sp => sp.id in c.spells).forEach(sp => { const {sys: ss, sc} = spellSchool(sp); if (!sc) return;
+    const m = (c.attained = c.attained || {})[ss.id] = c.attained[ss.id] || {}; if (!(sc.id in m)){ m[sc.id] = 0; added = true; } });
+  if (added) saveRoster();
   const known = knownSchoolIds(c, sys);
   const unknown = sys.schools.filter(s => !known.includes(s.id));
   $("#shAddSchool").innerHTML = `<option value="">${unknown.length ? "Add a known school…" : "Knows every school"}</option>` + unknown.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
   $("#shAddSchool").disabled = !unknown.length;
+  const unSp = lib.spells.filter(sp => !(sp.id in c.spells));
+  const spSel = $("#shAddSpell");
+  spSel.innerHTML = !lib.spells.length ? `<option value="">No spells in the library yet</option>`
+    : `<option value="">${unSp.length ? "Add a known spell…" : "Knows every library spell"}</option>` + systems.list.flatMap(x => x.schools.map(sc => {
+        const l = unSp.filter(sp => sp.systemId === x.id && sp.schoolId === sc.id).sort((a,b)=>(a.tier-b.tier)||(a.name||"").localeCompare(b.name||""));
+        return l.length ? `<optgroup label="${esc(sc.name)}${systems.list.length > 1 ? " · " + esc(x.name) : ""}">${l.map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : ""; })).join("")
+      + (unSp.some(sp => !spellSchool(sp).sc) ? `<optgroup label="No school">${unSp.filter(sp => !spellSchool(sp).sc).map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : "");
+  spSel.disabled = !unSp.length;
   const att = (c.attained||{})[sys.id] || {};
+  const spellsOf = sc => lib.spells.filter(sp => sp.id in c.spells && sp.systemId === sys.id && sp.schoolId === sc.id).sort((a,b)=>(a.tier-b.tier)||(a.name||"").localeCompare(b.name||""));
   const rows = sys.schools.filter(s => known.includes(s.id));
-  $("#shSchools").innerHTML = rows.length
-    ? rows.map(s => ladderRow({kind:"school", id:s.id, name:s.name, desc:s.desc, r:schoolScore(sys,s,c), steps:att[s.id]||0, growth:sys.growth, weights:true, removable:true})).join("")
-    : `<div class="empty">Knows no ${esc(sys.name)} magic yet. Add a school from the menu.</div>`;
+  const other = lib.spells.filter(sp => sp.id in c.spells && !(spellSchool(sp).sc && sp.systemId === sys.id));
+  $("#shSchools").innerHTML = (rows.length ? rows.map(s => { const sps = spellsOf(s), key = "school:" + s.id;
+      return ladderRow({kind:"school", id:s.id, name:s.name, desc:s.desc, r:schoolScore(sys,s,c), steps:att[s.id]||0, growth:sys.growth, weights:true, removable:true,
+          fold: sps.length ? foldBtn(key, s.name + " spells") : "", badge: sps.length ? `<span class="faint" style="font-size:12px;font-weight:400">${plural(sps.length, "spell")}</span>` : ""})
+        + (sheetFold.has(key) ? "" : sps.map(sp => spellRow(c, sp)).join("")); }).join("")
+    : `<div class="empty">Knows no ${esc(sys.name)} magic yet. Add a school or a spell from the menus.</div>`)
+    + (other.length ? groupHead("school:other", "Spells of other systems or no school", other.length) + (sheetFold.has("school:other") ? "" : other.map(sp => spellRow(c, sp)).join("")) : "");
 }
 function renderSheetSkills(c){
   c.skills = c.skills || {};
   const known = lib.skills.filter(sk => sk.id in c.skills);
-  const unknown = lib.skills.filter(sk => !(sk.id in c.skills)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const unknown = lib.skills.filter(sk => !(sk.id in c.skills));
   $("#shAddSkill").innerHTML = !lib.skills.length
     ? `<option value="">No skills in the library yet</option>`
-    : `<option value="">${unknown.length ? "Add a known skill…" : "Knows every library skill"}</option>` + unknown.map(sk=>`<option value="${esc(sk.id)}">${esc(sk.name||"Untitled skill")}</option>`).join("");
+    : `<option value="">${unknown.length ? "Add a known skill…" : "Knows every library skill"}</option>` + groupSkills(unknown).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(sk=>`<option value="${esc(sk.id)}">${esc(sk.name||"Untitled skill")}</option>`).join("")}</optgroup>`).join("");
   $("#shAddSkill").disabled = !unknown.length;
   $("#shSkills").innerHTML = known.length
-    ? known.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join("")
+    ? groupSkills(known).map(([g, l]) => groupHead("sk:" + g, g, l.length) + (sheetFold.has("sk:" + g) ? "" : l.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join(""))).join("")
     : `<div class="empty">${lib.skills.length ? "Knows no skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here."}</div>`;
-}
-function renderSheetSpells(c){
-  c.spells = c.spells || {};
-  const known = lib.spells.filter(sp => sp.id in c.spells).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  const unknown = lib.spells.filter(sp => !(sp.id in c.spells)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  const sel = $("#shAddSpell");
-  sel.innerHTML = !lib.spells.length
-    ? `<option value="">No spells in the library yet</option>`
-    : `<option value="">${unknown.length ? "Add a known spell…" : "Knows every library spell"}</option>` + unknown.map(sp=>`<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("");
-  sel.disabled = !unknown.length;
-  $("#shSpells").innerHTML = known.length ? known.map(sp => {
-    const k = c.spells[sp.id], {sc} = spellSchool(sp);
-    let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--; // fall back to the nearest lower tier that's written
-    const eff = scaleText(sp, ek);
-    return `<div class="kspell">
-      <div class="kh"><span class="tierb">${TIERS[sp.tier]}</span><b>${esc(sp.name||"Untitled spell")}</b><span class="sch">${sc ? esc(sc.name) : "No school"}</span><span class="spacer"></span>
-        <label>Known at <select class="selsm" data-ks-level="${esc(sp.id)}" aria-label="Level ${esc(sp.name)} is known at">${TIERS.map((t,i)=>i).filter(i=>i>=sp.tier).map(i=>`<option value="${i}" ${i===k?"selected":""}>${TIERS[i]}</option>`).join("")}</select></label>
-        <button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button></div>
-      <div class="eff ${eff ? "" : "none"}">${eff ? esc(eff) + (ek !== k ? ` <span class="faint">(as written for ${TIERS[ek]}; nothing for ${TIERS[k]} yet)</span>` : "") : `No effect written for ${TIERS[k]} yet.`}</div>
-      <div class="rule">Casts it up to <b>${TIERS[k]}</b> without a reagent.${k < 7 ? ` Higher takes a reagent of the tier cast: ${TIERS.map((t,i)=>i).filter(i=>i>k).map(i=>`${TIERS[i]} <span class="rgchip">${REAGENTS[i]}</span>`).join(" ")}` : ""}</div>
-    </div>`;
-  }).join("") : `<div class="empty">${lib.spells.length ? "Knows no spells yet. Add one from the menu." : "Create spells in the Library tab, then add them here."}</div>`;
 }
 // sheet edits: change the roster entry, save, redraw
 function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidden) renderLibrary(); }
@@ -1253,15 +1297,30 @@ $("#shAddSkill").onchange = e => {
 $("#shAddSpell").onchange = e => {
   const c = sheetChar(), id = e.target.value; if (!c || !id) return;
   const sp = lib.spells.find(x=>x.id===id); if (!sp) return;
-  c.spells = c.spells || {}; c.spells[id] = sp.tier; sheetChanged(c);
+  c.spells = c.spells || {}; c.spells[id] = sp.tier; // its school joins the sheet when it next draws
+  sheetChanged(c);
 };
-$("#shSpells").addEventListener("change", e => {
-  const c = sheetChar(), id = e.target.dataset.ksLevel; if (!c || id == null) return;
-  c.spells[id] = +e.target.value; sheetChanged(c);
-});
-$("#shSpells").addEventListener("click", e => {
-  const c = sheetChar(), b = e.target.closest("[data-ks-rm]"); if (!c || !b) return;
-  delete c.spells[b.dataset.ksRm]; sheetChanged(c);
+// folding, levels of spells, languages and orthographies, forgetting a spell
+$("#sheet").addEventListener("click", e => {
+  const c = sheetChar(); if (!c) return;
+  const f = e.target.closest("[data-sfold]");
+  if (f){ const k = f.dataset.sfold; if (sheetFold.has(k)) sheetFold.delete(k); else sheetFold.add(k); store.set("sheetFold", [...sheetFold]); renderSheet(c); return; }
+  const rm = e.target.closest("[data-ks-rm]");
+  if (rm){ delete c.spells[rm.dataset.ksRm]; sheetChanged(c); return; }
+  const nat = e.target.closest("[data-lv-native]");
+  if (nat){ c.languages[nat.dataset.lvNative] = nat.dataset.v === "1" ? NATIVE : FLUENT; sheetChanged(c); return; }
+  const b = e.target.closest("[data-lv-kind]"); if (!b || b.disabled) return;
+  const kind = b.dataset.lvKind, id = b.dataset.lvId, set = b.dataset.lvSet, d = +b.dataset.d || 0;
+  if (kind === "spell"){ const sp = lib.spells.find(x => x.id === id); if (!sp) return;
+    c.spells[id] = Math.max(sp.tier, Math.min(7, set != null ? +set : c.spells[id] + d)); }
+  else if (kind === "lang"){ if (c.languages[id] >= NATIVE) return; c.languages[id] = Math.max(0, Math.min(FLUENT, set != null ? +set : c.languages[id] + d)); }
+  else if (kind === "script"){ c.scripts = c.scripts || {};
+    const cur = scriptLevel(c, id), v = set != null ? (+set === cur ? cur - 1 : +set) : cur + d; // clicking the top reached rung steps back one
+    if (v < 0) delete c.scripts[id]; else c.scripts[id] = Math.min(SCRIPT_LEVELS.length - 1, v); }
+  else return;
+  sheetChanged(c);
+  const again = document.querySelector(`#sheet [data-lv-kind="${kind}"][data-lv-id="${CSS.escape(id)}"]${b.dataset.d ? `[data-d="${b.dataset.d}"]` : `[data-lv-set="${set}"]`}`);
+  if (again && !again.disabled) again.focus();
 });
 // attained ticks and forgetting a school or skill (sheet ladders)
 $("#sheet").addEventListener("click", e => {
@@ -1281,7 +1340,9 @@ $("#sheet").addEventListener("click", e => {
     const id = u.dataset.forgetId, kind = u.dataset.forget, sys = curSystem();
     const map = kind === "school" ? (c.attained||{})[sys.id] || {} : c.skills || {};
     const item = kind === "school" ? sys.schools.find(x=>x.id===id) : lib.skills.find(x=>x.id===id);
-    if ((map[id]||0) > 0 && !confirm(`Remove ${item ? item.name : "this " + kind} from ${charName(c) || "this character"}? Their attained progress in it will be lost.`)) return;
+    const sps = kind === "school" ? lib.spells.filter(sp => c.spells && sp.id in c.spells && sp.systemId === sys.id && sp.schoolId === id) : [];
+    if (((map[id]||0) > 0 || sps.length) && !confirm(`Remove ${item ? item.name : "this " + kind} from ${charName(c) || "this character"}?${(map[id]||0) > 0 ? " Their attained progress in it will be lost." : ""}${sps.length ? ` Their ${plural(sps.length, "known spell")} in it will be forgotten too.` : ""}`)) return;
+    sps.forEach(sp => delete c.spells[sp.id]);
     delete map[id]; sheetChanged(c);
   }
 });
@@ -1652,6 +1713,16 @@ if (!lib || !lib.version) lib = clone(DEFAULT_LIBRARY);
 ["skills","spells"].forEach(k => { if (!Array.isArray(lib[k])) lib[k] = []; });
 if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
 // Spells: drop the old requirement model; each spell has a base tier and per-tier effect text.
+// skill groups, in sheet order; a skill without one is listed under Other
+const SKILL_GROUPS = ["Body","Finesse","Senses","Mind","People"];
+const SKILL_GROUP_OF = {"skill-athletics":"Body","skill-acrobatics":"Body","skill-fighting":"Body","skill-marksmanship":"Body",
+  "skill-fingerwork":"Finesse","skill-sneakery":"Finesse",
+  "skill-perception":"Senses","skill-survival":"Senses","skill-hunting":"Senses","skill-beastology":"Senses",
+  "skill-investigation":"Mind","skill-lore":"Mind","skill-spellcraft":"Mind","skill-linguistics":"Mind",
+  "skill-empathy":"People","skill-therapeutics":"People","skill-influence":"People","skill-performance":"People","skill-leadership":"People"};
+const skillGroup = sk => SKILL_GROUPS.includes(sk.group) ? sk.group : "Other";
+// skills grouped in sheet order: [[group, [skills in library order]]]
+const groupSkills = list => [...SKILL_GROUPS, "Other"].map(g => [g, list.filter(sk => skillGroup(sk) === g)]).filter(([, l]) => l.length);
 function cleanLib(){
   delete lib.requirements;
   if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
@@ -1668,6 +1739,7 @@ function cleanLib(){
       delete x.gain; delete x.decay;
     });
   });
+  lib.skills.forEach(sk => { if (sk.group === undefined) sk.group = SKILL_GROUP_OF[sk.id] || ""; });
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -1763,7 +1835,7 @@ const SKILL_PULL = [2/3, 1/3];
 const skillWeights = sk => { const w = {}; (sk.latents||[]).forEach((id, i) => { if (id) w[id] = (w[id]||0) + (SKILL_PULL[i] || 0); }); return w; };
 const skillScore = (sk, c) => scoreFor(lib.skillRules, skillWeights(sk), c);
 const latentName = id => (ATTRS.find(a=>a[0]===id)||[,""])[1];
-const skillLatentLabel = sk => (sk.latents||[]).map((id, i) => id ? latentName(id) + (i ? " ⅓" : " ⅔") : "").filter(Boolean).join(" + ") || "no latents set";
+const skillLatentLabel = sk => (sk.latents||[]).map(id => id ? latentName(id) : "").filter(Boolean).join(" + ") || "no latents set";
 
 const STEPS = 4; // attained ticks per tier
 const MAX_STEPS = TIERS.length*STEPS;
@@ -1787,7 +1859,7 @@ function ladderRow(o){
       cls = k===ct ? "part" : "nat";
       if (k===ct) style+=`--f:${Math.max(8,Math.round(frac*100))}%`;
       if (m > 1){ cls += " cost"; inner = `${T}<small>${fmtMult(m)}</small>`; }
-      tip = k===ct ? `${T}: current potential is ${Math.round(frac*100)}% of the way through this tier` : `${T}: within latent potential, not yet reached by current potential`;
+      tip = k===ct ? `${T}: aptitude is ${Math.round(frac*100)}% of the way through this tier` : `${T}: within latent potential, not yet reached by aptitude`;
       tip += m > 1 ? `, ${fmtMult(m)} the effort to learn` : `, normal effort`;
     } else {
       const m = mult(k), n = k-pt;
@@ -1804,13 +1876,13 @@ function ladderRow(o){
   const attLabel = steps ? `${TIERS[atFull?7:at]} <span class="frac">${atFull?"max":(steps%STEPS)+"/"+STEPS}</span>` : "none";
   const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
-      <div class="sn">${esc(o.name)}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
-      <div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · current <b>${TIERS[ct]}</b></div>
+      <div class="sn">${o.fold||""}${esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
+      <div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · aptitude <b>${TIERS[ct]}</b></div>
       ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
         <span class="attv" data-tip="Attained: learning actually done. ${STEPS} steps per tier.">attained <b>${attLabel}</b></span>
         <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
-        ${atFull ? "" : `<span class="next ${nextMult>1?"hard":""}" data-tip="Effort for the next step. Tiers cost more until current potential reaches them.">next ${fmtMult(nextMult)}</span>`}
+        ${atFull ? "" : `<span class="next ${nextMult>1?"hard":""}" data-tip="Effort for the next step. Tiers cost more until aptitude reaches them.">next ${fmtMult(nextMult)}</span>`}
       </div>`}
     </div><div class="rungs">${rungs}</div>`;
 }
@@ -1846,7 +1918,7 @@ function renderMagic(){
 
 // generator: potential in every library skill (what a character knows lives on their roster sheet)
 function renderGenSkills(){
-  const list = [...lib.skills].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const list = groupSkills(lib.skills).flatMap(([, l]) => l);
   $("#skillLadder").innerHTML = list.length
     ? list.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,ch), steps:0, growth:lib.skillRules.growth, readonly:true})).join("")
     : `<div class="empty">No skills in the library yet. Create them in the Library tab.</div>`;
@@ -2030,13 +2102,6 @@ const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
 const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
 const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
 
-// roster characters who know a spell or skill
-const knowers = (kind, id) => roster.filter(r => r[kind] && id in r[kind]);
-function knownByLine(kind, id, detail){
-  const who = knowers(kind, id);
-  if (!who.length) return `No one on the roster knows it yet. Add it from a character's sheet in the Roster tab.`;
-  return `Known by ` + who.map(r => `<button class="linkbtn" data-goto-sheet="${esc(rid(r))}">${esc(charName(r) || "Unnamed")}</button> <span class="faint">(${esc(detail(r[kind][id]))})</span>`).join(", ");
-}
 let genStale = false;
 function refreshSpeciesUI(){
   if ($("#tab-char").hidden) genStale = true; else renderChar();
@@ -2137,13 +2202,12 @@ function renderLibItems(){
     list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
     el.innerHTML = [...groups].map(([k,arr]) => `<div class="lgroup">${esc(k)} · ${arr.length}</div>` + arr.map(sp => {
       const lv = TIERS.filter((t,i)=>i>=sp.tier && scaleText(sp,i));
-      const n = knowers("spells", sp.id).length;
-      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}${n ? `<span class="knownb">known by ${n}</span>` : ""}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`;
+      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`;
     }).join("")).join("");
   } else {
     if (!lib.skills.length){ el.innerHTML = `<div class="empty">No skills yet. A skill has a description and two influencing latents.</div>`; return; }
-    el.innerHTML = [...lib.skills].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(sk =>
-      `<button class="litem ${libSel.skills===sk.id?"on":""}" data-pick="${esc(sk.id)}"><div class="t">${esc(sk.name||"Untitled skill")}${knowers("skills", sk.id).length ? `<span class="knownb">known by ${knowers("skills", sk.id).length}</span>` : ""}</div><div class="m">${esc(skillLatentLabel(sk))}</div></button>`).join("");
+    el.innerHTML = groupSkills(lib.skills).map(([g, list]) => `<div class="lgroup">${esc(g)} · ${list.length}</div>` + list.map(sk =>
+      `<button class="litem ${libSel.skills===sk.id?"on":""}" data-pick="${esc(sk.id)}"><div class="t">${esc(sk.name||"Untitled skill")}</div><div class="m">${esc(skillLatentLabel(sk))}</div></button>`).join("")).join("");
   }
 }
 // a 3×3 grid of per-latent % inputs; blank = 0 (lineage) or inherited (sub-species)
@@ -2186,7 +2250,6 @@ function renderLibEditor(){
   if (libView === "lineages"){
     const ln = curLineage();
     if (!ln){ el.innerHTML = `<div class="empty-ed">Select a lineage, or create a new one.</div>`; return; }
-    const users = id => roster.filter(r => r.species === id).map(r => charName(r) || "Unnamed");
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-ln="name" value="${esc(ln.name||"")}" placeholder="Lineage name" aria-label="Lineage name"><button class="btn small ghost" data-del-lineage>Delete</button></div>
       <label class="f">Shared features: what every sub-species in this lineage has in common<textarea data-ln="desc" placeholder="Body plan, senses, temperament, ancestral traits…">${esc(ln.desc||"")}</textarea></label>
@@ -2198,13 +2261,12 @@ function renderLibEditor(){
       <h4>Gain / decay <span class="sub">% per latent: + is gain (easier to train), − is decay (harder to keep trained)</span></h4>
       ${modGrid(a => `data-lg="mods" data-lat="${a}"`, ln.mods, null)}
       <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
-      ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ const u = users(sp.id); return `<div class="spcard">
+      ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ return `<div class="spcard">
         <div class="edhead"><input class="sp-name" data-ss="${i}" data-f="name" value="${esc(sp.name||"")}" placeholder="Sub-species name" aria-label="Sub-species name"><button class="btn small ghost" data-rm-ss="${i}">Remove</button></div>
         <textarea data-ss="${i}" data-f="desc" placeholder="Distinct features: how it differs from the rest of the ${esc(ln.name||"")} lineage" aria-label="${esc(sp.name)} features">${esc(sp.desc||"")}</textarea>
         ${overridesHTML(ln, sp, i)}
-        ${u.length ? `<div class="usedby">Roster: ${u.map(esc).join(", ")}</div>` : ""}
       </div>`; }).join("")}</div>`
-      : `<p class="usedby" style="margin:0">No sub-species yet. Characters can belong to the ${esc(ln.name||"")} lineage directly until sub-species are added.${users(ln.id).length ? " Roster: " + users(ln.id).map(esc).join(", ") : ""}</p>`}
+      : `<p class="usedby" style="margin:0">No sub-species yet. Characters can belong to the ${esc(ln.name||"")} lineage directly until sub-species are added.</p>`}
       <div><button class="btn small" data-add-ss>+ Sub-species</button></div>
     </div>`;
     return;
@@ -2226,22 +2288,19 @@ function renderLibEditor(){
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
       <h4>Power by tier <span class="sub">casting it unknown, or above the level it's known at, takes a reagent of the tier cast</span></h4>
       <div class="scal">${rows}</div>
-      <div class="subpanel knownbar"><span>${knownByLine("spells", sp.id, k => "knows it at " + TIERS[k])}</span></div>
     </div>`;
   } else {
     const sk = curSkill();
     if (!sk){ el.innerHTML = `<div class="empty-ed">Select a skill, or create a new one.</div>`; return; }
     const opt = sel => `<option value="">Choose a latent</option>` + ROWS.map((rw,r)=>`<optgroup label="${rw}">${[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c]; return `<option value="${id}" ${sel===id?"selected":""}>${nm}</option>`; }).join("")}</optgroup>`).join("");
-    const r = skillScore(sk, ch);
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sk="name" value="${esc(sk.name||"")}" placeholder="Skill name" aria-label="Skill name"><button class="btn small ghost" data-del-skill>Delete</button></div>
       <div class="ed-row">
         <label class="f">Primary latent (pulls ⅔)<select data-sk="l0">${opt(sk.latents[0])}</select></label>
         <label class="f">Secondary latent (pulls ⅓)<select data-sk="l1">${opt(sk.latents[1])}</select></label>
+        <label class="f">Group<select data-sk="group"><option value="">Other</option>${SKILL_GROUPS.map(g => `<option ${sk.group === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       </div>
       <label class="f">Description<textarea data-sk="desc" placeholder="What the skill covers">${esc(sk.desc||"")}</textarea></label>
-      <div class="subpanel knownbar"><span>Generator character: latent <b>${TIERS[r.potTier]}</b> · current <b>${TIERS[r.curTier]}</b></span></div>
-      <div class="subpanel knownbar"><span>${knownByLine("skills", sk.id, st => "attained " + attTierLabel(st))}</span></div>
     </div>`;
   }
 }
@@ -2267,7 +2326,7 @@ $("#libListHead").addEventListener("click", e => {
     const sys = curSystem();
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId:(sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
   } else {
-    item = {id:uid("skill"), name:"New skill", desc:"", latents:["",""]};
+    item = {id:uid("skill"), name:"New skill", desc:"", latents:["",""], group:""};
   }
   lib[libView].push(item); libSel[libView] = item.id; saveLib(); renderLibrary();
   const title = $("#libEditor .ed-title"); if (title){ title.focus(); title.select(); }
@@ -2318,6 +2377,7 @@ $("#libEditor").addEventListener("change", e => {
     saveLib(); renderLibItems(); renderLibEditor(); renderRosterView();
   } else {
     const sk = curSkill(); if (!sk) return;
+    if (d.sk === "group"){ sk.group = t.value; saveLib(); renderLibItems(); renderGenSkills(); renderRosterView(); return; }
     if (d.sk === "l0" || d.sk === "l1"){ sk.latents[+d.sk.slice(1)] = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); }
   }
 });
@@ -3326,15 +3386,11 @@ function langDifficulty(c, targetId){
   const L = linguisticsCut(c), score = total / 240 * 100 * (1 - L.cut);
   return {score, total, syntax, morphology, sounds, t, L, level: DIFFICULTY.find(d => score < d.max)};
 }
+// short tooltip; the full breakdown stays in the rules (docs/DECISIONS.md)
 function difficultyTip(d){
-  const nm = b => b.lang.name || "Unnamed";
-  const how = s => s.steps.length ? s.steps.map(x => `${nm(x.b)} ${x.b.kind}, ${x.rel === "same" ? "same system" : "neighboring system"} (−${Math.round(x.cut*100)}%)`).join(", ") : "nothing known is close";
-  const syn = id => SYNTAX.find(x => x.id === id).short, mor = id => MORPH.find(x => x.id === id).name, rn = id => realmById(id).name;
-  return `${d.level.name}: difficulty ${Math.round(d.score)}/100 (${Math.round(d.total)} of 240). `
-    + `Word order ${syn(d.t.syntax)}: ${Math.round(d.syntax.d)}/100 — ${how(d.syntax)}. `
-    + `Morphology ${mor(d.t.morphology)}: ${Math.round(d.morphology.d)}/100 — ${how(d.morphology)}. `
-    + `Sounds: ${Math.round(d.sounds.d * .4)}/40 — ${d.sounds.realms.filter(x => x.share > 0).map(x => `${rn(x.r)} ${Math.round(x.share*100)}%: ${how(x)}`).join("; ")}.`
-    + (d.L && d.L.cut ? ` Linguistics (${d.L.tiers.toFixed(1)} tiers attained) −${Math.round(d.L.cut*100)}% overall.` : "");
+  const near = x => x.d >= 99.5 ? "new" : x.d <= 70 ? "familiar" : "close";
+  return `${d.level.name} (${Math.round(d.score)}/100): word order ${near(d.syntax)}, morphology ${near(d.morphology)}, sounds ${near(d.sounds)}`
+    + (d.L && d.L.cut ? `; Linguistics −${Math.round(d.L.cut*100)}%` : "") + `. Each level costs ×${levelGrowth(d.score).toFixed(1)} the one before.`;
 }
 // languages whose origin includes a species (a sub-species id, or its lineage)
 function originLangs(speciesId){
@@ -3346,6 +3402,32 @@ function speciesPicker(exclude){
     .map(x => `<option value="${esc(x.id)}">${esc(x.name || "Unnamed")}${x === ln && ln.species.length ? " (whole lineage)" : ""}</option>`).join("")}</optgroup>`).join("");
 }
 function originLabel(id){ const i = speciesInfo(id); if (!i) return null; return i.species ? (i.species.name || "Unnamed") : `${i.lineage.name || "Unnamed"} (lineage)`; }
+// Learning a language or orthography: each level costs more than the one before, like tiers beyond aptitude
+// in magic. How much more comes from its difficulty score: growth = 1 + 2 × score/100 per level, so a score of
+// 100 (nothing known helps) grows ×3 a level, like magic, and an easy 50 grows ×2.
+const levelGrowth = score => 1 + 2 * score / 100;
+const levelMult = (score, k) => Math.pow(levelGrowth(score), k);
+function langRow(c, l){
+  const id = l.id, lv = c.languages[id], native = lv >= NATIVE, st = langState(l), d = native ? null : langDifficulty(c, id);
+  const scripts = langScripts(l), key = "lang:" + id;
+  const isOrigin = (l.origins || []).filter(originLabel).length ? ` · origin of ${(l.origins || []).map(originLabel).filter(Boolean).map(esc).join(", ")}` : "";
+  const act = k => `data-lv-kind="lang" data-lv-id="${esc(id)}" data-lv-set="${k}"`;
+  const stages = LANG_LEVELS.map((n, k) => {
+    if (k === NATIVE) return {label:n, cls: native ? "nat" : "off", g: native ? 100 : 0, tip: native ? "Native speaker" : "Native isn't learned; mark the language native if they were raised in it"};
+    const got = native || k <= lv, m = d ? levelMult(d.score, k) : 1, h = got || !d ? {cls: got ? "nat" : "", style:""} : heat(m);
+    return {label:n, cls:h.cls, style:h.style, g: got ? 100 : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: native ? "" : act(k),
+      tip: `${n}: ${got ? "reached" : d ? `${fmtMult(m)} the effort of Basic` : "set a native language to see the effort"}${k === FLUENT ? ". Fluent languages help with learning others" : ""}`};
+  });
+  const next = !native && d && lv < FLUENT ? `<span class="next ${levelMult(d.score, lv + 1) > 1.05 ? "hard" : ""}" data-tip="Effort for the next level, compared with Basic">next ${fmtMult(levelMult(d.score, lv + 1))}</span>` : "";
+  const row = stageRow({name: l.name || "Unnamed", fold: scripts.length ? foldBtn(key, (l.name || "language") + " orthographies") : "",
+    badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name}</span>` : "",
+    remove: `<button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button>`,
+    sub: `${langEra(l) !== "Modern" ? `${esc(langEra(l))} · ` : ""}${esc(langSummary(st, l))}${isOrigin}`,
+    ticks: native ? `<div class="att"><span class="attv"><b>Native</b></span><button class="linkbtn subtle" data-lv-native="${esc(id)}" data-v="0">not native</button></div>`
+      : levelTicks("lang", id, `<b>${LANG_LEVELS[lv]}</b>`, lv > 0, lv < FLUENT, next) + `<div class="att"><button class="linkbtn subtle" data-lv-native="${esc(id)}" data-v="1" style="margin:0">mark native</button>${d ? "" : `<span class="faint" style="font-size:12px">set a native language to see the effort</span>`}</div>`,
+    stages});
+  return row + (sheetFold.has(key) ? "" : scripts.map(s => scriptRow(c, l, s)).join(""));
+}
 function renderSheetLanguages(c){
   c.languages = c.languages || {};
   const known = Object.keys(c.languages).filter(langById);
@@ -3366,23 +3448,10 @@ function renderSheetLanguages(c){
       + (older.length ? `<option value="__old">${langShowOld ? "Hide older languages" : `Show older languages (Ancient, Old, Middle): ${older.length}`}…</option>` : "");
   sel.disabled = !unknown.length;
   const order = known.slice().sort((a, b) => c.languages[b] - c.languages[a] || (langById(a).name || "").localeCompare(langById(b).name || ""));
-  const rows = order.map(id => {
-    const l = langById(id), lv = c.languages[id], st = langState(l), d = lv < NATIVE ? langDifficulty(c, id) : null;
-    const isOrigin = (l.origins || []).length ? ` · origin of ${(l.origins || []).map(originLabel).filter(Boolean).map(esc).join(", ")}` : "";
-    const track = lv >= NATIVE
-      ? `<div class="lnote">Native speaker. Counts fully toward learning other languages.</div>`
-      : `<div class="lprog">${LANG_LEVELS.slice(0, NATIVE).map((n, i) => `<span class="lstep ${i <= lv ? "on" : ""}" data-tip="${n}${i <= lv ? ": reached" : ""}">${n}</span>`).join("")}
-          ${d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name} · ${Math.round(d.score)}</span>` : `<span class="faint" style="font-size:12px">Set a native language to see how hard this is</span>`}</div>
-         ${lv === FLUENT ? `<div class="lnote">Fluent: counts at half weight toward learning other languages.</div>` : ""}`;
-    return `<div class="kspell klang">
-      <div class="kh"><b>${esc(l.name || "Unnamed")}</b><span class="sch">${langEra(l) !== "Modern" ? `${esc(langEra(l))} · ` : ""}${esc(langSummary(st, l))}${isOrigin}</span><span class="spacer"></span>
-        <label>Level <select class="selsm" data-kl-level="${esc(id)}" aria-label="${esc(l.name)} level">${LANG_LEVELS.map((n, i) => `<option value="${i}" ${i === lv ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-        <button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button></div>
-      ${track}${sheetScriptsHTML(c, l)}</div>`;
-  }).join("");
-  const warn = known.length && !natives.length ? `<div class="lwarn">Every character needs at least one native language. Set one to Native.</div>` : "";
+  const warn = known.length && !natives.length ? `<div class="lwarn">Every character needs at least one native language. Mark one native.</div>` : "";
   const hint = !natives.length && origin.length ? `<div class="lnote">Origin language${origin.length > 1 ? "s" : ""} of ${esc(speciesLabel(c.species))}: ${origin.map(l => `<button class="linkbtn" data-kl-native="${esc(l.id)}">${esc(l.name || "Unnamed")}</button>`).join(", ")} <span class="faint">(click to add as native)</span></div>` : "";
-  $("#shLangs").innerHTML = (known.length ? warn + rows : `<div class="empty">${lib.languages.length ? "Knows no languages yet. Add a native language from the menu." : "Create languages in the Library tab, then add them here."}</div>`) + hint;
+  $("#shLangs").innerHTML = warn + hint + (known.length ? `<div class="ladder">${order.map(id => langRow(c, langById(id))).join("")}</div>`
+    : `<div class="empty">${lib.languages.length ? "Knows no languages yet. Add a native language from the menu." : "Create languages in the Library tab, then add them here."}</div>`);
 }
 let langShowOld = false; // the add-language menu lists Ancient, Old and Middle languages too
 $("#shAddLang").onchange = e => {
@@ -3393,10 +3462,6 @@ $("#shAddLang").onchange = e => {
   c.languages[id] = hasNative ? 0 : NATIVE; // the first language is their native one
   sheetChanged(c);
 };
-$("#shLangs").addEventListener("change", e => {
-  const c = sheetChar(), id = e.target.dataset.klLevel; if (!c || id == null) return;
-  c.languages[id] = +e.target.value; sheetChanged(c);
-});
 $("#shLangs").addEventListener("click", e => {
   const c = sheetChar(); if (!c) return;
   const rm = e.target.closest("[data-kl-rm]"), nat = e.target.closest("[data-kl-native]");
@@ -3468,33 +3533,35 @@ function scriptDifficulty(c, scriptId){
   return {score, L, A, S, level: DIFFICULTY.find(x => score < x.max)};
 }
 function scriptTip(x){
-  return `${x.level.name}: difficulty ${Math.round(x.score)}/100. ${scriptType(x.S).name}. Every orthography starts at 100; knowing others doesn't help, even of the same language or type.`
-    + (x.L.cut ? ` Linguistics (${x.L.tiers.toFixed(1)} tiers attained) −${Math.round(x.L.cut*100)}%.` : " No Linguistics attained.")
-    + (x.A.cut ? ` Aptitude (Linguistics latents, current potential ${x.A.tier.toFixed(1)}) −${Math.round(x.A.cut*100)}%.` : "");
+  return `${x.level.name} (${Math.round(x.score)}/100): other orthographies don't help`
+    + (x.L.cut ? `; Linguistics −${Math.round(x.L.cut*100)}%` : "") + (x.A.cut ? `; aptitude −${Math.round(x.A.cut*100)}%` : "")
+    + `. Each level costs ×${levelGrowth(x.score).toFixed(1)} the one before.`;
 }
 
-// ---- sheet: scripts inside each language box ----
-function sheetScriptsHTML(c, l){
-  const scripts = langScripts(l), lv = c.languages[l.id];
-  if (!scripts.length) return `<div class="lnote faint">No orthography.</div>`;
-  return `<div class="lscripts">${scripts.map(s => {
-    const has = s.id in (c.scripts || {}), sl = has ? c.scripts[s.id] : -1, eff = Math.min(sl, lv), d = sl < NATIVE ? scriptDifficulty(c, s.id) : null;
-    const others = scriptLangs(s.id).filter(x => x.id !== l.id);
-    return `<div class="lscript">
-      <span class="sn">${esc(s.name || "Unnamed")}</span><span class="sch" data-tip="${esc(scriptType(s).desc)}">${esc(scriptType(s).name)}</span>
-      <span class="spacer"></span>
-      ${has && eff < sl ? `<span class="lcap" data-tip="${esc(`They read ${s.name || "this script"} at ${LANG_LEVELS[sl]}, but only know ${l.name || "this language"} at ${LANG_LEVELS[lv]}`)}">reads ${LANG_LEVELS[eff]} here</span>` : ""}
-      ${d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(scriptTip(d))}">${d.level.name} · ${Math.round(d.score)}</span>` : ""}
-      <select class="selsm" data-ks-script="${esc(s.id)}" aria-label="${esc(s.name)} reading and writing level"><option value="">Can't read</option>${LANG_LEVELS.map((n, i) => `<option value="${i}" ${i === sl ? "selected" : ""}>${n}</option>`).join("")}</select>
-    </div>${others.length && has ? `<div class="lnote" style="margin:0 0 4px">Shared with ${others.map(x => esc(x.name || "Unnamed")).join(", ")}: the same skill, capped by their level in each language.</div>` : ""}`;
-  }).join("")}</div>`;
+// ---- sheet: orthographies inside each language ----
+// levels (changed 2026-12-05): Can't read, then Basic, Functional, Professional, Philosophical (0–3)
+const SCRIPT_LEVELS = ["Basic","Functional","Professional","Philosophical"];
+const scriptLevel = (c, id) => c.scripts && id in c.scripts ? Math.min(SCRIPT_LEVELS.length - 1, c.scripts[id]) : -1;
+// reading in a language is capped by the level they speak it at: Basic → Basic, Intermediate → Functional,
+// Advanced → Professional, Fluent or Native → Philosophical
+const scriptCap = langLv => Math.min(SCRIPT_LEVELS.length - 1, langLv);
+function scriptRow(c, l, s){
+  const sl = scriptLevel(c, s.id), cap = scriptCap(c.languages[l.id]), eff = Math.min(sl, cap);
+  const d = sl < SCRIPT_LEVELS.length - 1 ? scriptDifficulty(c, s.id) : null;
+  const act = k => `data-lv-kind="script" data-lv-id="${esc(s.id)}" data-lv-set="${k}"`;
+  const stages = SCRIPT_LEVELS.map((n, k) => {
+    const got = k <= sl, capped = got && k > cap, m = d ? levelMult(d.score, k) : 1, h = got ? {cls:"nat", style:""} : heat(m);
+    return {label:n, cls: h.cls + (capped ? " capd" : ""), style:h.style, g: got ? 100 : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: act(k),
+      tip: `${n}: ${capped ? `reached, but capped here by their ${LANG_LEVELS[c.languages[l.id]]} ${l.name || "speech"}` : got ? "reached" : `${fmtMult(m)} the effort of Basic`}`};
+  });
+  const others = scriptLangs(s.id).filter(x => x.id !== l.id).map(x => x.name || "Unnamed");
+  const next = d ? `<span class="next ${levelMult(d.score, sl + 1) > 1.05 ? "hard" : ""}" data-tip="Effort for the next level, compared with Basic">next ${fmtMult(levelMult(d.score, Math.max(0, sl + 1)))}</span>` : "";
+  return stageRow({child:true, name: s.name || "Unnamed", stages,
+    tip: `${scriptType(s).name}: ${scriptType(s).desc}${others.length ? `. Also used by ${others.join(", ")}: one skill, capped by their level in each language` : ""}`,
+    badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(scriptTip(d))}">${d.level.name}</span>` : "",
+    sub: `orthography · ${esc(scriptType(s).name)}${sl >= 0 && eff < sl ? ` · <span class="lcap">reads ${SCRIPT_LEVELS[eff]} here</span>` : ""}`,
+    ticks: levelTicks("script", s.id, sl < 0 ? "<b>Can't read</b>" : `<b>${SCRIPT_LEVELS[sl]}</b>`, sl >= 0, sl < SCRIPT_LEVELS.length - 1, next)});
 }
-$("#shLangs").addEventListener("change", e => {
-  const c = sheetChar(), id = e.target.dataset.ksScript; if (!c || id == null) return;
-  c.scripts = c.scripts || {};
-  if (e.target.value === "") delete c.scripts[id]; else c.scripts[id] = +e.target.value;
-  sheetChanged(c);
-});
 
 // ---- library: the Orthographies tab ----
 function renderScriptItems(el){
@@ -3504,11 +3571,6 @@ function renderScriptItems(el){
     return `<div class="lgroup">${esc(t.name)}</div>` + list.map(s => { const ls = scriptLangs(s.id);
       return `<button class="litem ${libSel.scripts === s.id ? "on" : ""}" data-pick="${esc(s.id)}"><div class="t">${esc(s.name || "Unnamed")}</div><div class="m">${ls.length ? ls.map(l => esc(l.name || "Unnamed")).join(", ") : "Not used by any language yet"}</div></button>`; }).join("");
   }).join("");
-}
-function readersLine(id){
-  const who = roster.filter(r => r.scripts && id in r.scripts).sort((a, b) => b.scripts[id] - a.scripts[id]);
-  if (!who.length) return `No one on the roster reads it yet. Set it from a character's sheet, inside a language that uses it.`;
-  return `Read by ` + who.map(r => `<button class="linkbtn" data-goto-sheet="${esc(rid(r))}">${esc(charName(r) || "Unnamed")}</button> <span class="faint">(${LANG_LEVELS[r.scripts[id]]})</span>`).join(", ");
 }
 function langPickerOptions(exclude){
   return langRoots().map(r => { const fam = [r, ...langDescendants(r.id)].filter(l => !exclude.has(l.id));
@@ -3525,7 +3587,6 @@ function renderScriptEditor(el){
     <h4>Used by <span class="sub">languages written in it; a character's skill in it is shared across them, capped by their level in each language</span></h4>
     <div class="lorig">${ls.map(l => `<span class="ochip lang"><button class="linkbtn" data-sca="openlang" data-id="${esc(l.id)}">${esc(l.name || "Unnamed")}</button><button class="skrow-x" data-sca="rmlang" data-id="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></span>`).join("") || `<span class="faint">no languages yet</span>`}
       ${lib.languages.length ? `<select class="selsm" data-sc="addlang" aria-label="Add a language written in it"><option value="">Add a language…</option>${langPickerOptions(new Set(ls.map(l => l.id)))}</select>` : ""}</div>
-    <div class="subpanel knownbar"><span>${readersLine(s.id)}</span></div>
   </div>`;
 }
 function newScript(type, name){
