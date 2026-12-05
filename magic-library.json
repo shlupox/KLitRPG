@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:09:44.274Z",
+  "savedAt": "2026-12-05T05:09:59.244Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2491,6 +2491,144 @@
         "ddokin",
         "hune"
       ]
+    },
+    {
+      "id": "lang-mx9ye9ie9fp",
+      "v": 2,
+      "parentId": "lang-mx9yd1z8ki4",
+      "seed": 1853073898,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9ya4s7fxt",
+      "influence": null,
+      "baked": {
+        "syntax": "sov",
+        "morphology": "analytic",
+        "realms": [
+          "melodic",
+          "sibilant"
+        ],
+        "mix": 95,
+        "freeOrder": "SVO",
+        "tonal": true,
+        "depth": 1,
+        "influence": 29,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "analytic",
+          "realms": [
+            "melodic",
+            "sibilant"
+          ],
+          "mix": 95,
+          "influence": 29
+        },
+        "C": "p b m f v w ʍ t n s ts l r ʑ j ɲ k g ŋ x ɣ kʼ ʁ",
+        "V": "i e ẽ ɛ ei a ã o õ ou ɔ u",
+        "words": {
+          "person": "j õ n x í n o",
+          "child": "ʑ e v o",
+          "water": "t e",
+          "fire": "w ei",
+          "sun": "ʑ o j b ɔ s a",
+          "moon": "s ú m ɔ ts ɛ v",
+          "stone": "i n ou",
+          "tree": "r ɛ",
+          "hand": "ts a k o v a m",
+          "eye": "g a ŋ è o",
+          "be": "ʁ e n b o",
+          "go": "õ ẽ n",
+          "see": "l õ",
+          "eat": "ò m ɲ í",
+          "know": "ʑ u l b ɔ f",
+          "sit": "m i v n ɔ",
+          "wish": "ŋ ú",
+          "give": "ɔ j ɛ ɣ u",
+          "good": "ó m õ ɲ",
+          "bad": "ɛ ŋ t õ m",
+          "big": "ɣ ù",
+          "small": "ʍ e v ʁ e",
+          "old": "t a ʑ",
+          "young": "v ɛ p n e b",
+          "new": "à n ɔ"
+        },
+        "gram": {
+          "I": "t ou",
+          "NEG": "ɔ",
+          "PST": "m ou",
+          "1SG": "r o",
+          "PST.1SG": "g í",
+          "PRS.1SG": "õ",
+          "be.PST": "g ɛ",
+          "once": "s o",
+          "anymore": "b ã",
+          "but": "p e",
+          "sometimes": "ɲ ɔ",
+          "and": "s ú",
+          "again": "o"
+        },
+        "changes": [
+          "h and glottal sounds disappear",
+          "Final consonants are lost",
+          "Lenition: stops soften to fricatives between vowels",
+          "Tonogenesis: vowels gain high and low tones",
+          "l becomes r",
+          "Diphthongs flatten (ai → e, au → o)",
+          "Apocope: final vowels drop off long words"
+        ],
+        "contactNotes": [
+          "Borrowed 11 of the 25 sample words and the small words “but”",
+          "Adopted sounds: kʼ ʍ",
+          "Loanwords fitted to its sounds: dʒ → ʑ, ʊ → o, ʂ → ʑ, ʎ → j, ɒ → ɔ, z → s, ʌ → ɔ, œ → ɛ"
+        ],
+        "replaced": [
+          "person",
+          "fire",
+          "stone",
+          "eye",
+          "see",
+          "big",
+          "new"
+        ],
+        "borrowed": [
+          "child",
+          "water",
+          "sun",
+          "moon",
+          "hand",
+          "know",
+          "sit",
+          "give",
+          "small",
+          "old",
+          "young",
+          "but"
+        ],
+        "irregular": [
+          [
+            "hand",
+            "h and glottal sounds disappear"
+          ],
+          [
+            "go",
+            "Final consonants are lost"
+          ],
+          [
+            "person",
+            "Tonogenesis: vowels gain high and low tones"
+          ]
+        ],
+        "gv": 3
+      },
+      "name": "Ôsä",
+      "autoName": "Ôsä"
     }
   ],
   "roster": []
