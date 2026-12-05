@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:06:07.291Z",
+  "savedAt": "2026-12-05T15:11:41.574Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6377,8 +6377,117 @@
       },
       "name": "Ö'ûtt",
       "autoName": "Ö'ûtt"
+    },
+    {
+      "id": "lang-mxajw28pir7",
+      "v": 2,
+      "parentId": "lang-mxafaz87bsx",
+      "seed": 2895213387,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "fusional",
+        "realms": [
+          "melodic",
+          "sibilant"
+        ],
+        "mix": 51,
+        "freeOrder": "VSO",
+        "tonal": true,
+        "depth": 4,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "fusional",
+          "realms": [
+            "melodic",
+            "sibilant"
+          ],
+          "mix": 51,
+          "influence": 41
+        },
+        "C": "p b m f v θ ð t d n s ts dz ɫ r ɾ ʃ dʒ ʐ ɲ ʎ q ɢ χ ʁ ħ ʔ",
+        "V": "i ĩ iː ɪ y e ẽ eː ø œ ei ə ã ai ɑ o õ ou ɔ ũ uː ʊ",
+        "words": {
+          "person": "s ẽ m è",
+          "child": "ɫ uː ħ χ uː",
+          "water": "r eː p i m ai",
+          "fire": "m ɔ θ í",
+          "sun": "ò r ɑ χ ɪ v ø",
+          "moon": "ɲ è ð i ɾ ã n",
+          "stone": "ɢ õ θ ai",
+          "tree": "ì v iː b ɢ ɔ",
+          "hand": "ɾ ɪ v ɪ",
+          "eye": "y v y",
+          "be": "ʁ ɪ ʊ p dʒ ø f ʊ",
+          "go": "ɢ ʊ m ei",
+          "see": "χ ì χ ɪ",
+          "eat": "ʁ iː ɲ é v ʁ œ",
+          "know": "r y r eː",
+          "sit": "b ʊ χ q ɔ χ ɪ",
+          "wish": "ã m iː",
+          "give": "ts é m ɪ",
+          "good": "θ ɾ ũ n ʊ",
+          "bad": "í ʃ œ",
+          "big": "ʃ ì m dʒ ei",
+          "small": "ɾ iː ħ ũ",
+          "old": "ʎ ʊ r ɪ",
+          "young": "ʐ ɾ ou m õ",
+          "new": "ʊ dʒ ʃ ɪ"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "ħ ʊ",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "v ʊ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "ħ uː",
+          "anymore": "ʊ",
+          "but": "r ei",
+          "sometimes": "ʔ ó",
+          "and": "m ɪ",
+          "again": "ɲ œ"
+        },
+        "changes": [
+          "Nasal vowels: a vowel absorbs a final m or n",
+          "l becomes r",
+          "t and d become th between vowels",
+          "Vowel shift: u → i",
+          "Tonogenesis: vowels gain high and low tones",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Final consonants are lost"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "water",
+          "moon",
+          "stone",
+          "wish",
+          "give",
+          "good",
+          "young",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Jonðro",
+      "autoName": "Jonðro"
     }
   ],
+  "scripts": [],
   "roster": [
     {
       "id": "char-mxaer8uv0yu",
