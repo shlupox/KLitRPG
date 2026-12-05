@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:07:45.496Z",
+  "savedAt": "2026-12-05T05:08:22.594Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2270,6 +2270,134 @@
       },
       "name": "Whaprok",
       "autoName": "Whaprok"
+    },
+    {
+      "id": "lang-mx9yc6xnpv9",
+      "v": 2,
+      "parentId": "lang-mx9yaqb7puw",
+      "seed": 3270902246,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9ybeb3ta5",
+      "influence": null,
+      "baked": {
+        "syntax": "svo",
+        "morphology": "analytic",
+        "realms": [
+          "labial",
+          "percussive"
+        ],
+        "mix": 95,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 3,
+        "influence": 60,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "analytic",
+          "realms": [
+            "labial",
+            "percussive"
+          ],
+          "mix": 95,
+          "influence": 60
+        },
+        "C": "p b m f v w ɸ β pʼ t d n s z ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʑ ʂ ɟ ɲ ʎ k g ŋ x ɣ kʼ q h",
+        "V": "i iː y e eː ø œ a aː ʌ ɒ o oː ɔ uː ʊ",
+        "words": {
+          "person": "r eː b r aː",
+          "child": "kʼ ɾ i dʒ",
+          "water": "b ó ɣ œ m",
+          "fire": "h œ ɸ é",
+          "sun": "ʃ eː",
+          "moon": "eː ɾ a",
+          "stone": "v ʊ",
+          "tree": "ɸ ʊ",
+          "hand": "r ʌ ɸ ʊ f",
+          "eye": "pʼ a ts k",
+          "be": "h œ ʂ p ò",
+          "go": "g w oː g",
+          "see": "ɾ ɒ b y",
+          "eat": "b o ɟ eː p",
+          "know": "kʼ uː",
+          "sit": "b o r ŋ ɒ",
+          "wish": "β ʊ n ɔ",
+          "give": "ʎ uː d uː s b ʊ",
+          "good": "tʼ ʌ tʃ",
+          "bad": "ɾ ò ɾ o ɾ ŋ ʊ",
+          "big": "ø pʼ w a",
+          "small": "iː ɫ ʎ i",
+          "old": "ɸ ò x f ó p",
+          "young": "w ɔ k f ø",
+          "new": "ʃ w uː"
+        },
+        "gram": {
+          "I": "ʎ y",
+          "NEG": "pʼ y",
+          "PST": "d ø",
+          "1SG": "m í",
+          "PST.1SG": "œ",
+          "PRS.1SG": "ɲ ɔ",
+          "be.PST": "ɲ è",
+          "once": "kʼ ø",
+          "anymore": "r ʊ",
+          "but": "m é",
+          "sometimes": "ø t",
+          "and": "tʃ uː",
+          "again": "tʼ ø"
+        },
+        "changes": [
+          "Back stops shift to the lips before round vowels",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Initial stops become ejectives",
+          "Vowels round next to lip sounds",
+          "s and f wear down to h at word edges",
+          "Final devoicing",
+          "Vowel shift: e → o"
+        ],
+        "contactNotes": [
+          "Borrowed 14 of the 25 sample words and the small words “once”, “anymore”, “and”",
+          "Adopted sounds: q ɟ ʑ r",
+          "Loanwords fitted to its sounds: e → eː, ɖ → ɟ, u → uː"
+        ],
+        "replaced": [
+          "tree",
+          "hand",
+          "wish",
+          "old",
+          "young"
+        ],
+        "borrowed": [
+          "person",
+          "child",
+          "sun",
+          "moon",
+          "eye",
+          "go",
+          "see",
+          "eat",
+          "know",
+          "sit",
+          "good",
+          "big",
+          "small",
+          "new",
+          "once",
+          "anymore",
+          "and"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Føtsi",
+      "autoName": "Føtsi"
     }
   ],
   "roster": []
