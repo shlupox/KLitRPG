@@ -151,11 +151,8 @@ nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .idf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
 .idf input,.idf select{padding:5px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13.5px;min-width:0;width:100%}
 .idf select:disabled{color:var(--faint)}
-#genName{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:15px}
-.idf label:has(#genName){grid-column:1/-1}
-.sh-name{font-family:ui-serif,Georgia,serif;font-size:26px;font-weight:600;border:1px solid transparent;border-radius:7px;background:none;padding:2px 6px;margin-left:-7px;width:100%;color:var(--ink)}
-.sh-name:hover{border-color:var(--line2)}
-.sh-name:focus{border-color:var(--accent);background:var(--bg);outline:none}
+#genName,#shName{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:15px}
+.idf label:has(#genName),.idf label:has(#shName){grid-column:1/-1}
 .shexp{padding:8px 0;border-top:1px solid var(--line)}
 .shexp:first-child{border-top:0;padding-top:2px}
 .shexp .slot{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
@@ -267,6 +264,16 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .radar .rl{font-size:9.5px;fill:var(--faint);font-weight:600}
 .radar .al{font-size:11.5px;fill:var(--ink);font-weight:600}
 .radar .al.sm{font-size:10.5px}
+.tbars{display:flex;flex-direction:column;gap:18px;padding:14px 2px 10px}
+.tbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:13px}
+.tbh>b{font-family:ui-serif,Georgia,serif;font-size:15px}
+.tbh span{font-size:12px;color:var(--muted)}.tbh span b{color:var(--ink)}.tbh .rk{color:var(--gold-ink)}
+.tbt{position:relative;height:34px;border:1px solid var(--line2);border-radius:7px;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--line) calc(12.5% - 1px) 12.5%);overflow:hidden}
+.tbt i{position:absolute;left:0;top:0;bottom:0}
+.tbt .pot{border:1.5px dashed var(--accent);border-left:0;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:0 6px 6px 0}
+.tbt .cur{background:color-mix(in srgb,var(--accent) 55%,transparent);top:6px;bottom:6px;border-radius:0 4px 4px 0}
+.tbt .att{background:var(--gold);top:auto;height:5px;bottom:0}
+.tbt span{position:absolute;top:50%;transform:translateY(-50%);width:12.5%;text-align:center;font-size:10.5px;font-weight:600;color:var(--ink);opacity:.55;pointer-events:none}
 .march{display:grid;grid-template-columns:minmax(0,auto) minmax(240px,1fr);gap:20px;align-items:start}
 @media (max-width:900px){.march{grid-template-columns:1fr}}
 .march .hm{overflow-x:auto}
@@ -722,11 +729,6 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       </div>
       <div class="char-layout">
         <div class="panel">
-          <input class="sh-name" id="shName" autocomplete="off" spellcheck="false" placeholder="Unnamed" aria-label="Name">
-          <div class="idf" style="margin:6px 0 14px">
-            <label>Species<select id="shSpecies"></select><span class="traits" id="shSize"></span></label>
-            <label>Age<select id="shAge"></select><span class="traits" id="shLife"></span></label>
-          </div>
           <div class="grid" id="shLatents"></div>
           <div class="shapes">
             <div class="subpanel">
@@ -743,8 +745,20 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
         </div>
         <div class="side">
           <div class="panel">
+            <h2 style="margin-bottom:10px">Identity</h2>
+            <div class="idf">
+              <label>Name<input id="shName" autocomplete="off" spellcheck="false" placeholder="Unnamed"></label>
+              <label>Species<select id="shSpecies"></select><span class="traits" id="shSize"></span></label>
+              <label>Age<select id="shAge"></select><span class="traits" id="shLife"></span></label>
+            </div>
+          </div>
+          <div class="panel">
             <h2 style="margin-bottom:6px">Experientials</h2>
             <div id="shExps"></div>
+          </div>
+          <div class="panel">
+            <h2 style="margin-bottom:10px">Summary</h2>
+            <dl class="stats" id="shSummary"></dl>
           </div>
         </div>
       </div>
@@ -1047,9 +1061,26 @@ function latentGrid(c, gen){
   h += `<div class="tot rowtot" style="border-style:solid"><span class="l">Total</span>${pair(TC, TL)}</div>`;
   return h;
 }
+// the Summary block, shared by the generator and character sheets
+function summaryHTML(c){
+  const TL = c.latents.reduce((s,l)=>s+l.v,0), TC = c.latents.reduce((s,l)=>s+l.cur,0);
+  const counts = config.tiers.map(()=>0);
+  c.latents.forEach(l => { if (counts[l.tier] != null) counts[l.tier]++; });
+  const best = c.latents.reduce((b,l,i)=> l.v > c.latents[b].v ? i : b, 0);
+  const worst = c.latents.reduce((b,l,i)=> l.v < c.latents[b].v ? i : b, 0);
+  const res = [2,5,8].map(i=>c.latents[i]);
+  const bl = c.latents[best], wl = c.latents[worst];
+  return `
+    <dt>Total <span class="faint">current / potential</span></dt><dd>${pair(TC, TL)}</dd>
+    <dt>Potential realized</dt><dd>${TL ? Math.round(TC/TL*100) : 0}%</dd>
+    <dt>Room to grow</dt><dd>${TL-TC}</dd>
+    <dt>Strongest</dt><dd>${ATTRS[best][1]} ${pair(bl.cur, bl.v)}</dd>
+    <dt>Weakest</dt><dd>${ATTRS[worst][1]} ${pair(wl.cur, wl.v)}</dd>
+    <dt title="Fortitude + Focus + Endurance: the Defense column">Logorrhea resistance</dt><dd>${pair(res.reduce((s,l)=>s+l.cur,0), res.reduce((s,l)=>s+l.v,0))}</dd>
+    <dt style="grid-column:1/3;margin-top:4px"><div class="chips">${config.tiers.map((t,i)=>`<span class="chip ${tierClass(i)}" title="Latents from ${tierRange(t)}"><span class="dot"></span>${counts[i]}</span>`).join("")}</div></dt>`;
+}
 function renderChar(){
   $("#grid").innerHTML = latentGrid(ch, true);
-  const TL = ch.latents.reduce((s,l)=>s+l.v,0), TC = ch.latents.reduce((s,l)=>s+l.cur,0);
 
   // experientials
   $("#exps").innerHTML = ch.exps.map((id,i)=>{
@@ -1061,21 +1092,7 @@ function renderChar(){
       <div class="desc">${e.act}</div></div>`;
   }).join("");
 
-  // summary
-  const counts = config.tiers.map(()=>0);
-  ch.latents.forEach(l => { if (counts[l.tier] != null) counts[l.tier]++; });
-  const best = ch.latents.reduce((b,l,i)=> l.v > ch.latents[b].v ? i : b, 0);
-  const worst = ch.latents.reduce((b,l,i)=> l.v < ch.latents[b].v ? i : b, 0);
-  const res = [2,5,8].map(i=>ch.latents[i]);
-  const bl = ch.latents[best], wl = ch.latents[worst];
-  $("#summary").innerHTML = `
-    <dt>Total <span class="faint">current / potential</span></dt><dd>${pair(TC, TL)}</dd>
-    <dt>Potential realized</dt><dd>${TL ? Math.round(TC/TL*100) : 0}%</dd>
-    <dt>Room to grow</dt><dd>${TL-TC}</dd>
-    <dt>Strongest</dt><dd>${ATTRS[best][1]} ${pair(bl.cur, bl.v)}</dd>
-    <dt>Weakest</dt><dd>${ATTRS[worst][1]} ${pair(wl.cur, wl.v)}</dd>
-    <dt title="Fortitude + Focus + Endurance: the Defense column">Logorrhea resistance</dt><dd>${pair(res.reduce((s,l)=>s+l.cur,0), res.reduce((s,l)=>s+l.v,0))}</dd>
-    <dt style="grid-column:1/3;margin-top:4px"><div class="chips">${config.tiers.map((t,i)=>`<span class="chip ${tierClass(i)}" title="Latents from ${tierRange(t)}"><span class="dot"></span>${counts[i]}</span>`).join("")}</div></dt>`;
+  $("#summary").innerHTML = summaryHTML(ch);
   // identity (don't clobber a field being typed in)
   if (document.activeElement !== $("#genName")) $("#genName").value = ch.name || "";
   if (document.activeElement !== $("#genAge")) $("#genAge").innerHTML = ageOptions(ch.age);
@@ -1211,6 +1228,7 @@ function renderSheet(c){
   showTraits(c.species, $("#shSize"), $("#shLife"));
   $("#shSaved").textContent = c.saved ? "Saved " + new Date(c.saved).toLocaleDateString() : "";
   $("#shLatents").innerHTML = latentGrid(c, false);
+  $("#shSummary").innerHTML = summaryHTML(c);
   $("#shExps").innerHTML = (c.exps||[]).map((id,i)=>{ const e = EXPS.find(x=>x.id===id) || {name:id, act:""};
     return `<div class="shexp"><span class="slot">${SLOTS[i]}${c.age==="Elder" ? ` <b class="good" style="text-transform:none;letter-spacing:0" data-tip="Elders gain 25% more noise from their experientials">+25% noise</b>` : ""}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
   renderSheetMagic(c); renderSheetSkills(c); renderSheetLanguages(c);
@@ -1990,6 +2008,7 @@ function renderGenSkills(){
 
 // rows: [{name, pot, cur, potTier, curTier, steps, att}]. Fewer than three rows still draws (empty rings for none).
 function radar(rows){
+  if (rows.length && rows.length < 3) return tierBars(rows);
   const N = rows.length, R = 112, step = 2*Math.PI/Math.max(N,1), many = N > 10;
   const pt = (score,i) => { const r=(score+1)/8*R, a=-Math.PI/2+i*step; return [r*Math.cos(a), r*Math.sin(a)]; };
   const poly = f => rows.map((r,i)=>pt(f(r),i).map(n=>n.toFixed(1)).join(",")).join(" ");
@@ -2000,11 +2019,6 @@ function radar(rows){
   if (N >= 3){
     g += `<polygon class="pot" points="${poly(r=>r.pot)}"/><polygon class="cur" points="${poly(r=>r.cur)}"/>`;
     if (rows.some(r=>r.steps)) g += `<polygon class="attp" points="${poly(r=>Math.min(7,r.att))}"/>`;
-  } else if (N){ // a line or a point: draw markers so one or two items still show
-    if (N === 2) g += `<polyline class="pot" points="${poly(r=>r.pot)}"/><polyline class="cur" points="${poly(r=>r.cur)}" style="fill:none;stroke-width:3"/>`;
-    rows.forEach((r,i)=>{ const [x,y]=pt(r.cur,i), [px,py]=pt(r.pot,i);
-      g += `<circle class="pot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/><circle class="cur" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
-      if (r.steps){ const [ax,ay]=pt(Math.min(7,r.att),i); g += `<circle class="attp" cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4"/>`; } });
   }
   rows.forEach((r,i)=>{
     const a=-Math.PI/2+i*step, c=Math.cos(a), sn=Math.sin(a);
@@ -2016,6 +2030,18 @@ function radar(rows){
     g += `<text class="al${many ? " sm" : ""}" text-anchor="${anchor}" x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}"><title>${esc(r.name)}: aptitude ${TIERS[r.curTier]}, latent ${TIERS[r.potTier]}${r.steps ? ", rank " + attTierLabel(r.steps) : ""}</title>${esc(r.name)}${many ? "" : `<tspan class="alt" dx="4">${TIERS[r.curTier]}/${TIERS[r.potTier]}</tspan>`}${r.steps && !many ?`<tspan class="altg" dx="4">${attTierLabel(r.steps)}</tspan>`:""}</text>`;
   });
   return `<svg viewBox="-245 -160 490 320" role="img" aria-label="Aptitude and latent tier per item">${g}</svg>`;
+}
+// One or two items: a radar can't make a shape, so each gets a tier bar on the same F–SSS scale
+// (dashed outline = latent potential, purple = aptitude, gold = rank). Three or more draw the map.
+function tierBars(rows){
+  // read like the ladders: latent fills through its whole tier, aptitude and rank fill partway into theirs
+  const w = x => (Math.min(8, Math.max(0, x)) / 8 * 100).toFixed(1) + "%";
+  return `<div class="tbars">${rows.map(r => `<div class="tb">
+      <div class="tbh"><b>${esc(r.name)}</b><span>aptitude <b>${TIERS[r.curTier]}</b> · latent <b>${TIERS[r.potTier]}</b>${r.steps ? ` · <b class="rk">rank ${attTierLabel(r.steps)}</b>` : ""}</span></div>
+      <div class="tbt" role="img" aria-label="${esc(r.name)}: aptitude ${TIERS[r.curTier]}, latent ${TIERS[r.potTier]}">
+        <i class="pot" style="width:${w(r.potTier + 1)}"></i><i class="cur" style="width:${w(r.cur)}"></i>${r.steps ? `<i class="att" style="width:${w(r.att)}"></i>` : ""}
+        ${TIERS.map((T, k) => `<span style="left:${(k/8*100).toFixed(1)}%">${T}</span>`).join("")}
+      </div></div>`).join("")}</div>`;
 }
 // The reading under a map: strongest and weakest by latent potential, how many reach B+, and (sheets) highest rank
 function mapStats(rows, noun, extra){
