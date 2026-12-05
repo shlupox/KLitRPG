@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:34:04.144Z",
+  "savedAt": "2026-12-05T21:34:20.075Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18974,7 +18974,9 @@
         "lust"
       ],
       "attained": {},
-      "skills": {},
+      "skills": {
+        "skill-linguistics": 0
+      },
       "spells": {},
       "saved": 1796506358973,
       "languages": {
@@ -18983,7 +18985,8 @@
         "lang-mxaxbm5wrus": 0,
         "lang-mxaxbm5riyr": 0,
         "lang-mxaxbm6l8xo": 0,
-        "lang-mxaxbm6mrju": 0
+        "lang-mxaxbm6mrju": 0,
+        "lang-mxaxbm67zpr": 0
       }
     }
   ]
