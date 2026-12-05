@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T12:48:06.913Z",
+  "savedAt": "2026-12-05T12:48:39.375Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4516,7 +4516,7 @@
     {
       "id": "char-mxaer8uv0yu",
       "name": "Hektr Cu",
-      "species": "",
+      "species": "human",
       "age": "Adult",
       "latents": [
         {
@@ -4579,7 +4579,11 @@
         "diligence",
         "greed"
       ],
-      "attained": {},
+      "attained": {
+        "adjuration": {
+          "adjuration": 0
+        }
+      },
       "skills": {},
       "spells": {},
       "saved": 1796474874775,
