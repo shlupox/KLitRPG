@@ -1,6 +1,6 @@
 # Decisions
 
-A running log of design decisions for the magic system and the latent generator (`index.html`). The source of truth for the world is `The System.md`; this file records what we decided while iterating, and why. Newest entries go at the bottom of each section.
+A running log of design decisions for the magic system and the KLitRPG app (`index.html`). The source of truth for the world is `The System.md`; this file records what we decided while iterating, and why. Newest entries go at the bottom of each section.
 
 ## Latents
 
