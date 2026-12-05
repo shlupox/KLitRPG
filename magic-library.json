@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:01:13.406Z",
+  "savedAt": "2026-12-05T13:01:21.390Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4751,6 +4751,113 @@
       },
       "name": "Khāplŭg",
       "autoName": "Khāplŭg"
+    },
+    {
+      "id": "lang-mxaf8g5hlpp",
+      "v": 2,
+      "parentId": "lang-mxaf7jksimp",
+      "seed": 3472892096,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "vso",
+        "morphology": "analytic",
+        "realms": [
+          "sibilant",
+          "percussive"
+        ],
+        "mix": 57,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 5,
+        "influence": null,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "analytic",
+          "realms": [
+            "sibilant",
+            "percussive"
+          ],
+          "mix": 57,
+          "influence": 28
+        },
+        "C": "p b m f v w ʍ pʼ θ ð t d n s ts ɫ r ɾ tʼ ʃ ʒ tʃ dʒ ʑ ʂ ʐ ʈ ɖ ɟ j ɲ ʎ k g ŋ x ɣ kʼ q χ",
+        "V": "i iː y e eː ɛ ø œ ə a aː ʌ ɒ o oː ɔ u uː ʊ",
+        "words": {
+          "person": "m y t ɾ a k",
+          "child": "kʼ ɾ iː",
+          "water": "ʂ ɾ a s",
+          "fire": "pʼ o e",
+          "sun": "θ ɛ g",
+          "moon": "eː ɾ a",
+          "stone": "θ uː ɖ w uː",
+          "tree": "w u t j i",
+          "hand": "q ʌ ʈ dʒ oː ʑ",
+          "eye": "d iː d iː",
+          "be": "j eː ɲ r ʊ r",
+          "go": "dʒ a s o χ ɾ u x",
+          "see": "ɾ ɒ v y",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "d ʌ ʒ",
+          "sit": "ʈ ɾ oː m",
+          "wish": "ɖ ə tʃ",
+          "give": "kʼ o p r e ʑ",
+          "good": "e ɣ iː",
+          "bad": "r ɔ r ə r ŋ ʊ",
+          "big": "pʼ ʊ r b ø",
+          "small": "iː ɫ ʎ i",
+          "old": "ʐ ə ʐ",
+          "young": "ɫ iː f o ʐ",
+          "new": "b r a ʒ eː"
+        },
+        "gram": {
+          "I": "dʒ ɛ",
+          "NEG": "ʊ",
+          "PST": "aː",
+          "1SG": "tʃ ʌ",
+          "PST.1SG": "r ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "tʃ ɒ",
+          "once": "kʼ ø",
+          "anymore": "r ʊ",
+          "but": "m ø",
+          "sometimes": "iː",
+          "and": "y ŋ",
+          "again": "m uː"
+        },
+        "changes": [
+          "Lenition: stops soften to fricatives between vowels",
+          "Vowels round next to lip sounds",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Initial s shifts to sh",
+          "Initial stops become ejectives",
+          "h and glottal sounds disappear",
+          "Final devoicing"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "sun",
+          "stone",
+          "eye",
+          "go",
+          "know",
+          "sit",
+          "old",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ðrûngü",
+      "autoName": "Ðrûngü"
     }
   ],
   "roster": [
