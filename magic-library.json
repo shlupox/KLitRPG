@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:01:21.390Z",
+  "savedAt": "2026-12-05T13:01:52.539Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4858,6 +4858,221 @@
       },
       "name": "Ðrûngü",
       "autoName": "Ðrûngü"
+    },
+    {
+      "id": "lang-mxaf8jocfj6",
+      "v": 2,
+      "parentId": "lang-mxaf8g5hlpp",
+      "seed": 1061817883,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "isolating",
+        "realms": [
+          "labial",
+          "liquid"
+        ],
+        "mix": 73,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 6,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "isolating",
+          "realms": [
+            "labial",
+            "liquid"
+          ],
+          "mix": 73,
+          "influence": 26
+        },
+        "C": "p b m f v w β ʍ pʼ t d n s z ts l ɫ ɾ tʼ ʃ ʒ tʃ dʒ ʑ ʂ ʐ ʈ ɖ ɟ j ɲ ʎ ŋ kʼ q ɢ χ",
+        "V": "i iː y e eː ɛ ø œ ə aː ʌ ɒ o oː ɔ u uː ʊ",
+        "words": {
+          "person": "m y t ɾ ɛ",
+          "child": "kʼ ɾ iː",
+          "water": "ʂ ɾ ɛ",
+          "fire": "pʼ o e",
+          "sun": "t ɛ",
+          "moon": "eː ɾ ɛ",
+          "stone": "ʃ aː t u",
+          "tree": "w u t j i",
+          "hand": "q ʌ ʈ dʒ oː",
+          "eye": "d iː d iː",
+          "be": "j eː ɲ l ʊ",
+          "go": "n e",
+          "see": "ɾ ɒ b y",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "d ʌ",
+          "sit": "ʈ ɾ oː",
+          "wish": "ɖ ə",
+          "give": "kʼ o p l e",
+          "good": "e ɢ iː",
+          "bad": "l ɔ l ə l ŋ ʊ",
+          "big": "m y dʒ i",
+          "small": "aː β y",
+          "old": "ʐ ə",
+          "young": "ɫ iː b o",
+          "new": "b l ɛ ʒ eː"
+        },
+        "gram": {
+          "I": "dʒ ɛ",
+          "NEG": "z o",
+          "PST": "aː",
+          "1SG": "tʃ ʌ",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "tʃ ɒ",
+          "once": "kʼ ø",
+          "anymore": "l ʊ",
+          "but": "m ø",
+          "sometimes": "iː",
+          "and": "y ŋ",
+          "again": "m uː"
+        },
+        "changes": [
+          "Fortition: fricatives harden into stops",
+          "Vowel reduction: weak middle vowels become ə",
+          "Vowel shift: a → ɛ",
+          "Final consonants are lost",
+          "r becomes l",
+          "Voicing: sounds become voiced between vowels",
+          "Backing: sounds move deeper into the throat"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "stone",
+          "go",
+          "big",
+          "small"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Chëpe",
+      "autoName": "Chëpe"
+    },
+    {
+      "id": "lang-mxaf946rliy",
+      "v": 2,
+      "parentId": "lang-mx9ylxcx20s",
+      "seed": 668668952,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "agglutinative",
+        "realms": [
+          "sibilant",
+          "percussive"
+        ],
+        "mix": 70,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 3,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "agglutinative",
+          "realms": [
+            "sibilant",
+            "percussive"
+          ],
+          "mix": 70,
+          "influence": 54
+        },
+        "C": "p b m f v pʼ ð t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʑ ʂ ʐ ɖ j ɲ ʎ k ŋ x kʼ ʕ",
+        "V": "i iː ɪ y eː ø ə a aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "r u ɫ m uː",
+          "child": "t r ɪ kʼ i ð aː l",
+          "water": "pʼ ø m j iː",
+          "fire": "ʃ a",
+          "sun": "tʃ u t a ʑ l ɪ s",
+          "moon": "eː dʒ i",
+          "stone": "b iː f uː",
+          "tree": "t eː ʂ ə tʃ b ø ð",
+          "hand": "m iː ɖ ɾ ə",
+          "eye": "tʃ ɒ r iː",
+          "be": "ʐ ə tʃ ɖ i",
+          "go": "n o t aː m ɖ",
+          "see": "t l eː ʐ oː ʂ",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "tʃ u f ø ɫ kʼ ʊ",
+          "sit": "d a s r ɪ ʂ i",
+          "wish": "ɖ ø p ɲ i",
+          "give": "ɲ iː",
+          "good": "n u x o",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "pʼ ʊ l b ø",
+          "small": "tʼ o f l eː s",
+          "old": "r iː l ɲ a",
+          "young": "o t ɾ iː",
+          "new": "kʼ oː ɖ i"
+        },
+        "gram": {
+          "I": "r i",
+          "NEG": "ʊ",
+          "PST": "ʕ aː",
+          "1SG": "n u",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "i r",
+          "once": "oː ʂ",
+          "anymore": "r ʊ",
+          "but": "m ø",
+          "sometimes": "t uː",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "Lenition: stops soften to fricatives between vowels",
+          "Syncope: middle vowels drop out, making clusters",
+          "Initial stops become ejectives",
+          "Initial s shifts to sh",
+          "Vowels round next to lip sounds",
+          "Rhotacism: s, z, d become r between vowels",
+          "Vowel shift: e → a"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "sun",
+          "tree",
+          "go",
+          "see",
+          "sit",
+          "small",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [
+          [
+            "sun",
+            "Vowel shift: e → a"
+          ]
+        ],
+        "gv": 3
+      },
+      "name": "Ðlapō",
+      "autoName": "Ðlapō"
     }
   ],
   "roster": [
