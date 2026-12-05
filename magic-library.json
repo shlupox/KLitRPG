@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:02:18.104Z",
+  "savedAt": "2026-12-05T05:02:41.078Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1152,6 +1152,114 @@
       "origins": [
         "varnal"
       ]
+    },
+    {
+      "id": "lang-mx9y4vf3kaq",
+      "v": 2,
+      "parentId": "lang-mx9y2ropqr7",
+      "seed": 443472927,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "fusional",
+        "realms": [
+          "liquid",
+          "guttural"
+        ],
+        "mix": 70,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "fusional",
+          "realms": [
+            "liquid",
+            "guttural"
+          ],
+          "mix": 70,
+          "influence": 36
+        },
+        "C": "p m w ʍ t d n s ts l ɫ r ɾ ʃ tʃ dʒ j ɲ ʎ k ŋ χ",
+        "V": "i iː y e eː a aː ɒ o oː ou ɔ u uː ʊ",
+        "words": {
+          "person": "dʒ iː ɫ ɾ u r",
+          "child": "n u n aː",
+          "water": "χ u ŋ iː m",
+          "fire": "ou m oː n",
+          "sun": "iː ɾ o",
+          "moon": "ts aː",
+          "stone": "ɾ u",
+          "tree": "d uː w y",
+          "hand": "m ɔ w ʊ",
+          "eye": "ʍ a p ʊ",
+          "be": "ŋ aː",
+          "go": "w eː",
+          "see": "o m eː ŋ",
+          "eat": "ɾ ʊ ɫ d iː",
+          "know": "a s u",
+          "sit": "d ɔ r aː ŋ ɒ",
+          "wish": "ŋ uː ŋ ɒ k aː",
+          "give": "j uː ɾ ʊ n uː",
+          "good": "n u k o",
+          "bad": "ɲ oː",
+          "big": "p ʊ l ɔ ɾ a",
+          "small": "iː ɫ o ʎ u",
+          "old": "r iː l n a",
+          "young": "ʎ y ɲ eː",
+          "new": "ʍ ʊ tʃ iː"
+        },
+        "gram": {
+          "I": "r u",
+          "NEG": "ʊ",
+          "PST": "ŋ aː",
+          "1SG": "n u",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "u",
+          "once": "l a",
+          "anymore": "r ʊ",
+          "but": "m o",
+          "sometimes": "iː",
+          "and": "k uː",
+          "again": "ɫ iː"
+        },
+        "changes": [
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Final consonants are lost",
+          "Lenition: stops soften to fricatives between vowels",
+          "Vowel shift: i → u",
+          "Fortition: fricatives harden into stops",
+          "Rhotacism: s, z, d become r between vowels"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "water",
+          "fire",
+          "moon",
+          "go",
+          "see",
+          "know",
+          "bad",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Nime",
+      "autoName": "Nime"
     }
   ],
   "roster": []
