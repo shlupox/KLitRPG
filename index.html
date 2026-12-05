@@ -374,6 +374,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .sun .sl.orig{font-weight:700}
 .sun .sl.dl{fill:var(--muted)}
 .sun .era{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
+.sun .sec.dim path{opacity:.22}
+.sun .sec.hl path{stroke-width:2.5}
+.sun .sl.dim{opacity:.35}
 .sun .clink{fill:none;stroke:var(--accent);stroke-width:1;opacity:.45;pointer-events:none}
 .sun .clink.on{stroke-width:2.2;opacity:.95}
 .swrap{overflow-x:auto}
@@ -3864,6 +3867,7 @@ function renderScriptEditor(el){
     <h4>Used by <span class="sub">languages written in it; a character's skill in it is shared across them, capped by their level in each language</span></h4>
     <div class="lorig">${ls.map(l => `<span class="ochip lang"><button class="linkbtn" data-sca="openlang" data-id="${esc(l.id)}">${esc(l.name || "Unnamed")}</button><button class="skrow-x" data-sca="rmlang" data-id="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></span>`).join("") || `<span class="faint">no languages yet</span>`}
       ${lib.languages.length ? `<select class="selsm" data-sc="addlang" aria-label="Add a language written in it"><option value="">Add a language…</option>${langPickerOptions(new Set(ls.map(l => l.id)))}</select>` : ""}</div>
+    ${ls.length ? `<p style="margin:8px 0 0"><button class="linkbtn" data-sca="showtree" data-id="${esc(s.id)}">Show these languages in the language tree →</button></p>` : ""}
   </div>`;
 }
 // where an orthography came from and what came of it (parentId: the script it evolved from or was inspired by;
@@ -3899,6 +3903,7 @@ $("#libEditor").addEventListener("click", e => {
   const b = e.target.closest("[data-sca]"), s = scriptById(libSel.scripts); if (!b || !s) return;
   const act = b.dataset.sca;
   if (act === "openscript"){ libSel.scripts = b.dataset.id; renderLibrary(); return; }
+  if (act === "showtree"){ vzScript = b.dataset.id; libView = "languages"; store.set("libView", libView); renderLibrary(); $("#langViz").scrollIntoView({block:"start"}); return; }
   if (act === "openlang"){ libView = "languages"; store.set("libView", libView); libSel.languages = b.dataset.id; revealLang(b.dataset.id); renderLibrary(); return; }
   if (act === "rmlang"){ const l = langById(b.dataset.id); if (l) l.scripts = (l.scripts || []).filter(x => x !== s.id); }
   else if (act === "delete"){
@@ -4320,7 +4325,7 @@ function runHistory(P, clearRoster){
 // ---------------- the language tree: a radial family chart ----------------
 // Proto-Primordial in the centre; each ring is a generation (era), each family a wedge in its own colour; a
 // language's width is the number of languages its line ends in. An extinct branch stops at its ring. Click to open.
-let vzContacts = store.get("vzContacts", false), hlOpen = store.get("hlOpen", false), hlReport = null;
+let vzScript = null, hlOpen = store.get("hlOpen", false), hlReport = null;
 // settings from before 2026-12-05 named extinct branches "dead languages" and set families by count
 const hlMigrate = F => { F = {...F}; if (F.deadMin != null && F.branchMin == null) F.branchMin = F.deadMin; if (F.deadMax != null && F.branchMax == null) F.branchMax = F.deadMax;
   ["deadMin","deadMax","families","extinct"].forEach(k => delete F[k]); if (typeof F.lineages !== "object" || !F.lineages) F.lineages = {};
@@ -4354,7 +4359,7 @@ function sectorLabel(name, ri, ro, a0, a1, cls){
 function renderLangViz(){
   const el = $("#langViz"); el.hidden = libView !== "languages"; if (el.hidden) return;
   const bar = `<div class="vizbar"><h2>Languages</h2><span class="spacer"></span>
-      ${lib.languages.length ? `<label class="muted" style="font-size:13px"><input type="checkbox" id="vzContacts" ${vzContacts ? "checked" : ""}> Show contacts</label>
+      ${lib.languages.length ? `${lib.scripts.length ? `<select id="vzShowScript" class="selsm" aria-label="Show an orthography"><option value="">Show an orthography…</option>${[...lib.scripts].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(s => `<option value="${esc(s.id)}" ${vzScript === s.id ? "selected" : ""}>${esc(s.name || "Unnamed")} · ${esc(scriptType(s).name)} · ${scriptLangs(s.id).length}</option>`).join("")}</select>` : ""}
       <select id="vzFind" class="selsm" aria-label="Find a language"><option value="">Find a language…</option>${[...lib.languages].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(l => `<option value="${esc(l.id)}">${esc(l.name || "Unnamed")} · ${esc(langEra(l))}</option>`).join("")}</select>` : ""}
       <button class="btn small ${hlOpen ? "on" : ""}" id="hlToggle" aria-expanded="${hlOpen}">Historical Linguistics generator</button>
       <button class="btn small primary" id="vzNewLang">+ New language family</button></div>`;
@@ -4364,6 +4369,9 @@ function renderLangViz(){
 function sunburst(){
   const roots = langRoots(), D = worldDepth(), r0 = 64, R = 480, w = (R - r0) / D;
   const sel = libSel.languages, selPath = new Set(sel && langById(sel) ? langPath(langById(sel)).map(l => l.id) : []);
+  // "Show an orthography": languages written in it stand out, the rest fade
+  if (vzScript && !scriptById(vzScript)) vzScript = null;
+  const shown = vzScript ? scriptById(vzScript) : null, usesShown = new Set(shown ? scriptLangs(shown.id).map(l => l.id) : []);
   const units = new Map(), unit = l => { if (units.has(l.id)) return units.get(l.id); const k = langChildren(l.id);
     const u = k.length ? k.reduce((s, c) => s + unit(c), 0) : (langGen(l) >= D ? 1 : .7); units.set(l.id, u); return u; };
   const total = roots.reduce((s, r) => s + unit(r), 0) || 1, gapTop = 18, famGap = roots.length > 1 ? 1.4 : 0;
@@ -4378,28 +4386,31 @@ function sunburst(){
       const fill = `hsl(${hue} 52% 52% / ${alpha})`;
       const orig = (l.origins || []).map(originLabel).filter(Boolean);
       const tip = `${l.name || "Unnamed"}: ${langEra(l)}, ${life.id === "living" ? "living" : life.id === "ancestor" ? "dead, ancestral" : "dead, extinct branch"}${signed ? ", signed" : ""}${orig.length ? `. Origin language of ${orig.join(", ")}` : ""}${langContact(l) ? `. In contact with ${langContact(l).name}` : ""}`;
-      g += `<g class="sec${selPath.has(l.id) ? " path" : ""}${sel === l.id ? " on" : ""}${signed ? " signed" : ""}${life.id === "dead" ? " dead" : ""}" data-lpick="${esc(l.id)}">
-        <path d="${arcPath(ri, ro, a0, a1)}" style="fill:${fill}" data-tip="${esc(tip)}"/></g>`;
-      labels += sectorLabel((life.id === "dead" ? "† " : "") + (l.name || "Unnamed"), ri, ro, a0, a1, "sl" + (orig.length ? " orig" : "") + (life.id === "dead" ? " dl" : ""));
+      const hl = shown ? (usesShown.has(l.id) ? " hl" : " dim") : "";
+      g += `<g class="sec${selPath.has(l.id) ? " path" : ""}${sel === l.id ? " on" : ""}${signed ? " signed" : ""}${life.id === "dead" ? " dead" : ""}${hl}" data-lpick="${esc(l.id)}">
+        <path d="${arcPath(ri, ro, a0, a1)}" style="fill:${fill}${hl === " hl" ? `;stroke:${SCRIPT_COLORS[scriptType(shown).id]}` : ""}" data-tip="${esc(tip + (shown && usesShown.has(l.id) ? `. Written in ${shown.name || "Unnamed"}` : ""))}"/></g>`;
+      labels += sectorLabel((life.id === "dead" ? "† " : "") + (l.name || "Unnamed"), ri, ro, a0, a1, "sl" + (orig.length ? " orig" : "") + (life.id === "dead" ? " dl" : "") + (shown && !usesShown.has(l.id) ? " dim" : ""));
       let c = a0; const k = langChildren(l.id), u = unit(l);
       k.forEach(ch => { const d = (a1 - a0) * unit(ch) / u; place(ch, c, c + d); c += d; });
     };
     const d = span * unit(root) / total; place(root, a, a + d); a += d + famGap;
   });
-  // contacts: a curve from the contact language to the language it shaped; all of them, or the selected one's
+  // contacts: a curve from the contact language to the language it shaped, for the selected language
   let links = "";
   lib.languages.forEach(l => { const k = langContact(l); if (!k || !pos.has(k.id) || !pos.has(l.id)) return;
-    const show = vzContacts || sel === l.id || sel === k.id; if (!show) return;
+    if (sel !== l.id && sel !== k.id) return;
     const p1 = polar(pos.get(k.id).rm, pos.get(k.id).am), p2 = polar(pos.get(l.id).rm, pos.get(l.id).am);
     const mx = (p1[0] + p2[0]) / 2 * .35, my = (p1[1] + p2[1]) / 2 * .35;
     links += `<path class="clink${sel === l.id || sel === k.id ? " on" : ""}" d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}"/>`; });
   // era names in the gap at the top
-  let eras = ""; for (let gen = 1; gen <= D; gen++){ const rm = r0 + (gen - .5) * w; eras += `<text class="era" x="0" y="${(-rm).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${eraOfGen(gen, D)}</text>`; }
+  // (an era spanning several generations is named once, centred across them)
+  let eras = ""; for (let g1 = 1; g1 <= D; ){ let g2 = g1; while (g2 < D && eraOfGen(g2 + 1, D) === eraOfGen(g1, D)) g2++;
+    const rm = r0 + ((g1 - 1) + g2) / 2 * w; eras += `<text class="era" x="0" y="${(-rm).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${eraOfGen(g1, D)}</text>`; g1 = g2 + 1; }
   const pr = protoLang();
   const center = `<g class="sec proto${sel === "proto" ? " on" : ""}" data-lpick="proto"><circle r="${r0 - 4}" data-tip="${esc(pr.name)}: unattested, the theoretical ancestor of every family"/></g>
     <text class="pl" y="-6" text-anchor="middle">${esc(pr.name.replace(/-/, "-​").split("​")[0])}</text><text class="pl" y="9" text-anchor="middle">${esc(pr.name.split("-").slice(1).join("-"))}</text>`;
   return `<div class="sunwrap"><svg class="sun" viewBox="-500 -500 1000 1000" role="img" aria-label="Language family chart">${g}${center}${labels}${eras}${links}</svg></div>
-    <div class="legend" style="justify-content:center"><span>Rings: generations, oldest inside</span><span><b>Bold</b>: origin language of a species</span><span>Only the outer ring is living</span><span>† extinct branch</span><span><i class="lg" style="border:1.5px dashed var(--ink);background:none"></i>signed</span><span><i class="lg" style="background:var(--accent)"></i>contact</span></div>`;
+    <div class="legend" style="justify-content:center"><span>Rings: generations, oldest inside</span><span><b>Bold</b>: origin language of a species</span><span>Only the outer ring is living</span><span>† extinct branch</span><span><i class="lg" style="border:1.5px dashed var(--ink);background:none"></i>signed</span><span><i class="lg" style="background:var(--accent)"></i>contact (click a language)</span>${shown ? `<span><i class="lg" style="background:none;border:2.5px solid ${SCRIPT_COLORS[scriptType(shown).id]}"></i>written in ${esc(shown.name || "Unnamed")} (${usesShown.size} language${usesShown.size === 1 ? "" : "s"}) <button class="linkbtn" id="vzClearScript">clear</button></span>` : ""}</div>`;
 }
 // ---------------- the orthography tree ----------------
 // Each orthography is a box coloured by type, in the column of the era it first took shape in, with arrows from
@@ -4538,6 +4549,7 @@ $("#tab-lib").addEventListener("click", e => {
   const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick); return; }
   const t = e.target.closest("button"); if (!t) return;
   if (t.id === "vzNewLang") return newLanguage(null);
+  if (t.id === "vzClearScript"){ vzScript = null; renderLangViz(); return; }
   if (t.id === "vzNewScript"){ const sc = newScript("alphabet"); saveLib(); openScript(sc.id); return; }
   if (t.id === "hlToggle"){ hlOpen = !hlOpen; store.set("hlOpen", hlOpen); renderLangViz(); return; }
   if (t.id === "hlDice"){ hlForm.seed = Math.floor(Math.random() * 1e6); store.set("histLingForm", hlForm); renderLangViz(); return; }
@@ -4561,7 +4573,7 @@ $("#tab-lib").addEventListener("click", e => {
 });
 $("#tab-lib").addEventListener("change", e => {
   const t = e.target;
-  if (t.id === "vzContacts"){ vzContacts = t.checked; store.set("vzContacts", vzContacts); renderLangViz(); return; }
+  if (t.id === "vzShowScript"){ vzScript = t.value || null; renderLangViz(); return; }
   if (t.id === "vzFind" && t.value) return openLang(t.value);
   if (t.id === "vzFindScript" && t.value) return openScript(t.value);
   if (t.dataset.hlmrgadd !== undefined){ if (t.value) hlSetMerge(t.dataset.hlmrgadd, t.value, true); return; }
