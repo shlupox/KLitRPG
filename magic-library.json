@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:12:07.713Z",
+  "savedAt": "2026-12-05T05:12:13.273Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3731,7 +3731,10 @@
         "gv": 3
       },
       "name": "Ghârâkh",
-      "autoName": "Ghârâkh"
+      "autoName": "Ghârâkh",
+      "origins": [
+        "darug"
+      ]
     }
   ],
   "roster": []
