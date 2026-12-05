@@ -496,7 +496,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mods .good{color:var(--good);font-weight:700}
 .mods .bad{color:var(--danger);font-weight:700}
 .scell .mods{justify-content:flex-start;margin-top:2px}
-.traits{font-size:12.5px;color:var(--muted);margin-top:6px}
+.traits{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400;text-transform:none;letter-spacing:0;min-height:1.2em}
 .traits:empty{display:none}
 .spcard{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .ed .spcard input.sp-name{flex:1;font-family:ui-serif,Georgia,serif;font-size:16px;font-weight:600;background:var(--panel)}
@@ -606,10 +606,9 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
           <h2 style="margin-bottom:10px">Identity</h2>
           <div class="idf">
             <label>Name<input id="genName" autocomplete="off" spellcheck="false" placeholder="Unnamed"></label>
-            <label>Species<select id="genSpecies"></select></label>
-            <label>Age<select id="genAge"></select></label>
+            <label>Species<select id="genSpecies"></select><span class="traits" id="genSize"></span></label>
+            <label>Age<select id="genAge"></select><span class="traits" id="genLife"></span></label>
           </div>
-          <div class="traits" id="genTraits"></div>
           <p class="note" style="margin:8px 0 0">Species and age stay set when you roll. Babies' current values are capped at 2, Children's at 20% of latent, Adolescents' at 70%. Names will come from a culture name generator; type them by hand for now.</p>
         </div>
         <div class="panel">
@@ -714,10 +713,9 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
         <div class="panel">
           <input class="sh-name" id="shName" autocomplete="off" spellcheck="false" placeholder="Unnamed" aria-label="Name">
           <div class="idf" style="margin:6px 0 14px">
-            <label>Species<select id="shSpecies"></select></label>
-            <label>Age<select id="shAge"></select></label>
+            <label>Species<select id="shSpecies"></select><span class="traits" id="shSize"></span></label>
+            <label>Age<select id="shAge"></select><span class="traits" id="shLife"></span></label>
           </div>
-          <div class="traits" id="shTraits" style="margin:-8px 0 12px"></div>
           <div class="sgrid" id="shLatents"></div>
         </div>
         <div class="side">
@@ -1049,7 +1047,7 @@ function renderChar(){
   if (document.activeElement !== $("#genName")) $("#genName").value = ch.name || "";
   if (document.activeElement !== $("#genAge")) $("#genAge").innerHTML = ageOptions(ch.age);
   if (document.activeElement !== $("#genSpecies")) $("#genSpecies").innerHTML = speciesOptions(ch.species);
-  $("#genTraits").innerHTML = traitsLine(ch.species);
+  showTraits(ch.species, $("#genSize"), $("#genLife"));
   renderMagic();
   renderPop(); renderMagicPop();
 }
@@ -1175,7 +1173,7 @@ function renderSheet(c){
   if (document.activeElement !== $("#shName")) $("#shName").value = c.name || "";
   if (document.activeElement !== $("#shAge")) $("#shAge").innerHTML = ageOptions(ageOf(c) ? c.age : "");
   $("#shSpecies").innerHTML = speciesOptions(c.species);
-  $("#shTraits").innerHTML = traitsLine(c.species);
+  showTraits(c.species, $("#shSize"), $("#shLife"));
   const traits = speciesTraits(c.species);
   $("#shSaved").textContent = c.saved ? "Saved " + new Date(c.saved).toLocaleDateString() : "";
   $("#shLatents").innerHTML = c.latents.map((l,i)=>`<div class="scell ${tierClass(l.tier)}">
@@ -1802,9 +1800,10 @@ function modsHTML(traits, i){
   const tip = v > 0 ? `${v}% easier to train this attribute` : v < 0 ? `${-v}% harder to keep this attribute trained` : "No gain or decay modifier";
   return `<div class="mods"><span class="${v > 0 ? "good" : v < 0 ? "bad" : ""}" data-tip="${tip}">${fmtMod(v)}</span></div>`;
 }
-function traitsLine(id){
-  const t = speciesTraits(id); if (!t) return "";
-  return [t.size, t.lifespan != null ? `lifespan ${fmt(t.lifespan)} years` : ""].filter(Boolean).map(esc).join(" · ");
+// the species' size shows under the species, its lifespan under the age
+function showTraits(id, sizeEl, lifeEl){
+  const t = speciesTraits(id) || {};
+  sizeEl.textContent = t.size ? `Size: ${t.size}` : ""; lifeEl.textContent = t.lifespan != null ? `Lifespan ${fmt(t.lifespan)} years` : "";
 }
 const speciesUsers = ids => roster.filter(r => ids.includes(r.species)).length + (ids.includes(ch.species) ? 1 : 0);
 function spellSchool(sp){ const sys = systems.list.find(x=>x.id===sp.systemId); const sc = sys && sys.schools.find(x=>x.id===sp.schoolId); return {sys, sc}; }
@@ -1894,7 +1893,7 @@ function ladderRow(o){
       ${o.readonly ? `<div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · aptitude <b>${TIERS[ct]}</b></div>` : o.sub ? `<div class="ss" data-tip="${esc(contrib)}">${esc(o.sub)}</div>` : ""}
       ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
-        <span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier.">rank <b>${attLabel}</b></span>
+        <span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier."><b>rank ${attLabel}</b></span>
         <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
       </div>`}
     </div><div class="rungs">${rungs}</div>`;
@@ -3543,8 +3542,8 @@ function scriptDifficulty(c, scriptId){
   return {score, L, A, S, level: DIFFICULTY.find(x => score < x.max)};
 }
 function scriptTip(x){
-  return `${x.level.name} (${Math.round(x.score)}/100): other orthographies don't help`
-    + (x.L.cut ? `; Linguistics −${Math.round(x.L.cut*100)}%` : "") + (x.A.cut ? `; aptitude −${Math.round(x.A.cut*100)}%` : "")
+  const cuts = [x.L.cut ? `Linguistics −${Math.round(x.L.cut*100)}%` : "", x.A.cut ? `aptitude −${Math.round(x.A.cut*100)}%` : ""].filter(Boolean).join("; ");
+  return `${x.level.name} (${Math.round(x.score)}/100)${cuts ? ": " + cuts : ""}`
     + `. Each level costs ×${levelGrowth(x.score).toFixed(1)} the one before.`;
 }
 
