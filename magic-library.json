@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:01:38.189Z",
+  "savedAt": "2026-12-05T05:02:04.795Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1026,6 +1026,129 @@
       "origins": [
         "forod"
       ]
+    },
+    {
+      "id": "lang-mx9y43f8qz2",
+      "v": 2,
+      "parentId": "lang-mx9y2ropqr7",
+      "seed": 1987293697,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9y3et3mul",
+      "influence": null,
+      "baked": {
+        "syntax": "svo",
+        "morphology": "isolating",
+        "realms": [
+          "liquid",
+          "percussive"
+        ],
+        "mix": 95,
+        "freeOrder": "OSV",
+        "tonal": true,
+        "depth": 2,
+        "influence": 55,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "isolating",
+          "realms": [
+            "liquid",
+            "percussive"
+          ],
+          "mix": 95,
+          "influence": 55
+        },
+        "C": "p b m f w ʍ pʼ ð t d n s ɫ r ɾ ɖ ɟ j ɲ ʎ ŋ q χ",
+        "V": "i iː y eː ø a aː ɒ o oː ɔ u uː ʊ",
+        "words": {
+          "person": "r ú ɫ m uː r",
+          "child": "m o r ɫ uː",
+          "water": "ʍ ò m j iː",
+          "fire": "m aː ʎ m ʊ",
+          "sun": "iː ð ò",
+          "moon": "s ì m ɒ aː",
+          "stone": "ɖ ɫ iː",
+          "tree": "w u t j i",
+          "hand": "ɫ aː",
+          "eye": "pʼ a t q",
+          "be": "ɖ ɫ eː n",
+          "go": "w ó ʎ o",
+          "see": "ɾ ɒ f y r",
+          "eat": "b o ɖ eː f",
+          "know": "m uː r eː",
+          "sit": "f o r ŋ ɒ",
+          "wish": "ɖ ø p ɲ a",
+          "give": "j uː ð ʊ n uː m",
+          "good": "n ú q o",
+          "bad": "ɫ eː m eː ŋ n oː n",
+          "big": "pʼ ʊ ɫ f ø",
+          "small": "iː ɫ ò r",
+          "old": "r iː r n à",
+          "young": "j eː q",
+          "new": "s w u q"
+        },
+        "gram": {
+          "I": "r í",
+          "NEG": "ʊ",
+          "PST": "ŋ aː",
+          "1SG": "n ú",
+          "PST.1SG": "r ɒ",
+          "PRS.1SG": "w á",
+          "be.PST": "ù",
+          "once": "q ø",
+          "anymore": "ʎ ʊ",
+          "but": "m ø",
+          "sometimes": "iː",
+          "and": "χ uː",
+          "again": "m uː"
+        },
+        "changes": [
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Vowel shift: ou → o",
+          "l becomes r",
+          "Tonogenesis: vowels gain high and low tones",
+          "Apocope: final vowels drop off long words",
+          "Backing: sounds move deeper into the throat",
+          "Lenition: stops soften to fricatives between vowels"
+        ],
+        "contactNotes": [
+          "Borrowed 12 of the 25 sample words and the small words “once”, “but”, “sometimes”",
+          "Adopted sounds: b ɟ pʼ ø",
+          "Loanwords fitted to its sounds: l → ɫ, ts → t, k → q, ɛ → eː, v → f, e → eː, ʃ → s, kʼ → q"
+        ],
+        "replaced": [
+          "know",
+          "bad"
+        ],
+        "borrowed": [
+          "child",
+          "stone",
+          "tree",
+          "hand",
+          "eye",
+          "be",
+          "eat",
+          "sit",
+          "wish",
+          "big",
+          "young",
+          "new",
+          "once",
+          "but",
+          "sometimes"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Lyinī",
+      "autoName": "Lyinī"
     }
   ],
   "roster": []
