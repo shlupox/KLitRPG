@@ -370,6 +370,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .lfam{display:flex;gap:6px;align-items:center;border:0;background:none;cursor:pointer;width:100%;text-align:left;font-family:inherit}
 .lfam .caret{width:12px}
 .sw b.nw{color:var(--accent)}
+.sw b.irr{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--muted)}
 .lstale{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
 .lcontact{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .lcontact select{width:auto}
@@ -2344,7 +2345,7 @@ const REALMS = [
     C:["m","n","ɲ","ŋ","l","h","w","j"], V:["a","e","i","o","u","ɛ","ɔ","ã","ẽ","õ","ai","au","ei","ou"], T:{V:3, CV:5}},
 ];
 const CORE = {C:["m","n","t","k","p","s","l"], V:["a","i","u"]};
-const ROMAN = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"th","ð":"dh","ɕ":"sy","ʑ":"zy","ʂ":"ṣ","ʐ":"ẓ",
+const ROMAN = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"þ","ð":"ð","ɕ":"sy","ʑ":"zy","ʂ":"ṣ","ʐ":"ẓ",
   "x":"kh","ɣ":"gh","χ":"qh","ʁ":"rh","ɢ":"ġ","ħ":"ḥ","ʕ":"ʿ","ʔ":"'","ŋ":"ng","ɲ":"ny","ʎ":"ly","ɫ":"ll","r":"rr","ɾ":"r",
   "j":"y","ʍ":"wh","ɸ":"ph","β":"bh","tʼ":"t'","kʼ":"k'","pʼ":"p'","ʈ":"ṭ","ɖ":"ḍ","c":"ky","ɟ":"gy",
   "y":"ü","ø":"ö","œ":"œ","ɔ":"ô","ɛ":"ê","ɪ":"ı","ʊ":"ů","ʌ":"ă","ɑ":"â","ɒ":"å","ə":"ë","aː":"aa","eː":"ee","iː":"ii","oː":"oo","uː":"uu"};
@@ -2363,17 +2364,20 @@ const isV = s => VOWELS.has(s);
 const realmById = id => REALMS.find(r=>r.id===id);
 // Two spellings. Precise: one letter or mark per sound. Readable (the default): plain English-friendly
 // letters, no tone marks, close sounds spelled alike. The IPA always shows the exact sounds.
-const READABLE = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"th","ð":"dh","ɕ":"sh","ʑ":"zh","ʂ":"sh","ʐ":"zh",
+const READABLE = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"þ","ð":"ð","ɕ":"sh","ʑ":"zh","ʂ":"sh","ʐ":"zh",
   "x":"kh","ɣ":"gh","χ":"kh","ʁ":"r","ɢ":"g","ħ":"h","ʕ":"'","ʔ":"'","ŋ":"ng","ɲ":"ny","ʎ":"ly","ɫ":"l","r":"r","ɾ":"r",
   "j":"y","ʍ":"wh","ɸ":"f","β":"v","tʼ":"t","kʼ":"k","pʼ":"p","ʈ":"t","ɖ":"d","c":"ky","ɟ":"gy","ts":"ts","dz":"dz",
-  "y":"u","ø":"o","œ":"e","ɔ":"o","ɛ":"e","ɪ":"i","ʊ":"u","ʌ":"u","ɑ":"a","ɒ":"o","ə":"e",
-  "aː":"aa","eː":"ee","iː":"ee","oː":"oo","uː":"oo","ã":"an","ẽ":"en","õ":"on","ĩ":"in","ũ":"un"};
+  "y":"ü","ø":"ø","œ":"ö","ɔ":"ô","ɛ":"ä","ɪ":"ï","ʊ":"û","ʌ":"ŭ","ɑ":"â","ɒ":"å","ə":"ë",
+  "aː":"ā","eː":"ē","iː":"ī","oː":"ō","uː":"ū","ã":"an","ẽ":"en","õ":"on","ĩ":"in","ũ":"un"};
+// vowel letters as written, for spelling checks (readable spelling keeps marks on vowels: â ä å ø ô ö …)
+const VOWEL_LETTERS = "aeiouyüøöôäïûŭâåëāēīōūáàéèíìóòúùê";
+const VOWEL_RUN3 = new RegExp(`[${VOWEL_LETTERS}]{3}`);
 function spell(segs, mode){
   if (mode === "precise") return segs.map(s => ROMAN[s] ?? s).join("");
   let out = segs.map(s => { const b = untone(s); return READABLE[b] ?? b; }).join("");
-  out = out.replace(/(sh|zh|ch|kh|gh|th|dh|ng|ny|ly|wh|ts|dz)\1/g, "$1") // no doubled letter pairs (shsh)
+  out = out.replace(/(sh|zh|ch|kh|gh|ng|ny|ly|wh|ts|dz)\1/g, "$1") // no doubled letter pairs (shsh)
     .replace(/(.)\1\1+/g, "$1$1")                        // no tripled letters
-    .replace(/([^aeiou'])\1/g, (m, c) => "lrsnmt".includes(c) ? m : c) // doubled consonants only where English doubles them
+    .replace(/(.)\1/g, (m, c) => VOWEL_LETTERS.includes(c) || c === "'" || "lrsnmt".includes(c) ? m : c) // doubled consonants only where English doubles them
     .replace(/^'+|'+$/g, "").replace(/'{2,}/g, "'");
   const i = out.indexOf("'"); if (i >= 0) out = out.slice(0, i + 1) + out.slice(i + 1).replace(/'/g, ""); // one apostrophe at most
   return out || segs.map(s => ROMAN[s] ?? s).join("");
@@ -2445,7 +2449,7 @@ const LANG_DRIFT = {
   heavy:    {label:"Heavy",    rules:12, replace:.60, syn:.80, mor:.85, mor2:.5, mix:45, swap:.75, both:.45, add:1},
 };
 const LANG_V = 2; // data version: languages are baked
-const GEN_V = 2;  // generator version a language was baked with; older ones can be updated
+const GEN_V = 3;  // generator version a language was baked with; older ones can be updated
 
 // seeded randomness, so a language regenerates the same way from the same seed
 function rngFrom(seed){
@@ -2527,8 +2531,8 @@ function genWord(st, rng, syl, short){
     for (let i=0;i<n;i++) w = joinSyl(st, w, genSyllable(st, rng, i === 0, short));
     if (!w.length) w = [linkVowel(st)];
     const sp = spell(w, "readable");
-    const ok = clusterCount(w) <= 1 && w.filter(s => /ʼ/.test(s)).length <= 1 && vowelRun(w) <= 2
-      && !/[aeiou]{3}/.test(sp) && sp.length <= MAX_LETTERS[Math.min(4, n)] + (short ? -1 : 0);
+    const ok = (short || w.length >= 2) && clusterCount(w) <= 1 && w.filter(s => /ʼ/.test(s)).length <= 1 && vowelRun(w) <= 2
+      && !VOWEL_RUN3.test(sp) && sp.length <= MAX_LETTERS[Math.min(4, n)] + (short ? -1 : 0);
     if (ok) break;
   }
   return toneWord(st, rng, w);
@@ -2739,7 +2743,7 @@ function childState(P, lang, K){
   }
   if (mix < 50){ [r1, r2] = [r2, r1]; mix = 100 - mix; }
   mix = Math.max(50, Math.min(95, mix));
-  const st = {freeOrder: P.freeOrder, changes:[], replaced:new Set(), borrowed:new Set(), depth: P.depth + 1, tonal: P.tonal};
+  const st = {freeOrder: P.freeOrder, changes:[], replaced:new Set(), borrowed:new Set(), depth: P.depth + 1, tonal: P.tonal, irregular:[]};
   applyOverrides(st, lang, {syntax:syn, morphology:mor, realms:[r1,r2], mix, influence: autoInf});
   if (K) st.influence = Math.round(inf * 100);
   finishState(st);
@@ -2756,7 +2760,16 @@ function childState(P, lang, K){
     let changed = 0;
     const apply = w => { const n = cfg.apply(w); if (!sameWord(n, w)) changed++; return n.length ? n : w; };
     const nw = {}, ng = {};
-    Object.keys(st.words).forEach(k => nw[k] = apply(st.words[k]));
+    // a sample word that a change would leave strange (one sound, no vowel or no consonant, a tangle of
+    // clusters, or the same as another word) resists it and becomes irregular, keeping its older form
+    Object.keys(st.words).forEach(k => {
+      const w = st.words[k], n = apply(w);
+      if (sameWord(n, w)) return nw[k] = w;
+      const sp = spell(n, "readable");
+      const odd = n.length < 2 || !n.some(isV) || n.every(isV) || clusterCount(n) > 2 || VOWEL_RUN3.test(sp)
+        || Object.entries(nw).some(([j, x]) => j !== k && sameWord(x, n));
+      if (odd){ nw[k] = w; st.irregular.push([k, cfg.label]); } else nw[k] = n;
+    });
     Object.keys(st.gram).forEach(k => ng[k] = apply(st.gram[k]));
     if (changed){ st.words = nw; st.gram = ng; st.changes.push(cfg.label); if (cfg.inv) cfg.inv(inv); if (cfg.tone) st.tonal = true; }
   }
@@ -2795,7 +2808,7 @@ function bake(st){
   return {syntax:st.syntax, morphology:st.morphology, realms:st.realms, mix:st.mix, freeOrder:st.freeOrder, tonal:!!st.tonal,
     depth:st.depth, influence:st.influence ?? null, auto:st.auto,
     C:sortSegs(st.C).join(" "), V:sortSegs(st.V).join(" "), words:sj(st.words), gram:sj(st.gram),
-    changes:st.changes, contactNotes:st.contactNotes || [], replaced:[...st.replaced], borrowed:[...st.borrowed], gv:GEN_V};
+    changes:st.changes, contactNotes:st.contactNotes || [], replaced:[...st.replaced], borrowed:[...st.borrowed], irregular:st.irregular || [], gv:GEN_V};
 }
 function unbake(b){
   const sp = s => String(s || "").split(" ").filter(Boolean);
@@ -2803,7 +2816,7 @@ function unbake(b){
   const st = {syntax:b.syntax, morphology:b.morphology, realms:b.realms, mix:b.mix, freeOrder:b.freeOrder || "SOV", tonal:!!b.tonal,
     depth:b.depth || 0, influence:b.influence, auto:b.auto || {syntax:b.syntax, morphology:b.morphology, realms:b.realms, mix:b.mix},
     C:sp(b.C), V:sp(b.V), words:so(b.words), gram:so(b.gram), changes:b.changes || [], contactNotes:b.contactNotes || [],
-    replaced:new Set(b.replaced || []), borrowed:new Set(b.borrowed || []), gv:b.gv || 1};
+    replaced:new Set(b.replaced || []), borrowed:new Set(b.borrowed || []), irregular:b.irregular || [], gv:b.gv || 1};
   const ok = SAMPLE_WORDS.every(k => st.words[k] && st.words[k].length) && Object.keys(GRAMMAR).every(k => st.gram[k] && st.gram[k].length)
     && SYNTAX.some(x => x.id === st.syntax) && MORPH.some(x => x.id === st.morphology) && Array.isArray(st.realms) && st.realms.every(realmById);
   return ok ? finishState(st) : null;
@@ -2956,10 +2969,12 @@ function renderLangEditor(el){
   const sentence = toks.map((t,i) => t.punct ? `<span class="ilp">${t.punct}</span>` : `<span class="il"><b>${esc(i === 0 ? capFirst(romanize(t.segs)) : romanize(t.segs))}</b><small>${esc(t.gloss)}</small></span>`).join("");
   const ipaLine = toks.map(t => t.punct ? t.punct : t.segs.join("")).join(" ").replace(/ ([,.])/g, "$1");
   const kName = K ? (K.name || "the contact language") : lang.contactName || "the contact language";
+  // irregular words: ones that resisted a sound change (unless later replaced or borrowed)
+  const irr = {}; st.irregular.forEach(([k, why]) => { if (!st.replaced.has(k) && !st.borrowed.has(k)) (irr[k] = irr[k] || []).push(why); });
   const wordsTable = Object.entries(SAMPLE).map(([grp, list]) => `<div class="swgrp"><div class="lgroup">${grp}</div>${list.map(k => {
     const w = st.words[k], pw = P && P.words[k], changed = pw && !sameWord(w, pw);
-    const how = st.borrowed.has(k) ? `borrowed from ${kName}` : st.replaced.has(k) ? "new root" : changed ? "sound change" : "";
-    return `<div class="sw" data-tip="${esc(k)}: ${esc(ipaOf(w))}${pw ? ` · parent ${esc(romanize(pw))}` : ""}${how ? ` (${esc(how)})` : ""}"><span class="en">${esc(k)}</span><b class="${st.borrowed.has(k) || st.replaced.has(k) ? "nw" : ""}">${esc(romanize(w))}</b>${P && changed ? `<span class="faint was">${esc(romanize(pw))}</span>` : ""}</div>`;
+    const how = st.borrowed.has(k) ? `borrowed from ${kName}` : st.replaced.has(k) ? "new root" : [changed ? "sound change" : "", irr[k] ? `irregular: kept its older form against “${irr[k].join("”, “")}”` : ""].filter(Boolean).join("; ");
+    return `<div class="sw" data-tip="${esc(k)}: ${esc(ipaOf(w))}${pw ? ` · parent ${esc(romanize(pw))}` : ""}${how ? ` (${esc(how)})` : ""}"><span class="en">${esc(k)}</span><b class="${st.borrowed.has(k) || st.replaced.has(k) ? "nw" : irr[k] ? "irr" : ""}">${esc(romanize(w))}</b>${P && changed ? `<span class="faint was">${esc(romanize(pw))}</span>` : ""}</div>`;
   }).join("")}</div>`).join("");
   const gen = (lang.words || []).map((w,i) => `<div class="gw"><b>${esc(w.segs ? (w.kind === "name" ? capFirst(romanize(w.segs.split(" "))) : romanize(w.segs.split(" "))) : w.roman)}</b> <span class="faint">${esc(w.ipa)}</span> <span class="en">${w.kind === "name" ? "name: " : ""}${esc(w.en)}</span><button class="skrow-x" data-lga="rmword" data-i="${i}" aria-label="Remove ${esc(w.roman)}">×</button></div>`).reverse().join("");
   const kids = langChildren(lang.id);
@@ -2970,6 +2985,7 @@ function renderLangEditor(el){
     st.realms[0] !== P.realms[0] || st.realms[1] !== P.realms[1] ? `Sounds: ${esc(realmById(P.realms[0]).name)}/${esc(realmById(P.realms[1]).name)} → ${esc(realmById(st.realms[0]).name)}/${esc(realmById(st.realms[1]).name)}` : "",
     ...st.changes.map(esc),
     st.replaced.size ? `${st.replaced.size} sample word${st.replaced.size>1?"s":""} replaced by new roots (purple)` : "",
+    Object.keys(irr).length ? `Irregular (dotted underline): ${Object.keys(irr).map(esc).join(", ")} kept older forms where a change would have left ${Object.keys(irr).length > 1 ? "them" : "it"} too short, tangled or the same as another word` : "",
   ].filter(Boolean) : [];
   const contactRow = isChild && (lang.contactId || lang.contactName) ? `<div class="ed-row">
       <label class="f">In contact with<select data-lgp="contact"><option value="">${lang.contactName && !K ? esc(lang.contactName) + " (deleted)" : "No contact"}</option>${langOptions(new Set([lang.id, lang.parentId, ...langDependents(lang.id).map(l => l.id)]), lang.contactId)}</select></label>
