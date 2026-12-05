@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:34:30.157Z",
+  "savedAt": "2026-12-05T21:35:09.008Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18973,7 +18973,12 @@
         "greed",
         "lust"
       ],
-      "attained": {},
+      "attained": {
+        "adjuration": {
+          "enchantment": 11,
+          "neuromancy": 4
+        }
+      },
       "skills": {
         "skill-linguistics": 17
       },
