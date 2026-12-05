@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T16:20:56.215Z",
+  "savedAt": "2026-12-05T16:21:06.665Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7009,7 +7009,7 @@
       ],
       "attained": {
         "adjuration": {
-          "adjuration": 0,
+          "adjuration": 8,
           "palladium": 0
         }
       },
