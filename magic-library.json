@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:21:53.202Z",
+  "savedAt": "2026-12-05T15:22:09.939Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6596,20 +6596,7 @@
       "scripts": []
     }
   ],
-  "scripts": [
-    {
-      "id": "script-mxak8vzybno",
-      "name": "Ûnygaig ideogram",
-      "type": "ideogram",
-      "desc": ""
-    },
-    {
-      "id": "script-mxak8y20cea",
-      "name": "Ûnygaig syllabary",
-      "type": "syllabary",
-      "desc": ""
-    }
-  ],
+  "scripts": [],
   "roster": [
     {
       "id": "char-mxaer8uv0yu",
