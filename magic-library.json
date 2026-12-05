@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:09:02.829Z",
+  "savedAt": "2026-12-05T05:09:24.193Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2486,7 +2486,10 @@
         "gv": 3
       },
       "name": "Wihi",
-      "autoName": "Wihi"
+      "autoName": "Wihi",
+      "origins": [
+        "ddokin"
+      ]
     }
   ],
   "roster": []
