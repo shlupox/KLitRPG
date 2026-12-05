@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T02:46:01.930Z",
+  "savedAt": "2026-12-05T05:00:13.939Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -583,7 +583,10 @@
         "borrowed": [],
         "irregular": [],
         "gv": 3
-      }
+      },
+      "origins": [
+        "human"
+      ]
     }
   ],
   "roster": []
