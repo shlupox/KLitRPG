@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:05:20.212Z",
+  "savedAt": "2026-12-05T05:05:37.457Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1477,7 +1477,10 @@
         "gv": 3
       },
       "name": "Mükû",
-      "autoName": "Mükû"
+      "autoName": "Mükû",
+      "origins": [
+        "elf"
+      ]
     }
   ],
   "roster": []
