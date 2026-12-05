@@ -370,6 +370,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .lfam{display:flex;gap:6px;align-items:center;border:0;background:none;cursor:pointer;width:100%;text-align:left;font-family:inherit}
 .lfam .caret{width:12px}
 .sw b.nw{color:var(--accent)}
+.lstale{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
 .lcontact{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .lcontact select{width:auto}
 .lpath{font-size:13px;margin-top:-6px}
@@ -2360,7 +2361,25 @@ const SONORANTS = new Set(["m","n","ŋ","ɲ","l","r","ɾ","ʎ","ɫ","j","w"]);
 const GLIDES = ["l","r","ɾ","w","j"]; // what a consonant cluster can glide into
 const isV = s => VOWELS.has(s);
 const realmById = id => REALMS.find(r=>r.id===id);
-const romanize = segs => segs.map(s => ROMAN[s] ?? s).join("");
+// Two spellings. Precise: one letter or mark per sound. Readable (the default): plain English-friendly
+// letters, no tone marks, close sounds spelled alike. The IPA always shows the exact sounds.
+const READABLE = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"th","ð":"dh","ɕ":"sh","ʑ":"zh","ʂ":"sh","ʐ":"zh",
+  "x":"kh","ɣ":"gh","χ":"kh","ʁ":"r","ɢ":"g","ħ":"h","ʕ":"'","ʔ":"'","ŋ":"ng","ɲ":"ny","ʎ":"ly","ɫ":"l","r":"r","ɾ":"r",
+  "j":"y","ʍ":"wh","ɸ":"f","β":"v","tʼ":"t","kʼ":"k","pʼ":"p","ʈ":"t","ɖ":"d","c":"ky","ɟ":"gy","ts":"ts","dz":"dz",
+  "y":"u","ø":"o","œ":"e","ɔ":"o","ɛ":"e","ɪ":"i","ʊ":"u","ʌ":"u","ɑ":"a","ɒ":"o","ə":"e",
+  "aː":"aa","eː":"ee","iː":"ee","oː":"oo","uː":"oo","ã":"an","ẽ":"en","õ":"on","ĩ":"in","ũ":"un"};
+function spell(segs, mode){
+  if (mode === "precise") return segs.map(s => ROMAN[s] ?? s).join("");
+  let out = segs.map(s => { const b = untone(s); return READABLE[b] ?? b; }).join("");
+  out = out.replace(/(sh|zh|ch|kh|gh|th|dh|ng|ny|ly|wh|ts|dz)\1/g, "$1") // no doubled letter pairs (shsh)
+    .replace(/(.)\1\1+/g, "$1$1")                        // no tripled letters
+    .replace(/([^aeiou'])\1/g, (m, c) => "lrsnmt".includes(c) ? m : c) // doubled consonants only where English doubles them
+    .replace(/^'+|'+$/g, "").replace(/'{2,}/g, "'");
+  const i = out.indexOf("'"); if (i >= 0) out = out.slice(0, i + 1) + out.slice(i + 1).replace(/'/g, ""); // one apostrophe at most
+  return out || segs.map(s => ROMAN[s] ?? s).join("");
+}
+let langSpelling = "readable"; // the spelling of the language being shown
+const romanize = (segs, mode) => spell(segs, mode || langSpelling);
 const ipaOf = segs => "/" + segs.join("") + "/";
 const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -2426,6 +2445,7 @@ const LANG_DRIFT = {
   heavy:    {label:"Heavy",    rules:12, replace:.60, syn:.80, mor:.85, mor2:.5, mix:45, swap:.75, both:.45, add:1},
 };
 const LANG_V = 2; // data version: languages are baked
+const GEN_V = 2;  // generator version a language was baked with; older ones can be updated
 
 // seeded randomness, so a language regenerates the same way from the same seed
 function rngFrom(seed){
@@ -2451,8 +2471,9 @@ function blendTemplates(weights){
   Object.entries(weights).forEach(([id, w]) => { const r = realmById(id); if (r) Object.entries(r.T).forEach(([t, x]) => T[t] = (T[t]||0) + x * w); });
   return T;
 }
-function genSyllable(st, rng, first){
+function genSyllable(st, rng, first, short){
   let T = Object.keys(st.templates);
+  if (short) T = T.filter(t => t.length <= 2); // grammar pieces stay small: CV, VC or V
   if (!first) T = T.filter(t => t !== "V" && t !== "VC" || rng() < .3); // vowel-initial syllables mostly start words
   if (!T.length) T = ["CV"];
   const t = wpick(rng, T, x => st.templates[x] || 1);
@@ -2484,24 +2505,43 @@ function seam(st, a, b){
   return a.concat(b);
 }
 function toneWord(st, rng, w){ return st.tonal ? w.map(s => TONE[s] && rng() < .45 ? TONE[s][rng() < .5 ? 0 : 1] : s) : w; }
-function genWord(st, rng, syl){
-  const n = syl || wpick(rng, [1,2,3,4], k => st.sylls[k-1]);
-  let w = [];
-  for (let i=0;i<n;i++){
-    const s = genSyllable(st, rng, i === 0);
-    if (w.length && w[w.length-1] === s[0]) s.shift(); // no doubled sound across the seam
-    w = seam(st, w, s);
+// Readability over accuracy: words that read easily on an English page. Syllables join by dropping a
+// consonant rather than adding a vowel (so a word keeps the syllable count it was given), a word has at
+// most one consonant cluster and one ejective, and a word whose readable spelling runs long is redrawn.
+const MAX_LETTERS = [0, 5, 8, 10, 12];
+function joinSyl(st, a, b){
+  if (!a.length) return b.slice();
+  b = b.slice(); if (a[a.length-1] === b[0]) b.shift();
+  a = a.slice();
+  while (a.length && b.length && !isV(a[a.length-1]) && !isV(b[0]) && (runEnd(a) + runStart(b) >= 3 || !st.clusters)) a.pop();
+  if (isV(a[a.length-1]) && isV(b[0]) && untone(a[a.length-1]) === untone(b[0])) b.shift();
+  return a.concat(b);
+}
+const clusterCount = w => { let n = 0; for (let i=1;i<w.length;i++) if (!isV(w[i]) && !isV(w[i-1])) n++; return n; };
+const vowelRun = w => { let m = 0, n = 0; w.forEach(s => { n = isV(s) ? n + 1 : 0; m = Math.max(m, n); }); return m; };
+function genWord(st, rng, syl, short){
+  let w;
+  for (let tries = 0; tries < 8; tries++){
+    const n = syl || wpick(rng, [1,2,3,4], k => st.sylls[k-1]);
+    w = [];
+    for (let i=0;i<n;i++) w = joinSyl(st, w, genSyllable(st, rng, i === 0, short));
+    if (!w.length) w = [linkVowel(st)];
+    const sp = spell(w, "readable");
+    const ok = clusterCount(w) <= 1 && w.filter(s => /ʼ/.test(s)).length <= 1 && vowelRun(w) <= 2
+      && !/[aeiou]{3}/.test(sp) && sp.length <= MAX_LETTERS[Math.min(4, n)] + (short ? -1 : 0);
+    if (ok) break;
   }
-  return toneWord(st, rng, w.length ? w : [linkVowel(st)]);
+  return toneWord(st, rng, w);
 }
 // a new word that isn't already a word in the language (a few tries; short words can run out)
-function freshWord(st, rng, syl, taken){
+function freshWord(st, rng, syl, taken, short){
   let w;
-  for (let i=0;i<8;i++){ w = genWord(st, rng, syl); const k = w.join(""); if (!taken.has(k)){ taken.add(k); break; } }
+  for (let i=0;i<8;i++){ w = genWord(st, rng, syl, short); const k = w.join(""); if (!taken.has(k)){ taken.add(k); break; } }
   return w;
 }
 // chance of 1, 2, 3 and 4 syllables in a word, by morphology
-const SYLLS = {isolating:[5,4,1.5,.3], analytic:[2,5,3.5,1], agglutinative:[1,4,4.5,2.5], fusional:[1,4,4.5,2], polysynthetic:[.5,3,4.5,3.5]};
+// mostly two syllables everywhere; morphology tilts it, and four is rare (readability over accuracy)
+const SYLLS = {isolating:[5,4,1,0], analytic:[2.5,5,2,.15], agglutinative:[1.5,5,3,.3], fusional:[1.5,5,2.5,.25], polysynthetic:[1,4.5,3.5,.5]};
 
 function finishState(st){
   st.weights = {[st.realms[0]]: st.mix, [st.realms[1]]: 100 - st.mix};
@@ -2665,7 +2705,7 @@ function rootState(lang){
   rootInventory(st, rng);
   const taken = new Set();
   st.words = {}; SAMPLE_WORDS.forEach(k => st.words[k] = freshWord(st, rng, 0, taken));
-  st.gram = {}; Object.keys(GRAMMAR).forEach(k => st.gram[k] = freshWord(st, rng, 1, taken));
+  st.gram = {}; Object.keys(GRAMMAR).forEach(k => st.gram[k] = freshWord(st, rng, 1, taken, true));
   syncInventory(st);
   return st;
 }
@@ -2743,7 +2783,7 @@ function childState(P, lang, K){
   // some words are replaced outright by new roots
   const taken = new Set(allWords(st).map(w => w.join("")));
   SAMPLE_WORDS.forEach(k => { if (!st.borrowed.has(k) && rng() < D.replace){ st.words[k] = freshWord(st, rng, 0, taken); st.replaced.add(k); } });
-  Object.keys(GRAMMAR).forEach(k => { if (!st.borrowed.has(k) && rng() < D.replace / 2) st.gram[k] = freshWord(st, rng, 1, taken); });
+  Object.keys(GRAMMAR).forEach(k => { if (!st.borrowed.has(k) && rng() < D.replace / 2) st.gram[k] = freshWord(st, rng, 1, taken, true); });
   st.contactNotes = cNotes;
   syncInventory(st);
   return st;
@@ -2755,7 +2795,7 @@ function bake(st){
   return {syntax:st.syntax, morphology:st.morphology, realms:st.realms, mix:st.mix, freeOrder:st.freeOrder, tonal:!!st.tonal,
     depth:st.depth, influence:st.influence ?? null, auto:st.auto,
     C:sortSegs(st.C).join(" "), V:sortSegs(st.V).join(" "), words:sj(st.words), gram:sj(st.gram),
-    changes:st.changes, contactNotes:st.contactNotes || [], replaced:[...st.replaced], borrowed:[...st.borrowed]};
+    changes:st.changes, contactNotes:st.contactNotes || [], replaced:[...st.replaced], borrowed:[...st.borrowed], gv:GEN_V};
 }
 function unbake(b){
   const sp = s => String(s || "").split(" ").filter(Boolean);
@@ -2763,7 +2803,7 @@ function unbake(b){
   const st = {syntax:b.syntax, morphology:b.morphology, realms:b.realms, mix:b.mix, freeOrder:b.freeOrder || "SOV", tonal:!!b.tonal,
     depth:b.depth || 0, influence:b.influence, auto:b.auto || {syntax:b.syntax, morphology:b.morphology, realms:b.realms, mix:b.mix},
     C:sp(b.C), V:sp(b.V), words:so(b.words), gram:so(b.gram), changes:b.changes || [], contactNotes:b.contactNotes || [],
-    replaced:new Set(b.replaced || []), borrowed:new Set(b.borrowed || [])};
+    replaced:new Set(b.replaced || []), borrowed:new Set(b.borrowed || []), gv:b.gv || 1};
   const ok = SAMPLE_WORDS.every(k => st.words[k] && st.words[k].length) && Object.keys(GRAMMAR).every(k => st.gram[k] && st.gram[k].length)
     && SYNTAX.some(x => x.id === st.syntax) && MORPH.some(x => x.id === st.morphology) && Array.isArray(st.realms) && st.realms.every(realmById);
   return ok ? finishState(st) : null;
@@ -2906,9 +2946,11 @@ function renderLangEditor(el){
   const lang = langById(libSel.languages);
   if (!lang){ el.innerHTML = `<div class="empty-ed">Select a language in a family tree, or start a new family.</div>`; return; }
   const st = langState(lang), P = st.parent, K = st.contact, path = langPath(lang), isChild = !!P;
+  langSpelling = lang.spelling || "readable";
+  const stale = [lang, ...langPath(lang)].map(l => langState(l)).some(x => x.gv < GEN_V);
   const sel = (k, list, cur, autoV, pv) => langSelect(k, list, cur, autoV, isChild, pv);
   const realmOpts = (i) => sel("r"+i, REALMS, (lang.realms||[])[i], st.auto.realms[i], P && P.realms[i]);
-  const chip = s => `<span class="ph" data-tip="${esc(ROMAN[s] ? `spelled “${ROMAN[s]}”` : "spelled as written")}"><b>${esc(s)}</b>${ROMAN[s] ? `<small>${esc(ROMAN[s])}</small>` : ""}</span>`;
+  const chip = s => { const sp = romanize([s]); return `<span class="ph" data-tip="${esc(sp === s ? "spelled as written" : `spelled “${sp}”`)}"><b>${esc(s)}</b>${sp !== s ? `<small>${esc(sp)}</small>` : ""}</span>`; };
   const T = st.templates, tTot = Object.values(T).reduce((a,b)=>a+b,0);
   const toks = renderSentence(st);
   const sentence = toks.map((t,i) => t.punct ? `<span class="ilp">${t.punct}</span>` : `<span class="il"><b>${esc(i === 0 ? capFirst(romanize(t.segs)) : romanize(t.segs))}</b><small>${esc(t.gloss)}</small></span>`).join("");
@@ -2919,7 +2961,7 @@ function renderLangEditor(el){
     const how = st.borrowed.has(k) ? `borrowed from ${kName}` : st.replaced.has(k) ? "new root" : changed ? "sound change" : "";
     return `<div class="sw" data-tip="${esc(k)}: ${esc(ipaOf(w))}${pw ? ` · parent ${esc(romanize(pw))}` : ""}${how ? ` (${esc(how)})` : ""}"><span class="en">${esc(k)}</span><b class="${st.borrowed.has(k) || st.replaced.has(k) ? "nw" : ""}">${esc(romanize(w))}</b>${P && changed ? `<span class="faint was">${esc(romanize(pw))}</span>` : ""}</div>`;
   }).join("")}</div>`).join("");
-  const gen = (lang.words || []).map((w,i) => `<div class="gw"><b>${esc(w.roman)}</b> <span class="faint">${esc(w.ipa)}</span> <span class="en">${w.kind === "name" ? "name: " : ""}${esc(w.en)}</span><button class="skrow-x" data-lga="rmword" data-i="${i}" aria-label="Remove ${esc(w.roman)}">×</button></div>`).reverse().join("");
+  const gen = (lang.words || []).map((w,i) => `<div class="gw"><b>${esc(w.segs ? (w.kind === "name" ? capFirst(romanize(w.segs.split(" "))) : romanize(w.segs.split(" "))) : w.roman)}</b> <span class="faint">${esc(w.ipa)}</span> <span class="en">${w.kind === "name" ? "name: " : ""}${esc(w.en)}</span><button class="skrow-x" data-lga="rmword" data-i="${i}" aria-label="Remove ${esc(w.roman)}">×</button></div>`).reverse().join("");
   const kids = langChildren(lang.id);
   const parentName = P ? (langById(lang.parentId).name || "its parent") : "";
   const changes = isChild ? [
@@ -2941,11 +2983,13 @@ function renderLangEditor(el){
     <div class="lpath">${path.map((p,i) => i === path.length-1 ? `<b>${esc(p.name||"Unnamed")}</b>` : `<button class="linkbtn" data-lga="open" data-id="${esc(p.id)}">${esc(p.name||"Unnamed")}</button>`).join(" › ")}
       ${K ? ` ⇄ <button class="linkbtn" data-lga="open" data-id="${esc(K.id || lang.contactId)}">${esc(kName)}</button>` : ""}
       <span class="faint"> · ${st.depth ? `generation ${st.depth + 1}` : "family root"}${kids.length ? ` · ${kids.length} child language${kids.length>1?"s":""}` : ""}</span></div>
+    ${stale ? `<div class="subpanel lstale">Made with an earlier version of the generator (longer words, harder spelling). <button class="btn small primary" data-lga="update">Update</button> <span class="faint">rebuilds ${esc(path[0].name || "this family")} and every language built from it with the same seeds and settings; generated words are kept.</span></div>` : ""}
     <h4>Parameters <span class="sub">${isChild ? "anything left on “From parent” or “Drifted” follows the parent" : "anything left on “Random” comes from the seed; Reroll for new ones"}</span></h4>
     ${contactRow}
     <div class="ed-row">
       <label class="f">Syntax${sel("syntax", SYNTAX, lang.syntax, st.auto.syntax, P && P.syntax)}</label>
       <label class="f">Morphology${sel("morphology", MORPH, lang.morphology, st.auto.morphology, P && P.morphology)}</label>
+      <label class="f">Spelling<select data-lgp="spelling"><option value="readable">Readable: plain letters, easy on the page</option><option value="precise" ${lang.spelling === "precise" ? "selected" : ""}>Precise: a letter or mark for every sound</option></select></label>
       ${isChild ? `<label class="f">Drift from parent<select data-lgp="strength">${Object.entries(LANG_DRIFT).map(([k,d]) => `<option value="${k}" ${(lang.strength||"moderate")===k?"selected":""}>${d.label}</option>`).join("")}</select></label>` : ""}
     </div>
     <div class="ed-row">
@@ -2989,7 +3033,7 @@ function newLanguage(parentId, contactId){
 }
 function nameLanguage(lang){
   const st = langState(lang), rng = rngFrom(lang.seed ^ 0x9e3779b9);
-  const nm = capFirst(romanize(genWord(st, rng, 2)));
+  const nm = capFirst(spell(genWord(st, rng, 2), lang.spelling || "readable"));
   lang.name = nm; lang.autoName = nm;
 }
 $("#libEditor").addEventListener("input", e => {
@@ -3001,6 +3045,7 @@ $("#libEditor").addEventListener("change", e => {
   if (libView !== "languages") return;
   const lang = langById(libSel.languages), k = e.target.dataset.lgp; if (!lang || !k) return;
   const v = e.target.value;
+  if (k === "spelling"){ lang.spelling = v === "precise" ? "precise" : null; saveLib(); renderLibrary(); return; } // display only: nothing regenerates
   if (k === "syntax" || k === "morphology") lang[k] = v || null;
   else if (k === "r0" || k === "r1"){ lang.realms = lang.realms || [null,null]; lang.realms[+k[1]] = v || null; }
   else if (k === "mix") lang.mix = +v;
@@ -3025,6 +3070,8 @@ function langAction(act, b){
   if (act === "contact"){ const pick = $("#libEditor [data-lgf=contactPick]"); if (pick && pick.value) newLanguage(lang.id, pick.value); return; }
   const regen = () => { const n = langDependents(lang.id).length;
     return !n || confirm(`Regenerate ${lang.name || "this language"}? Its ${n} descendant language${n>1?"s":""} will be regenerated with it.`); };
+  langSpelling = lang.spelling || "readable";
+  if (act === "update"){ rebake(langPath(lang)[0]); saveLib(); renderLibrary(); return; }
   if (act === "mixauto" || act === "infauto"){ lang[act === "mixauto" ? "mix" : "influence"] = null; rebake(lang); }
   else if (act === "reroll"){
     if (!regen()) return;
@@ -3047,14 +3094,14 @@ function langAction(act, b){
       let en = (input && input.value.trim()) || "";
       if (!en){ const used = new Set(lang.words.map(w => w.en)); const free = COMMON_EN.filter(w => !used.has(w)); en = (free.length ? free : COMMON_EN)[Math.floor(rng()*(free.length || COMMON_EN.length))]; }
       const w = genWord(st, rng);
-      lang.words.push({en, roman: romanize(w), ipa: ipaOf(w), kind:"word"});
+      lang.words.push({en, roman: romanize(w), ipa: ipaOf(w), segs: w.join(" "), kind:"word"});
     } else {
       const pool = SAMPLE_WORDS.filter(k => k !== "be");
       const a = pool[Math.floor(rng()*pool.length)]; let c = pool[Math.floor(rng()*pool.length)]; if (c === a) c = pool[(pool.indexOf(a)+1) % pool.length];
       let second = st.words[c];
       if (st.words[a].length + second.length > 9){ const v = second.findIndex(isV); second = second.slice(0, v + 1); } // keep names short
       const w = joinParts(st, [st.words[a], second]);
-      lang.words.push({en: `${capFirst(a)}-${capFirst(c)}`, roman: capFirst(romanize(w)), ipa: ipaOf(w), kind:"name"});
+      lang.words.push({en: `${capFirst(a)}-${capFirst(c)}`, roman: capFirst(romanize(w)), ipa: ipaOf(w), segs: w.join(" "), kind:"name"});
     }
   } else if (act === "rmword"){ lang.words.splice(+b.dataset.i, 1); }
   saveLib(); renderLibrary();
