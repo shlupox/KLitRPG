@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:12:49.546Z",
+  "savedAt": "2026-12-05T05:13:00.795Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4052,6 +4052,112 @@
       },
       "name": "Mobpuv",
       "autoName": "Mobpuv"
+    },
+    {
+      "id": "lang-mx9yi5lfb0e",
+      "v": 2,
+      "parentId": "lang-mx9yhpr1607",
+      "seed": 611036221,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "fusional",
+        "realms": [
+          "guttural",
+          "liquid"
+        ],
+        "mix": 62,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 1,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "fusional",
+          "realms": [
+            "guttural",
+            "liquid"
+          ],
+          "mix": 62,
+          "influence": 44
+        },
+        "C": "p b m f v w ɸ t d n s z l ɫ ɾ ɲ ʎ k g ɣ q χ h ʔ",
+        "V": "i iː ɪ y e eː ø a ɑ o ɔ u uː ʊ",
+        "words": {
+          "person": "y v a",
+          "child": "ɫ uː h χ uː ɫ",
+          "water": "l a",
+          "fire": "h o q ɸ a ɾ ʊ s",
+          "sun": "ø n y w o",
+          "moon": "y m ʊ",
+          "stone": "s ɪ k",
+          "tree": "l e χ ɪ h ʊ",
+          "hand": "ɾ ɪ v ɪ b u",
+          "eye": "i v i w ʊ",
+          "be": "ɲ i m u",
+          "go": "l iː w ɔ ɾ ʊ b a",
+          "see": "ɔ iː g e",
+          "eat": "ɸ uː ʎ o m eː",
+          "know": "l y l eː b o",
+          "sit": "p o ɲ ʔ ɪ",
+          "wish": "a b eː",
+          "give": "k o",
+          "good": "ʎ y",
+          "bad": "w ʊ ɸ e ɫ iː",
+          "big": "ɾ ʊ ɾ ɔ ʎ ɪ",
+          "small": "o ʎ uː ʎ ɪ",
+          "old": "ʎ ʊ l ɪ",
+          "young": "l o z",
+          "new": "l u v i"
+        },
+        "gram": {
+          "I": "v uː",
+          "NEG": "s ʊ",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "h uː",
+          "anymore": "ʊ",
+          "but": "l e",
+          "sometimes": "m u",
+          "and": "m ɪ",
+          "again": "ɲ e"
+        },
+        "changes": [
+          "th becomes f and v",
+          "r becomes l",
+          "Final consonants are lost",
+          "s and f wear down to h at word edges",
+          "Vowel shift: ei → e",
+          "Back stops shift to the lips before round vowels",
+          "Voicing: sounds become voiced between vowels"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "fire",
+          "stone",
+          "tree",
+          "sit",
+          "give",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ketag",
+      "autoName": "Ketag"
     }
   ],
   "roster": []
