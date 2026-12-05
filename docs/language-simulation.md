@@ -21,7 +21,8 @@ The generator works from the lineages: one lineage is the proto-language's, and 
 | Local forms (script variety) × | 1 | How often a daughter makes its own form of a script instead of sharing it, which gives more orthographies. |
 | Spread to neighbours × | 1 | Borrowing through contact, and stimulus diffusion. |
 | Modern languages written, at least / at most % | 70 / 95 | Target share of spoken modern languages with writing. |
-| Every type in modern use | on | Histories are redrawn until every type is in modern use (two of each from 30 spoken languages up), with ideograms in at most about 10%. |
+| Every type in modern use | on | Histories are redrawn until every type is in modern use (two of each from 30 spoken languages up; one ideogram is enough), with ideograms in at most about 10%. |
+| Modern consolidation × | 1 | Orthographies multiply in the Old and Middle eras and consolidate in the modern one: modern languages take up the script most used around them. Histories are redrawn until the middle eras have more orthographies in use than the Ancient era and the modern era has at most ¾ of the middle peak. 0 turns this off. |
 | Seed | 26 | The same settings and seed give the same world. |
 
 Each family (lineage) has its own row:
@@ -32,6 +33,7 @@ Each family (lineage) has its own row:
 | Drift × | 1 | Its languages' pace of change, on top of the overall pace. |
 | Contact × | 1 | How often its languages form in contact with neighbours, on top of the overall frequency. |
 | Fate | Lives on | Or **dies out after generation g**: the family keeps branching until generation g and has no languages after it. |
+| Tends to merge with | none | Peoples this one tends to merge with, available whatever its fate. Their homelands start closer (15% of the way per direction), their daughters drift toward each other (7% a generation), and their languages are likelier to be in contact (contact chance as if 75% closer, partner weight ×4). A one-sided link has this effect; when both name each other it is doubled (homelands 30%, drift 14%, contact chance as if 150% closer, partner weight ×7). |
 | Absorbed by | none | For a family that dies out: the lineages its people moved into. Their next-generation languages get the dying family's last languages as substrates (contact, influence about 40%), as when a people shifts to its neighbours' language and leaves words and sounds behind. |
 
 Settings are saved in the library as `historicalLinguistics` (the family rows under `lineages`, keyed by lineage id). Settings saved before 2026-12-05 are read as before: "dead languages, at least/at most" became the extinct-branch range, and the number of families became the lineages.
@@ -122,7 +124,9 @@ Scripts were simulated on the finished tree, using each language's actual sounds
   - Sometimes it develops a local form instead: more often with heavy drift or a long migration, and much more often for ideograms, because proto-writing is unstable and rarely survives long unchanged.
   - Many modern languages share one script, as dozens of languages share the Latin, Arabic or Cyrillic scripts.
 - **Borrowing through contact:** a language in contact with a written language usually takes up its script (85% if it has none of its own). It sometimes replaces its own script, or uses both (digraphia). A borrowed script is usually refitted to the new language, and borrowing is when a script is most likely to change type, as with cuneiform for Akkadian, Chinese characters for Japanese, and Phoenician for Greek.
-- **Stimulus diffusion:** an unwritten people near a written one may invent a script of its own from the idea alone, as Cherokee did. The new script is sound-based, with its type chosen by fit.
+- **Stimulus diffusion:** an unwritten people near a written one may invent a script of its own from the idea alone, as Cherokee did. Its type is one already known by its era, chosen by fit.
+- **Expansion, then consolidation:** in the Old and Middle eras local forms are 1.5 times as likely, and one source can give a language **two scripts at once** (20%), as Chinese characters gave Japanese both kanji and kana. A daughter of a language with two scripts keeps each with a 60% chance (at least one), so the scripts diverge down different lines, and a contact language borrows either. In the modern era local forms are less than half as likely, and each written modern language has a 50% chance to take up the script most used among its six nearest modern neighbours, if that script is used more widely than its own. Sound-based scripts pull harder (×0.5 for an ideogram up to ×1.25 for an alphabet), as standard scripts that spread widely have mostly been phonetic. Standardization like this is why a few scripts (Latin, Arabic, Cyrillic, Devanagari) now write most languages, after many more existed in earlier eras.
+- **New scripts after the Ancient era:** a script invented from the idea of writing, or independently, takes one of the types already known by its era, chosen by fit to the language, and never an ideogram (unless the tendency is ideogram). If only ideograms are known it is a logography. A new local form of an ideogram always gains sound values after the Ancient era. An unchanged ancient ideogram can still be passed down.
 - **Direction of change:** scripts only move toward writing sound (ideogram → logography → syllabary or abjad → alphabet). No phonetic script is known to have turned back into a logography. The step taken depends on the language:
 
 | From | Stays when | Moves to |
