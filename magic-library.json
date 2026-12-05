@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:12:19.129Z",
+  "savedAt": "2026-12-05T05:12:24.809Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3847,7 +3847,10 @@
         "gv": 3
       },
       "name": "Zhēdzå",
-      "autoName": "Zhēdzå"
+      "autoName": "Zhēdzå",
+      "origins": [
+        "sektin"
+      ]
     }
   ],
   "roster": []
