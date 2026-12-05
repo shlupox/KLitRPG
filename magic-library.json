@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:03:38.125Z",
+  "savedAt": "2026-12-05T13:03:52.607Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5646,6 +5646,220 @@
       },
       "name": "Ghe'go",
       "autoName": "Ghe'go"
+    },
+    {
+      "id": "lang-mxafbn9ybqb",
+      "v": 2,
+      "parentId": "lang-mx9yhwwxr4d",
+      "seed": 3614891974,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "polysynthetic",
+        "realms": [
+          "percussive",
+          "sibilant"
+        ],
+        "mix": 54,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "polysynthetic",
+          "realms": [
+            "percussive",
+            "sibilant"
+          ],
+          "mix": 54,
+          "influence": 55
+        },
+        "C": "p b m v pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʂ ʐ ʈ ɖ c ɲ ʎ k g kʼ ʔ",
+        "V": "iː ɪ y e eː ø ei ə a ʌ o ɔ u uː ʊ",
+        "words": {
+          "person": "pʼ iː ʃ y m ʈ",
+          "child": "tʼ ʊ ə r ʊ",
+          "water": "r a",
+          "fire": "tʃ e",
+          "sun": "pʼ ø c ʎ iː",
+          "moon": "kʼ o",
+          "stone": "ø v ɪ",
+          "tree": "pʼ o ʎ ɪ",
+          "hand": "ɾ ɪ p ɪ",
+          "eye": "tʼ ə r",
+          "be": "pʼ ɪ ɖ ʌ",
+          "go": "ʎ iː v ɾ ʊ",
+          "see": "dʒ ø pʼ ʎ ø",
+          "eat": "ɲ a",
+          "know": "k a m a",
+          "sit": "ʃ e t g e ʔ",
+          "wish": "kʼ ʎ ø",
+          "give": "dʒ iː",
+          "good": "p ʊ c tʃ ø",
+          "bad": "k ɪ dʒ",
+          "big": "ɾ ʊ ɾ ɔ",
+          "small": "tʼ ø",
+          "old": "ʎ ʊ r ɪ",
+          "young": "pʼ ʊ ʎ ɪ",
+          "new": "kʼ a"
+        },
+        "gram": {
+          "I": "d uː",
+          "NEG": "pʼ o",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "ə v",
+          "be.PST": "n uː",
+          "once": "pʼ ʊ",
+          "anymore": "t uː",
+          "but": "a",
+          "sometimes": "v o",
+          "and": "m ɪ",
+          "again": "ɲ e"
+        },
+        "changes": [
+          "Initial stops become ejectives",
+          "Vowels round next to lip sounds",
+          "Vowel shift: i → ə",
+          "Syncope: middle vowels drop out, making clusters",
+          "Final consonants are lost",
+          "Retroflexion: t, d, s merge with a following r",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "fire",
+          "be",
+          "know",
+          "sit",
+          "good",
+          "bad"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Segkï",
+      "autoName": "Segkï"
+    },
+    {
+      "id": "lang-mxafbotyavl",
+      "v": 2,
+      "parentId": "lang-mxafbn9ybqb",
+      "seed": 1567329669,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "vso",
+        "morphology": "fusional",
+        "realms": [
+          "sibilant",
+          "percussive"
+        ],
+        "mix": 76,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 3,
+        "influence": null,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "fusional",
+          "realms": [
+            "sibilant",
+            "percussive"
+          ],
+          "mix": 76,
+          "influence": 37
+        },
+        "C": "p b m pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʂ ʐ ʈ ɖ c ɟ ɲ ʎ kʼ q ɢ",
+        "V": "iː ɪ y e eː ø ei ə a ʌ o ɔ u uː ʊ",
+        "words": {
+          "person": "pʼ iː ʃ y m ʈ",
+          "child": "e ʐ ɫ y ʂ",
+          "water": "ɟ ɾ ɪ tʼ ɪ",
+          "fire": "tʃ ei",
+          "sun": "ɪ ʐ tʃ eː l",
+          "moon": "kʼ o",
+          "stone": "ø b ɪ",
+          "tree": "s ɪ p ɾ e r",
+          "hand": "ɟ r ɪ",
+          "eye": "a ʃ l ei",
+          "be": "pʼ ɪ ɖ ʌ",
+          "go": "m e ʈ",
+          "see": "dʒ ø pʼ ʎ ø",
+          "eat": "ɲ a",
+          "know": "q a m a",
+          "sit": "ʃ ei t ɢ e",
+          "wish": "s l ʊ s",
+          "give": "dʒ iː",
+          "good": "pʼ ʊ c tʃ ø",
+          "bad": "q ɪ dʒ",
+          "big": "ɾ ʊ ɾ ɔ",
+          "small": "tʼ ø",
+          "old": "ʎ ʊ r ɪ",
+          "young": "pʼ ʊ ʎ ɪ",
+          "new": "ʃ y ʐ ʎ ə"
+        },
+        "gram": {
+          "I": "ø d",
+          "NEG": "pʼ o",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "ə b",
+          "be.PST": "tʃ ø",
+          "once": "pʼ ʊ",
+          "anymore": "tʼ uː",
+          "but": "dʒ ei",
+          "sometimes": "p e",
+          "and": "m ɪ",
+          "again": "ɲ ei"
+        },
+        "changes": [
+          "Backing: sounds move deeper into the throat",
+          "Apocope: final vowels drop off long words",
+          "Stressed e breaks into ei",
+          "Lenition: stops soften to fricatives between vowels",
+          "h and glottal sounds disappear",
+          "Initial stops become ejectives",
+          "Fortition: fricatives harden into stops"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "water",
+          "sun",
+          "tree",
+          "hand",
+          "eye",
+          "go",
+          "wish",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Qlurī",
+      "autoName": "Qlurī"
     }
   ],
   "roster": [
