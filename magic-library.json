@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:03:37.344Z",
+  "savedAt": "2026-12-05T05:05:20.212Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1389,6 +1389,95 @@
       },
       "name": "Tame",
       "autoName": "Tame"
+    },
+    {
+      "id": "lang-mx9y8a7g9sv",
+      "v": 2,
+      "parentId": null,
+      "seed": 2437790807,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "fusional",
+        "realms": [
+          "labial",
+          "melodic"
+        ],
+        "mix": 82,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 0,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "fusional",
+          "realms": [
+            "labial",
+            "melodic"
+          ],
+          "mix": 82
+        },
+        "C": "p b m f v w ɸ β ʍ t n s l ʂ ɲ k h",
+        "V": "i y e ø œ a au o ɔ u ʊ",
+        "words": {
+          "person": "p ɔ h ʊ t o",
+          "child": "ɸ ú p u t",
+          "water": "ɸ œ t ɔ f",
+          "fire": "h œ ɸ é",
+          "sun": "v o w ɔ n",
+          "moon": "m ʊ f ò v",
+          "stone": "a w y f œ",
+          "tree": "au ʂ ɔ h ú",
+          "hand": "β au",
+          "eye": "m ɔ f ʊ ɸ",
+          "be": "b i m è ɲ ò s",
+          "go": "ø v ɔ",
+          "see": "s au p ɔ l y",
+          "eat": "au β œ β",
+          "know": "w e β œ",
+          "sit": "i t œ",
+          "wish": "ɲ ʊ ɸ ɔ f",
+          "give": "β ɔ",
+          "good": "n au ʍ ø",
+          "bad": "p ɔ w u n ɔ m",
+          "big": "β œ n ú k ø",
+          "small": "v ʊ t o",
+          "old": "h au β i",
+          "young": "ʍ e ʂ y",
+          "new": "o w œ"
+        },
+        "gram": {
+          "I": "l y",
+          "NEG": "p y",
+          "PST": "o n",
+          "1SG": "m u",
+          "PST.1SG": "ɸ œ",
+          "PRS.1SG": "β y",
+          "be.PST": "ɲ è",
+          "once": "k au",
+          "anymore": "f ʊ",
+          "but": "w ø",
+          "sometimes": "ø t",
+          "and": "k ó",
+          "again": "y"
+        },
+        "changes": [],
+        "contactNotes": [],
+        "replaced": [],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Mükû",
+      "autoName": "Mükû"
     }
   ],
   "roster": []
