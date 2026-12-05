@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:10:05.057Z",
+  "savedAt": "2026-12-05T05:10:16.697Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2632,6 +2632,127 @@
       "origins": [
         "shelvet"
       ]
+    },
+    {
+      "id": "lang-mx9yemz3d3n",
+      "v": 2,
+      "parentId": "lang-mx9ye9ie9fp",
+      "seed": 4223974998,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "analytic",
+        "realms": [
+          "melodic",
+          "percussive"
+        ],
+        "mix": 95,
+        "freeOrder": "SVO",
+        "tonal": true,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "analytic",
+          "realms": [
+            "melodic",
+            "percussive"
+          ],
+          "mix": 95,
+          "influence": 56
+        },
+        "C": "p b m f v w ʍ t n s ts l r ʑ j ɲ k g ŋ x ɣ kʼ ʁ",
+        "V": "i ĩ iː e ẽ eː ɛ ə ã aː au o õ oː ɔ u ũ uː",
+        "words": {
+          "person": "j ɔ l í",
+          "child": "w ú",
+          "water": "t é",
+          "fire": "n u m ì w ɛ",
+          "sun": "m õ",
+          "moon": "s ú m ɔ ts ɛ",
+          "stone": "l i",
+          "tree": "r ɛ",
+          "hand": "ɣ ã",
+          "eye": "w aː",
+          "be": "ʁ è n b o",
+          "go": "ə n ɛ",
+          "see": "l õ",
+          "eat": "ò m ɲ í",
+          "know": "ʑ ù l b ɔ",
+          "sit": "ɲ õ",
+          "wish": "ŋ ú",
+          "give": "m ò l au",
+          "good": "ó m õ",
+          "bad": "ɛ ŋ t õ",
+          "big": "ɣ ù",
+          "small": "ʍ è v ʁ e",
+          "old": "ɛ m ə",
+          "young": "uː s ɔ",
+          "new": "n ũ g ɔ"
+        },
+        "gram": {
+          "I": "t ó",
+          "NEG": "ɔ",
+          "PST": "m ó",
+          "1SG": "r ó",
+          "PST.1SG": "g í",
+          "PRS.1SG": "õ",
+          "be.PST": "g ɛ",
+          "once": "s ó",
+          "anymore": "b ã",
+          "but": "p é",
+          "sometimes": "ɲ ɔ",
+          "and": "o",
+          "again": "ò"
+        },
+        "changes": [
+          "Vowel reduction: weak middle vowels become ə",
+          "Nasal vowels: a vowel absorbs a final m or n",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Final consonants are lost",
+          "Diphthongs flatten (ai → e, au → o)",
+          "Vowel shift: a → e",
+          "Tonogenesis: vowels gain high and low tones"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "child",
+          "fire",
+          "sun",
+          "stone",
+          "hand",
+          "eye",
+          "go",
+          "sit",
+          "give",
+          "old",
+          "young",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [
+          [
+            "go",
+            "Final consonants are lost"
+          ],
+          [
+            "give",
+            "Tonogenesis: vowels gain high and low tones"
+          ]
+        ],
+        "gv": 3
+      },
+      "name": "Renghan",
+      "autoName": "Renghan"
     }
   ],
   "roster": []
