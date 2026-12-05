@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:35:47.143Z",
+  "savedAt": "2026-12-05T21:36:09.007Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18917,13 +18917,13 @@
           "v": 2,
           "label": "Frail",
           "tier": 0,
-          "cur": 0
+          "cur": 2
         },
         {
           "v": 8,
           "label": "Capable",
           "tier": 0,
-          "cur": 3
+          "cur": 6
         },
         {
           "v": 2,
@@ -18935,19 +18935,19 @@
           "v": 8,
           "label": "Capable",
           "tier": 0,
-          "cur": 2
+          "cur": 8
         },
         {
           "v": 34,
           "label": "Professional",
           "tier": 1,
-          "cur": 9
+          "cur": 20
         },
         {
           "v": 144,
           "label": "Superhuman",
           "tier": 2,
-          "cur": 1
+          "cur": 110
         },
         {
           "v": 233,
@@ -18965,7 +18965,7 @@
           "v": 5,
           "label": "Average",
           "tier": 0,
-          "cur": 1
+          "cur": 4
         }
       ],
       "exps": [
