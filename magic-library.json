@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:00:39.174Z",
+  "savedAt": "2026-12-05T13:01:13.406Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4626,6 +4626,131 @@
       },
       "name": "Zhedūm",
       "autoName": "Zhedūm"
+    },
+    {
+      "id": "lang-mxaf89zqec4",
+      "v": 2,
+      "parentId": "lang-mxaf7jksimp",
+      "seed": 1155553586,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9yghmmrjy",
+      "influence": null,
+      "baked": {
+        "syntax": "vso",
+        "morphology": "isolating",
+        "realms": [
+          "percussive",
+          "guttural"
+        ],
+        "mix": 68,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 5,
+        "influence": 51,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "isolating",
+          "realms": [
+            "percussive",
+            "guttural"
+          ],
+          "mix": 68,
+          "influence": 51
+        },
+        "C": "p b m f v ʍ pʼ t d n s z ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʑ ʂ ʐ ʈ ɖ ɟ j ɲ ʎ k g ŋ ɣ kʼ q χ ʁ ħ ʕ h ʔ",
+        "V": "iː y eː ɛ ø ei ə a aː ʌ ɒ o oː ɔ u uː ʊ",
+        "words": {
+          "person": "q ə",
+          "child": "b y m b y",
+          "water": "ʁ ʌ m h ø",
+          "fire": "q ʊ b",
+          "sun": "tʼ l ə ɲ",
+          "moon": "t l ə t",
+          "stone": "q ʌ b l o",
+          "tree": "pʼ o ʈ",
+          "hand": "q ʌ ʈ dʒ oː",
+          "eye": "tʼ ɾ ʌ",
+          "be": "d ʍ eː n ʈ a m ʈ",
+          "go": "g v oː",
+          "see": "tʼ ei",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "tʼ u ʁ t a",
+          "sit": "b a r ŋ ɒ",
+          "wish": "ʑ o l",
+          "give": "pʼ ø",
+          "good": "ə g iː",
+          "bad": "ʈ o ʈ ʍ a p",
+          "big": "pʼ ʊ r b ə",
+          "small": "iː ɫ ʎ ə",
+          "old": "pʼ ʌ t tʃ u",
+          "young": "h ʌ d ʍ a",
+          "new": "ʈ ʌ ɖ ʈ u"
+        },
+        "gram": {
+          "I": "g ɛ",
+          "NEG": "ʊ",
+          "PST": "aː",
+          "1SG": "ts ʌ",
+          "PST.1SG": "r ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "ʃ a",
+          "once": "kʼ ø",
+          "anymore": "r ʊ",
+          "but": "ʊ",
+          "sometimes": "iː",
+          "and": "ʍ ʊ",
+          "again": "m uː"
+        },
+        "changes": [
+          "Final consonants are lost",
+          "Vowel shift: i → ə",
+          "Retroflexion: t, d, s merge with a following r",
+          "Voicing: sounds become voiced between vowels",
+          "w becomes v",
+          "Vowel shift: e → ə",
+          "Initial stops become ejectives"
+        ],
+        "contactNotes": [
+          "Borrowed 15 of the 25 sample words and the small words “but”, “and”",
+          "Adopted sounds: ei l h ʁ ʍ o",
+          "Loanwords fitted to its sounds: ɢ → q, w → ʍ, e → eː, c → ʈ"
+        ],
+        "replaced": [
+          "moon",
+          "eye"
+        ],
+        "borrowed": [
+          "person",
+          "child",
+          "water",
+          "fire",
+          "sun",
+          "stone",
+          "tree",
+          "be",
+          "see",
+          "know",
+          "wish",
+          "give",
+          "bad",
+          "young",
+          "new",
+          "but",
+          "and"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Khāplŭg",
+      "autoName": "Khāplŭg"
     }
   ],
   "roster": [
