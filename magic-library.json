@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:46:32.634Z",
+  "savedAt": "2026-12-05T01:46:53.398Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -623,6 +623,22 @@
       "words": [],
       "name": "Mowú",
       "autoName": "Mowú"
+    },
+    {
+      "id": "lang-mx9r52urajh",
+      "parentId": "lang-mx9r4mtxi8x",
+      "seed": 625281035,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Efo",
+      "autoName": "Efo"
     }
   ],
   "roster": []
