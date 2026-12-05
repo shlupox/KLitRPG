@@ -181,6 +181,10 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - **Space for identity:** name and age are typed by hand in the Generator and on the sheet; species is shown but not selectable until species are defined.
   - The Library shows which roster characters know each spell or skill, with links to their sheets.
 - **Population moves into the Generator; tabs are Generator, Rules, Library, Roster** (2026-12-04). The Population tab is gone: its charts sit at the bottom of the Generator and mark where the current character falls (outlined in gold, with percentiles). The population is simulated once and re-simulated when rules change or on **Simulate again**; rolling only redraws the markers. Species are picked from lineages (see Lineages and species).
+- **Generator layout** (2026-12-05): the "Shape of their magic" and new "Shape of their skills" diagrams, each with its reading (strongest and weakest, how many reach B+; for skills also strongest and weakest group), sit directly under the latent table so the page flows without a gap. The Magic and Skills panels below are full width, fold (remembered), and each sorts "as defined" or "by potential".
+- **Less text on the generator** (2026-12-05): no header subtitle, no explanatory notes under the latent table, identity or diagrams, no "(set in Rules)" after the system name. An age's cap rule shows only as a tooltip on that age.
+- **Latent table** (2026-12-05): row and column totals have no labels (the row and column headers already name them; "Total" keeps its label). Character sheets use the same table as the generator, totals included, with only current values editable.
+- **Deleting a character** (2026-12-05): the sheet has a red **Delete character** button (was a "Remove from roster" link); it still asks first.
 
 ## Languages
 
