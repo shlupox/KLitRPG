@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:13:12.426Z",
+  "savedAt": "2026-12-05T05:15:56.745Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4268,6 +4268,114 @@
       "origins": [
         "theerkin"
       ]
+    },
+    {
+      "id": "lang-mx9ylxcx20s",
+      "v": 2,
+      "parentId": "lang-mx9y1ucqrbf",
+      "seed": 58928760,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "isolating",
+        "realms": [
+          "sibilant",
+          "percussive"
+        ],
+        "mix": 76,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "isolating",
+          "realms": [
+            "sibilant",
+            "percussive"
+          ],
+          "mix": 76,
+          "influence": 28
+        },
+        "C": "p b m pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʑ ʐ ɖ j ɲ ʎ k ŋ kʼ ʕ",
+        "V": "i iː ɪ e eː ə aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "r u ɫ m uː",
+          "child": "ts iː b",
+          "water": "p e m j iː",
+          "fire": "s e",
+          "sun": "ʃ e",
+          "moon": "eː dʒ i",
+          "stone": "b iː p uː",
+          "tree": "b uː b i",
+          "hand": "m iː ɖ ɾ ə",
+          "eye": "tʃ ɒ s iː",
+          "be": "ʐ ə tʃ aː ɖ i",
+          "go": "dʒ ɪ",
+          "see": "iː ʑ",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "tʃ u p e ɫ kʼ ʊ",
+          "sit": "k ɪ",
+          "wish": "ɖ e p ɲ i",
+          "give": "ɲ iː",
+          "good": "n u k o",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "pʼ ʊ l b e",
+          "small": "iː ɫ ʎ i",
+          "old": "r iː l ɲ e",
+          "young": "ʕ j e",
+          "new": "k oː ɖ i"
+        },
+        "gram": {
+          "I": "r i",
+          "NEG": "ʊ",
+          "PST": "ʕ aː",
+          "1SG": "n u",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "ʕ u",
+          "once": "ʎ e",
+          "anymore": "r ʊ",
+          "but": "m e",
+          "sometimes": "ŋ ɒ",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "w becomes v",
+          "Initial y hardens to j",
+          "Fortition: fricatives harden into stops",
+          "Vowel shift: a → i",
+          "Syncope: middle vowels drop out, making clusters",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Final consonants are lost"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "fire",
+          "hand",
+          "eye",
+          "be",
+          "go",
+          "see",
+          "know",
+          "sit"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ukyï",
+      "autoName": "Ukyï"
     }
   ],
   "roster": []
