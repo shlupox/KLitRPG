@@ -41,7 +41,7 @@ A running log of design decisions for the magic system and the KLitRPG app (`ind
 Decided (2026-12-03):
 - **Magic is not hard-capped by latents.** Latents set a *tier* per magic category: F, D, C, B, A, S, SS, SSS.
 - **A character's tier is where learning gets much harder.** Each tier above their potential is exponentially harder to learn.
-- **Multiple magic systems** can be defined and switched between; the generator shows each system's strengths and weaknesses for the current character.
+- **Multiple magic systems** can be defined, but **one system is active for everyone** (2026-12-05). It is chosen only in Rules → Magic System Rules ("Active system"); the generator and character sheets no longer have a system picker.
 - **Adjuration is the magic system** (2026-12-03). It replaced the D&D-style "Eight Schools" placeholder, which is gone. Schools and latent weights (user-authored):
 
   | School | Covers | Latents (weight) |
@@ -60,6 +60,7 @@ Decided (2026-12-03):
   - **Attained:** magic actually learned, shown in **gold**, ticked up by hand per school. Steps are quarter tiers. It can go past the latent cap; each step there costs the effort multiplier. A new roll starts with nothing attained.
 - **Difficulty is measured from current potential, not just the latent cap** (2026-12-03). Any tier current potential hasn't fully reached costs more, including the tier it is partway through, so raising actual values makes magic easier to learn. Multiplier = growth^(tier − last fully reached tier). When current potential is in the same tier as latent potential, that tier counts as reached, which gives the original behavior (×1 up to the latent cap, then ×3, ×9…). **Keep the jump:** when current potential enters the latent tier, costs drop all at once (e.g. ×9 → ×1); this is intentional, a breakthrough moment, not smoothed.
 - **Aptitude** (named 2026-12-05) is current potential: the tier a character's current latent values reach for a school or skill (shown solid purple). Learning costs ×1 up to aptitude and more beyond it, so a character with high aptitude from a skill's latents learns that skill faster. Skills already followed this rule; the sheet and generator now call it aptitude.
+- **Skills are separate** (2026-12-05): knowing or attaining one skill never makes another easier, even one that shares its latents. Only the skill's own aptitude matters.
 - **Wider spread** (2026-12-03): the average person should land around C or D, while SS (144) and SSS (233) stay where they are and SSS stays near-impossible.
 
 Proposed in the first exploratory pass, not yet confirmed:
@@ -254,6 +255,8 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 ## Character sheet
 
 - **One look for every progression** (2026-12-05): spells, languages and orthographies use the same rung ladder as magic and skills. Gold marks what's reached; pale purple is normal effort; red, with a ×, is more effort.
+- **Levels take four ticks** (2026-12-05): spells, languages and orthographies move up a level in 4 ticks (−/+), like attained magic, with the progress shown as a gold bar filling the next rung. Shift-click moves a whole level; clicking a rung sets that level with no progress. Stored as the whole level plus `prog: {spell|lang|script: {id: ticks}}` on the character.
+- **Layout** (2026-12-05): no "next ×" beside the + buttons (the rungs show it); the level between − and + has a fixed width so the buttons never move; names and their difficulty tag stay on one line.
 - **Collapsible** (2026-12-05): the Magic, Skills and Languages panels, each school's spells, each skill group, and each language's orthographies fold; folds are remembered.
 - **No roster information on library pages** (2026-12-05): spell, skill, lineage, language and orthography pages no longer list who knows them, and library lists no longer show "known by" counts.
 
