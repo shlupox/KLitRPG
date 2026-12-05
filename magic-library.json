@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:43:05.968Z",
+  "savedAt": "2026-12-05T01:43:49.883Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -507,7 +507,26 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "name",
+          "roman": "töwomavü",
+          "ipa": "/tøwomavy/",
+          "kind": "word"
+        },
+        {
+          "en": "king",
+          "roman": "büpayuvo",
+          "ipa": "/bypajuvo/",
+          "kind": "word"
+        },
+        {
+          "en": "hot",
+          "roman": "fubumo",
+          "ipa": "/fubumo/",
+          "kind": "word"
+        }
+      ],
       "name": "Uí",
       "autoName": "Uí"
     }
