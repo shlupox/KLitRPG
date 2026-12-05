@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:49:25.614Z",
+  "savedAt": "2026-12-05T01:49:32.265Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -683,10 +683,26 @@
         null
       ],
       "mix": null,
-      "strength": "moderate",
+      "strength": "heavy",
       "words": [],
       "name": "Namín",
       "autoName": "Namín"
+    },
+    {
+      "id": "lang-mx9r8hfq1a9",
+      "parentId": "lang-mx9r7k2sywp",
+      "seed": 4287774502,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Mómwi",
+      "autoName": "Mómwi"
     }
   ],
   "roster": []
