@@ -217,190 +217,494 @@
       "name": "Athletics",
       "desc": "Running, climbing, swimming, jumping and carrying: sustained physical effort.",
       "latents": [
-        "endurance",
-        "strength"
+        "endurance"
       ],
-      "group": "Body"
+      "group": "Body",
+      "variants": [
+        {
+          "latent": "strength",
+          "name": "Powerhouse",
+          "desc": "Lifting, hauling, climbing and swimming on raw power"
+        },
+        {
+          "latent": "focus",
+          "name": "Pacer",
+          "desc": "Breath and pace held for the longest runs, marches and swims"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Unbroken",
+          "desc": "Keeps going through pain, cold and exhaustion"
+        }
+      ]
     },
     {
       "id": "skill-acrobatics",
       "name": "Acrobatics",
       "desc": "Balance, tumbling, landing a fall and moving through tight or unstable spaces.",
       "latents": [
-        "dexterity",
-        "adaptability"
+        "dexterity"
       ],
-      "group": "Body"
+      "group": "Body",
+      "variants": [
+        {
+          "latent": "strength",
+          "name": "Vaulter",
+          "desc": "Explosive leaps, swings and holds"
+        },
+        {
+          "latent": "awareness",
+          "name": "Wire-walker",
+          "desc": "Balance and a sense of space at height"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Scrambler",
+          "desc": "Lands on anything, recovers from any fall"
+        }
+      ]
     },
     {
       "id": "skill-fighting",
       "name": "Fighting",
       "desc": "Melee combat, armed or unarmed: striking, parrying, grappling.",
       "latents": [
-        "strength",
-        "dexterity"
+        "strength"
       ],
-      "group": "Body"
+      "group": "Body",
+      "variants": [
+        {
+          "latent": "dexterity",
+          "name": "Duelist",
+          "desc": "Footwork and precise strikes"
+        },
+        {
+          "latent": "endurance",
+          "name": "Brawler",
+          "desc": "Takes the hits and outlasts the other fighter"
+        },
+        {
+          "latent": "cognition",
+          "name": "Technician",
+          "desc": "Schooled technique; reads openings and counters"
+        }
+      ]
     },
     {
       "id": "skill-marksmanship",
       "name": "Marksmanship",
       "desc": "Bows, slings, thrown weapons and anything aimed.",
       "latents": [
-        "focus",
-        "strength"
+        "focus"
       ],
-      "group": "Body"
+      "group": "Body",
+      "variants": [
+        {
+          "latent": "awareness",
+          "name": "Hawkeye",
+          "desc": "Spots the target and reads wind and distance"
+        },
+        {
+          "latent": "cognition",
+          "name": "Reckoner",
+          "desc": "Works out angles, drop and lead"
+        },
+        {
+          "latent": "endurance",
+          "name": "Steady Arm",
+          "desc": "Heavy draws and a long, still aim"
+        }
+      ]
     },
     {
       "id": "skill-fingerwork",
       "name": "Fingerwork",
       "desc": "Pickpocketing, palming, locks, traps and other delicate handwork.",
       "latents": [
-        "dexterity",
-        "focus"
+        "dexterity"
       ],
-      "group": "Finesse"
+      "group": "Finesse",
+      "variants": [
+        {
+          "latent": "awareness",
+          "name": "Light Fingers",
+          "desc": "Picks the mark and the moment; sleight of hand"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Tinker",
+          "desc": "Locks, traps and improvised tools"
+        },
+        {
+          "latent": "endurance",
+          "name": "Steady Hands",
+          "desc": "Long, delicate work without a tremor"
+        }
+      ]
     },
     {
       "id": "skill-sneakery",
       "name": "Sneakery",
       "desc": "Moving unseen and unheard, hiding and blending into a place.",
       "latents": [
-        "awareness",
-        "dexterity"
+        "awareness"
       ],
-      "group": "Finesse"
+      "group": "Finesse",
+      "variants": [
+        {
+          "latent": "dexterity",
+          "name": "Shadow",
+          "desc": "Silent, quick movement out of sight"
+        },
+        {
+          "latent": "focus",
+          "name": "Lurker",
+          "desc": "Patience; stays hidden and still for hours"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Infiltrator",
+          "desc": "Blends into crowds and places; disguise"
+        }
+      ]
     },
     {
       "id": "skill-perception",
       "name": "Perception",
       "desc": "Noticing what others miss and staying alert through long watches.",
       "latents": [
-        "awareness",
-        "endurance"
+        "awareness"
       ],
-      "group": "Senses"
+      "group": "Senses",
+      "variants": [
+        {
+          "latent": "focus",
+          "name": "Sentinel",
+          "desc": "Vigilance over a long watch"
+        },
+        {
+          "latent": "cognition",
+          "name": "Keen Eye",
+          "desc": "Notices what is out of place"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Sixth Sense",
+          "desc": "Feels a change in mood or danger before seeing it"
+        }
+      ]
     },
     {
       "id": "skill-survival",
       "name": "Survival",
       "desc": "Foraging, shelter, terrain, weather, navigation and the ecosystems of dungeons.",
       "latents": [
-        "fortitude",
-        "endurance"
+        "fortitude"
       ],
-      "group": "Senses"
+      "group": "Senses",
+      "variants": [
+        {
+          "latent": "endurance",
+          "name": "Hardened",
+          "desc": "Shrugs off exposure, hunger and thirst"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Forager",
+          "desc": "Lives off whatever land it finds"
+        },
+        {
+          "latent": "focus",
+          "name": "Wayfinder",
+          "desc": "Navigation and disciplined rationing"
+        }
+      ]
     },
     {
       "id": "skill-hunting",
       "name": "Hunting",
       "desc": "Tracking, stalking and killing prey, then butchering and preserving its parts, including the organs of primordial creatures.",
       "latents": [
-        "endurance",
-        "awareness"
+        "endurance"
       ],
-      "group": "Senses"
+      "group": "Senses",
+      "variants": [
+        {
+          "latent": "focus",
+          "name": "Stalker",
+          "desc": "Patient tracking over days"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Trapper",
+          "desc": "Snares, and quick, clean butchery and harvesting"
+        },
+        {
+          "latent": "strength",
+          "name": "Big Game",
+          "desc": "Brings down and hauls large prey"
+        }
+      ]
     },
     {
       "id": "skill-beastology",
       "name": "Beastology",
       "desc": "Knowledge of creatures, and handling, taming and riding them.",
       "latents": [
-        "charisma",
-        "fortitude"
+        "charisma"
       ],
-      "group": "Senses"
+      "group": "Senses",
+      "variants": [
+        {
+          "latent": "fortitude",
+          "name": "Tamer",
+          "desc": "Calm, unflinching handling of dangerous beasts"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Whisperer",
+          "desc": "Reads an animal's mood and earns its trust"
+        },
+        {
+          "latent": "cognition",
+          "name": "Naturalist",
+          "desc": "Knows creatures' anatomy, habits and uses"
+        }
+      ]
     },
     {
       "id": "skill-investigation",
       "name": "Investigation",
       "desc": "Methodical searching, deduction from clues and appraising what things are worth.",
       "latents": [
-        "cognition",
-        "focus"
+        "cognition"
       ],
-      "group": "Mind"
+      "group": "Mind",
+      "variants": [
+        {
+          "latent": "awareness",
+          "name": "Sleuth",
+          "desc": "Finds the clue at the scene"
+        },
+        {
+          "latent": "focus",
+          "name": "Archivist",
+          "desc": "Methodical work through records and accounts"
+        },
+        {
+          "latent": "charisma",
+          "name": "Interrogator",
+          "desc": "Gets answers out of people"
+        }
+      ]
     },
     {
       "id": "skill-lore",
       "name": "Lore",
       "desc": "History, legends, faiths, the hieros and the experientials.",
       "latents": [
-        "fortitude",
-        "cognition"
+        "fortitude"
       ],
-      "group": "Mind"
+      "group": "Mind",
+      "variants": [
+        {
+          "latent": "focus",
+          "name": "Scholar",
+          "desc": "Deep, disciplined study"
+        },
+        {
+          "latent": "charisma",
+          "name": "Storykeeper",
+          "desc": "Oral tradition: tales, songs and genealogies"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Polymath",
+          "desc": "Connects knowledge across fields"
+        }
+      ]
     },
     {
       "id": "skill-spellcraft",
       "name": "Spellcraft",
       "desc": "Magic systems and schools, reading and recognizing adjurations, and the signs of logorrhea.",
       "latents": [
-        "focus",
-        "cognition"
+        "focus"
       ],
-      "group": "Mind"
+      "group": "Mind",
+      "variants": [
+        {
+          "latent": "cognition",
+          "name": "Theorist",
+          "desc": "Understands how spells are built"
+        },
+        {
+          "latent": "awareness",
+          "name": "Spell-reader",
+          "desc": "Reads a spell as it is being cast"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Warder",
+          "desc": "Holds firm against magic; counters and wards"
+        }
+      ]
     },
     {
       "id": "skill-linguistics",
       "name": "Linguistics",
       "desc": "Picking up languages and writing systems, accents, mimicry and making yourself understood. Makes learning languages and orthographies easier.",
       "latents": [
-        "adaptability",
-        "charisma"
+        "adaptability"
       ],
-      "group": "Mind"
+      "group": "Mind",
+      "variants": [
+        {
+          "latent": "charisma",
+          "name": "Interpreter",
+          "desc": "Speaks with anyone, through any language"
+        },
+        {
+          "latent": "awareness",
+          "name": "Mimic",
+          "desc": "An ear for sounds, accents and idiom"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Philologist",
+          "desc": "Patient, rigorous study of texts and grammar"
+        }
+      ]
     },
     {
       "id": "skill-empathy",
       "name": "Empathy",
       "desc": "Reading people: their motives, moods and honesty.",
       "latents": [
-        "adaptability",
-        "awareness"
+        "adaptability"
       ],
-      "group": "People"
+      "group": "People",
+      "variants": [
+        {
+          "latent": "awareness",
+          "name": "Intuitive",
+          "desc": "Reads faces and moods"
+        },
+        {
+          "latent": "charisma",
+          "name": "Confidant",
+          "desc": "Draws people out; they tell it things"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Anchor",
+          "desc": "Takes in others' pain without breaking"
+        }
+      ]
     },
     {
       "id": "skill-therapeutics",
       "name": "Therapeutics",
       "desc": "Healing body and mind: treating wounds, illness and logorrhea, and staying calm under pressure.",
       "latents": [
-        "cognition",
-        "fortitude"
+        "cognition"
       ],
-      "group": "People"
+      "group": "People",
+      "variants": [
+        {
+          "latent": "focus",
+          "name": "Surgeon",
+          "desc": "Precise, steady treatment"
+        },
+        {
+          "latent": "awareness",
+          "name": "Diagnostician",
+          "desc": "Finds what is wrong"
+        },
+        {
+          "latent": "charisma",
+          "name": "Caretaker",
+          "desc": "Comfort, morale and long care"
+        }
+      ]
     },
     {
       "id": "skill-influence",
       "name": "Influence",
       "desc": "Persuasion and deception: winning people over or selling a lie.",
       "latents": [
-        "charisma",
-        "adaptability"
+        "charisma"
       ],
-      "group": "People"
+      "group": "People",
+      "variants": [
+        {
+          "latent": "adaptability",
+          "name": "Silver Tongue",
+          "desc": "Reads the room and says what it wants to hear"
+        },
+        {
+          "latent": "cognition",
+          "name": "Advocate",
+          "desc": "Argues the case"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Hard Bargainer",
+          "desc": "Won't back down"
+        }
+      ]
     },
     {
       "id": "skill-performance",
       "name": "Performance",
       "desc": "Music, dance, acting, storytelling: captivating an audience.",
       "latents": [
-        "charisma",
-        "dexterity"
+        "charisma"
       ],
-      "group": "People"
+      "group": "People",
+      "variants": [
+        {
+          "latent": "adaptability",
+          "name": "Improviser",
+          "desc": "Plays to the crowd in front of it"
+        },
+        {
+          "latent": "cognition",
+          "name": "Composer",
+          "desc": "Writes and arranges"
+        },
+        {
+          "latent": "strength",
+          "name": "Spectacle",
+          "desc": "Feats, dance and physical theatre"
+        }
+      ]
     },
     {
       "id": "skill-leadership",
       "name": "Leadership",
       "desc": "Commanding presence, intimidation, rallying others and tactics.",
       "latents": [
-        "strength",
-        "charisma"
+        "strength"
       ],
-      "group": "People"
+      "group": "People",
+      "variants": [
+        {
+          "latent": "charisma",
+          "name": "Commander",
+          "desc": "Inspires and commands"
+        },
+        {
+          "latent": "cognition",
+          "name": "Tactician",
+          "desc": "Plans the fight and calls the moves"
+        },
+        {
+          "latent": "endurance",
+          "name": "Vanguard",
+          "desc": "Leads from the front, last to fall"
+        }
+      ]
     }
   ],
   "spells": [],

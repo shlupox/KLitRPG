@@ -256,6 +256,11 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .rung::before{content:"";position:absolute;left:0;bottom:0;height:7px;width:var(--g,0%);background:var(--gold);border-radius:0 0 0 5px;pointer-events:none}
 .rung[style*="--g:100%"]::before{border-radius:0 0 5px 5px}
 .rung.cost small{color:var(--danger);opacity:1}
+.ss select.via{font-size:11.5px;padding:1px 4px;max-width:100%;margin-top:2px}
+.varrow{display:grid;grid-template-columns:150px 170px 1fr;gap:8px;margin-bottom:8px}
+.varrow select,.varrow input{padding:6px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;min-width:0}
+@media (max-width:700px){.varrow{grid-template-columns:1fr}}
+.rung.opt{outline:1.5px dashed var(--accent);outline-offset:-4px}
 .rung.cap::after{content:"";position:absolute;right:-4px;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--ink)}
 .side .note,.panel .note{font-size:12.5px;color:var(--muted);margin:0 0 10px}
 .radar svg{width:100%;height:auto;display:block}
@@ -733,7 +738,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     </div>
     <div class="panel magic-wrap">
       <div class="magic-head">
-        <button class="fold" data-gfold="skills"></button><h2>Skills</h2><span class="faint" style="font-size:13px">potential in every library skill</span>
+        <button class="fold" data-gfold="skills"></button><h2>Skills</h2><span class="faint" style="font-size:13px">potential through each skill's best variation; dashed tiers are reached only through some variations</span>
         <span class="spacer"></span>
         <label class="muted" style="font-size:13px">Sort <select id="skillSort" class="selsm"><option value="system">as defined</option><option value="potential">by potential</option></select></label>
       </div>
@@ -916,7 +921,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     </div>
     <div class="panel" style="margin-top:16px">
       <h2>What Marches Together</h2>
-      <p class="note">How closely each pair of schools and skills rise and fall together across 4,000 random people, from the latents they draw on. Similar ones sit side by side; outlined blocks are groups that march together.</p>
+      <p class="note">How closely each pair of schools and skills rise and fall together across 4,000 random people, from the latents they draw on. Each person takes every skill through the variation that suits them best. Similar ones sit side by side; outlined blocks are groups that march together.</p>
       <div class="march" id="march"></div>
     </div>
   </section>
@@ -1378,12 +1383,18 @@ function renderSheetSkills(c){
   c.skills = c.skills || {};
   const known = lib.skills.filter(sk => sk.id in c.skills);
   const unknown = lib.skills.filter(sk => !(sk.id in c.skills));
+  // the add menu lists every variation, with its potential for this character, so the choice is made on learning
+  const addOpts = sk => { const ap = skillApproaches(sk, c);
+    return ap.length ? ap.map(a => `<option value="${esc(sk.id)}|${esc(a.v.latent)}">${esc(sk.name||"Untitled skill")}: ${esc(variantName(a.v))} (${esc(latentName(a.v.latent))}) · ${TIERS[a.r.potTier]}</option>`).join("")
+      : `<option value="${esc(sk.id)}|">${esc(sk.name||"Untitled skill")}</option>`; };
   $("#shAddSkill").innerHTML = !lib.skills.length
     ? `<option value="">No skills in the library yet</option>`
-    : `<option value="">${unknown.length ? "Add a known skill…" : "Knows every library skill"}</option>` + groupSkills(unknown).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(sk=>`<option value="${esc(sk.id)}">${esc(sk.name||"Untitled skill")}</option>`).join("")}</optgroup>`).join("");
+    : `<option value="">${unknown.length ? "Add a known skill…" : "Knows every library skill"}</option>` + groupSkills(unknown).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(addOpts).join("")}</optgroup>`).join("");
   $("#shAddSkill").disabled = !unknown.length;
   $("#shSkills").innerHTML = known.length
-    ? groupSkills(known).map(([g, l]) => groupHead("sk:" + g, g, l.length) + (sheetFold.has("sk:" + g) ? "" : l.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join(""))).join("")
+    ? groupSkills(known).map(([g, l]) => groupHead("sk:" + g, g, l.length) + (sheetFold.has("sk:" + g) ? "" : l.map(sk=>{ const via = skillVia(sk, c), ap = skillApproaches(sk, c), v = skillVariant(sk, via);
+      const pick = ap.length ? `<select class="selsm via" data-skvia="${esc(sk.id)}" aria-label="${esc(sk.name)} variation" data-tip="${esc(v && v.desc ? variantName(v) + ": " + v.desc : "The variation this character learns it through")}">${ap.map(a => `<option value="${esc(a.v.latent)}" ${a.v.latent === via ? "selected" : ""}>${esc(variantName(a.v))} · ${esc(latentName(sk.latents[0]))} + ${esc(latentName(a.v.latent))} · ${TIERS[a.r.potTier]}</option>`).join("")}</select>` : "";
+      return ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), subHTML:pick, r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true}); }).join(""))).join("")
     : `<div class="empty">${lib.skills.length ? "Knows no skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here."}</div>`;
   const srows = groupSkills(known).flatMap(([, l]) => l).map(sk => { const st = c.skills[sk.id] || 0; return {sk, name:sk.name || "Untitled skill", ...skillScore(sk, c), steps:st, att:st/STEPS}; });
   $("#shSkillRadar").innerHTML = radar(srows);
@@ -1418,9 +1429,18 @@ $("#shAddSchool").onchange = e => {
   sheetChanged(c);
 };
 $("#shAddSkill").onchange = e => {
-  const c = sheetChar(), id = e.target.value; if (!c || !id) return;
-  c.skills = c.skills || {}; c.skills[id] = 0; sheetChanged(c);
+  const c = sheetChar(), [id, via] = e.target.value.split("|"); if (!c || !id) return;
+  c.skills = c.skills || {}; c.skills[id] = 0;
+  if (via){ c.skillVia = c.skillVia || {}; c.skillVia[id] = via; }
+  sheetChanged(c);
 };
+$("#sheet").addEventListener("change", e => {
+  const sel = e.target.closest("[data-skvia]"); if (!sel) return;
+  const c = sheetChar(), sk = lib.skills.find(x => x.id === sel.dataset.skvia); if (!c || !sk) return;
+  const rank = (c.skills || {})[sk.id] || 0, v = skillVariant(sk, sel.value);
+  if (rank && !confirm(`Switch ${sk.name} to ${v ? variantName(v) : "this variation"}? The rank stays; its potential now comes from ${latentName(sk.latents[0])} + ${latentName(sel.value)}.`)){ renderSheet(c); return; }
+  c.skillVia = c.skillVia || {}; c.skillVia[sk.id] = sel.value; sheetChanged(c);
+});
 $("#shAddSpell").onchange = e => {
   const c = sheetChar(), id = e.target.value; if (!c || !id) return;
   const sp = lib.spells.find(x=>x.id===id); if (!sp) return;
@@ -1481,7 +1501,7 @@ $("#sheet").addEventListener("click", e => {
     const sps = kind === "school" ? lib.spells.filter(sp => c.spells && sp.id in c.spells && sp.systemId === sys.id && sp.schoolId === id) : [];
     if (((map[id]||0) > 0 || sps.length) && !confirm(`Remove ${item ? item.name : "this " + kind} from ${charName(c) || "this character"}?${(map[id]||0) > 0 ? " Their attained progress in it will be lost." : ""}${sps.length ? ` Their ${plural(sps.length, "known spell")} in it will be forgotten too.` : ""}`)) return;
     sps.forEach(sp => { delete c.spells[sp.id]; setProg(c, "spell", sp.id, 0); });
-    delete map[id]; sheetChanged(c);
+    delete map[id]; if (kind === "skill" && c.skillVia) delete c.skillVia[id]; sheetChanged(c);
   }
 });
 
@@ -1865,6 +1885,29 @@ const SKILL_GROUP_OF = {"skill-athletics":"Body","skill-acrobatics":"Body","skil
   "skill-investigation":"Mind","skill-lore":"Mind","skill-spellcraft":"Mind","skill-linguistics":"Mind",
   "skill-empathy":"People","skill-therapeutics":"People","skill-influence":"People","skill-performance":"People","skill-leadership":"People"};
 const skillGroup = sk => SKILL_GROUPS.includes(sk.group) ? sk.group : "Other";
+// the built-in skills' primaries and named variations (2026-12-05): [primary, [secondary, name, description] ×3]
+const SKILL_VARIANTS = {
+  "skill-athletics":    ["endurance", [["strength","Powerhouse","Lifting, hauling, climbing and swimming on raw power"], ["focus","Pacer","Breath and pace held for the longest runs, marches and swims"], ["fortitude","Unbroken","Keeps going through pain, cold and exhaustion"]]],
+  "skill-acrobatics":   ["dexterity", [["strength","Vaulter","Explosive leaps, swings and holds"], ["awareness","Wire-walker","Balance and a sense of space at height"], ["adaptability","Scrambler","Lands on anything, recovers from any fall"]]],
+  "skill-fighting":     ["strength", [["dexterity","Duelist","Footwork and precise strikes"], ["endurance","Brawler","Takes the hits and outlasts the other fighter"], ["cognition","Technician","Schooled technique; reads openings and counters"]]],
+  "skill-marksmanship": ["focus", [["awareness","Hawkeye","Spots the target and reads wind and distance"], ["cognition","Reckoner","Works out angles, drop and lead"], ["endurance","Steady Arm","Heavy draws and a long, still aim"]]],
+  "skill-fingerwork":   ["dexterity", [["awareness","Light Fingers","Picks the mark and the moment; sleight of hand"], ["adaptability","Tinker","Locks, traps and improvised tools"], ["endurance","Steady Hands","Long, delicate work without a tremor"]]],
+  "skill-sneakery":     ["awareness", [["dexterity","Shadow","Silent, quick movement out of sight"], ["focus","Lurker","Patience; stays hidden and still for hours"], ["adaptability","Infiltrator","Blends into crowds and places; disguise"]]],
+  "skill-perception":   ["awareness", [["focus","Sentinel","Vigilance over a long watch"], ["cognition","Keen Eye","Notices what is out of place"], ["adaptability","Sixth Sense","Feels a change in mood or danger before seeing it"]]],
+  "skill-survival":     ["fortitude", [["endurance","Hardened","Shrugs off exposure, hunger and thirst"], ["adaptability","Forager","Lives off whatever land it finds"], ["focus","Wayfinder","Navigation and disciplined rationing"]]],
+  "skill-hunting":      ["endurance", [["focus","Stalker","Patient tracking over days"], ["dexterity","Trapper","Snares, and quick, clean butchery and harvesting"], ["strength","Big Game","Brings down and hauls large prey"]]],
+  "skill-beastology":   ["charisma", [["fortitude","Tamer","Calm, unflinching handling of dangerous beasts"], ["adaptability","Whisperer","Reads an animal's mood and earns its trust"], ["cognition","Naturalist","Knows creatures' anatomy, habits and uses"]]],
+  "skill-investigation":["cognition", [["awareness","Sleuth","Finds the clue at the scene"], ["focus","Archivist","Methodical work through records and accounts"], ["charisma","Interrogator","Gets answers out of people"]]],
+  "skill-lore":         ["fortitude", [["focus","Scholar","Deep, disciplined study"], ["charisma","Storykeeper","Oral tradition: tales, songs and genealogies"], ["adaptability","Polymath","Connects knowledge across fields"]]],
+  "skill-spellcraft":   ["focus", [["cognition","Theorist","Understands how spells are built"], ["awareness","Spell-reader","Reads a spell as it is being cast"], ["fortitude","Warder","Holds firm against magic; counters and wards"]]],
+  "skill-linguistics":  ["adaptability", [["charisma","Interpreter","Speaks with anyone, through any language"], ["awareness","Mimic","An ear for sounds, accents and idiom"], ["fortitude","Philologist","Patient, rigorous study of texts and grammar"]]],
+  "skill-empathy":      ["adaptability", [["awareness","Intuitive","Reads faces and moods"], ["charisma","Confidant","Draws people out; they tell it things"], ["fortitude","Anchor","Takes in others' pain without breaking"]]],
+  "skill-therapeutics": ["cognition", [["focus","Surgeon","Precise, steady treatment"], ["awareness","Diagnostician","Finds what is wrong"], ["charisma","Caretaker","Comfort, morale and long care"]]],
+  "skill-influence":    ["charisma", [["adaptability","Silver Tongue","Reads the room and says what it wants to hear"], ["cognition","Advocate","Argues the case"], ["fortitude","Hard Bargainer","Won't back down"]]],
+  "skill-performance":  ["charisma", [["adaptability","Improviser","Plays to the crowd in front of it"], ["cognition","Composer","Writes and arranges"], ["strength","Spectacle","Feats, dance and physical theatre"]]],
+  "skill-leadership":   ["strength", [["charisma","Commander","Inspires and commands"], ["cognition","Tactician","Plans the fight and calls the moves"], ["endurance","Vanguard","Leads from the front, last to fall"]]],
+};
+const builtInVariants = id => { const d = SKILL_VARIANTS[id]; return d && {primary:d[0], variants:d[1].map(([latent, name, desc]) => ({latent, name, desc}))}; };
 // skills grouped in sheet order: [[group, [skills in library order]]]
 const groupSkills = list => [...SKILL_GROUPS, "Other"].map(g => [g, list.filter(sk => skillGroup(sk) === g)]).filter(([, l]) => l.length);
 function cleanLib(){
@@ -1886,7 +1929,18 @@ function cleanLib(){
       delete x.gain; delete x.decay;
     });
   });
-  lib.skills.forEach(sk => { if (sk.group === undefined) sk.group = SKILL_GROUP_OF[sk.id] || ""; });
+  lib.skills.forEach(sk => { if (sk.group === undefined) sk.group = SKILL_GROUP_OF[sk.id] || "";
+    if (!Array.isArray(sk.latents)) sk.latents = [""];
+    // skills from before variations (two fixed latents): built-in skills get their named variations; others
+    // keep their secondary as a variation when it is related to the primary, and the other related latents fill in
+    if (!Array.isArray(sk.variants)){
+      const b = builtInVariants(sk.id);
+      if (b && (!sk.latents[0] || sk.latents[0] === b.primary)){ sk.latents = [b.primary]; sk.variants = b.variants; }
+      else { const rel = relatedLatents(sk.latents[0]), old = sk.latents[1];
+        sk.variants = [...new Set([...(rel.includes(old) ? [old] : []), ...rel])].slice(0, 3).map(latent => ({latent, name:"", desc:""})); }
+    }
+    sk.latents = [sk.latents[0] || ""];
+  });
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -1984,12 +2038,28 @@ function scoreFor(rules, weights, c){
   return {pot, cur, potTier, curTier, reachedTier, parts, W};
 }
 const schoolScore = (sys, s, c) => scoreFor(sys, s.latents||{}, c);
-// a skill's primary latent pulls two thirds, its secondary one third
-const SKILL_PULL = [2/3, 1/3];
-const skillWeights = sk => { const w = {}; (sk.latents||[]).forEach((id, i) => { if (id) w[id] = (w[id]||0) + (SKILL_PULL[i] || 0); }); return w; };
-const skillScore = (sk, c) => scoreFor(lib.skillRules, skillWeights(sk), c);
+// Skills (changed 2026-12-05): a skill has one primary latent (sk.latents[0]), which pulls 55%, and up to three
+// named variations, each with a secondary latent that pulls 45%. A character learns a skill through one variation
+// of their choosing (c.skillVia = {skillId: latent}). A variation's latent must be related to the primary: one of
+// the other latents in its Physical/Mental/Emotional row or its Offense/Pliability/Defense column.
+const SKILL_PULL = [.55, .45];
 const latentName = id => (ATTRS.find(a=>a[0]===id)||[,""])[1];
-const skillLatentLabel = sk => (sk.latents||[]).map(id => id ? latentName(id) : "").filter(Boolean).join(" + ") || "no latents set";
+function relatedLatents(id){ const i = ATTRS.findIndex(a => a[0] === id); if (i < 0) return [];
+  return ATTRS.filter((a, j) => j !== i && (Math.floor(j / 3) === Math.floor(i / 3) || j % 3 === i % 3)).map(a => a[0]); }
+const skillVariants = sk => { const rel = relatedLatents((sk.latents||[])[0]); return (sk.variants||[]).filter(v => v && rel.includes(v.latent)); };
+const variantName = v => v.name || `via ${latentName(v.latent)}`;
+const skillWeightsVia = (sk, via) => { const w = {}, p = (sk.latents||[])[0]; if (p) w[p] = SKILL_PULL[0]; if (via && via !== p) w[via] = (w[via]||0) + SKILL_PULL[1]; return w; };
+// every variation scored for one character, best first
+const skillApproaches = (sk, c) => skillVariants(sk).map(v => ({v, r:scoreFor(lib.skillRules, skillWeightsVia(sk, v.latent), c)}))
+  .sort((a, b) => b.r.pot - a.r.pot || b.r.cur - a.r.cur);
+// the character's chosen variation, or the best one for them if none is chosen yet
+function skillVia(sk, c){ const ch0 = c && c.skillVia && c.skillVia[sk.id], vs = skillVariants(sk);
+  if (ch0 && vs.some(v => v.latent === ch0)) return ch0; const a = skillApproaches(sk, c); return a.length ? a[0].v.latent : null; }
+const skillVariant = (sk, via) => skillVariants(sk).find(v => v.latent === via) || null;
+const skillScore = (sk, c, via) => scoreFor(lib.skillRules, skillWeightsVia(sk, via === undefined ? skillVia(sk, c) : via), c);
+const skillLatentLabel = sk => { const p = (sk.latents||[])[0], vs = skillVariants(sk);
+  return p ? latentName(p) + (vs.length ? " + " + vs.map(v => latentName(v.latent)).join(" / ") : "") : "no latents set"; };
+const viaLabel = (sk, via) => { const v = skillVariant(sk, via); return v ? `${variantName(v)} · ${latentName(sk.latents[0])} + ${latentName(v.latent)}` : latentName((sk.latents||[])[0]); };
 
 const STEPS = 4; // attained ticks per tier
 const MAX_STEPS = TIERS.length*STEPS;
@@ -2001,7 +2071,7 @@ function ladderRow(o){
   const r = o.r, pt=r.potTier, ct=r.curTier, frac=r.cur-ct;
   const steps = o.steps, att = steps/STEPS;
   const at = Math.min(7, Math.floor(att)), atFull = steps >= MAX_STEPS;
-  const R = r.reachedTier, growth = +o.growth||1;
+  const R = r.reachedTier, growth = +o.growth||1, lo = o.range != null ? o.range : pt; // lo: the lowest variation's cap
   const mult = k => k <= R ? 1 : Math.pow(growth, k - R);
   const rungs = TIERS.map((T,k)=>{
     let cls, inner=T, tip;
@@ -2022,6 +2092,7 @@ function ladderRow(o){
       tip = `${T}: ${n} tier${n>1?"s":""} beyond latent potential, ${fmtMult(m)} the effort to learn`;
     }
     if (k===pt) cls += " cap";
+    if (k > lo && k <= pt){ cls += " opt"; tip += ". Only some variations reach this tier"; }
     if (g) tip += ` · attained ${g===100?"fully":g+"%"}`;
     return `<div class="rung ${cls}" style="${style}" data-tip="${tip}">${inner}</div>`;
   }).join("");
@@ -2030,7 +2101,7 @@ function ladderRow(o){
   const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
       <div class="sn">${o.fold||""}${esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
-      ${o.sub ? `<div class="ss" data-tip="${esc(contrib)}">${esc(o.sub)}</div>` : ""}
+      ${o.subHTML ? `<div class="ss">${o.subHTML}</div>` : o.sub ? `<div class="ss" data-tip="${esc(o.subTip || contrib)}">${esc(o.sub)}</div>` : ""}
       ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
         <span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier."><b>rank ${attLabel}</b></span>
@@ -2065,10 +2136,15 @@ function renderMagic(){
 // generator: potential in every library skill (what a character knows lives on their roster sheet)
 function renderGenSkills(){
   $("#skillSort").value = skillSort;
-  const rows = groupSkills(lib.skills).flatMap(([, l]) => l).map(sk => ({sk, name:sk.name || "Untitled skill", ...skillScore(sk, ch), steps:0, att:0}));
+  // potential shown through the character's best variation, with a dashed band up from the worst one's cap
+  const rows = groupSkills(lib.skills).flatMap(([, l]) => l).map(sk => { const ap = skillApproaches(sk, ch), best = ap[0];
+    return {sk, ap, name:sk.name || "Untitled skill", ...(best ? best.r : skillScore(sk, ch, null)), steps:0, att:0}; });
   const order = skillSort==="potential" ? [...rows].sort((a,b)=>b.pot-a.pot || b.cur-a.cur) : rows;
+  const apTip = r => r.ap.map(a => `${variantName(a.v)} (${latentName(r.sk.latents[0])} + ${latentName(a.v.latent)}): ${TIERS[a.r.potTier]}, now ${TIERS[a.r.curTier]}`).join(" · ");
   $("#skillLadder").innerHTML = order.length
-    ? order.map(r=>ladderRow({kind:"skill", id:r.sk.id, name:r.name, desc:r.sk.desc, sub:skillLatentLabel(r.sk), r, steps:0, growth:lib.skillRules.growth, readonly:true})).join("")
+    ? order.map(r=>ladderRow({kind:"skill", id:r.sk.id, name:r.name, desc:r.sk.desc, r, steps:0, growth:lib.skillRules.growth, readonly:true,
+        sub: r.ap.length ? `Best: ${viaLabel(r.sk, r.ap[0].v.latent)}` : skillLatentLabel(r.sk), subTip: r.ap.length ? apTip(r) : "",
+        range: r.ap.length > 1 ? Math.min(...r.ap.map(a => a.r.potTier)) : null})).join("")
     : `<div class="empty">No skills in the library yet. Create them in the Library tab.</div>`;
   $("#skillRadar").innerHTML = radar(rows);
   $("#skillStats").innerHTML = mapStats(rows, "skill", groupStats(rows));
@@ -2545,14 +2621,22 @@ function renderLibEditor(){
     const sk = curSkill();
     if (!sk){ el.innerHTML = `<div class="empty-ed">Select a skill, or create a new one.</div>`; return; }
     const opt = sel => `<option value="">Choose a latent</option>` + ROWS.map((rw,r)=>`<optgroup label="${rw}">${[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c]; return `<option value="${id}" ${sel===id?"selected":""}>${nm}</option>`; }).join("")}</optgroup>`).join("");
+    const rel = relatedLatents(sk.latents[0]), vs = sk.variants || [];
+    const varRow = i => { const v = vs[i] || {}, used = new Set(vs.filter((x, j) => j !== i && x && x.latent).map(x => x.latent));
+      return `<div class="varrow">
+        <select data-skv="${i}" data-k="latent" aria-label="Variation ${i + 1} latent" ${sk.latents[0] ? "" : "disabled"}><option value="">${sk.latents[0] ? "Choose a latent" : "Set the primary first"}</option>${rel.map(id => `<option value="${id}" ${v.latent === id ? "selected" : ""} ${used.has(id) ? "disabled" : ""}>${latentName(id)}</option>`).join("")}</select>
+        <input data-skv="${i}" data-k="name" value="${esc(v.name || "")}" placeholder="${v.latent ? "via " + esc(latentName(v.latent)) : "Name, e.g. Duelist"}" aria-label="Variation ${i + 1} name">
+        <input data-skv="${i}" data-k="desc" value="${esc(v.desc || "")}" placeholder="What this way of doing it looks like" aria-label="Variation ${i + 1} description">
+      </div>`; };
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sk="name" value="${esc(sk.name||"")}" placeholder="Skill name" aria-label="Skill name"><button class="btn small ghost" data-del-skill>Delete</button></div>
       <div class="ed-row">
-        <label class="f">Primary latent (pulls ⅔)<select data-sk="l0">${opt(sk.latents[0])}</select></label>
-        <label class="f">Secondary latent (pulls ⅓)<select data-sk="l1">${opt(sk.latents[1])}</select></label>
+        <label class="f">Primary latent (pulls 55%)<select data-sk="l0">${opt(sk.latents[0])}</select></label>
         <label class="f">Group<select data-sk="group"><option value="">Other</option>${SKILL_GROUPS.map(g => `<option ${sk.group === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       </div>
       <label class="f">Description<textarea data-sk="desc" placeholder="What the skill covers">${esc(sk.desc||"")}</textarea></label>
+      <h4>Variations <span class="sub">a character learns the skill through one of these, whose latent pulls 45%. It shares the primary's row (Physical, Mental, Emotional) or column (Offense, Pliability, Defense)${sk.latents[0] ? ": " + rel.map(latentName).join(", ") : ""}</span></h4>
+      <div class="vars">${[0, 1, 2].map(varRow).join("")}</div>
     </div>`;
   }
 }
@@ -2588,7 +2672,7 @@ $("#libListHead").addEventListener("click", e => {
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId: inFilter ? fc : (sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
     if (inFilter && libFilter.college && libFilter.college !== "none" && (collegeById(libFilter.college) || {}).schoolId === fc) item.collegeId = libFilter.college;
   } else {
-    item = {id:uid("skill"), name:"New skill", desc:"", latents:["",""], group:""};
+    item = {id:uid("skill"), name:"New skill", desc:"", latents:[""], variants:[], group:""};
   }
   lib[libView].push(item); libSel[libView] = item.id; saveLib(); renderLibrary();
   const title = $("#libEditor .ed-title"); if (title){ title.focus(); title.select(); }
@@ -2621,6 +2705,8 @@ $("#libEditor").addEventListener("input", e => {
   } else {
     const sk = curSkill(); if (!sk) return;
     if (d.sk === "name" || d.sk === "desc"){ sk[d.sk] = t.value; saveLib(); renderLibItems(); renderGenSkills(); renderRosterView(); }
+    else if (d.skv != null && (d.k === "name" || d.k === "desc")){ sk.variants = sk.variants || []; const v = sk.variants[+d.skv] = sk.variants[+d.skv] || {latent:"", name:"", desc:""};
+      v[d.k] = t.value; saveLib(); renderGenSkills(); renderRosterView(); }
   }
 });
 $("#libEditor").addEventListener("change", e => {
@@ -2647,7 +2733,11 @@ $("#libEditor").addEventListener("change", e => {
   } else {
     const sk = curSkill(); if (!sk) return;
     if (d.sk === "group"){ sk.group = t.value; saveLib(); renderLibItems(); renderGenSkills(); renderRosterView(); return; }
-    if (d.sk === "l0" || d.sk === "l1"){ sk.latents[+d.sk.slice(1)] = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); }
+    if (d.sk === "l0"){ // a new primary: variations whose latent is no longer related lose it (their names stay)
+      sk.latents = [t.value]; const rel = relatedLatents(t.value); (sk.variants || []).forEach(v => { if (v && !rel.includes(v.latent)) v.latent = ""; });
+      saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); scheduleMarch(); return; }
+    if (d.skv != null && d.k === "latent"){ sk.variants = sk.variants || []; const v = sk.variants[+d.skv] = sk.variants[+d.skv] || {latent:"", name:"", desc:""};
+      v.latent = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); scheduleMarch(); }
   }
 });
 $("#libEditor").addEventListener("click", e => {
@@ -3798,7 +3888,7 @@ function linguisticsCut(c){
   const tiers = Math.min(TIERS.length, (c.skills[sk.id] || 0) / STEPS);
   return {cut: linguisticsCurve(tiers), tiers};
 }
-// Aptitude: the raw current values of Linguistics' latents (Adaptability ⅔, Charisma ⅓), as its current
+// Aptitude: the raw current values of Linguistics' latents (Adaptability 55%, the chosen variation's 45%), as its current
 // potential tier; 2.5% per tier, up to 20%. Used for orthographies.
 const APTITUDE_PER_TIER = .025;
 function linguisticsAptitude(c){

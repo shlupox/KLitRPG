@@ -85,7 +85,7 @@ Decided (2026-12-03):
 - **Skills use the same tier ladder as schools:** latent potential, current potential and attained (gold), F through SSS, with the same difficulty rules.
 - **Skills can be unknown.** A skill appears on a character sheet only after it is added as **known**.
 
-- **Primary and secondary latents** (2026-12-05): a skill's first latent is its primary and pulls 2/3, the second is its secondary and pulls 1/3 (was equal). Skills are graded F–SSS with attained, current potential and latent potential exactly like magic schools.
+- **Primary and secondary latents** (2026-12-05, superseded the same day by variations, below): a skill's first latent is its primary and pulls 2/3, the second is its secondary and pulls 1/3 (was equal). Skills are graded F–SSS with attained, current potential and latent potential exactly like magic schools.
 - **The skill list leaves out profession skills**, which will come from the settlement system's vocations; Hunting is the exception (2026-12-05).
 
 - **The skill list** (2026-12-05), 19 skills in groups, primary / secondary latent:
@@ -96,6 +96,33 @@ Decided (2026-12-03):
   - People: Empathy (Adaptability / Awareness), Therapeutics (Cognition / Fortitude), Influence (Charisma / Adaptability; persuasion and deception), Performance (Charisma / Dexterity), Leadership (Strength / Charisma; includes intimidation and tactics)
   - Every latent is primary twice and secondary twice, except Charisma (primary three times) and Dexterity (secondary three times), from Performance getting its own skill. Merged: History into Lore, Nature into Survival and Beastology, Deception and Persuasion into Influence, Intimidation into Leadership.
 
+- **Skill variations** (2026-12-05, replacing fixed secondaries): a skill has one **primary latent**, which pulls **55%**, and **three named variations**. Each variation has a secondary latent, which pulls **45%** (the split was ⅔ / ⅓). A variation's latent must be **related** to the primary: one of the other two latents in its Physical/Mental/Emotional row or its Offense/Pliability/Defense column, so each primary has four candidates and a skill uses three. A character learns a skill **through one variation of their choosing**, picked from the sheet's add menu (which shows each variation's potential for them) and changeable on the sheet (the rank is kept). Skills are meant to be democratic, a path to mastery for those with little access to magic.
+  - The generator shows each skill's potential through the character's **best** variation, names it, lists every variation's tier in the tooltip, and outlines (dashed) the tiers only some variations reach.
+  - What Marches Together scores each person's skills through their best variation.
+  - Linguistics aptitude for orthographies uses the character's chosen variation (or their best).
+  - Population effect (4,000 random people, all 19 skills): average skill potential rises from about D+ to C+ (tier index 1.84 → 2.49 through the best variation; 1.29 through the worst). With a primary of 0–8 it rises 1.15 → 2.04. Skill potentials of A or better go from 12.8% to 23.4%.
+  - The library's skill editor sets the primary and up to three variations (latent, name, description); a variation's latent menu offers only the related latents. Stored as `latents: [primary]` and `variants: [{latent, name, desc}]` on a skill, and `skillVia: {skillId: latent}` on a character.
+- **The built-in skills' variations** (2026-12-05), primary: variations (secondary latent):
+  - Athletics (Endurance): Powerhouse (Strength), Pacer (Focus), Unbroken (Fortitude)
+  - Acrobatics (Dexterity): Vaulter (Strength), Wire-walker (Awareness), Scrambler (Adaptability)
+  - Fighting (Strength): Duelist (Dexterity), Brawler (Endurance), Technician (Cognition)
+  - Marksmanship (Focus): Hawkeye (Awareness), Reckoner (Cognition), Steady Arm (Endurance)
+  - Fingerwork (Dexterity): Light Fingers (Awareness), Tinker (Adaptability), Steady Hands (Endurance)
+  - Sneakery (Awareness): Shadow (Dexterity), Lurker (Focus), Infiltrator (Adaptability)
+  - Perception (Awareness): Sentinel (Focus), Keen Eye (Cognition), Sixth Sense (Adaptability)
+  - Survival (Fortitude): Hardened (Endurance), Forager (Adaptability), Wayfinder (Focus)
+  - Hunting (Endurance): Stalker (Focus), Trapper (Dexterity), Big Game (Strength)
+  - Beastology (Charisma): Tamer (Fortitude), Whisperer (Adaptability), Naturalist (Cognition)
+  - Investigation (Cognition): Sleuth (Awareness), Archivist (Focus), Interrogator (Charisma)
+  - Lore (Fortitude): Scholar (Focus), Storykeeper (Charisma), Polymath (Adaptability)
+  - Spellcraft (Focus): Theorist (Cognition), Spell-reader (Awareness), Warder (Fortitude)
+  - Linguistics (Adaptability): Interpreter (Charisma), Mimic (Awareness), Philologist (Fortitude)
+  - Empathy (Adaptability): Intuitive (Awareness), Confidant (Charisma), Anchor (Fortitude)
+  - Therapeutics (Cognition): Surgeon (Focus), Diagnostician (Awareness), Caretaker (Charisma)
+  - Influence (Charisma): Silver Tongue (Adaptability), Advocate (Cognition), Hard Bargainer (Fortitude)
+  - Performance (Charisma): Improviser (Adaptability), Composer (Cognition), Spectacle (Strength)
+  - Leadership (Strength): Commander (Charisma), Tactician (Cognition), Vanguard (Endurance)
+  - Primaries are unchanged. Old secondaries that weren't related to the primary were replaced (Marksmanship's Strength, Fingerwork's Focus, Perception's Endurance, Hunting's Awareness, Lore's Cognition, Therapeutics' Fortitude, Performance's Dexterity). As secondaries: Adaptability 9, Awareness, Cognition and Focus 8 each, Charisma and Fortitude 6, Endurance 5, Strength 4, Dexterity 3.
 - **Skill groups** (2026-12-05): Body, Finesse, Senses, Mind, People (Senses was "Senses and wilds"). Each skill has a group, set in its library page; the library list, the generator and the sheet show skills by group. The ⅔ and ⅓ marks were dropped from skill lists (the editor still labels primary and secondary).
 
 Proposed: skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
