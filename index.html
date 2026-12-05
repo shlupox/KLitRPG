@@ -1737,10 +1737,12 @@ function scoreFor(rules, weights, c){
   return {pot, cur, potTier, curTier, reachedTier, parts, W};
 }
 const schoolScore = (sys, s, c) => scoreFor(sys, s.latents||{}, c);
-const skillWeights = sk => { const w = {}; (sk.latents||[]).forEach(id => { if (id) w[id] = (w[id]||0) + 1; }); return w; };
+// a skill's primary latent pulls two thirds, its secondary one third
+const SKILL_PULL = [2/3, 1/3];
+const skillWeights = sk => { const w = {}; (sk.latents||[]).forEach((id, i) => { if (id) w[id] = (w[id]||0) + (SKILL_PULL[i] || 0); }); return w; };
 const skillScore = (sk, c) => scoreFor(lib.skillRules, skillWeights(sk), c);
 const latentName = id => (ATTRS.find(a=>a[0]===id)||[,""])[1];
-const skillLatentLabel = sk => (sk.latents||[]).filter(Boolean).map(latentName).join(" + ") || "no latents set";
+const skillLatentLabel = sk => (sk.latents||[]).map((id, i) => id ? latentName(id) + (i ? " ⅓" : " ⅔") : "").filter(Boolean).join(" + ") || "no latents set";
 
 const STEPS = 4; // attained ticks per tier
 const MAX_STEPS = TIERS.length*STEPS;
@@ -2211,8 +2213,8 @@ function renderLibEditor(){
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sk="name" value="${esc(sk.name||"")}" placeholder="Skill name" aria-label="Skill name"><button class="btn small ghost" data-del-skill>Delete</button></div>
       <div class="ed-row">
-        <label class="f">First latent<select data-sk="l0">${opt(sk.latents[0])}</select></label>
-        <label class="f">Second latent<select data-sk="l1">${opt(sk.latents[1])}</select></label>
+        <label class="f">Primary latent (pulls ⅔)<select data-sk="l0">${opt(sk.latents[0])}</select></label>
+        <label class="f">Secondary latent (pulls ⅓)<select data-sk="l1">${opt(sk.latents[1])}</select></label>
       </div>
       <label class="f">Description<textarea data-sk="desc" placeholder="What the skill covers">${esc(sk.desc||"")}</textarea></label>
       <div class="subpanel knownbar"><span>Generator character: latent <b>${TIERS[r.potTier]}</b> · current <b>${TIERS[r.curTier]}</b></span></div>

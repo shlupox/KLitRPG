@@ -83,7 +83,10 @@ Decided (2026-12-03):
 - **Skills use the same tier ladder as schools:** latent potential, current potential and attained (gold), F through SSS, with the same difficulty rules.
 - **Skills can be unknown.** A skill appears on a character sheet only after it is added as **known**.
 
-Proposed: the two latents count equally; skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
+- **Primary and secondary latents** (2026-12-05): a skill's first latent is its primary and pulls 2/3, the second is its secondary and pulls 1/3 (was equal). Skills are graded F–SSS with attained, current potential and latent potential exactly like magic schools.
+- **The skill list leaves out profession skills**, which will come from the settlement system's vocations; Hunting is the exception (2026-12-05).
+
+Proposed: skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
 
 ## Spells and reagents
 
