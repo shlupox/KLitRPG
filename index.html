@@ -415,6 +415,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .lib-list .filters input{flex:1 1 100%}
 .lib-list .filters select{flex:1 1 40%}
 .lgroup{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 4px;padding-left:2px}
+.colrow{display:flex;gap:12px;align-items:center;font-size:12.5px;margin:-4px 0 4px}
+.lsub{font-size:12px;font-weight:600;color:var(--ink);margin:8px 0 3px;padding-left:8px;border-left:2px solid var(--line2)}
 .litem{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:7px 9px;cursor:pointer;color:var(--ink)}
 .litem:hover{background:var(--bg)}
 .litem.on{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
@@ -860,11 +862,11 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
   <section id="tab-lib" hidden>
     <div class="panel libbar" id="libBar"></div>
     <div class="seg" id="libSeg" role="tablist">
-      <button data-libview="spells">Spells<span class="n"></span></button>
-      <button data-libview="skills">Skills<span class="n"></span></button>
       <button data-libview="lineages">Lineages<span class="n"></span></button>
       <button data-libview="languages">Languages<span class="n"></span></button>
       <button data-libview="scripts">Orthographies<span class="n"></span></button>
+      <button data-libview="skills">Skills<span class="n"></span></button>
+      <button data-libview="spells">Spells<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="panel vizpanel" id="langViz" hidden></div>
@@ -1352,7 +1354,7 @@ function renderSheetMagic(c){
   spSel.innerHTML = !lib.spells.length ? `<option value="">No spells in the library yet</option>`
     : `<option value="">${unSp.length ? "Add a known spell…" : "Knows every library spell"}</option>` + systems.list.flatMap(x => x.schools.map(sc => {
         const l = unSp.filter(sp => sp.systemId === x.id && sp.schoolId === sc.id).sort((a,b)=>(a.tier-b.tier)||(a.name||"").localeCompare(b.name||""));
-        return l.length ? `<optgroup label="${esc(sc.name)}">${l.map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : ""; })).join("")
+        return l.length ? `<optgroup label="${esc(sc.name)}">${l.map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}${spellCollege(sp) ? ` · ${esc(spellCollege(sp).name || "Unnamed college")}` : ""}</option>`).join("")}</optgroup>` : ""; })).join("")
       + (unSp.some(sp => !spellSchool(sp).sc) ? `<optgroup label="No school">${unSp.filter(sp => !spellSchool(sp).sc).map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : "");
   spSel.disabled = !unSp.length;
   const att = (c.attained||{})[sys.id] || {};
@@ -1868,6 +1870,8 @@ function cleanLib(){
   if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
   if (!Array.isArray(lib.languages)) lib.languages = [];
   if (!Array.isArray(lib.scripts)) lib.scripts = [];
+  // colleges organize spells within a school (2026-12-05); they play no part in mastery
+  if (!Array.isArray(lib.colleges)) lib.colleges = [];
   // languages from before baking (v2): drift there ran one step gentler, so map the old names onto the new scale
   lib.languages.forEach(l => { if (l.v !== 2){ l.strength = {light:"light", moderate:"light", heavy:"moderate"}[l.strength] || "light"; delete l.baked; l.v = 2; } });
   lib.lineages.forEach(ln => {
@@ -1884,6 +1888,8 @@ function cleanLib(){
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
     if (!sp.scaling || typeof sp.scaling !== "object" || Array.isArray(sp.scaling)) sp.scaling = {};
+    const col = sp.collegeId && lib.colleges.find(c => c.id === sp.collegeId);
+    if (!col || col.schoolId !== sp.schoolId) delete sp.collegeId; // a college lives inside one school
   });
   lib.version = 2;
 }
@@ -1933,6 +1939,10 @@ function showTraits(id, sizeEl, lifeEl){
   sizeEl.textContent = t.size ? `Size: ${t.size}` : ""; lifeEl.textContent = t.lifespan != null ? `Lifespan ${fmt(t.lifespan)} years` : "";
 }
 const speciesUsers = ids => roster.filter(r => ids.includes(r.species)).length + (ids.includes(ch.species) ? 1 : 0);
+// colleges: {id, systemId, schoolId, name}; a spell may name one in its own school (spell.collegeId)
+const collegeById = id => lib.colleges.find(c => c.id === id);
+const collegesOf = (sysId, schoolId) => lib.colleges.filter(c => c.systemId === sysId && c.schoolId === schoolId).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+const spellCollege = sp => { const c = sp.collegeId && collegeById(sp.collegeId); return c && c.schoolId === sp.schoolId ? c : null; };
 function spellSchool(sp){ const sys = systems.list.find(x=>x.id===sp.systemId); const sc = sys && sys.schools.find(x=>x.id===sp.schoolId); return {sys, sc}; }
 const reagentName = k => REAGENTS[k] + " reagent";
 const scaleText = (sp, k) => ((sp.scaling||{})[k] || "").trim();
@@ -2221,6 +2231,8 @@ $("#editorBody").addEventListener("click", e => {
     const s = sys.schools[+e.target.dataset.rmsch];
     const used = lib.spells.filter(sp=>sp.systemId===sys.id && sp.schoolId===s.id).length;
     if (used && !confirm(`${used} spell${used>1?"s use":" uses"} ${s.name}. Remove the school anyway? Those spells will show "No school".`)) return;
+    lib.colleges = lib.colleges.filter(c => !(c.systemId === sys.id && c.schoolId === s.id)); // its colleges go with it
+    lib.spells.forEach(sp => { if (sp.systemId === sys.id && sp.schoolId === s.id) delete sp.collegeId; }); saveLib();
     sys.schools.splice(+e.target.dataset.rmsch,1); systemsChanged(true);
   }
   else if (e.target.id === "addSchool"){ sys.schools.push({id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}); systemsChanged(true); }
@@ -2311,10 +2323,10 @@ $("#skillRulesBody").addEventListener("change", e => {
 });
 
 // ---------------- library tab ----------------
-let libView = store.get("libView", "spells");
-if (!["spells","skills","lineages","languages","scripts"].includes(libView)) libView = "spells";
+let libView = store.get("libView", "lineages");
+if (!["spells","skills","lineages","languages","scripts"].includes(libView)) libView = "lineages";
 const libSel = {spells:null, skills:null, lineages:null, languages:null, scripts:null};
-const libFilter = {q:"", school:"", tier:""};
+const libFilter = {q:"", school:"", tier:"", college:""};
 const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family", scripts:"orthography"};
 const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
 const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
@@ -2389,12 +2401,17 @@ $("#linMap").addEventListener("click", e => {
   if (target) target.scrollIntoView({behavior:"smooth", block:"center"});
 });
 function renderLibHead(){
-  let h = `<div style="margin-bottom:10px"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button></div>`;
+  let h = `<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button>${libView === "spells" && lib.spells.length ? `<button class="btn small danger" id="libDelAllSpells">Delete all spells</button>` : ""}</div>`;
   if (libView === "spells"){
     const sys1 = curSystem(), schoolOpts = sys1.schools.map(sc=>{ const v=sys1.id+"|"+sc.id; return `<option value="${esc(v)}" ${libFilter.school===v?"selected":""}>${esc(sc.name)}</option>`; }).join("");
+    const [fs, fc] = libFilter.school.split("|"), cols = libFilter.school ? collegesOf(fs, fc) : lib.colleges;
+    if (libFilter.college && libFilter.college !== "none" && !cols.some(c => c.id === libFilter.college)) libFilter.college = "";
+    const colOpts = [...cols].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(c => { const sc = sys1.schools.find(s => s.id === c.schoolId);
+      return `<option value="${esc(c.id)}" ${libFilter.college === c.id ? "selected" : ""}>${libFilter.school ? "" : esc((sc ? sc.name : "?") + ": ")}${esc(c.name || "Unnamed college")}</option>`; }).join("");
     h += `<div class="filters">
       <input type="search" id="fQ" placeholder="Search spells" value="${esc(libFilter.q)}" aria-label="Search spells">
       <select id="fSchool" aria-label="Filter by school"><option value="">All schools</option>${schoolOpts}</select>
+      ${lib.colleges.length ? `<select id="fCollege" aria-label="Filter by college"><option value="">All colleges</option>${colOpts}<option value="none" ${libFilter.college === "none" ? "selected" : ""}>No college</option></select>` : ""}
       <select id="fTier" aria-label="Filter by base tier"><option value="">All base tiers</option>${TIERS.map((t,k)=>`<option value="${k}" ${libFilter.tier===String(k)?"selected":""}>${t}</option>`).join("")}</select>
     </div>`;
   }
@@ -2415,17 +2432,23 @@ function renderLibItems(){
     const list = lib.spells.filter(sp =>
       (!q || ((sp.name||"")+" "+(sp.desc||"")+" "+Object.values(sp.scaling||{}).join(" ")).toLowerCase().includes(q)) &&
       (!libFilter.school || (sp.systemId+"|"+sp.schoolId)===libFilter.school) &&
-      (libFilter.tier==="" || String(sp.tier)===libFilter.tier));
+      (libFilter.tier==="" || String(sp.tier)===libFilter.tier) &&
+      (!libFilter.college || (libFilter.college === "none" ? !spellCollege(sp) : sp.collegeId === libFilter.college)));
     if (!list.length){ el.innerHTML = `<div class="empty">No spells match.</div>`; return; }
     const key = sp => { const {sys,sc} = spellSchool(sp); const si = systems.list.indexOf(sys), ci = sys ? sys.schools.indexOf(sc) : -1;
       return [si<0||ci<0 ? 1e6 : si*1000+ci, sc ? sc.name : "No school"]; };
     list.sort((a,b)=>(key(a)[0]-key(b)[0]) || ((a.tier||0)-(b.tier||0)) || (a.name||"").localeCompare(b.name||""));
     const groups = new Map();
     list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
-    el.innerHTML = [...groups].map(([k,arr]) => `<div class="lgroup">${esc(k)} · ${arr.length}</div>` + arr.map(sp => {
-      const lv = TIERS.filter((t,i)=>i>=sp.tier && scaleText(sp,i));
-      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`;
-    }).join("")).join("");
+    const item = sp => { const lv = TIERS.filter((t,i)=>i>=sp.tier && scaleText(sp,i));
+      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`; };
+    // within a school, spells are grouped by college (alphabetical), then those in no college
+    el.innerHTML = [...groups].map(([k,arr]) => {
+      const byCol = new Map(); arr.forEach(sp => { const c = spellCollege(sp), ck = c ? c.id : ""; if (!byCol.has(ck)) byCol.set(ck, []); byCol.get(ck).push(sp); });
+      const keys = [...byCol.keys()].sort((a, b) => !a ? 1 : !b ? -1 : (collegeById(a).name || "").localeCompare(collegeById(b).name || ""));
+      const sub = keys.length > 1 || keys[0];
+      return `<div class="lgroup">${esc(k)} · ${arr.length}</div>` + keys.map(ck => (sub ? `<div class="lsub">${esc(ck ? collegeById(ck).name || "Unnamed college" : "No college")} · ${byCol.get(ck).length}</div>` : "") + byCol.get(ck).map(item).join("")).join("");
+    }).join("");
   } else {
     if (!lib.skills.length){ el.innerHTML = `<div class="empty">No skills yet. A skill has a description and two influencing latents.</div>`; return; }
     el.innerHTML = groupSkills(lib.skills).map(([g, list]) => `<div class="lgroup">${esc(g)} · ${list.length}</div>` + list.map(sk =>
@@ -2505,6 +2528,10 @@ function renderLibEditor(){
       <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name"><button class="btn small ghost" data-del-spell>Delete</button></div>
       <div class="ed-row">
         <label class="f">School<select data-sp="school"><option value="">Choose a school</option>${schoolOpts}</select></label>
+        <label class="f" data-tip="Colleges only organize spells within a school; they play no part in mastery">College<select data-sp="college" ${sp.schoolId ? "" : "disabled"}><option value="">No college</option>${collegesOf(sp.systemId, sp.schoolId).map(c => `<option value="${esc(c.id)}" ${sp.collegeId === c.id ? "selected" : ""}>${esc(c.name || "Unnamed college")}</option>`).join("")}${sp.schoolId ? `<option value="__new">+ New college…</option>` : ""}</select></label>
+      </div>
+      ${spellCollege(sp) ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
+      <div class="ed-row">
         <label class="f">Base tier: the lowest level it can be cast at<select data-sp="tier">${TIERS.map((t,k)=>`<option value="${k}" ${sp.tier===k?"selected":""}>${t} · ${REAGENTS[k]}</option>`).join("")}</select></label>
       </div>
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
@@ -2532,12 +2559,20 @@ $("#libSeg").addEventListener("click", e => {
 });
 $("#libListHead").addEventListener("input", e => {
   if (e.target.id === "fQ") libFilter.q = e.target.value;
-  else if (e.target.id === "fSchool") libFilter.school = e.target.value;
+  else if (e.target.id === "fSchool"){ libFilter.school = e.target.value; renderLibHead(); }
+  else if (e.target.id === "fCollege") libFilter.college = e.target.value;
   else if (e.target.id === "fTier") libFilter.tier = e.target.value;
   else return;
   renderLibItems();
 });
 $("#libListHead").addEventListener("click", e => {
+  if (e.target.id === "libDelAllSpells"){
+    const n = roster.filter(c => c.spells && Object.keys(c.spells).length).length;
+    if (!confirm(`Delete all ${lib.spells.length} spells?${n ? ` ${n} character${n > 1 ? "s" : ""} will lose every spell they know.` : ""} Schools and colleges are kept.`)) return;
+    lib.spells = []; libSel.spells = null;
+    roster.forEach(c => { if (c.spells) c.spells = {}; }); saveRoster();
+    saveLib(); renderLibrary(); renderRosterView(); return;
+  }
   if (e.target.id !== "libNew") return;
   if (libView === "languages") return newLanguage(null);
   if (libView === "scripts"){ const sc = newScript("alphabet"); libSel.scripts = sc.id; saveLib(); renderLibrary(); const t = $("#libEditor .ed-title"); if (t){ t.focus(); t.select(); } return; }
@@ -2546,7 +2581,9 @@ $("#libListHead").addEventListener("click", e => {
     item = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", mods:{}, species:[]};
   } else if (libView === "spells"){
     const sys = curSystem();
-    item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId:(sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
+    const [fs, fc] = libFilter.school.split("|"), inFilter = fs === sys.id && sys.schools.some(s => s.id === fc);
+    item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId: inFilter ? fc : (sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
+    if (inFilter && libFilter.college && libFilter.college !== "none" && (collegeById(libFilter.college) || {}).schoolId === fc) item.collegeId = libFilter.college;
   } else {
     item = {id:uid("skill"), name:"New skill", desc:"", latents:["",""], group:""};
   }
@@ -2588,7 +2625,14 @@ $("#libEditor").addEventListener("change", e => {
   if (libView === "languages" || libView === "scripts") return;
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
-    if (d.sp === "school"){ const [s,c] = t.value.split("|"); sp.systemId = s||""; sp.schoolId = c||""; }
+    if (d.sp === "school"){ const [s,c] = t.value.split("|"); sp.systemId = s||""; sp.schoolId = c||""; if (!spellCollege(sp)) delete sp.collegeId; }
+    else if (d.sp === "college"){
+      if (t.value === "__new"){
+        const sc = spellSchool(sp).sc, name = (prompt(`Name of the new college in ${sc ? sc.name : "this school"}:`) || "").trim();
+        if (name){ const c = {id:uid("college"), systemId:sp.systemId, schoolId:sp.schoolId, name}; lib.colleges.push(c); sp.collegeId = c.id; }
+      } else if (t.value) sp.collegeId = t.value; else delete sp.collegeId;
+      renderLibHead();
+    }
     else if (d.sp === "tier"){
       sp.tier = +t.value;
       // anyone who knew it below the new base now knows it at the base
@@ -2625,6 +2669,16 @@ $("#libEditor").addEventListener("click", e => {
     saveLib(); renderLibrary(); refreshSpeciesUI();
     const ins = $("#libEditor").querySelectorAll(".sp-name"); const last = ins[ins.length-1]; if (last){ last.focus(); last.select(); }
     return;
+  } else if (d.colRename != null || d.colDel != null){
+    const sp = curSpell(), c = sp && spellCollege(sp); if (!c) return;
+    if (d.colRename != null){ const name = (prompt("Rename the college:", c.name || "") || "").trim(); if (!name) return; c.name = name; }
+    else {
+      const n = lib.spells.filter(x => spellCollege(x) === c).length;
+      if (!confirm(`Delete the ${c.name || "unnamed"} college? Its ${n} spell${n === 1 ? "" : "s"} stay in the school, in no college.`)) return;
+      lib.spells.forEach(x => { if (x.collegeId === c.id) delete x.collegeId; });
+      lib.colleges = lib.colleges.filter(x => x !== c);
+    }
+    renderRosterView();
   } else if (d.delSpell != null){
     const sp = curSpell(); if (!sp || !confirm(`Delete the spell "${sp.name}"? Characters who know it will lose it.`)) return;
     lib.spells = lib.spells.filter(x=>x!==sp); libSel.spells = null;
@@ -4546,6 +4600,7 @@ function snapshot(){
     magicSystems:systems.list, activeSystemId:systems.activeId,
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
+    colleges:lib.colleges,
     lineages:lib.lineages,
     languages:lib.languages,
     scripts:lib.scripts,
@@ -4567,7 +4622,8 @@ function applySnapshot(d){
     }
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
-    if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || "")};
+    lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
+    if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || ""), ...(d.proto.lineage ? {lineage:String(d.proto.lineage)} : {})};
     if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
     langCache.clear();
     cleanLib();

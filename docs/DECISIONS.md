@@ -111,6 +111,8 @@ Decided (2026-12-04):
 
 - **Spells sit inside their school on the sheet** (2026-12-05). Learning a spell from a school the character doesn't know adds the school at nothing attained. Forgetting a school forgets its spells. A spell's row has a rung per tier: blank below its base tier, gold up to the level it's known at; click a rung or use −/+ to set it.
 - **Known level is not capped by attained school tier** (2026-12-04). A character can know a spell at any level from its base tier up, regardless of how far they've attained in its school.
+- **Colleges** (2026-12-05): a magical organization below schools, only for organizing spells. A college belongs to one school; a spell must have a school and may have one college within it (or none). Colleges play no part in mastery of schools or spells. They are made from a spell's page (College → "+ New college…") and renamed or deleted there; deleting a college leaves its spells in the school, and removing a school removes its colleges. The spell list groups spells by school, then college, and can be filtered by college. Stored as `colleges` (`{id, systemId, schoolId, name}`) with `collegeId` on a spell.
+- **Delete all spells** (2026-12-05): a button in the Spells list deletes every spell after a confirmation; characters lose their known spells, and schools and colleges are kept.
 
 ## Lineages and species
 
@@ -159,6 +161,10 @@ Decided (2026-12-04):
 - **Elders gain 25% more noise from their experientials.**
 
 How the app applies it: rolling and rerolling current values stay under the cap; typed values are held to it; changing a character's age lowers any current value above the new cap (a saved character's sheet asks first). Each latent's bar shows a tick where the cap sits. Age and species stay set when rolling. A character with no age set is uncapped. The Population charts still simulate uncapped (adult) characters.
+
+## Library tab
+
+- **Order** (2026-12-05): Lineages, Languages, Orthographies, Skills, Spells. Lineages opens first.
 
 ## Library file
 
