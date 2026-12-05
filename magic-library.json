@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:11:41.574Z",
+  "savedAt": "2026-12-05T15:12:30.178Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6485,9 +6485,127 @@
       },
       "name": "Jonðro",
       "autoName": "Jonðro"
+    },
+    {
+      "id": "lang-mxajw618adq",
+      "v": 2,
+      "parentId": "lang-mxajw28pir7",
+      "seed": 2205271778,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "fusional",
+        "realms": [
+          "guttural",
+          "melodic"
+        ],
+        "mix": 72,
+        "freeOrder": "VSO",
+        "tonal": true,
+        "depth": 5,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "fusional",
+          "realms": [
+            "guttural",
+            "melodic"
+          ],
+          "mix": 72,
+          "influence": 32
+        },
+        "C": "p b m f v θ ð t d n s ts dz ɫ r ɾ ʃ dʒ ʐ ɲ ʎ ɣ q ɢ χ ʁ",
+        "V": "i ĩ iː ɪ y e ẽ eː ø œ ei ə a ã ai ɑ o õ ɔ ũ uː ʊ",
+        "words": {
+          "person": "ẽ m è",
+          "child": "ɫ uː χ uː",
+          "water": "r eː f í m",
+          "fire": "ɣ a ts ɢ ó",
+          "sun": "ɢ ɑ q á m eː",
+          "moon": "ɲ è ð ì ɾ",
+          "stone": "ɢ õ θ ai",
+          "tree": "ɣ ó dz ei s s a",
+          "hand": "ɾ ɪ v ɪ",
+          "eye": "y v y",
+          "be": "ʁ ɪ ʊ p dʒ ø f",
+          "go": "ã ɢ ei ɲ",
+          "see": "χ ì χ ɪ",
+          "eat": "r i ʐ ai",
+          "know": "r y r eː",
+          "sit": "b ʊ χ q ɔ χ",
+          "wish": "ã m iː",
+          "give": "ts é m ɪ",
+          "good": "q œ ɣ ø t s e ts",
+          "bad": "í ʃ œ",
+          "big": "ɑ r ẽ",
+          "small": "t é ɢ uː t ì ɣ",
+          "old": "ʎ ʊ r ɪ",
+          "young": "ʐ ɾ a m",
+          "new": "ɢ iː í f iː"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "a",
+          "PST": "ɾ eː",
+          "1SG": "dʒ uː",
+          "PST.1SG": "n i",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "uː",
+          "anymore": "ʊ",
+          "but": "r ei",
+          "sometimes": "ó",
+          "and": "m ɪ",
+          "again": "ɲ œ"
+        },
+        "changes": [
+          "s and f wear down to h at word edges",
+          "Tonogenesis: vowels gain high and low tones",
+          "Final consonants are lost",
+          "Lenition: stops soften to fricatives between vowels",
+          "Vowel shift: ou → a",
+          "Apocope: final vowels drop off long words",
+          "h and glottal sounds disappear"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "fire",
+          "sun",
+          "tree",
+          "go",
+          "eat",
+          "good",
+          "big",
+          "small",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ûnygaig",
+      "autoName": "Ûnygaig",
+      "scripts": [
+        "script-mxajx3r2sao"
+      ]
     }
   ],
-  "scripts": [],
+  "scripts": [
+    {
+      "id": "script-mxajx3r2sao",
+      "name": "Ûnygaig ideogram",
+      "type": "ideogram",
+      "desc": ""
+    }
+  ],
   "roster": [
     {
       "id": "char-mxaer8uv0yu",
