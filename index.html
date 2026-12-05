@@ -719,7 +719,6 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
           </div>
           <div class="traits" id="shTraits" style="margin:-8px 0 12px"></div>
           <div class="sgrid" id="shLatents"></div>
-          <p class="faint" style="font-size:12px;margin:10px 0 0">Big number = current value (edit it as they grow); small number = latent.</p>
         </div>
         <div class="side">
           <div class="panel">
@@ -736,7 +735,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
           <select id="shAddSpell" class="selsm" aria-label="Add a known spell"></select>
         </div>
         <div class="legend" style="margin:0 0 12px">
-          <span><i class="lg gold"></i>Attained</span>
+          <span><i class="lg gold"></i>Rank</span>
           <span><i class="lg have"></i>Aptitude (current values)</span>
           <span><i class="lg nat"></i>Latent potential</span>
           <span><i class="lg cap"></i>Latent cap</span>
@@ -1230,9 +1229,8 @@ function spellRow(c, sp){
        tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
   return stageRow({child:true, name: sp.name || "Untitled spell", stages,
     tip: eff ? `At ${TIERS[ek]}: ${eff}` : (sp.desc || "No effect written yet"),
-    sub: `spell · base ${TIERS[sp.tier]}${k < 7 ? ` · above ${TIERS[k]} takes a reagent` : ""}`,
     remove: `<button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button>`,
-    ticks: levelTicks("spell", sp.id, `known at ${TIERS[k]}`, k, pr, sp.tier, 7, TIERS[k + 1])});
+    ticks: levelTicks("spell", sp.id, `rank ${TIERS[k]}`, k, pr, sp.tier, 7, TIERS[k + 1])});
 }
 function renderSheetMagic(c){
   const sys = curSystem();
@@ -1893,10 +1891,10 @@ function ladderRow(o){
   const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
       <div class="sn">${o.fold||""}${esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
-      <div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · aptitude <b>${TIERS[ct]}</b></div>
+      ${o.readonly ? `<div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · aptitude <b>${TIERS[ct]}</b></div>` : o.sub ? `<div class="ss" data-tip="${esc(contrib)}">${esc(o.sub)}</div>` : ""}
       ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
-        <span class="attv lvv" data-tip="Attained: learning actually done. ${STEPS} steps per tier.">attained <b>${attLabel}</b></span>
+        <span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier.">rank <b>${attLabel}</b></span>
         <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
       </div>`}
     </div><div class="rungs">${rungs}</div>`;
@@ -3425,10 +3423,9 @@ const levelMult = (score, k) => Math.pow(levelGrowth(score), k);
 function langRow(c, l){
   const id = l.id, lv = c.languages[id], native = lv >= NATIVE, pr = native ? 0 : progOf(c, "lang", id), st = langState(l), d = native ? null : langDifficulty(c, id);
   const scripts = langScripts(l), key = "lang:" + id;
-  const isOrigin = (l.origins || []).filter(originLabel).length ? ` · origin of ${(l.origins || []).map(originLabel).filter(Boolean).map(esc).join(", ")}` : "";
   const act = k => `data-lv-kind="lang" data-lv-id="${esc(id)}" data-lv-set="${k}"`;
   const stages = LANG_LEVELS.map((n, k) => {
-    if (k === NATIVE) return {label:n, cls: native ? "nat" : "off", g: native ? 100 : 0, tip: native ? "Native speaker" : "Native isn't learned; mark the language native if they were raised in it"};
+    if (k === NATIVE) return {label:n, cls: native ? "nat" : "off", g: native ? 100 : 0, act: native ? "" : `data-lv-native="${esc(id)}" data-v="1"`, tip: native ? "Native speaker" : "Native isn't learned. Click if they were raised speaking it"};
     const got = native || k <= lv, m = d ? levelMult(d.score, k) : 1, h = got || !d ? {cls: got ? "nat" : "", style:""} : heat(m);
     return {label:n, cls:h.cls, style:h.style, g: got ? 100 : k === lv + 1 ? pr * 100 / STEPS : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: native ? "" : act(k),
       tip: `${n}: ${got ? "reached" : d ? `${fmtMult(m)} the effort of Basic` : "set a native language to see the effort"}${k === FLUENT ? ". Fluent languages help with learning others" : ""}`};
@@ -3436,9 +3433,8 @@ function langRow(c, l){
   const row = stageRow({name: l.name || "Unnamed", fold: scripts.length ? foldBtn(key, (l.name || "language") + " orthographies") : "",
     badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name}</span>` : "",
     remove: `<button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button>`,
-    sub: `${langEra(l) !== "Modern" ? `${esc(langEra(l))} · ` : ""}${esc(langSummary(st, l))}${isOrigin}`,
     ticks: native ? `<div class="att"><span class="attv"><b>Native</b></span><button class="linkbtn subtle" data-lv-native="${esc(id)}" data-v="0">not native</button></div>`
-      : levelTicks("lang", id, LANG_LEVELS[lv], lv, pr, 0, FLUENT, LANG_LEVELS[lv + 1]) + `<div class="att"><button class="linkbtn subtle" data-lv-native="${esc(id)}" data-v="1" style="margin:0">mark native</button>${d ? "" : `<span class="faint" style="font-size:12px">set a native language to see the effort</span>`}</div>`,
+      : levelTicks("lang", id, LANG_LEVELS[lv], lv, pr, 0, FLUENT, LANG_LEVELS[lv + 1]),
     stages});
   return row + (sheetFold.has(key) ? "" : scripts.map(s => scriptRow(c, l, s)).join(""));
 }
@@ -3462,7 +3458,7 @@ function renderSheetLanguages(c){
       + (older.length ? `<option value="__old">${langShowOld ? "Hide older languages" : `Show older languages (Ancient, Old, Middle): ${older.length}`}…</option>` : "");
   sel.disabled = !unknown.length;
   const order = known.slice().sort((a, b) => c.languages[b] - c.languages[a] || (langById(a).name || "").localeCompare(langById(b).name || ""));
-  const warn = known.length && !natives.length ? `<div class="lwarn">Every character needs at least one native language. Mark one native.</div>` : "";
+  const warn = known.length && !natives.length ? `<div class="lwarn">Every character needs at least one native language. Click the Native box of the language they were raised in.</div>` : "";
   const hint = !natives.length && origin.length ? `<div class="lnote">Origin language${origin.length > 1 ? "s" : ""} of ${esc(speciesLabel(c.species))}: ${origin.map(l => `<button class="linkbtn" data-kl-native="${esc(l.id)}">${esc(l.name || "Unnamed")}</button>`).join(", ")} <span class="faint">(click to add as native)</span></div>` : "";
   $("#shLangs").innerHTML = warn + hint + (known.length ? `<div class="ladder">${order.map(id => langRow(c, langById(id))).join("")}</div>`
     : `<div class="empty">${lib.languages.length ? "Knows no languages yet. Add a native language from the menu." : "Create languages in the Library tab, then add them here."}</div>`);
@@ -3572,7 +3568,7 @@ function scriptRow(c, l, s){
   return stageRow({child:true, name: s.name || "Unnamed", stages,
     tip: `${scriptType(s).name}: ${scriptType(s).desc}${others.length ? `. Also used by ${others.join(", ")}: one skill, capped by their level in each language` : ""}`,
     badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(scriptTip(d))}">${d.level.name}</span>` : "",
-    sub: `orthography · ${esc(scriptType(s).name)}${sl >= 0 && eff < sl ? ` · <span class="lcap">reads ${SCRIPT_LEVELS[eff]} here</span>` : ""}`,
+    sub: sl >= 0 && eff < sl ? `<span class="lcap">reads ${SCRIPT_LEVELS[eff]} here</span>` : "",
     ticks: levelTicks("script", s.id, sl < 0 ? "Can't read" : SCRIPT_LEVELS[sl], sl, pr, -1, SCRIPT_LEVELS.length - 1, SCRIPT_LEVELS[sl + 1])});
 }
 

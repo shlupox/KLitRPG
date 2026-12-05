@@ -257,6 +257,9 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 - **One look for every progression** (2026-12-05): spells, languages and orthographies use the same rung ladder as magic and skills. Gold marks what's reached; pale purple is normal effort; red, with a ×, is more effort.
 - **Levels take four ticks** (2026-12-05): spells, languages and orthographies move up a level in 4 ticks (−/+), like attained magic, with the progress shown as a gold bar filling the next rung. Shift-click moves a whole level; clicking a rung sets that level with no progress. Stored as the whole level plus `prog: {spell|lang|script: {id: ticks}}` on the character.
 - **Layout** (2026-12-05): no "next ×" beside the + buttons (the rungs show it); the level between − and + has a fixed width so the buttons never move; names and their difficulty tag stay on one line.
+- **Rank** (2026-12-05): on the sheet, a school's or skill's attained level and a spell's known level are called **rank** ("rank C 2/4").
+- **Less text on the sheet** (2026-12-05): no line under a school, spell, language or orthography (an orthography shows only "reads X here" when capped); a skill keeps only its latents; the rungs carry the rest. No "big number = current value" note under the latents.
+- **Native** (2026-12-05) is set by clicking a language's Native box ("not native" undoes it); the first language added is native. There is no "mark native" link.
 - **Collapsible** (2026-12-05): the Magic, Skills and Languages panels, each school's spells, each skill group, and each language's orthographies fold; folds are remembered.
 - **No roster information on library pages** (2026-12-05): spell, skill, lineage, language and orthography pages no longer list who knows them, and library lists no longer show "known by" counts.
 
