@@ -404,6 +404,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .lscript .spacer{flex:1}
 .lscript .diffb{margin-left:0}
 .lcap{font-size:11.5px;color:var(--gold-ink);background:var(--gold-soft);padding:1px 8px;border-radius:10px}
+.linkbtn.subtle{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
 .lcontact{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .lcontact select{width:auto}
 .lpath{font-size:13px;margin-top:-6px}
@@ -759,7 +760,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       <button data-libview="skills">Skills<span class="n"></span></button>
       <button data-libview="lineages">Lineages<span class="n"></span></button>
       <button data-libview="languages">Languages<span class="n"></span></button>
-      <button data-libview="scripts">Writing<span class="n"></span></button>
+      <button data-libview="scripts">Orthographies<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="lib-layout">
@@ -2024,7 +2025,7 @@ let libView = store.get("libView", "spells");
 if (!["spells","skills","lineages","languages","scripts"].includes(libView)) libView = "spells";
 const libSel = {spells:null, skills:null, lineages:null, languages:null, scripts:null};
 const libFilter = {q:"", school:"", tier:""};
-const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family", scripts:"writing system"};
+const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family", scripts:"orthography"};
 const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
 const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
 const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
@@ -2391,6 +2392,12 @@ const REALMS = [
   {id:"melodic",    name:"Melodic",    feel:"sung, airy, hypnotic",
     C:["m","n","ɲ","ŋ","l","h","w","j"], V:["a","e","i","o","u","ɛ","ɔ","ã","ẽ","õ","ai","au","ei","ou"], T:{V:3, CV:5}},
 ];
+// a signed language has no sounds: the "Signed" style is blank, and rare (a root is signed 3% of the time)
+const SIGNED = {id:"signed", name:"Signed", feel:"silent: hands, face and body", C:[], V:[], T:{}};
+const SIGNED_CHANCE = .03;
+const signGloss = k => k.toUpperCase().replace(/ /g, "-"); // signs are written as English glosses in capitals
+// clicks are rare: a root has a small chance of one to three (more likely when Percussive or Melodic); only at the start of a word, for readability
+const CLICKS = ["ʘ","ǀ","ǃ","ǁ","ǂ"];
 const CORE = {C:["m","n","t","k","p","s","l"], V:["a","i","u"]};
 const ROMAN = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"þ","ð":"ð","ɕ":"sy","ʑ":"zy","ʂ":"ṣ","ʐ":"ẓ",
   "x":"kh","ɣ":"gh","χ":"qh","ʁ":"rh","ɢ":"ġ","ħ":"ḥ","ʕ":"ʿ","ʔ":"'","ŋ":"ng","ɲ":"ny","ʎ":"ly","ɫ":"ll","r":"rr","ɾ":"r",
@@ -2408,7 +2415,7 @@ const LABIALS = new Set(["p","b","m","f","v","w","ɸ","β","ʍ","pʼ"]);
 const SONORANTS = new Set(["m","n","ŋ","ɲ","l","r","ɾ","ʎ","ɫ","j","w"]);
 const GLIDES = ["l","r","ɾ","w","j"]; // what a consonant cluster can glide into
 const isV = s => VOWELS.has(s);
-const realmById = id => REALMS.find(r=>r.id===id);
+const realmById = id => REALMS.find(r=>r.id===id) || (id === "signed" ? SIGNED : undefined);
 // Two spellings. Precise: one letter or mark per sound. Readable (the default): plain English-friendly
 // letters, no tone marks, close sounds spelled alike. The IPA always shows the exact sounds.
 const READABLE = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"þ","ð":"ð","ɕ":"sh","ʑ":"zh","ʂ":"sh","ʐ":"zh",
@@ -2416,10 +2423,12 @@ const READABLE = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","θ":"þ","ð":"ð","
   "j":"y","ʍ":"wh","ɸ":"f","β":"v","tʼ":"t","kʼ":"k","pʼ":"p","ʈ":"t","ɖ":"d","c":"ky","ɟ":"gy","ts":"ts","dz":"dz",
   "y":"ü","ø":"ø","œ":"ö","ɔ":"ô","ɛ":"ä","ɪ":"ï","ʊ":"û","ʌ":"ŭ","ɑ":"â","ɒ":"å","ə":"ë",
   "aː":"ā","eː":"ē","iː":"ī","oː":"ō","uː":"ū","ã":"an","ẽ":"en","õ":"on","ĩ":"in","ũ":"un"};
+CLICKS.forEach(c => { ROMAN[c] = "!"; READABLE[c] = "!"; }); // every click is written as !
 // vowel letters as written, for spelling checks (readable spelling keeps marks on vowels: â ä å ø ô ö …)
 const VOWEL_LETTERS = "aeiouyüøöôäïûŭâåëāēīōūáàéèíìóòúùê";
 const VOWEL_RUN3 = new RegExp(`[${VOWEL_LETTERS}]{3}`);
 function spell(segs, mode){
+  if (segs.length && /^[A-Z]/.test(segs[0])) return segs.join(""); // a sign gloss, written as is
   if (mode === "precise") return segs.map(s => ROMAN[s] ?? s).join("");
   let out = segs.map(s => { const b = untone(s); return READABLE[b] ?? b; }).join("");
   out = out.replace(/(sh|zh|ch|kh|gh|ng|ny|ly|wh|ts|dz)\1/g, "$1") // no doubled letter pairs (shsh)
@@ -2448,8 +2457,9 @@ const CF = {
   k:["vel","stop",0], g:["vel","stop",1], ŋ:["vel","nas",1], x:["vel","fric",0], ɣ:["vel","fric",1], "kʼ":["vel","ej",0],
   q:["uvu","stop",0], ɢ:["uvu","stop",1], χ:["uvu","fric",0], ʁ:["uvu","fric",1],
   ħ:["pha","fric",0], ʕ:["pha","fric",1], h:["glo","fric",0], ʔ:["glo","stop",0],
+  ʘ:["lab","click",0], ǀ:["den","click",0], ǃ:["alv","click",0], ǁ:["alv","click",0], ǂ:["pal","click",0],
 };
-const MDIST = {"stop|ej":.5, "stop|affr":1, "affr|fric":1, "stop|fric":1.5, "lat|rho":.7, "glide|lat":1.5, "glide|rho":1.5, "nas|stop":2, "fric|glide":2};
+const MDIST = {"stop|ej":.5, "stop|affr":1, "affr|fric":1, "stop|fric":1.5, "lat|rho":.7, "glide|lat":1.5, "glide|rho":1.5, "nas|stop":2, "fric|glide":2, "click|stop":1.5, "click|ej":1};
 const mDist = (a, b) => a === b ? 0 : MDIST[a+"|"+b] ?? MDIST[b+"|"+a] ?? 3;
 // vowels: [height 0 high … 3 low, backness 0 front … 2 back, rounded]
 const VF = {i:[0,0,0], ɪ:[.5,0,0], e:[1,0,0], ɛ:[2,0,0], y:[0,0,1], ø:[1,0,1], œ:[2,0,1], ə:[1.5,1,0], a:[3,1,0],
@@ -2474,13 +2484,14 @@ function nearest(seg, inv){
   return best;
 }
 
-// The 25 sample words: common nouns, verbs and adjectives, the same for every language
+// The 30 sample words: common nouns, verbs and adjectives, the same for every language
 const SAMPLE = {
   Nouns:["person","child","water","fire","sun","moon","stone","tree","hand","eye"],
-  Verbs:["be","go","see","eat","know","sit","wish","give"],
-  Adjectives:["good","bad","big","small","old","young","new"],
+  Verbs:["be","go","see","eat","know","sit","wish","give","speak","die"],
+  Adjectives:["good","bad","big","small","old","young","new","cold","red","long"],
 };
 const SAMPLE_WORDS = Object.values(SAMPLE).flat();
+const FIRST_WORDS = SAMPLE_WORDS.filter(k => !["speak","die","cold","red","long"].includes(k)); // the first 25; languages made before the rest get them added
 // grammar pieces the sample sentence needs (any morphology can use them)
 const GRAMMAR = {
   "I":"I", "NEG":"NEG", "PST":"PST", "1SG":"1SG", "PST.1SG":"PST.1SG", "PRS.1SG":"PRS.1SG", "be.PST":"be.PST",
@@ -2488,12 +2499,12 @@ const GRAMMAR = {
 };
 const LOANABLE_GRAMMAR = ["once","anymore","but","sometimes","and","again"]; // small words that travel between languages; endings rarely do
 const SENTENCE_EN = "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again.";
-const COMMON_EN = [...new Set(["house","road","river","mountain","sky","rain","wind","night","day","year","king","queen","friend","enemy","mother","father","brother","sister","dog","horse","bird","fish","wolf","bear","snake","sword","shield","bread","salt","gold","iron","blood","bone","heart","head","mouth","tongue","word","song","name","god","spirit","death","life","war","peace","home","village","city","forest","sea","island","star","dream","fear","love","hope","truth","magic","door","tower","grave","ship","boat","field","seed","flower","leaf","root","winter","summer","morning","shadow","light","smoke","ash","storm","ice","speak","walk","run","fight","sleep","die","live","hate","take","hold","break","make","build","burn","sing","hear","think","fly","swim","hunt","strong","weak","dark","bright","cold","hot","fast","slow","high","deep","true","false","wild","holy","red","black","white","green","far","near","alone","many"])];
+const COMMON_EN = [...new Set(["house","road","river","mountain","sky","rain","wind","night","day","year","king","queen","friend","enemy","mother","father","brother","sister","dog","horse","bird","fish","wolf","bear","snake","sword","shield","bread","salt","gold","iron","blood","bone","heart","head","mouth","tongue","word","song","name","god","spirit","death","life","war","peace","home","village","city","forest","sea","island","star","dream","fear","love","hope","truth","magic","door","tower","grave","ship","boat","field","seed","flower","leaf","root","winter","summer","morning","shadow","light","smoke","ash","storm","ice","walk","run","fight","sleep","live","hate","take","hold","break","make","build","burn","sing","hear","think","fly","swim","hunt","strong","weak","dark","bright","hot","fast","slow","high","deep","true","false","wild","holy","black","white","green","far","near","alone","many"])];
 
-const LANG_DRIFT = {
-  light:    {label:"Light",    rules:4,  replace:.15, syn:.25, mor:.30, mor2:0,  mix:15, swap:.20, both:0,   add:.5},
-  moderate: {label:"Moderate", rules:7,  replace:.35, syn:.50, mor:.55, mor2:.15, mix:30, swap:.45, both:.1,  add:.7},
-  heavy:    {label:"Heavy",    rules:12, replace:.60, syn:.80, mor:.85, mor2:.5, mix:45, swap:.75, both:.45, add:1},
+const LANG_DRIFT = { // voice: chance a child of a signed language becomes spoken
+  light:    {label:"Light",    rules:4,  replace:.15, syn:.25, mor:.30, mor2:0,  mix:15, swap:.20, both:0,   add:.5, voice:.15},
+  moderate: {label:"Moderate", rules:7,  replace:.35, syn:.50, mor:.55, mor2:.15, mix:30, swap:.45, both:.1,  add:.7, voice:.3},
+  heavy:    {label:"Heavy",    rules:12, replace:.60, syn:.80, mor:.85, mor2:.5, mix:45, swap:.75, both:.45, add:1,  voice:.5},
 };
 const LANG_V = 2; // data version: languages are baked
 const GEN_V = 3;  // generator version a language was baked with; older ones can be updated
@@ -2539,7 +2550,7 @@ function genSyllable(st, rng, first, short){
   out.push(wpick(rng, st.V, s => segWeight(st, s)));
   if (coda >= 1){
     const son = C.filter(s => SONORANTS.has(s) && s !== "j" && s !== "w");
-    out.push(pickC(st.sonorantCodas && son.length ? son : C.filter(s => !/ʼ/.test(s) && s !== "w" && s !== "j" && s !== "ʍ")));
+    out.push(pickC(st.sonorantCodas && son.length ? son : C.filter(s => !/ʼ/.test(s) && s !== "w" && s !== "j" && s !== "ʍ" && !CLICKS.includes(s))));
     if (coda === 2){ const stops = C.filter(s => CF[s] && CF[s][1] === "stop"); out.push(pickC(stops.length ? stops : C)); }
   }
   return out;
@@ -2578,7 +2589,7 @@ function genWord(st, rng, syl, short){
     for (let i=0;i<n;i++) w = joinSyl(st, w, genSyllable(st, rng, i === 0, short));
     if (!w.length) w = [linkVowel(st)];
     const sp = spell(w, "readable");
-    const ok = (short || w.length >= 2) && clusterCount(w) <= 1 && w.filter(s => /ʼ/.test(s)).length <= 1 && vowelRun(w) <= 2
+    const ok = (short || w.length >= 2) && clusterCount(w) <= 1 && w.filter(s => /ʼ/.test(s)).length <= 1 && w.filter(s => CLICKS.includes(s)).length <= 1 && !w.slice(1).some(s => CLICKS.includes(s)) && vowelRun(w) <= 2
       && !VOWEL_RUN3.test(sp) && sp.length <= MAX_LETTERS[Math.min(4, n)] + (short ? -1 : 0);
     if (ok) break;
   }
@@ -2595,7 +2606,8 @@ function freshWord(st, rng, syl, taken, short){
 const SYLLS = {isolating:[5,4,1,0], analytic:[2.5,5,2,.15], agglutinative:[1.5,5,3,.3], fusional:[1.5,5,2.5,.25], polysynthetic:[1,4.5,3.5,.5]};
 
 function finishState(st){
-  st.weights = {[st.realms[0]]: st.mix, [st.realms[1]]: 100 - st.mix};
+  st.signed = st.realms[0] === "signed";
+  st.weights = st.realms[0] === st.realms[1] ? {[st.realms[0]]: 100} : {[st.realms[0]]: st.mix, [st.realms[1]]: 100 - st.mix};
   st.templates = blendTemplates(st.weights);
   st.sonorantCodas = (st.weights.liquid||0) + (st.weights.melodic||0) >= 60;
   st.clusters = Object.keys(st.templates).some(t => /CC/.test(t));
@@ -2743,17 +2755,31 @@ function applyOverrides(st, lang, auto){
   st.mix = lang.mix != null ? lang.mix : auto.mix;
   st.auto = auto;
 }
-function rootState(lang){
+// a signed language: no sounds; its signs are written as English glosses
+function signedState(st){
+  st.realms = ["signed","signed"]; st.mix = 100; st.tonal = false; st.C = []; st.V = [];
+  st.irregular = st.irregular || []; st.changes = st.changes || []; st.replaced = new Set(); st.borrowed = new Set();
+  st.words = {}; SAMPLE_WORDS.forEach(k => st.words[k] = [signGloss(k)]);
+  st.gram = {}; Object.keys(GRAMMAR).forEach(k => st.gram[k] = [signGloss(k)]);
+  return finishState(st);
+}
+// opt.spoken: never signed (for names, or a spoken language growing out of a signed one); opt.syntax,
+// opt.morphology, opt.realms, opt.depth replace the random picks
+function rootState(lang, opt = {}){
   const rng = rngFrom(lang.seed);
   const syn = SYNTAX[Math.floor(rng()*SYNTAX.length)].id, mor = MORPH[Math.floor(rng()*MORPH.length)].id;
   const r1 = REALMS[Math.floor(rng()*REALMS.length)].id, rest = REALMS.filter(r=>r.id!==r1);
   const r2 = rest[Math.floor(rng()*rest.length)].id, mix = 55 + Math.floor(rng()*36);
   const freeOrder = ["SOV","OSV","OVS","VOS","SVO","VSO"][Math.floor(rng()*6)], toneRoll = rng();
-  const st = {freeOrder, changes:[], replaced:new Set(), borrowed:new Set(), depth:0};
-  applyOverrides(st, lang, {syntax:syn, morphology:mor, realms:[r1,r2], mix});
+  const autoSigned = !opt.spoken && rngFrom(lang.seed ^ 0x7f4a7c15)() < SIGNED_CHANCE;
+  const st = {freeOrder, changes:[], replaced:new Set(), borrowed:new Set(), depth: opt.depth || 0};
+  applyOverrides(st, lang, {syntax: opt.syntax || syn, morphology: opt.morphology || mor, realms: opt.realms || [r1,r2], mix, modality: autoSigned ? "signed" : "spoken"});
+  if (!opt.spoken && (lang.modality === "signed" || (!lang.modality && autoSigned))) return signedState(st);
   finishState(st);
   st.tonal = (st.weights.melodic||0) >= 40 || ((st.weights.melodic||0) > 0 && toneRoll < .4);
   rootInventory(st, rng);
+  const xr = rngFrom(lang.seed ^ 0x2545f491), pClick = .03 + (st.weights.percussive||0) / 1000 + (st.weights.melodic||0) / 2500;
+  if (xr() < pClick) seededShuffle(xr, CLICKS).slice(0, 1 + Math.floor(xr()*3)).forEach(c => st.C.push(c));
   const taken = new Set();
   st.words = {}; SAMPLE_WORDS.forEach(k => st.words[k] = freshWord(st, rng, 0, taken));
   st.gram = {}; Object.keys(GRAMMAR).forEach(k => st.gram[k] = freshWord(st, rng, 1, taken, true));
@@ -2785,7 +2811,7 @@ function childState(P, lang, K){
     } else if (syn === "free" && cR[0] < inf) syn = K.syntax === "free" ? "svo" : K.syntax;
     const simpler = Math.min(MORPH_IDS.indexOf(mor), MORPH_IDS.indexOf(K.morphology));
     if (cR[2] < .5 + inf / 2) mor = MORPH_IDS[Math.max(0, simpler - (cR[3] < inf ? 1 : 0))];
-    if (K.realms[0] !== r1 && K.realms[0] !== r2 && cR[4] < .3 + inf) r2 = K.realms[0];
+    if (!K.signed && K.realms[0] !== r1 && K.realms[0] !== r2 && cR[4] < .3 + inf) r2 = K.realms[0];
     mix -= Math.round(inf * 25 * cR[5]);
   }
   if (mix < 50){ [r1, r2] = [r2, r1]; mix = 100 - mix; }
@@ -2793,6 +2819,25 @@ function childState(P, lang, K){
   const st = {freeOrder: P.freeOrder, changes:[], replaced:new Set(), borrowed:new Set(), depth: P.depth + 1, tonal: P.tonal, irregular:[]};
   applyOverrides(st, lang, {syntax:syn, morphology:mor, realms:[r1,r2], mix, influence: autoInf});
   if (K) st.influence = Math.round(inf * 100);
+  // signed or spoken: a child of a signed language stays signed unless it gains a voice (more likely in
+  // contact with a spoken language); a child of a spoken language is spoken unless set to signed
+  const voiceRoll = rngFrom(lang.seed ^ 0x3c6ef372)(), Kspoken = K && !K.signed;
+  const autoSigned = P.signed && voiceRoll >= (Kspoken ? .4 + inf : D.voice);
+  st.auto.modality = autoSigned ? "signed" : "spoken";
+  if (lang.modality === "signed" || (!lang.modality && autoSigned)){
+    const s = signedState(st);
+    if (!P.signed) s.changes = ["Became a signed language: the spoken words are gone"];
+    s.contactNotes = K ? [K.signed ? "Shares signs with the contact language" : "Signed, so it borrows no spoken words from the contact language"] : [];
+    return s;
+  }
+  if (P.signed){ // gains a spoken form: new words, from the contact language's sounds or new ones
+    const base = rootState(lang, {spoken:true, syntax:st.syntax, morphology:st.morphology, realms: Kspoken ? K.realms.slice() : null, depth:P.depth});
+    const v = childState(base, lang, K);
+    SAMPLE_WORDS.forEach(k => { if (!v.borrowed.has(k)) v.replaced.add(k); });
+    v.changes.unshift(`Gained a spoken form: every word is new, in ${realmLabel(v)} sounds`);
+    v.auto.modality = "spoken";
+    return v;
+  }
   finishState(st);
   st.C = P.C.slice(); st.V = P.V.slice();
   st.words = {}; SAMPLE_WORDS.forEach(k => st.words[k] = P.words[k].slice());
@@ -2822,7 +2867,9 @@ function childState(P, lang, K){
   }
   st.C = [...inv].filter(s => !isV(s)); st.V = [...inv].filter(isV);
   addRealmSounds(st, rng, D.add);
-  if (K){ // contact: adopt some of the other language's sounds, then borrow words, fitting them to the sounds now held
+  const cNotesSigned = K && K.signed;
+  if (cNotesSigned) cNotes.push("The contact language is signed, so no words or sounds were borrowed; only the grammar simplified");
+  if (K && !K.signed){ // contact: adopt some of the other language's sounds, then borrow words, fitting them to the sounds now held
     const fresh = seededShuffle(crng, [...K.C, ...K.V].filter(s => !st.C.includes(s) && !st.V.includes(s)));
     const adopted = fresh.filter(() => crng() < inf * .6).slice(0, 8);
     adopted.forEach(s => (isV(s) ? st.V : st.C).push(s));
@@ -2837,7 +2884,7 @@ function childState(P, lang, K){
     SAMPLE_WORDS.forEach(k => { if (crng() < inf){ st.words[k] = adapt(K.words[k]); st.borrowed.add(k); } });
     LOANABLE_GRAMMAR.forEach(k => { if (crng() < inf * .7){ st.gram[k] = adapt(K.gram[k]); st.borrowed.add(k); } });
     const nb = SAMPLE_WORDS.filter(k => st.borrowed.has(k)).length, ng = LOANABLE_GRAMMAR.filter(k => st.borrowed.has(k));
-    cNotes.unshift(`Borrowed ${nb} of the 25 sample words${ng.length ? ` and the small words ${ng.map(x => `“${x}”`).join(", ")}` : ""}`);
+    cNotes.unshift(`Borrowed ${nb} of the ${SAMPLE_WORDS.length} sample words${ng.length ? ` and the small words ${ng.map(x => `“${x}”`).join(", ")}` : ""}`);
     if (fitted.size) cNotes.push(`Loanwords fitted to its sounds: ${[...fitted].slice(0, 8).map(([a, b]) => `${a} → ${b}`).join(", ")}`);
   }
   // some words are replaced outright by new roots
@@ -2864,9 +2911,21 @@ function unbake(b){
     depth:b.depth || 0, influence:b.influence, auto:b.auto || {syntax:b.syntax, morphology:b.morphology, realms:b.realms, mix:b.mix},
     C:sp(b.C), V:sp(b.V), words:so(b.words), gram:so(b.gram), changes:b.changes || [], contactNotes:b.contactNotes || [],
     replaced:new Set(b.replaced || []), borrowed:new Set(b.borrowed || []), irregular:b.irregular || [], gv:b.gv || 1};
-  const ok = SAMPLE_WORDS.every(k => st.words[k] && st.words[k].length) && Object.keys(GRAMMAR).every(k => st.gram[k] && st.gram[k].length)
+  const ok = FIRST_WORDS.every(k => st.words[k] && st.words[k].length) && Object.keys(GRAMMAR).every(k => st.gram[k] && st.gram[k].length)
     && SYNTAX.some(x => x.id === st.syntax) && MORPH.some(x => x.id === st.morphology) && Array.isArray(st.realms) && st.realms.every(realmById);
   return ok ? finishState(st) : null;
+}
+// new sample words for an existing language: a child mostly takes its parent's word fitted to its own sounds
+function topUpWords(st, lang, P, miss){
+  const rng = rngFrom(lang.seed ^ 0x1b873593), D = LANG_DRIFT[lang.strength] || LANG_DRIFT.moderate;
+  const taken = new Set(allWords(st).map(w => w.join("")));
+  miss.forEach(k => {
+    if (st.signed) st.words[k] = [signGloss(k)];
+    else if (P && !P.signed && P.words[k] && rng() >= D.replace) st.words[k] = P.words[k].map(x => {
+      const b = untone(x), m = nearest(b, isV(b) ? st.V : st.C);
+      return st.tonal && x !== b && TONE[m] ? TONE[m][TONE[b].indexOf(x)] : m; });
+    else { st.words[k] = freshWord(st, rng, 0, taken); if (P) st.replaced.add(k); }
+  });
 }
 const langCache = new Map();
 let langBaked = false; // set when a language was (re)generated and needs saving
@@ -2879,6 +2938,10 @@ function langState(lang, visiting = new Set()){
   const contact = langContact(lang), K = contact && !visiting.has(contact.id) ? langState(contact, visiting) : null;
   const P = parent ? langState(parent, visiting) : null;
   let st = lang.baked ? unbake(lang.baked) : null;
+  if (st){ // made before some sample words existed: add just those, leaving everything else as it was
+    const miss = SAMPLE_WORDS.filter(k => !(st.words[k] && st.words[k].length));
+    if (miss.length){ topUpWords(st, lang, P, miss); const b = bake(st); lang.baked = {...lang.baked, words:b.words, replaced:b.replaced}; langBaked = true; }
+  }
   if (!st){
     st = P ? childState(P, lang, K) : rootState(lang);
     lang.baked = bake(st); lang.v = LANG_V; langBaked = true;
@@ -2922,7 +2985,7 @@ function joinParts(st, parts){
 function ablaut(w){ const m = {a:"o", e:"a", i:"a", o:"u", u:"o"}; const i = w.findIndex(s => m[untone(s)]); if (i < 0) return w; const c = w.slice(); c[i] = m[untone(w[i])]; return c; }
 function renderSentence(st){
   const G = k => ({segs: st.gram[k], gloss: GRAMMAR[k]}), W = k => ({segs: st.words[k], gloss: k});
-  const word = parts => ({segs: joinParts(st, parts.map(p => p.segs)), gloss: parts.map(p => p.gloss).join("-")});
+  const word = parts => ({segs: st.signed ? [parts.map(p => p.segs.join("")).join("-")] : joinParts(st, parts.map(p => p.segs)), gloss: parts.map(p => p.gloss).join("-")});
   const head = st.syntax === "sov" || (st.syntax === "free" && st.freeOrder.indexOf("V") === 2);
   function verb(v, past, neg, comp){
     const root = W(v), M = st.morphology;
@@ -2967,7 +3030,9 @@ function renderSentence(st){
 const langFold = new Set(store.get("langFold", []));
 const saveFold = () => store.set("langFold", [...langFold]);
 let langContactPick = false; // the "+ Contact language" chooser is open
-function langSummary(st){ return `${SYNTAX.find(x=>x.id===st.syntax).short} · ${MORPH.find(x=>x.id===st.morphology).name} · ${realmById(st.realms[0]).name}/${realmById(st.realms[1]).name}`; }
+let langOriginPick = null;    // the language whose species-origin chooser is open
+const realmLabel = st => st.signed ? "Signed" : `${realmById(st.realms[0]).name}/${realmById(st.realms[1]).name}`;
+function langSummary(st, lang){ return `${SYNTAX.find(x=>x.id===st.syntax).short} · ${MORPH.find(x=>x.id===st.morphology).name} · ${realmLabel(st)}${lang && lang.modality === "both" && !st.signed ? " · with signs" : ""}`; }
 function renderLangTree(el){
   if (!lib.languages.length){ el.innerHTML = `<div class="empty">No languages yet. Start a family: its first language gets a random word order, morphology and blend of sounds, and its descendants drift from it.</div>`; return; }
   let h = `<div class="lifekey"><span><span class="life living"></span>living</span><span><span class="life ancestor"></span>ancestor of a living language</span><span><span class="life dead">−n</span>dead, n generations short</span></div>`;
@@ -2979,7 +3044,7 @@ function renderLangTree(el){
     const walk = (l, d) => {
       const st = langState(l), kids = langChildren(l.id), folded = langFold.has(l.id), c = langContact(l);
       h += `<div class="lrow" style="--d:${d}">${kids.length ? `<button class="fold" data-fold="${esc(l.id)}" aria-expanded="${!folded}" aria-label="${folded ? "Show" : "Hide"} languages descended from ${esc(l.name || "Unnamed")}">${folded ? "▸" : "▾"}</button>` : `<span class="fold"></span>`}
-        <button class="litem ltree ${libSel.languages === l.id ? "on" : ""}" data-pick="${esc(l.id)}"><div class="t">${lifeDot(l)}${esc(l.name || "Unnamed")}${folded ? `<span class="faint" style="font-weight:400;font-size:12px">+${langDescendants(l.id).length}</span>` : ""}${(l.origins || []).filter(originLabel).length ? `<span class="ochip sm">${(l.origins || []).map(originLabel).filter(Boolean).map(esc).join(", ")}</span>` : ""}</div><div class="m">${c ? `⇄ ${esc(c.name || "Unnamed")} · ` : l.contactName ? `⇄ ${esc(l.contactName)} · ` : ""}${esc(langSummary(st))}</div></button></div>`;
+        <button class="litem ltree ${libSel.languages === l.id ? "on" : ""}" data-pick="${esc(l.id)}"><div class="t">${lifeDot(l)}${esc(l.name || "Unnamed")}${folded ? `<span class="faint" style="font-weight:400;font-size:12px">+${langDescendants(l.id).length}</span>` : ""}${(l.origins || []).filter(originLabel).length ? `<span class="ochip sm">${(l.origins || []).map(originLabel).filter(Boolean).map(esc).join(", ")}</span>` : ""}</div><div class="m">${c ? `⇄ ${esc(c.name || "Unnamed")} · ` : l.contactName ? `⇄ ${esc(l.contactName)} · ` : ""}${esc(langSummary(st, l))}</div></button></div>`;
       if (!folded) kids.forEach(k => walk(k, d + 1));
     };
     walk(root, 0);
@@ -3014,8 +3079,8 @@ function renderLangEditor(el){
   const chip = s => { const sp = romanize([s]); return `<span class="ph" data-tip="${esc(sp === s ? "spelled as written" : `spelled “${sp}”`)}"><b>${esc(s)}</b>${sp !== s ? `<small>${esc(sp)}</small>` : ""}</span>`; };
   const T = st.templates, tTot = Object.values(T).reduce((a,b)=>a+b,0);
   const toks = renderSentence(st);
-  const sentence = toks.map((t,i) => t.punct ? `<span class="ilp">${t.punct}</span>` : `<span class="il"><b>${esc(i === 0 ? capFirst(romanize(t.segs)) : romanize(t.segs))}</b><small>${esc(t.gloss)}</small></span>`).join("");
-  const ipaLine = toks.map(t => t.punct ? t.punct : t.segs.join("")).join(" ").replace(/ ([,.])/g, "$1");
+  const sentence = toks.map((t,i) => t.punct ? `<span class="ilp">${t.punct}</span>` : `<span class="il"><b>${esc(i === 0 ? capFirst(romanize(t.segs)) : romanize(t.segs))}</b>${st.signed ? "" : `<small>${esc(t.gloss)}</small>`}</span>`).join("");
+  const ipaLine = st.signed ? "" : toks.map(t => t.punct ? t.punct : t.segs.join("")).join(" ").replace(/ ([,.])/g, "$1");
   const kName = K ? (K.name || "the contact language") : lang.contactName || "the contact language";
   // irregular words: ones that resisted a sound change (unless later replaced or borrowed)
   const irr = {}; st.irregular.forEach(([k, why]) => { if (!st.replaced.has(k) && !st.borrowed.has(k)) (irr[k] = irr[k] || []).push(why); });
@@ -3025,12 +3090,12 @@ function renderLangEditor(el){
     return `<div class="sw" data-tip="${esc(k)}: ${esc(ipaOf(w))}${pw ? ` · parent ${esc(romanize(pw))}` : ""}${how ? ` (${esc(how)})` : ""}"><span class="en">${esc(k)}</span><b class="${st.borrowed.has(k) || st.replaced.has(k) ? "nw" : irr[k] ? "irr" : ""}">${esc(romanize(w))}</b>${P && changed ? `<span class="faint was">${esc(romanize(pw))}</span>` : ""}</div>`;
   }).join("")}</div>`).join("");
   const gen = (lang.words || []).map((w,i) => `<div class="gw"><b>${esc(w.segs ? (w.kind === "name" ? capFirst(romanize(w.segs.split(" "))) : romanize(w.segs.split(" "))) : w.roman)}</b> <span class="faint">${esc(w.ipa)}</span> <span class="en">${w.kind === "name" ? "name: " : ""}${esc(w.en)}</span><button class="skrow-x" data-lga="rmword" data-i="${i}" aria-label="Remove ${esc(w.roman)}">×</button></div>`).reverse().join("");
-  const kids = langChildren(lang.id);
+  const kids = langChildren(lang.id), origins = (lang.origins || []).filter(originLabel);
   const parentName = P ? (langById(lang.parentId).name || "its parent") : "";
   const changes = isChild ? [
     st.syntax !== P.syntax ? `Word order: ${esc(SYNTAX.find(x=>x.id===P.syntax).short)} → ${esc(SYNTAX.find(x=>x.id===st.syntax).short)}` : "",
     st.morphology !== P.morphology ? `Morphology: ${esc(MORPH.find(x=>x.id===P.morphology).name)} → ${esc(MORPH.find(x=>x.id===st.morphology).name)}` : "",
-    st.realms[0] !== P.realms[0] || st.realms[1] !== P.realms[1] ? `Sounds: ${esc(realmById(P.realms[0]).name)}/${esc(realmById(P.realms[1]).name)} → ${esc(realmById(st.realms[0]).name)}/${esc(realmById(st.realms[1]).name)}` : "",
+    realmLabel(st) !== realmLabel(P) ? `Sounds: ${esc(realmLabel(P))} → ${esc(realmLabel(st))}` : "",
     ...st.changes.map(esc),
     st.replaced.size ? `${st.replaced.size} sample word${st.replaced.size>1?"s":""} replaced by new roots (purple)` : "",
     Object.keys(irr).length ? `Irregular (dotted underline): ${Object.keys(irr).map(esc).join(", ")} kept older forms where a change would have left ${Object.keys(irr).length > 1 ? "them" : "it"} too short, tangled or the same as another word` : "",
@@ -3046,43 +3111,44 @@ function renderLangEditor(el){
       <button class="btn small ghost" data-lga="delete">Delete</button></div>
     <div class="lpath">${path.map((p,i) => i === path.length-1 ? `<b>${esc(p.name||"Unnamed")}</b>` : `<button class="linkbtn" data-lga="open" data-id="${esc(p.id)}">${esc(p.name||"Unnamed")}</button>`).join(" › ")}
       ${K ? ` ⇄ <button class="linkbtn" data-lga="open" data-id="${esc(K.id || lang.contactId)}">${esc(kName)}</button>` : ""}
-      <span class="faint"> · ${st.depth ? `generation ${st.depth + 1}` : "family root"}${kids.length ? ` · ${kids.length} child language${kids.length>1?"s":""}` : ""}</span></div>
-    ${(() => { const f = langLife(lang); return `<div class="lifeline ${f.id}">${lifeDot(lang)}<b>${f.id === "living" ? "Living" : f.id === "ancestor" ? "Ancestral" : "Dead"}</b> <span>generation ${f.gen} of ${f.famMax}. ${f.id === "living" ? "Spoken in modern times." : f.id === "ancestor" ? "Its line continues to the living languages." : `Its branch ends at generation ${f.reach}, ${f.short} short of the living line; extend it ${f.short} generation${f.short > 1 ? "s" : ""} to keep it alive.`}</span></div>`; })()}
+      <span class="faint"> · ${st.depth ? `generation ${st.depth + 1}` : "family root"}${kids.length ? ` · ${kids.length} child language${kids.length>1?"s":""}` : ""}</span>
+      ${!origins.length && langOriginPick !== lang.id ? `<button class="linkbtn subtle" data-lga="originopen" title="Mark this as the origin language of a species or lineage">+ origin of a species</button>` : ""}</div>
+    ${(() => { const f = langLife(lang); return `<div class="lifeline ${f.id}">${lifeDot(lang)}<b>${langEra(lang)} · ${f.id === "living" ? "Living" : f.id === "ancestor" ? "Ancestral" : "Dead"}</b> <span>generation ${f.gen} of ${f.famMax}. ${f.id === "living" ? "Spoken in modern times." : f.id === "ancestor" ? "Its line continues to the living languages." : `Its branch ends at generation ${f.reach}, ${f.short} short of the living line; extend it ${f.short} generation${f.short > 1 ? "s" : ""} to keep it alive.`}</span></div>`; })()}
     ${stale ? `<div class="subpanel lstale">Made with an earlier version of the generator (longer words, harder spelling). <button class="btn small primary" data-lga="update">Update</button> <span class="faint">rebuilds ${esc(path[0].name || "this family")} and every language built from it with the same seeds and settings; generated words are kept.</span></div>` : ""}
     <h4>Parameters <span class="sub">${isChild ? "anything left on “From parent” or “Drifted” follows the parent" : "anything left on “Random” comes from the seed; Reroll for new ones"}</span></h4>
     ${contactRow}
     <div class="ed-row">
       <label class="f">Syntax${sel("syntax", SYNTAX, lang.syntax, st.auto.syntax, P && P.syntax)}</label>
       <label class="f">Morphology${sel("morphology", MORPH, lang.morphology, st.auto.morphology, P && P.morphology)}</label>
-      <label class="f">Spelling<select data-lgp="spelling"><option value="readable">Readable: plain letters, easy on the page</option><option value="precise" ${lang.spelling === "precise" ? "selected" : ""}>Precise: a letter or mark for every sound</option></select></label>
+      <label class="f">Communication<select data-lgp="modality">${(() => { const a = st.auto.modality || "spoken", an = a === "signed" ? "Signed" : "Spoken";
+        return `<option value="">${esc(!isChild ? `Random: ${an}` : (P.signed ? "signed" : "spoken") === a ? `From parent: ${an}` : `Drifted: ${an}`)}</option>`
+          + [["spoken","Spoken"],["both","Spoken, with a signed form"],["signed","Signed only (no sounds)"]].map(([v, n]) => `<option value="${v}" ${lang.modality === v ? "selected" : ""}>${n}</option>`).join(""); })()}</select></label>
+      ${st.signed ? "" : `<label class="f">Spelling<select data-lgp="spelling"><option value="readable">Readable: plain letters, easy on the page</option><option value="precise" ${lang.spelling === "precise" ? "selected" : ""}>Precise: a letter or mark for every sound</option></select></label>`}
       ${isChild ? `<label class="f">Drift from parent<select data-lgp="strength">${Object.entries(LANG_DRIFT).map(([k,d]) => `<option value="${k}" ${(lang.strength||"moderate")===k?"selected":""}>${d.label}</option>`).join("")}</select></label>` : ""}
     </div>
-    <div class="ed-row">
+    ${st.signed ? "" : `<div class="ed-row">
       <label class="f">Primary sounds${realmOpts(0)}</label>
       <label class="f">Secondary sounds${realmOpts(1)}</label>
       <label class="f">Blend: ${st.mix}% ${esc(realmById(st.realms[0]).name)} / ${100-st.mix}% ${esc(realmById(st.realms[1]).name)} ${lang.mix != null ? `<button class="linkbtn" data-lga="mixauto">reset</button>` : `<span class="faint">(${isChild ? "drifted" : "random"})</span>`}
         <input type="range" min="50" max="95" step="5" value="${st.mix}" data-lgp="mix" aria-label="Primary share"></label>
-    </div>
-    <div class="lorig"><span class="f-l">Origin language of</span>
-      ${(lang.origins || []).filter(originLabel).map(o => `<span class="ochip">${esc(originLabel(o))}<button class="skrow-x" data-lga="rmorigin" data-id="${esc(o)}" aria-label="Remove ${esc(originLabel(o))}">×</button></span>`).join("") || `<span class="faint">no species yet</span>`}
-      <select class="selsm" data-lgp="origin" aria-label="Mark as the origin language of a species"><option value="">Add a species…</option>${speciesPicker(lang.origins || [])}</select></div>
+    </div>`}
+    ${origins.length || langOriginPick === lang.id ? `<div class="lorig"><span class="f-l">Origin language of</span>
+      ${origins.map(o => `<span class="ochip">${esc(originLabel(o))}<button class="skrow-x" data-lga="rmorigin" data-id="${esc(o)}" aria-label="Remove ${esc(originLabel(o))}">×</button></span>`).join("")}
+      ${langOriginPick === lang.id ? `<select class="selsm" data-lgp="origin" aria-label="Mark as the origin language of a species"><option value="">Add a species…</option>${speciesPicker(lang.origins || [])}</select><button class="linkbtn subtle" data-lga="origincancel">cancel</button>`
+        : `<button class="linkbtn subtle" data-lga="originopen">+ add</button>`}</div>` : ""}
     ${langScriptsRow(lang)}
-    <p class="usedby" style="margin:-6px 0 0">${esc(realmById(st.realms[0]).name)}: ${esc(realmById(st.realms[0]).feel)}. ${esc(realmById(st.realms[1]).name)}: ${esc(realmById(st.realms[1]).feel)}. ${esc(MORPH.find(m=>m.id===st.morphology).desc)}. ${esc(SYNTAX.find(s=>s.id===st.syntax).desc)}${st.syntax === "free" ? `; shown in its most common order (${st.freeOrder})` : ""}.</p>
-    ${isChild ? `<div class="subpanel lchanges"><b>Changes from ${esc(parentName)}</b>
-      <ul>${changes.map(x => `<li>${x}</li>`).join("") || "<li>No changes. Try a heavier drift or Reroll.</li>"}</ul>
-      ${st.contactNotes.length ? `<b>Contact with ${esc(kName)}</b><ul>${st.contactNotes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>` : ""}
-    <h4>Sounds <span class="sub">${st.C.length + st.V.length} sounds: ${st.C.length} consonants, ${st.V.length} vowels${st.tonal ? ", with high and low tones" : ""} · IPA with spelling</span></h4>
+    <p class="usedby" style="margin:-6px 0 0">${st.signed ? `Signed: ${esc(SIGNED.feel)}.` : `${esc(realmById(st.realms[0]).name)}: ${esc(realmById(st.realms[0]).feel)}. ${esc(realmById(st.realms[1]).name)}: ${esc(realmById(st.realms[1]).feel)}.`}${lang.modality === "both" && !st.signed ? " Also has a signed form." : ""} ${esc(MORPH.find(m=>m.id===st.morphology).desc)}. ${esc(SYNTAX.find(s=>s.id===st.syntax).desc)}${st.syntax === "free" ? `; shown in its most common order (${st.freeOrder})` : ""}.</p>
+    ${st.signed ? `<h4>Signs</h4><p class="usedby" style="margin:0">A signed language: no sounds. Its signs are written as English glosses in capitals, the way sign languages are usually written down.</p>` : `<h4>Sounds <span class="sub">${st.C.length + st.V.length} sounds: ${st.C.length} consonants, ${st.V.length} vowels${st.tonal ? ", with high and low tones" : ""} · IPA with spelling</span></h4>
     <div class="phs">${sortSegs(st.C).map(chip).join("")}</div>
     <div class="phs">${sortSegs(st.V).map(chip).join("")}</div>
-    <p class="usedby" style="margin:0">Syllables: ${Object.entries(T).sort((a,b)=>b[1]-a[1]).map(([t,x]) => `${t} ${Math.round(x/tTot*100)}%`).join(" · ")} <span class="faint">(C consonant, V vowel)</span>${st.tonal ? ` · Tones: high <b>á</b>, low <b>à</b>, unmarked mid` : ""}</p>
-    <h4>Sample words <span class="sub">the same 25 in every language${P ? `; struck through is the parent's word, purple marks a new root${K ? " or a loanword" : ""}` : ""}</span></h4>
+    <p class="usedby" style="margin:0">Syllables: ${Object.entries(T).sort((a,b)=>b[1]-a[1]).map(([t,x]) => `${t} ${Math.round(x/tTot*100)}%`).join(" · ")} <span class="faint">(C consonant, V vowel)</span>${st.tonal ? ` · Tones: high <b>á</b>, low <b>à</b>, unmarked mid` : ""}${st.C.some(c => CLICKS.includes(c)) ? ` · Clicks are written <b>!</b>` : ""}</p>`}
+    <h4>Sample words <span class="sub">the same ${SAMPLE_WORDS.length} in every language${P ? `; struck through is the parent's word, purple marks a new root${K ? " or a loanword" : ""}` : ""}</span></h4>
     <div class="swords">${wordsTable}</div>
     <h4>Sample sentence</h4>
-    <div class="subpanel"><div class="interlin">${sentence}</div><div class="faint ipa">${esc("/" + ipaLine + "/")}</div><div class="usedby" style="margin-top:6px">“${esc(SENTENCE_EN)}”</div></div>
-    <h4>Word generator <span class="sub">new words and names in this language's sounds</span></h4>
+    <div class="subpanel"><div class="interlin">${sentence}</div>${ipaLine ? `<div class="faint ipa">${esc("/" + ipaLine + "/")}</div>` : ""}<div class="usedby" style="margin-top:6px">“${esc(SENTENCE_EN)}”</div></div>
+    ${st.signed ? "" : `<h4>Word generator <span class="sub">new words and names in this language's sounds</span></h4>
     <div class="lgen"><input data-lgf="en" placeholder="English word (blank for a random one)" aria-label="English word"><button class="btn small primary" data-lga="genword">Generate word</button><button class="btn small" data-lga="genname" title="A name compounded from two of this language's words">Generate name</button></div>
-    ${gen ? `<div class="gws">${gen}</div>` : `<p class="usedby" style="margin:0">Generated words are saved with the language.</p>`}
-    <div class="subpanel knownbar"><span>${speakersLine(lang.id)}</span></div>
+    ${gen ? `<div class="gws">${gen}</div>` : `<p class="usedby" style="margin:0">Generated words are saved with the language.</p>`}`}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
       <button class="btn small" data-lga="child">+ Child language</button>
       ${isChild ? `<button class="btn small" data-lga="sibling">+ Sibling language</button>` : ""}
@@ -3091,6 +3157,9 @@ function renderLangEditor(el){
            <button class="btn small primary" data-lga="contact">Create</button><button class="btn small ghost" data-lga="contactcancel">Cancel</button></span>`
         : `<button class="btn small" data-lga="contactopen" title="A child of this language shaped by contact with another language: loanwords, shared sounds, simpler grammar">+ Contact language</button>`) : ""}
     </div>
+    ${isChild ? `<div class="subpanel lchanges"><b>Changes from ${esc(parentName)}</b>
+      <ul>${changes.map(x => `<li>${x}</li>`).join("") || "<li>No changes. Try a heavier drift or Reroll.</li>"}</ul>
+      ${st.contactNotes.length ? `<b>Contact with ${esc(kName)}</b><ul>${st.contactNotes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>` : ""}
   </div>`;
 }
 function newLanguage(parentId, contactId){
@@ -3102,7 +3171,7 @@ function newLanguage(parentId, contactId){
   saveLib(); renderLibrary();
 }
 function nameLanguage(lang){
-  const st = langState(lang), rng = rngFrom(lang.seed ^ 0x9e3779b9);
+  const st0 = langState(lang), st = st0.signed ? rootState(lang, {spoken:true}) : st0, rng = rngFrom(lang.seed ^ 0x9e3779b9);
   const nm = capFirst(spell(genWord(st, rng, 2), lang.spelling || "readable"));
   lang.name = nm; lang.autoName = nm;
 }
@@ -3120,7 +3189,8 @@ $("#libEditor").addEventListener("change", e => {
     let id = v; if (v.startsWith("new:")){ const t = v.slice(4); id = newScript(t, `${lang.name || "Unnamed"} ${SCRIPT_TYPES.find(x => x.id === t).name.toLowerCase()}`).id; }
     lang.scripts = [...(lang.scripts || []), id].filter((x, i, a) => a.indexOf(x) === i); saveLib(); renderLibrary(); return;
   }
-  if (k === "origin"){ if (v){ lang.origins = [...new Set([...(lang.origins || []), v])]; saveLib(); renderLibrary(); if (sheetChar()) renderSheet(sheetChar()); } return; }
+  if (k === "modality"){ lang.modality = v || null; rebake(lang); saveLib(); renderLibrary(); return; }
+  if (k === "origin"){ if (v){ langOriginPick = null; lang.origins = [...new Set([...(lang.origins || []), v])]; saveLib(); renderLibrary(); if (sheetChar()) renderSheet(sheetChar()); } return; }
   if (k === "spelling"){ lang.spelling = v === "precise" ? "precise" : null; saveLib(); renderLibrary(); return; } // display only: nothing regenerates
   if (k === "syntax" || k === "morphology") lang[k] = v || null;
   else if (k === "r0" || k === "r1"){ lang.realms = lang.realms || [null,null]; lang.realms[+k[1]] = v || null; }
@@ -3149,6 +3219,7 @@ function langAction(act, b){
   langSpelling = lang.spelling || "readable";
   if (act === "rmscript"){ lang.scripts = (lang.scripts || []).filter(x => x !== b.dataset.id); saveLib(); renderLibrary(); return; }
   if (act === "openscript"){ libView = "scripts"; store.set("libView", libView); libSel.scripts = b.dataset.id; renderLibrary(); return; }
+  if (act === "originopen" || act === "origincancel"){ langOriginPick = act === "originopen" ? lang.id : null; renderLibEditor(); return; }
   if (act === "rmorigin"){ lang.origins = (lang.origins || []).filter(o => o !== b.dataset.id); saveLib(); renderLibrary(); return; }
   if (act === "update"){ rebake(langPath(lang)[0]); saveLib(); renderLibrary(); return; }
   if (act === "mixauto" || act === "infauto"){ lang[act === "mixauto" ? "mix" : "influence"] = null; rebake(lang); }
@@ -3168,6 +3239,7 @@ function langAction(act, b){
     lib.languages.forEach(l => { if (gone.has(l.contactId)){ l.contactName = (langById(l.contactId) || [lang, ...d].find(x => x.id === l.contactId) || {}).name || "a deleted language"; l.contactId = null; } });
     langCache.clear();
   } else if (act === "genword" || act === "genname"){
+    if (st.signed) return;
     const rng = rngFrom(newSeed());
     lang.words = lang.words || [];
     if (act === "genword"){
@@ -3205,11 +3277,12 @@ const NATIVE = 4, FLUENT = 3;
 //   English), and analytic becomes isolating.
 // Sounds: neighbors share sounds (Melodic and Liquid share m n l w y; Liquid and Labial w m; Labial and
 //   Percussive p b; Percussive and Guttural k g; Guttural and Sibilant are fricative-heavy; Sibilant and
-//   Melodic are airy). Opposites: Melodic/Percussive, Liquid/Guttural, Labial/Sibilant.
+//   Melodic are airy). Signed (no sounds) sits between Labial and Percussive: the most visible sounds (lips)
+//   and the most rhythmic; everything else is far from it.
 const LANG_RINGS = {
   syntax: ["sov","svo","vso","free"],
   morphology: ["isolating","agglutinative","polysynthetic","fusional","analytic"],
-  sounds: ["melodic","liquid","labial","percussive","guttural","sibilant"],
+  sounds: ["melodic","liquid","labial","signed","percussive","guttural","sibilant"],
 };
 function ringRel(ring, a, b){
   if (a === b) return "same";
@@ -3260,7 +3333,7 @@ function difficultyTip(d){
   return `${d.level.name}: difficulty ${Math.round(d.score)}/100 (${Math.round(d.total)} of 240). `
     + `Word order ${syn(d.t.syntax)}: ${Math.round(d.syntax.d)}/100 — ${how(d.syntax)}. `
     + `Morphology ${mor(d.t.morphology)}: ${Math.round(d.morphology.d)}/100 — ${how(d.morphology)}. `
-    + `Sounds: ${Math.round(d.sounds.d * .4)}/40 — ${d.sounds.realms.map(x => `${rn(x.r)} ${Math.round(x.share*100)}%: ${how(x)}`).join("; ")}.`
+    + `Sounds: ${Math.round(d.sounds.d * .4)}/40 — ${d.sounds.realms.filter(x => x.share > 0).map(x => `${rn(x.r)} ${Math.round(x.share*100)}%: ${how(x)}`).join("; ")}.`
     + (d.L && d.L.cut ? ` Linguistics (${d.L.tiers.toFixed(1)} tiers attained) −${Math.round(d.L.cut*100)}% overall.` : "");
 }
 // languages whose origin includes a species (a sub-species id, or its lineage)
@@ -3280,12 +3353,17 @@ function renderSheetLanguages(c){
   const unknown = lib.languages.filter(l => !(l.id in c.languages));
   const origin = originLangs(c.species).filter(l => !(l.id in c.languages));
   const sel = $("#shAddLang");
+  // modern (living) languages by default; Ancient, Old and Middle ones on request
+  const era = l => langEra(l), opt = l => `<option value="${esc(l.id)}">${esc(l.name || "Unnamed")}${era(l) !== "Modern" ? ` · ${era(l)}` : ""}</option>`;
+  const older = unknown.filter(l => era(l) !== "Modern");
   sel.innerHTML = !lib.languages.length ? `<option value="">No languages in the library yet</option>`
     : !unknown.length ? `<option value="">Knows every library language</option>`
     : `<option value="">Add a language…</option>`
-      + (origin.length ? `<optgroup label="Origin languages of ${esc(speciesLabel(c.species))}">${origin.map(l => `<option value="${esc(l.id)}">${esc(l.name || "Unnamed")}</option>`).join("")}</optgroup>` : "")
-      + langRoots().map(r => { const fam = [r, ...langDescendants(r.id)].filter(l => !(l.id in c.languages));
-          return fam.length ? `<optgroup label="${esc(r.name || "Unnamed")} family">${fam.map(l => `<option value="${esc(l.id)}">${esc(l.name || "Unnamed")}</option>`).join("")}</optgroup>` : ""; }).join("");
+      + (origin.length ? `<optgroup label="Origin languages of ${esc(speciesLabel(c.species))}">${origin.map(opt).join("")}</optgroup>` : "")
+      + langRoots().map(r => { const fam = [r, ...langDescendants(r.id)].filter(l => !(l.id in c.languages) && (langShowOld || era(l) === "Modern"))
+            .sort((a, b) => ERAS.indexOf(era(b)) - ERAS.indexOf(era(a)) || (a.name || "").localeCompare(b.name || ""));
+          return fam.length ? `<optgroup label="${esc(r.name || "Unnamed")} family${langShowOld ? "" : " · modern"}">${fam.map(opt).join("")}</optgroup>` : ""; }).join("")
+      + (older.length ? `<option value="__old">${langShowOld ? "Hide older languages" : `Show older languages (Ancient, Old, Middle): ${older.length}`}…</option>` : "");
   sel.disabled = !unknown.length;
   const order = known.slice().sort((a, b) => c.languages[b] - c.languages[a] || (langById(a).name || "").localeCompare(langById(b).name || ""));
   const rows = order.map(id => {
@@ -3297,7 +3375,7 @@ function renderSheetLanguages(c){
           ${d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name} · ${Math.round(d.score)}</span>` : `<span class="faint" style="font-size:12px">Set a native language to see how hard this is</span>`}</div>
          ${lv === FLUENT ? `<div class="lnote">Fluent: counts at half weight toward learning other languages.</div>` : ""}`;
     return `<div class="kspell klang">
-      <div class="kh"><b>${esc(l.name || "Unnamed")}</b><span class="sch">${esc(langSummary(st))}${isOrigin}</span><span class="spacer"></span>
+      <div class="kh"><b>${esc(l.name || "Unnamed")}</b><span class="sch">${langEra(l) !== "Modern" ? `${esc(langEra(l))} · ` : ""}${esc(langSummary(st, l))}${isOrigin}</span><span class="spacer"></span>
         <label>Level <select class="selsm" data-kl-level="${esc(id)}" aria-label="${esc(l.name)} level">${LANG_LEVELS.map((n, i) => `<option value="${i}" ${i === lv ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button></div>
       ${track}${sheetScriptsHTML(c, l)}</div>`;
@@ -3306,8 +3384,10 @@ function renderSheetLanguages(c){
   const hint = !natives.length && origin.length ? `<div class="lnote">Origin language${origin.length > 1 ? "s" : ""} of ${esc(speciesLabel(c.species))}: ${origin.map(l => `<button class="linkbtn" data-kl-native="${esc(l.id)}">${esc(l.name || "Unnamed")}</button>`).join(", ")} <span class="faint">(click to add as native)</span></div>` : "";
   $("#shLangs").innerHTML = (known.length ? warn + rows : `<div class="empty">${lib.languages.length ? "Knows no languages yet. Add a native language from the menu." : "Create languages in the Library tab, then add them here."}</div>`) + hint;
 }
+let langShowOld = false; // the add-language menu lists Ancient, Old and Middle languages too
 $("#shAddLang").onchange = e => {
   const c = sheetChar(), id = e.target.value; if (!c || !id) return;
+  if (id === "__old"){ langShowOld = !langShowOld; renderSheetLanguages(c); return; }
   c.languages = c.languages || {};
   const hasNative = Object.entries(c.languages).some(([k, v]) => v >= NATIVE && langById(k));
   c.languages[id] = hasNative ? 0 : NATIVE; // the first language is their native one
@@ -3323,13 +3403,6 @@ $("#shLangs").addEventListener("click", e => {
   if (rm){ delete c.languages[rm.dataset.klRm]; sheetChanged(c); }
   else if (nat){ c.languages = c.languages || {}; c.languages[nat.dataset.klNative] = NATIVE; sheetChanged(c); }
 });
-// who on the roster speaks a language, for its library page
-function speakersLine(id){
-  const who = roster.filter(r => r.languages && id in r.languages).sort((a, b) => b.languages[id] - a.languages[id]);
-  if (!who.length) return `No one on the roster speaks it yet. Add it from a character's sheet in the Roster tab.`;
-  return `Spoken by ` + who.map(r => `<button class="linkbtn" data-goto-sheet="${esc(rid(r))}">${esc(charName(r) || "Unnamed")}</button> <span class="faint">(${LANG_LEVELS[r.languages[id]]})</span>`).join(", ");
-}
-
 // ---------------- living and dead languages ----------------
 // All generations count as contemporary. In "modern times" only the languages at the deepest generation of a
 // family are spoken (living); a language whose line reaches that depth is the ancestor of a living one; any
@@ -3342,63 +3415,70 @@ function langLife(l){
   if (reach === famMax) return {id:"ancestor", gen, famMax, reach, short:0, label:"Ancestor of a living language"};
   return {id:"dead", gen, famMax, reach, short: famMax - reach, label:`Dead: its branch ends ${famMax - reach} generation${famMax - reach > 1 ? "s" : ""} short of the living line`};
 }
+// eras: Modern is the deepest generation (the living languages); the generations above it are split, oldest
+// first, into Ancient, Old and Middle (with one generation above: Ancient; with two: Ancient, Middle)
+const ERAS = ["Ancient","Old","Middle","Modern"];
+function langEra(l){
+  const f = langLife(l); if (f.gen >= f.famMax) return "Modern";
+  const n = f.famMax - 1, k = Math.min(3, n), names = k === 1 ? ["Ancient"] : k === 2 ? ["Ancient","Middle"] : ["Ancient","Old","Middle"];
+  return names[Math.min(k - 1, Math.floor((f.gen - 1) * k / n))];
+}
 function lifeDot(l){
   const f = langLife(l);
-  return `<span class="life ${f.id}" data-tip="${esc(`Generation ${f.gen} of ${f.famMax}. ${f.label}.`)}">${f.id === "dead" ? `−${f.short}` : ""}</span>`;
+  return `<span class="life ${f.id}" data-tip="${esc(`${langEra(l)}. Generation ${f.gen} of ${f.famMax}. ${f.label}.`)}">${f.id === "dead" ? `−${f.short}` : ""}</span>`;
 }
 
-// ---------------- writing systems ----------------
+// ---------------- orthographies (writing systems) ----------------
 // lib.scripts = [{id, name, type, desc}]; a language lists the scripts it is written in (lang.scripts = [ids]),
 // and several languages can share one. A character's skill in a script is kept once (c.scripts = {scriptId:
 // level}) and shown inside each of their languages that uses it, capped by their level in that language.
-const SCRIPT_TYPES = [ // in the order writing systems tend to develop; neighbors help, the ends don't meet
+const SCRIPT_TYPES = [ // types; no type makes another easier to learn
   {id:"ideogram",   name:"Ideogram",   desc:"Symbols represent the idea of a concept"},
   {id:"logography", name:"Logography", desc:"Symbols represent morphemes"},
   {id:"syllabary",  name:"Syllabary",  desc:"Symbols represent consonant + vowel syllables"},
   {id:"abjad",      name:"Abjad",      desc:"Symbols represent consonants only"},
   {id:"alphabet",   name:"Alphabet",   desc:"Symbols represent phonemes"},
 ];
-const SCRIPT_LINE = SCRIPT_TYPES.map(t => t.id);
 const scriptById = id => lib.scripts.find(s => s.id === id);
 const scriptType = s => SCRIPT_TYPES.find(t => t.id === (s && s.type)) || SCRIPT_TYPES[4];
 const langScripts = l => (l.scripts || []).map(scriptById).filter(Boolean);
 const scriptLangs = id => lib.languages.filter(l => (l.scripts || []).includes(id));
-function scriptRel(a, b){ if (a === b) return "same"; return Math.abs(SCRIPT_LINE.indexOf(a) - SCRIPT_LINE.indexOf(b)) === 1 ? "near" : "far"; }
 
-// Linguistics: each attained tier of the skill cuts language and script difficulty by 4% (up to 32% at SSS)
-const LINGUISTICS_PER_TIER = .04;
+// Linguistics: the cut grows with each attained tier, from 4% at F attained to 44% at SSS attained
+// (each tier adds 3/7 of a point more than the one before: 4, 8.4, 13.3, 18.6, 24.3, 30.4, 37, 44)
+const linguisticsCurve = t => (4 * t + 3 / 14 * t * (t - 1)) / 100;
 const linguisticsSkill = () => lib.skills.find(s => s.id === "skill-linguistics") || lib.skills.find(s => /^linguistics$/i.test((s.name || "").trim()));
 function linguisticsCut(c){
   const sk = linguisticsSkill(); if (!sk || !c.skills || !(sk.id in c.skills)) return {cut:0, tiers:0};
   const tiers = Math.min(TIERS.length, (c.skills[sk.id] || 0) / STEPS);
-  return {cut: tiers * LINGUISTICS_PER_TIER, tiers};
+  return {cut: linguisticsCurve(tiers), tiers};
 }
-// Script difficulty: one system, its type. Starts at 100; each script the learner reads at Native or Fluent cuts
-// it (same type or a neighbor on the line), as for languages. Other scripts of the same language don't help.
-function scriptDifficulty(c, scriptId, langId){
+// Aptitude: the raw current values of Linguistics' latents (Adaptability ⅔, Charisma ⅓), as its current
+// potential tier; 2.5% per tier, up to 20%. Used for orthographies.
+const APTITUDE_PER_TIER = .025;
+function linguisticsAptitude(c){
+  const sk = linguisticsSkill(); if (!sk || !c.latents) return {cut:0, tier:0};
+  const r = skillScore(sk, c); return {cut: Math.min(TIERS.length, r.cur) * APTITUDE_PER_TIER, tier: r.cur};
+}
+// Orthography difficulty: starts at 100. Knowing other orthographies never helps, not even another
+// orthography of the same language or of the same type. Only Linguistics (attained) and aptitude cut it.
+function scriptDifficulty(c, scriptId){
   const S = scriptById(scriptId); if (!S) return null;
-  const own = new Set((langById(langId) || {}).scripts || []);
-  const bases = Object.entries(c.scripts || {}).filter(([id, lv]) => id !== scriptId && !own.has(id) && lv >= FLUENT && scriptById(id))
-    .map(([id, lv]) => ({s: scriptById(id), kind: lv >= NATIVE ? "native" : "fluent"}))
-    .sort((a, b) => (a.kind === "native" ? 0 : 1) - (b.kind === "native" ? 0 : 1));
-  let d = 100; const steps = [];
-  bases.forEach(b => { const rel = scriptRel(b.s.type, S.type); const cut = rel === "far" ? 0 : LANG_CUT[b.kind][rel]; if (cut){ d *= 1 - cut; steps.push({b, rel, cut}); } });
-  const L = linguisticsCut(c), score = d * (1 - L.cut);
-  return {score, base:d, steps, L, S, level: DIFFICULTY.find(x => score < x.max)};
+  const L = linguisticsCut(c), A = linguisticsAptitude(c), score = 100 * (1 - L.cut) * (1 - A.cut);
+  return {score, L, A, S, level: DIFFICULTY.find(x => score < x.max)};
 }
 function scriptTip(x){
-  const how = x.steps.length ? x.steps.map(s => `${s.b.s.name || "Unnamed"} (${s.b.kind}), ${s.rel === "same" ? "same type" : "neighboring type"} −${Math.round(s.cut*100)}%`).join(", ") : "no script they read well is close";
-  return `${x.level.name}: difficulty ${Math.round(x.score)}/100. ${scriptType(x.S).name}: ${how}.`
-    + (x.L.cut ? ` Linguistics (${x.L.tiers.toFixed(1)} tiers) −${Math.round(x.L.cut*100)}%.` : "")
-    + ` Other scripts of the same language don't help.`;
+  return `${x.level.name}: difficulty ${Math.round(x.score)}/100. ${scriptType(x.S).name}. Every orthography starts at 100; knowing others doesn't help, even of the same language or type.`
+    + (x.L.cut ? ` Linguistics (${x.L.tiers.toFixed(1)} tiers attained) −${Math.round(x.L.cut*100)}%.` : " No Linguistics attained.")
+    + (x.A.cut ? ` Aptitude (Linguistics latents, current potential ${x.A.tier.toFixed(1)}) −${Math.round(x.A.cut*100)}%.` : "");
 }
 
 // ---- sheet: scripts inside each language box ----
 function sheetScriptsHTML(c, l){
   const scripts = langScripts(l), lv = c.languages[l.id];
-  if (!scripts.length) return `<div class="lnote faint">No writing system.</div>`;
+  if (!scripts.length) return `<div class="lnote faint">No orthography.</div>`;
   return `<div class="lscripts">${scripts.map(s => {
-    const has = s.id in (c.scripts || {}), sl = has ? c.scripts[s.id] : -1, eff = Math.min(sl, lv), d = sl < NATIVE ? scriptDifficulty(c, s.id, l.id) : null;
+    const has = s.id in (c.scripts || {}), sl = has ? c.scripts[s.id] : -1, eff = Math.min(sl, lv), d = sl < NATIVE ? scriptDifficulty(c, s.id) : null;
     const others = scriptLangs(s.id).filter(x => x.id !== l.id);
     return `<div class="lscript">
       <span class="sn">${esc(s.name || "Unnamed")}</span><span class="sch" data-tip="${esc(scriptType(s).desc)}">${esc(scriptType(s).name)}</span>
@@ -3416,9 +3496,9 @@ $("#shLangs").addEventListener("change", e => {
   sheetChanged(c);
 });
 
-// ---- library: the Writing tab ----
+// ---- library: the Orthographies tab ----
 function renderScriptItems(el){
-  if (!lib.scripts.length){ el.innerHTML = `<div class="empty">No writing systems yet. Create one here, or from a language's page.</div>`; return; }
+  if (!lib.scripts.length){ el.innerHTML = `<div class="empty">No orthographies yet. Create one here, or from a language's page.</div>`; return; }
   el.innerHTML = SCRIPT_TYPES.map(t => {
     const list = lib.scripts.filter(s => scriptType(s).id === t.id); if (!list.length) return "";
     return `<div class="lgroup">${esc(t.name)}</div>` + list.map(s => { const ls = scriptLangs(s.id);
@@ -3436,10 +3516,10 @@ function langPickerOptions(exclude){
 }
 function renderScriptEditor(el){
   const s = scriptById(libSel.scripts);
-  if (!s){ el.innerHTML = `<div class="empty-ed">Select a writing system, or create a new one.</div>`; return; }
+  if (!s){ el.innerHTML = `<div class="empty-ed">Select an orthography, or create a new one.</div>`; return; }
   const ls = scriptLangs(s.id);
   el.innerHTML = `<div class="ed">
-    <div class="edhead"><input class="ed-title" data-sc="name" value="${esc(s.name || "")}" placeholder="Writing system name" aria-label="Writing system name"><button class="btn small ghost" data-sca="delete">Delete</button></div>
+    <div class="edhead"><input class="ed-title" data-sc="name" value="${esc(s.name || "")}" placeholder="Orthography name" aria-label="Orthography name"><button class="btn small ghost" data-sca="delete">Delete</button></div>
     <div class="ed-row"><label class="f">Type<select data-sc="type">${SCRIPT_TYPES.map(t => `<option value="${t.id}" ${scriptType(s).id === t.id ? "selected" : ""}>${esc(t.name)}: ${esc(t.desc)}</option>`).join("")}</select></label></div>
     <label class="f">Description<textarea data-sc="desc" placeholder="Its look, materials, who uses it and for what">${esc(s.desc || "")}</textarea></label>
     <h4>Used by <span class="sub">languages written in it; a character's skill in it is shared across them, capped by their level in each language</span></h4>
@@ -3473,7 +3553,7 @@ $("#libEditor").addEventListener("click", e => {
   if (act === "rmlang"){ const l = langById(b.dataset.id); if (l) l.scripts = (l.scripts || []).filter(x => x !== s.id); }
   else if (act === "delete"){
     const n = roster.filter(r => r.scripts && s.id in r.scripts).length;
-    if (!confirm(`Delete the writing system "${s.name || "Unnamed"}"?${n ? ` ${n} character${n > 1 ? "s" : ""} who read it will lose it.` : ""}`)) return;
+    if (!confirm(`Delete the orthography "${s.name || "Unnamed"}"?${n ? ` ${n} character${n > 1 ? "s" : ""} who read it will lose it.` : ""}`)) return;
     lib.languages.forEach(l => { if (l.scripts) l.scripts = l.scripts.filter(x => x !== s.id); });
     roster.forEach(r => { if (r.scripts) delete r.scripts[s.id]; }); if (n) saveRoster();
     lib.scripts = lib.scripts.filter(x => x !== s); libSel.scripts = null;
@@ -3483,11 +3563,11 @@ $("#libEditor").addEventListener("click", e => {
 // a language's page: the scripts it is written in
 function langScriptsRow(lang){
   const mine = langScripts(lang), others = lib.scripts.filter(s => !mine.includes(s));
-  return `<div class="lorig"><span class="f-l">Writing systems</span>
+  return `<div class="lorig"><span class="f-l">Orthographies</span>
     ${mine.map(s => `<span class="ochip lang" data-tip="${esc(scriptType(s).name + ": " + scriptType(s).desc)}"><button class="linkbtn" data-lga="openscript" data-id="${esc(s.id)}">${esc(s.name || "Unnamed")}</button><span class="faint" style="font-weight:400">${esc(scriptType(s).name)}</span><button class="skrow-x" data-lga="rmscript" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">×</button></span>`).join("") || `<span class="faint">unwritten</span>`}
-    <select class="selsm" data-lgp="script" aria-label="Add a writing system"><option value="">Add a writing system…</option>
+    <select class="selsm" data-lgp="script" aria-label="Add an orthography"><option value="">Add an orthography…</option>
       ${others.length ? `<optgroup label="Existing">${others.map(s => `<option value="${esc(s.id)}">${esc(s.name || "Unnamed")} · ${esc(scriptType(s).name)}</option>`).join("")}</optgroup>` : ""}
-      <optgroup label="New writing system">${SCRIPT_TYPES.map(t => `<option value="new:${t.id}">New ${esc(t.name.toLowerCase())}</option>`).join("")}</optgroup></select></div>`;
+      <optgroup label="New orthography">${SCRIPT_TYPES.map(t => `<option value="new:${t.id}">New ${esc(t.name.toLowerCase())}</option>`).join("")}</optgroup></select></div>`;
 }
 
 // ---------------- saving: browser storage + library file ----------------
