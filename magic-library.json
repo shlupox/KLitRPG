@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:11:49.147Z",
+  "savedAt": "2026-12-05T05:11:58.475Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3619,7 +3619,10 @@
         "gv": 3
       },
       "name": "Tödkhe",
-      "autoName": "Tödkhe"
+      "autoName": "Tödkhe",
+      "origins": [
+        "orc"
+      ]
     }
   ],
   "roster": []
