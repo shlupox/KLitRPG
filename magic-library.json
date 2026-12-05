@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:03:32.271Z",
+  "savedAt": "2026-12-05T13:03:38.125Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5539,6 +5539,113 @@
       },
       "name": "Hø'ø",
       "autoName": "Hø'ø"
+    },
+    {
+      "id": "lang-mxafbdnojy3",
+      "v": 2,
+      "parentId": "lang-mxafb955et2",
+      "seed": 571989820,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "polysynthetic",
+        "realms": [
+          "guttural",
+          "sibilant"
+        ],
+        "mix": 95,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 5,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "polysynthetic",
+          "realms": [
+            "guttural",
+            "sibilant"
+          ],
+          "mix": 95,
+          "influence": 50
+        },
+        "C": "p b m f v pʼ ð t d n s z ts l ɫ ɾ tʼ ʃ dʒ ʑ ɲ ʎ k g ɣ q ɢ χ ʁ ħ ʕ h ʔ",
+        "V": "i iː ɪ y e eː ø ei ə a aː ʌ ɑ o oː ɔ uː ʊ",
+        "words": {
+          "person": "χ y ɢ ø",
+          "child": "ɫ uː ħ χ uː ɫ",
+          "water": "χ eː q ɑ v o t",
+          "fire": "ø n iː g dʒ ɔ t",
+          "sun": "o l χ ɪ v",
+          "moon": "b iː ɾ uː",
+          "stone": "f a k ʔ",
+          "tree": "y v iː b ɢ ɔ ɾ",
+          "hand": "q ʌ ts o ɣ",
+          "eye": "y v y p",
+          "be": "ħ o v o q",
+          "go": "ħ ø m",
+          "see": "χ ə χ ɪ p",
+          "eat": "ʁ iː ɲ ø v ʁ ø q",
+          "know": "ts ɔ ʔ o b χ o",
+          "sit": "t ɑ q ɣ o ʃ",
+          "wish": "o ʎ ø ħ p ɔ",
+          "give": "q o",
+          "good": "ʎ y",
+          "bad": "ʎ a q h oː q i ɢ",
+          "big": "ʃ y ħ ɑ q",
+          "small": "ɾ iː ħ ə m",
+          "old": "k ɑ p ɢ oː v eː g",
+          "young": "t e ɢ oː q ʌ h g",
+          "new": "ħ i χ ɢ o q o ħ"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "ħ ʊ",
+          "PST": "s e",
+          "1SG": "ħ a",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "ħ uː",
+          "anymore": "m o",
+          "but": "l ei",
+          "sometimes": "ʔ o",
+          "and": "ɢ o",
+          "again": "ɲ o"
+        },
+        "changes": [
+          "s and f wear down to h at word edges",
+          "Vowels round next to lip sounds",
+          "Lenition: stops soften to fricatives between vowels",
+          "Backing: sounds move deeper into the throat",
+          "Apocope: final vowels drop off long words",
+          "Vowel shift: u → ə",
+          "Voicing: sounds become voiced between vowels"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "fire",
+          "stone",
+          "hand",
+          "sit",
+          "bad",
+          "old",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ghe'go",
+      "autoName": "Ghe'go"
     }
   ],
   "roster": [
