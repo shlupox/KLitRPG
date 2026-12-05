@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:51:41.118Z",
+  "savedAt": "2026-12-05T15:52:35.787Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3056,6 +3056,10 @@
       "autoName": "Renghan",
       "origins": [
         "goblin"
+      ],
+      "scripts": [
+        "script-mxalcm2e9n7",
+        "script-mxalcnxku7j"
       ]
     },
     {
@@ -6884,7 +6888,20 @@
       "scripts": []
     }
   ],
-  "scripts": [],
+  "scripts": [
+    {
+      "id": "script-mxalcm2e9n7",
+      "name": "Renghan ideogram",
+      "type": "ideogram",
+      "desc": ""
+    },
+    {
+      "id": "script-mxalcnxku7j",
+      "name": "Renghan syllabary",
+      "type": "syllabary",
+      "desc": ""
+    }
+  ],
   "roster": [
     {
       "id": "char-mxaer8uv0yu",
