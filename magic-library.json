@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T23:46:26.754Z",
+  "savedAt": "2026-12-05T23:57:26.991Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -19441,6 +19441,5 @@
         "skill-leadership": "charisma"
       }
     }
-  ],
-  "skillPrimaries2": true
+  ]
 }
