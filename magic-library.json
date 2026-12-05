@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:12:30.178Z",
+  "savedAt": "2026-12-05T15:12:43.200Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6593,19 +6593,10 @@
       },
       "name": "Ûnygaig",
       "autoName": "Ûnygaig",
-      "scripts": [
-        "script-mxajx3r2sao"
-      ]
+      "scripts": []
     }
   ],
-  "scripts": [
-    {
-      "id": "script-mxajx3r2sao",
-      "name": "Ûnygaig ideogram",
-      "type": "ideogram",
-      "desc": ""
-    }
-  ],
+  "scripts": [],
   "roster": [
     {
       "id": "char-mxaer8uv0yu",
