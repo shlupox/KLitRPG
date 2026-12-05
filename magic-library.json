@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:20:04.206Z",
+  "savedAt": "2026-12-05T12:47:58.777Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4512,5 +4512,78 @@
       "autoName": "Üjû"
     }
   ],
-  "roster": []
+  "roster": [
+    {
+      "id": "char-mxaer8uv0yu",
+      "name": "",
+      "species": "",
+      "age": "Adult",
+      "latents": [
+        {
+          "v": 89,
+          "label": "Unnatural",
+          "tier": 2,
+          "cur": 73
+        },
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 4
+        },
+        {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
+          "cur": 27
+        },
+        {
+          "v": 89,
+          "label": "Unnatural",
+          "tier": 2,
+          "cur": 57
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 3
+        },
+        {
+          "v": 89,
+          "label": "Unnatural",
+          "tier": 2,
+          "cur": 49
+        },
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
+          "cur": 26
+        },
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 0
+        }
+      ],
+      "exps": [
+        "generosity",
+        "diligence",
+        "greed"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796474874775,
+      "languages": {}
+    }
+  ]
 }
