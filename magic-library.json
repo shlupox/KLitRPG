@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:12:13.273Z",
+  "savedAt": "2026-12-05T05:12:19.129Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3735,6 +3735,119 @@
       "origins": [
         "darug"
       ]
+    },
+    {
+      "id": "lang-mx9yh9g0mwk",
+      "v": 2,
+      "parentId": "lang-mx9ygdmnb44",
+      "seed": 3109313825,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "analytic",
+        "realms": [
+          "sibilant",
+          "liquid"
+        ],
+        "mix": 80,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 3,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "analytic",
+          "realms": [
+            "sibilant",
+            "liquid"
+          ],
+          "mix": 80,
+          "influence": 33
+        },
+        "C": "p b m f v ɸ θ ð t d n s z ts dz r tʼ ʃ ʒ tʃ dʒ ɕ ʑ ʈ ɖ c ɟ ɲ ʎ kʼ q ɢ ʁ ħ ʔ",
+        "V": "i iː ɪ y e eː ø ə aː ʌ ɑ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "m ʌ d c",
+          "child": "ʁ o b ə d ħ oː",
+          "water": "kʼ oː t θ e dʒ e ʒ",
+          "fire": "m ø t ɖ iː",
+          "sun": "b oː",
+          "moon": "iː ʒ",
+          "stone": "θ i dʒ kʼ o ʃ iː",
+          "tree": "kʼ r ɑ",
+          "hand": "i kʼ iː ʃ",
+          "eye": "dʒ e θ ts u ɕ",
+          "be": "b i",
+          "go": "ð i s",
+          "see": "c o d r ʌ ʔ",
+          "eat": "e ʑ r uː kʼ ɪ ɟ",
+          "know": "ð y ʒ",
+          "sit": "ʒ eː tʃ",
+          "wish": "ts ʌ",
+          "give": "ɢ ø ɸ r iː",
+          "good": "p oː",
+          "bad": "ʒ e ð",
+          "big": "ɪ f c ø",
+          "small": "ʃ uː",
+          "old": "ʃ ø ʁ s ɒ ɟ",
+          "young": "i s ʎ ø n",
+          "new": "ʎ i dʒ"
+        },
+        "gram": {
+          "I": "ɖ i",
+          "NEG": "n ə",
+          "PST": "ʃ o",
+          "1SG": "tʼ ə",
+          "PST.1SG": "o ʔ",
+          "PRS.1SG": "ð o",
+          "be.PST": "ɒ tʃ",
+          "once": "kʼ ə",
+          "anymore": "q i",
+          "but": "ʊ",
+          "sometimes": "v u",
+          "and": "ʌ tʃ",
+          "again": "p o"
+        },
+        "changes": [
+          "Vowel shift: a → o",
+          "Final stops become glottal stops",
+          "Vowel shift: e → i",
+          "Initial s shifts to sh",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Back stops shift to the lips before round vowels",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "water",
+          "moon",
+          "tree",
+          "hand",
+          "eye",
+          "go",
+          "eat",
+          "know",
+          "sit",
+          "wish",
+          "give",
+          "bad",
+          "big",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Zhēdzå",
+      "autoName": "Zhēdzå"
     }
   ],
   "roster": []
