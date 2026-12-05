@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:06:23.980Z",
+  "savedAt": "2026-12-05T01:42:44.421Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -492,6 +492,24 @@
       },
       "lifespan": 60,
       "size": "Huge"
+    }
+  ],
+  "languages": [
+    {
+      "id": "lang-mx9qzqqnswq",
+      "parentId": null,
+      "seed": 439184714,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Téna",
+      "autoName": "Téna"
     }
   ],
   "roster": []
