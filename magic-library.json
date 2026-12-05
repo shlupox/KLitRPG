@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:08:22.594Z",
+  "savedAt": "2026-12-05T05:09:02.829Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2398,6 +2398,95 @@
       },
       "name": "Føtsi",
       "autoName": "Føtsi"
+    },
+    {
+      "id": "lang-mx9yd1z8ki4",
+      "v": 2,
+      "parentId": null,
+      "seed": 3149817933,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "analytic",
+        "realms": [
+          "melodic",
+          "guttural"
+        ],
+        "mix": 86,
+        "freeOrder": "SVO",
+        "tonal": true,
+        "depth": 0,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "analytic",
+          "realms": [
+            "melodic",
+            "guttural"
+          ],
+          "mix": 86
+        },
+        "C": "p b m w t n s l ʑ j ɲ k g ŋ x ʁ ħ h",
+        "V": "i e ẽ ɛ ei a ã ai au o õ ou ɔ u",
+        "words": {
+          "person": "ẽ i",
+          "child": "h ai l h o ã",
+          "water": "t í m á",
+          "fire": "au k i",
+          "sun": "ŋ á m p ɛ m õ",
+          "moon": "t ai ɲ ʁ au",
+          "stone": "ɛ p ɛ k õ",
+          "tree": "l ɛ",
+          "hand": "w ò m ɔ h ai",
+          "eye": "b ou ɲ õ",
+          "be": "ʁ ai n b ou",
+          "go": "õ ẽ n",
+          "see": "ʑ au",
+          "eat": "ò m ɲ í",
+          "know": "a ʑ ɔ w ó",
+          "sit": "w ã ŋ l au",
+          "wish": "ŋ u",
+          "give": "m au w au",
+          "good": "h ó m õ ɲ e",
+          "bad": "h ɛ ŋ t õ m e",
+          "big": "n ɔ l ŋ ã",
+          "small": "ì ɲ a",
+          "old": "ɔ ɲ ã",
+          "young": "ã g ẽ",
+          "new": "ou ʑ o"
+        },
+        "gram": {
+          "I": "w au",
+          "NEG": "ɔ",
+          "PST": "t ẽ",
+          "1SG": "l ou",
+          "PST.1SG": "g i",
+          "PRS.1SG": "ó",
+          "be.PST": "g ɛ",
+          "once": "s au",
+          "anymore": "b ã",
+          "but": "ɲ a",
+          "sometimes": "n é",
+          "and": "s u",
+          "again": "ou"
+        },
+        "changes": [],
+        "contactNotes": [],
+        "replaced": [],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Wihi",
+      "autoName": "Wihi"
     }
   ],
   "roster": []
