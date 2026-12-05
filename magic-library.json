@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:06:52.276Z",
+  "savedAt": "2026-12-05T05:07:09.195Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1945,6 +1945,114 @@
       "origins": [
         "mapokante"
       ]
+    },
+    {
+      "id": "lang-mx9yamaspoi",
+      "v": 2,
+      "parentId": "lang-mx9y9l2h8so",
+      "seed": 998676842,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "analytic",
+        "realms": [
+          "labial",
+          "melodic"
+        ],
+        "mix": 60,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "analytic",
+          "realms": [
+            "labial",
+            "melodic"
+          ],
+          "mix": 60,
+          "influence": 56
+        },
+        "C": "p b m f v w ɸ β pʼ t d n s z l r ɾ tʼ ʂ ɲ k g kʼ",
+        "V": "i y e ẽ ø œ ei a ã au o õ ɔ u ʊ",
+        "words": {
+          "person": "pʼ ɔ ʊ ɾ ù",
+          "child": "pʼ ó g ʊ v ú",
+          "water": "ɸ œ ɾ ɔ f",
+          "fire": "ɸ ei ʂ au v ɔ",
+          "sun": "f ɔ ʂ",
+          "moon": "m ʊ v ò v",
+          "stone": "ò v y v œ",
+          "tree": "f ø β ù",
+          "hand": "m y n õ n í",
+          "eye": "w ú a b",
+          "be": "z õ",
+          "go": "f y v y",
+          "see": "s au b ɔ l y",
+          "eat": "β y m œ v ei",
+          "know": "m y w ɔ b",
+          "sit": "l y n y",
+          "wish": "ɲ ʊ ɸ ɔ f",
+          "give": "l ø r ɔ",
+          "good": "œ d ɔ b ã ɸ",
+          "bad": "l e m ó",
+          "big": "β œ n ú b ø",
+          "small": "v ʊ ɾ ú",
+          "old": "au β y",
+          "young": "ʂ œ é ɲ",
+          "new": "ei p e m ã"
+        },
+        "gram": {
+          "I": "m œ",
+          "NEG": "pʼ y",
+          "PST": "ú n",
+          "1SG": "ʊ",
+          "PST.1SG": "õ",
+          "PRS.1SG": "β y",
+          "be.PST": "ɲ è",
+          "once": "kʼ au",
+          "anymore": "f ʊ",
+          "but": "v ø",
+          "sometimes": "ø",
+          "and": "pʼ ó",
+          "again": "y"
+        },
+        "changes": [
+          "Initial stops become ejectives",
+          "w becomes v",
+          "Vowels round next to lip sounds",
+          "Tonogenesis: vowels gain high and low tones",
+          "Voicing: sounds become voiced between vowels",
+          "Rhotacism: s, z, d become r between vowels",
+          "h and glottal sounds disappear"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "sun",
+          "eye",
+          "be",
+          "know",
+          "sit",
+          "give",
+          "good",
+          "bad",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Pi",
+      "autoName": "Pi"
     }
   ],
   "roster": []
