@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:39:06.524Z",
+  "savedAt": "2026-12-05T21:40:40.882Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18907,6 +18907,78 @@
     }
   },
   "roster": [
+    {
+      "id": "char-mxaxsaz47fw",
+      "name": "Stalwart",
+      "species": "human",
+      "age": "Adult",
+      "latents": [
+        {
+          "v": 55,
+          "label": "Champion",
+          "tier": 1,
+          "cur": 29
+        },
+        {
+          "v": 13,
+          "label": "Athletic",
+          "tier": 1,
+          "cur": 12
+        },
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 144,
+          "label": "Superhuman",
+          "tier": 2,
+          "cur": 133
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 1
+        },
+        {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
+          "cur": 32
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 3
+        },
+        {
+          "v": 233,
+          "label": "Mythological",
+          "tier": 2,
+          "cur": 21
+        },
+        {
+          "v": 233,
+          "label": "Mythological",
+          "tier": 2,
+          "cur": 137
+        }
+      ],
+      "exps": [
+        "generosity",
+        "diligence",
+        "lust"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796506836880,
+      "languages": {}
+    },
     {
       "id": "char-mxaxi27x0vw",
       "name": "Evil Wizard",
