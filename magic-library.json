@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:35:39.475Z",
+  "savedAt": "2026-12-05T21:35:47.143Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18959,7 +18959,7 @@
           "v": 233,
           "label": "Mythological",
           "tier": 2,
-          "cur": 160
+          "cur": 215
         },
         {
           "v": 5,
