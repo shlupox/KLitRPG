@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:06:15.723Z",
+  "savedAt": "2026-12-05T05:06:23.810Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1614,6 +1614,222 @@
       "origins": [
         "elohin"
       ]
+    },
+    {
+      "id": "lang-mx9y9l2h8so",
+      "v": 2,
+      "parentId": "lang-mx9y8a7g9sv",
+      "seed": 491141414,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "analytic",
+        "realms": [
+          "labial",
+          "melodic"
+        ],
+        "mix": 63,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 1,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "analytic",
+          "realms": [
+            "labial",
+            "melodic"
+          ],
+          "mix": 63,
+          "influence": 38
+        },
+        "C": "p b m f v ɸ β ʍ t d n s z l ʂ ɲ k g ʔ",
+        "V": "i y e ø œ ei a au o õ ɔ u ʊ",
+        "words": {
+          "person": "p ɔ ʊ d u",
+          "child": "p a k ʊ ʍ ú",
+          "water": "ɸ œ d ɔ f",
+          "fire": "ɸ ei ʂ au ʍ ɔ",
+          "sun": "v u v ɔ n",
+          "moon": "m ʊ v ò v",
+          "stone": "a v y v œ",
+          "tree": "ʍ ø β ù",
+          "hand": "m y n õ n i",
+          "eye": "ʍ ø ɸ œ ɔ",
+          "be": "ʍ ø v ɔ",
+          "go": "f y f y",
+          "see": "s au b ɔ l y",
+          "eat": "β y m œ v ei",
+          "know": "v ei β œ",
+          "sit": "i d œ",
+          "wish": "ɲ ʊ ɸ ɔ f",
+          "give": "β ɔ",
+          "good": "t i k á v ù",
+          "bad": "p à",
+          "big": "β œ n ú b ø",
+          "small": "v ʊ d u",
+          "old": "au β i",
+          "young": "ʂ œ e ɲ",
+          "new": "u v œ"
+        },
+        "gram": {
+          "I": "m œ",
+          "NEG": "p y",
+          "PST": "u n",
+          "1SG": "ʊ",
+          "PST.1SG": "ɸ œ",
+          "PRS.1SG": "β y",
+          "be.PST": "ɲ è",
+          "once": "k au",
+          "anymore": "f ʊ",
+          "but": "v ø",
+          "sometimes": "ø ʔ",
+          "and": "p ó",
+          "again": "y"
+        },
+        "changes": [
+          "h and glottal sounds disappear",
+          "w becomes v",
+          "Voicing: sounds become voiced between vowels",
+          "Vowel shift: o → u",
+          "Stressed e breaks into ei",
+          "Back stops shift to the lips before round vowels",
+          "Final stops become glottal stops"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "fire",
+          "tree",
+          "hand",
+          "eye",
+          "be",
+          "go",
+          "eat",
+          "good",
+          "bad",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ovü",
+      "autoName": "Ovü"
+    },
+    {
+      "id": "lang-mx9y9na4lfz",
+      "v": 2,
+      "parentId": "lang-mx9y9l2h8so",
+      "seed": 395370814,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "isolating",
+        "realms": [
+          "labial",
+          "sibilant"
+        ],
+        "mix": 52,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "isolating",
+          "realms": [
+            "labial",
+            "sibilant"
+          ],
+          "mix": 52,
+          "influence": 28
+        },
+        "C": "p b m f v ɸ β ʍ pʼ θ t d n s z ts l r ɾ tʼ ʃ ʒ tʃ dʒ ʂ ɲ ʎ k g kʼ ʔ",
+        "V": "i y e ø œ ei a au o õ ɔ u ʊ",
+        "words": {
+          "person": "ʔ ɔ",
+          "child": "pʼ a p ʍ ú",
+          "water": "ɸ œ ɾ ɔ f",
+          "fire": "ɸ ei ʂ ʍ ɔ",
+          "sun": "v u v ɔ n",
+          "moon": "m ʊ v ò f",
+          "stone": "a v v œ",
+          "tree": "ʍ ø β ù",
+          "hand": "m y n ɲ i",
+          "eye": "ʊ l u",
+          "be": "ei k œ t",
+          "go": "f y f y",
+          "see": "ʃ au b ʎ y",
+          "eat": "β y m v ei",
+          "know": "œ s ɲ ú",
+          "sit": "i ɾ œ",
+          "wish": "b a f r y dʒ",
+          "give": "β ɔ",
+          "good": "tʼ i k v ù",
+          "bad": "b e",
+          "big": "dʒ ʊ",
+          "small": "v ʊ ɾ u",
+          "old": "au β i",
+          "young": "ʂ œ e ɲ",
+          "new": "u v œ"
+        },
+        "gram": {
+          "I": "m œ",
+          "NEG": "pʼ y",
+          "PST": "u n",
+          "1SG": "ʊ",
+          "PST.1SG": "ɸ œ",
+          "PRS.1SG": "β y",
+          "be.PST": "ɲ è",
+          "once": "kʼ au",
+          "anymore": "f ʊ",
+          "but": "β é",
+          "sometimes": "ø ʔ",
+          "and": "ʊ z",
+          "again": "y"
+        },
+        "changes": [
+          "Initial stops become ejectives",
+          "Rhotacism: s, z, d become r between vowels",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Back stops shift to the lips before round vowels",
+          "Initial s shifts to sh",
+          "Final devoicing",
+          "Syncope: middle vowels drop out, making clusters"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "eye",
+          "be",
+          "know",
+          "wish",
+          "bad",
+          "big"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Tivøch",
+      "autoName": "Tivøch"
     }
   ],
   "roster": []
