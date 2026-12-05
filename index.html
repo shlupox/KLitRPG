@@ -355,6 +355,53 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .seg button.on{background:var(--ink);color:var(--bg)}
 .seg .n{font-size:11px;opacity:.7;margin-left:6px;font-weight:500}
 .lib-layout{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.lib-layout.solo{grid-template-columns:minmax(0,1fr)}
+.backtree{display:block;margin:0 0 8px;font-size:12.5px}
+.vizpanel{margin-bottom:16px}
+.vizbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.vizbar h2{margin:0}.vizbar .spacer{flex:1}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.sunwrap{max-width:960px;margin:0 auto}
+.sun{width:100%;height:auto;display:block}
+.sun .sec{cursor:pointer}
+.sun .sec path,.sun .sec circle{stroke:var(--panel);stroke-width:1}
+.sun .sec:hover path{filter:brightness(1.12)}
+.sun .sec.signed path{stroke:var(--ink);stroke-dasharray:3 2}
+.sun .sec.path path{stroke:var(--ink);stroke-width:1.5}
+.sun .sec.on path,.sun .sec.on circle{stroke:var(--ink);stroke-width:2.5}
+.sun .proto circle{fill:var(--bg);stroke:var(--line2)}
+.sun .pl{font-family:ui-serif,Georgia,serif;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none}
+.sun .sl{font-size:10.5px;fill:var(--ink);pointer-events:none}
+.sun .sl.orig{font-weight:700}
+.sun .sl.dl{fill:var(--muted)}
+.sun .era{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
+.sun .clink{fill:none;stroke:var(--accent);stroke-width:1;opacity:.45;pointer-events:none}
+.sun .clink.on{stroke-width:2.2;opacity:.95}
+.swrap{overflow-x:auto}
+.stree{display:block;max-width:none}
+.stree .sh{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;fill:var(--muted)}
+.stree .sbox{cursor:pointer}
+.stree .sbox rect{stroke:var(--panel);stroke-width:1}
+.stree .sbox:hover rect{filter:brightness(1.1)}
+.stree .sbox.on rect{stroke:var(--ink);stroke-width:2.5}
+.stree .sbox text{font-size:12px;font-weight:600;fill:#fff;pointer-events:none}
+.stree .sbox text.n{font-weight:400;opacity:.85;font-size:11px}
+.stree .sedge{fill:none;stroke:var(--muted);stroke-width:1.4}
+.stree .sedge.borrowed{stroke-dasharray:7 4}
+.stree .sedge.inspired{stroke-dasharray:2 3}
+.stree .sarrowh{fill:var(--muted)}
+.hlpanel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);margin-bottom:14px}
+.hlgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+@media (max-width:860px){.hlgrid{grid-template-columns:1fr}}
+.hlgrp h4{margin:0 0 6px}
+.hlgrp label,.hlrun label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:5px 0}
+.hlgrp input[type=number],.hlrun input[type=number]{width:78px;padding:4px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink);text-align:right}
+.hlgrp select{max-width:150px;padding:4px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink)}
+.hlgrp label.hlc,.hlrun label.hlc{justify-content:flex-start}
+.hlrun{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.hlrun .spacer{flex:1}
+.hlreport{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.hlreport .stats dd{text-align:right;font-weight:500}
 @media (max-width:860px){.lib-layout{grid-template-columns:1fr}}
 .lib-list .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .lib-list .filters input,.lib-list .filters select{padding:5px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px;min-width:0}
@@ -813,6 +860,8 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <button data-libview="scripts">Orthographies<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
+    <div class="panel vizpanel" id="langViz" hidden></div>
+    <div class="panel vizpanel" id="scriptViz" hidden></div>
     <div class="lib-layout">
       <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
       <div class="panel" id="libEditor"></div>
@@ -2274,7 +2323,12 @@ function renderLibrary(){
     b.classList.toggle("on", b.dataset.libview===libView);
     b.querySelector(".n").textContent = lib[b.dataset.libview].length;
   });
-  renderLibHead(); renderLibItems(); renderLibEditor(); renderLinMap();
+  // languages and orthographies are shown as charts, with the selected one's page below instead of a list
+  const solo = libView === "languages" || libView === "scripts";
+  document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
+  if (!solo){ renderLibHead(); renderLibItems(); }
+  renderLibEditor(); renderLinMap(); renderLangViz(); renderScriptViz();
+  if (solo && (libSel[libView]) && !$("#libEditor .backtree")) $("#libEditor").insertAdjacentHTML("afterbegin", `<button class="linkbtn backtree">↑ Back to the chart</button>`);
 }
 // Gain / decay map: every lineage and sub-species against the nine latents, as a diverging heatmap.
 // Green = gain (+), red = decay (−), shade = size relative to the largest value anywhere. Numbers always shown.
@@ -2407,7 +2461,7 @@ $("#libEditor").addEventListener("toggle", e => {
 }, true);
 function renderLibEditor(){
   const el = $("#libEditor");
-  if (libView === "languages") return renderLangEditor(el);
+  if (libView === "languages") return libSel.languages === "proto" ? renderProtoEditor(el) : renderLangEditor(el);
   if (libView === "scripts") return renderScriptEditor(el);
   if (libView === "lineages"){
     const ln = curLineage();
@@ -3292,7 +3346,7 @@ function langOptions(exclude, cur){ // every language, grouped by family, except
 }
 function renderLangEditor(el){
   const lang = langById(libSel.languages);
-  if (!lang){ el.innerHTML = `<div class="empty-ed">Select a language in a family tree, or start a new family.</div>`; return; }
+  if (!lang){ el.innerHTML = `<div class="empty-ed">Click a language in the chart to open it.</div>`; return; }
   const st = langState(lang), P = st.parent, K = st.contact, path = langPath(lang), isChild = !!P;
   langSpelling = lang.spelling || "readable";
   const stale = [lang, ...langPath(lang)].map(l => langState(l)).some(x => x.gv < GEN_V);
@@ -3628,13 +3682,17 @@ $("#shLangs").addEventListener("click", e => {
   else if (nat){ c.languages = c.languages || {}; c.languages[nat.dataset.klNative] = NATIVE; sheetChanged(c); }
 });
 // ---------------- living and dead languages ----------------
-// All generations count as contemporary. In "modern times" only the languages at the deepest generation of a
-// family are spoken (living); a language whose line reaches that depth is the ancestor of a living one; any
+// All generations count as contemporary. In "modern times" only the languages at the deepest generation are
+// spoken (living); a language whose line reaches that depth is the ancestor of a living one; any
 // other branch is dead, some number of generations short of the living line.
 const langGen = l => langPath(l).length; // the root is generation 1
 function langBranchMax(l){ return Math.max(langGen(l), ...langDescendants(l.id).map(langGen)); }
+// Every family descends from Proto-Primordial and shares one timeline (changed 2026-12-05): the modern era is the
+// deepest generation anywhere, so a family that stops short of it has died out.
+let worldDepthMemo = {t:-1e9, v:1};
+function worldDepth(){ const now = performance.now(); if (now - worldDepthMemo.t > 30) worldDepthMemo = {t:now, v:lib.languages.reduce((m, l) => Math.max(m, langGen(l)), 1)}; return worldDepthMemo.v; }
 function langLife(l){
-  const root = langPath(l)[0], famMax = langBranchMax(root), gen = langGen(l), reach = langBranchMax(l);
+  const famMax = worldDepth(), gen = langGen(l), reach = langBranchMax(l);
   if (gen === famMax) return {id:"living", gen, famMax, reach, short:0, label:"Living"};
   if (reach === famMax) return {id:"ancestor", gen, famMax, reach, short:0, label:"Ancestor of a living language"};
   return {id:"dead", gen, famMax, reach, short: famMax - reach, label:`Dead: its branch ends ${famMax - reach} generation${famMax - reach > 1 ? "s" : ""} short of the living line`};
@@ -3736,7 +3794,7 @@ function langPickerOptions(exclude){
 }
 function renderScriptEditor(el){
   const s = scriptById(libSel.scripts);
-  if (!s){ el.innerHTML = `<div class="empty-ed">Select an orthography, or create a new one.</div>`; return; }
+  if (!s){ el.innerHTML = `<div class="empty-ed">Click an orthography in the chart to open it.</div>`; return; }
   const ls = scriptLangs(s.id);
   el.innerHTML = `<div class="ed">
     <div class="edhead"><input class="ed-title" data-sc="name" value="${esc(s.name || "")}" placeholder="Orthography name" aria-label="Orthography name"><button class="btn small ghost" data-sca="delete">Delete</button></div>
@@ -3806,6 +3864,483 @@ function langScriptsRow(lang){
 const HOSTED = /^https?:$/.test(location.protocol); // served from a website (e.g. GitHub Pages) rather than opened as a file
 const FS_OK = typeof window.showOpenFilePicker === "function" && typeof window.showSaveFilePicker === "function";
 const sync = {handle:null, name:"", state:"off", savedAt:null, err:"", timer:null, applying:false};
+// ---------------- Historical Linguistics generator ----------------
+// Grows language families and their orthographies by simulation. Method and reasoning: docs/language-simulation.md.
+// The sounds, words and grammar of each language come from the generator above; the simulation decides the history:
+// who descends from whom, who was in contact, how fast each changed, and how writing spread. Deterministic per seed.
+const HL_DEFAULTS = {seed:26, living:64, generations:5, lineages:true, families:5, extinct:0, deadMin:6, deadMax:12, signed:0,
+  contact:1, drift:1, lifespanDrift:true, inventions:2, tendency:"", phonetic:1, diversity:1, spread:1, writtenMin:70, writtenMax:95, everyType:true};
+const HL_TYPES = ["ideogram","logography","syllabary","abjad","alphabet"];
+function simulateHistory(P){
+  P = {...HL_DEFAULTS, ...P};
+  const mk = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); };
+  const pickW = (r, items, w) => { const tot = w.reduce((a,b)=>a+b,0); let x = r()*tot; for (let i = 0; i < items.length; i++){ if ((x -= w[i]) < 0) return items[i]; } return items[items.length-1]; };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const pickOne = (r, a) => a[Math.floor(r() * a.length)];
+  const warnings = [];
+  const D = clamp(Math.round(P.generations), 3, 8);
+
+  // ---------- families: one per lineage that has species, or a set number of unattached families ----------
+  let fams;
+  if (P.lineages){
+    fams = lib.lineages.filter(ln => (ln.species || []).length).map(ln => {
+      const sp = ln.species.map(s => ({id:s.id, name:s.name, life:+(s.lifespan ?? ln.lifespan) || 80}));
+      const head = sp.find(s => s.name === ln.name) || sp[0];
+      return {name:ln.name, head, others: sp.filter(s => s !== head)};
+    });
+    if (!fams.length){ warnings.push("No lineage has species, so families are unattached."); P.lineages = false; }
+  }
+  if (!P.lineages) fams = Array.from({length: clamp(Math.round(P.families), 1, 20)}, (_, k) => ({name:"Family " + (k + 1), head:{id:null, life:80}, others:[]}));
+  const E = clamp(Math.round(P.extinct), 0, 10);
+  for (let k = 0; k < E; k++) fams.push({name:"Lost family " + (k + 1), head:{id:null, life:80}, others:[], extinct:true});
+  // speakers' lifespan sets the pace of change: languages change between speaker generations, so a people
+  // whose generations are long changes less per era. rate 1 = an 80-year (human) lifespan
+  const rateOf = life => P.lifespanDrift ? clamp(80 / life, .2, 3) : 1;
+  const living = Math.max(1, Math.round(P.living));
+
+  // ---------- phase 1: the tree, its geography and contacts ----------
+  function growTree(r){
+    const nodes = [];
+    const add = o => { o.kids = []; nodes.push(o); if (o.parent) o.parent.kids.push(o); return o; };
+    const a0 = r() * Math.PI * 2; // homelands spread around a continent, each family in its own region
+    fams.forEach((f, k) => { const a = a0 + k * 2*Math.PI/fams.length + gauss(r)*.25, rad = 30 + gauss(r)*4;
+      add({gen:1, fam:k, sp:f.head, x:50 + rad*Math.cos(a), y:50 + rad*Math.sin(a), origin:P.lineages && !f.extinct ? f.head.id : null, move:0, lost:!!f.extinct}); });
+    const place = (p, sigma) => { const dx = gauss(r)*sigma, dy = gauss(r)*sigma; return {x:p.x + dx, y:p.y + dy, move:Math.hypot(dx, dy)}; };
+    const contactFor = (p, child) => { // contemporaries of the parent, weighted by closeness (a gravity model)
+      const cands = nodes.filter(n => n.gen === p.gen && n !== p);
+      if (!cands.length || P.contact <= 0) return null;
+      const d = cands.map(n => Math.hypot(n.x - child.x, n.y - child.y)), dmin = Math.min(...d);
+      if (r() >= Math.min(.95, .55 * P.contact * Math.exp(-dmin / 12))) return null;
+      const k = pickW(r, cands.map((_, i) => i), d.map(x => Math.exp(-x / 8)));
+      return {n:cands[k], d:d[k]};
+    };
+    const makeChild = (p, sp, sigma, extra) => {
+      const c = {gen:p.gen + 1, fam:p.fam, sp, parent:p, lost:p.lost, ...place(p, sigma), ...extra};
+      const k = contactFor(p, c);
+      if (k){ c.contact = k.n; c.cdist = k.d; c.x = c.x*.7 + k.n.x*.3; c.y = c.y*.7 + k.n.y*.3; } // a contact zone sits between the two
+      return add(c);
+    };
+    // generation 2: with lineages, the root splits so every other species has an origin language and a core
+    // line carries on the namesake species (a species forming is a founder event); otherwise 1-3 daughters
+    nodes.filter(n => n.gen === 1).forEach(root => {
+      const f = fams[root.fam];
+      if (f.extinct){ const k = 1 + (r() < .5 ? 1 : 0); for (let j = 0; j < k; j++) makeChild(root, f.head, 6, {dead:true}); return; }
+      if (P.lineages){ makeChild(root, f.head, 5, {}); f.others.forEach(s => makeChild(root, s, 11, {origin:s.id, founder:true})); }
+      else { const k = 1 + (r() < .5 ? 1 : 0) + (r() < .25 ? 1 : 0); for (let j = 0; j < k; j++) makeChild(root, f.head, 6, {}); }
+      if (D > 2 && r() < .25) makeChild(root, f.head, 7, {dead:true}); // an early offshoot that dies out
+    });
+    // generations 3..D: a birth–death process calibrated so the expected number of living languages is the target:
+    // each line has 1 + Binomial(3, q) continuing daughters, slightly more for faster-changing (short-lived) peoples
+    const n2 = nodes.filter(n => n.gen === 2 && !n.dead).length;
+    const m = Math.pow(living / Math.max(1, n2), 1 / Math.max(1, D - 2)), q = clamp((m - 1) / 3, 0, 1);
+    for (let g = 2; g < D; g++){
+      nodes.filter(n => n.gen === g && !n.dead).forEach(p => {
+        const qq = clamp(q * (1 + .12 * (rateOf(p.sp.life) - 1)), 0, 1);
+        let k = 1; for (let j = 0; j < 3; j++) if (r() < qq) k++;
+        for (let j = 0; j < k; j++) makeChild(p, p.sp, 5.5, {});
+        if (g + 1 < D && r() < .09) makeChild(p, p.sp, 6, {dead:true});
+      });
+    }
+    // hit the target exactly: trim or add modern languages where a line already has room
+    const modern = () => nodes.filter(n => n.gen === D);
+    for (let guard = 0; modern().length > living && guard < 500; guard++){
+      const opts = modern().filter(n => n.parent.kids.filter(k => k.gen === D).length > 1); if (!opts.length) break;
+      const x = pickOne(r, opts); nodes.splice(nodes.indexOf(x), 1); x.parent.kids.splice(x.parent.kids.indexOf(x), 1);
+    }
+    for (let guard = 0; modern().length < living && guard < 2000; guard++){
+      const opts = nodes.filter(n => n.gen === D - 1 && !n.dead && !n.lost && n.kids.length < 5); if (!opts.length) break;
+      const p = pickOne(r, opts); makeChild(p, p.sp, 5.5, {});
+    }
+    // dead languages within the range: drop or add single dead leaves (never in a lost family)
+    const deads = () => nodes.filter(n => n.dead && !n.lost);
+    for (let guard = 0; deads().length > P.deadMax && guard < 500; guard++){ const x = pickOne(r, deads()); nodes.splice(nodes.indexOf(x), 1); x.parent.kids.splice(x.parent.kids.indexOf(x), 1); }
+    for (let guard = 0; deads().length < P.deadMin && guard < 500 && D > 2; guard++){
+      const opts = nodes.filter(n => n.gen <= D - 2 && !n.dead && !n.lost); if (!opts.length) break;
+      const p = pickOne(r, opts); makeChild(p, p.sp, 6, {dead:true});
+    }
+    return nodes;
+  }
+  const rs = mk(Math.round(P.seed) >>> 0);
+  let nodes, tries = 0;
+  const minPer = Math.max(1, Math.floor(living / Math.max(1, fams.filter(f => !f.extinct).length) / 2.2));
+  for (;;){
+    tries++; nodes = growTree(rs);
+    const perFam = fams.map((f, k) => f.extinct ? Infinity : nodes.filter(n => n.gen === D && n.fam === k).length);
+    if (Math.min(...perFam) >= minPer || tries >= 300) break;
+  }
+  const nModern = nodes.filter(n => n.gen === D).length;
+  if (nModern !== living) warnings.push(`Made ${nModern} living languages, not ${living}: the tree has too ${nModern > living ? "many lines" : "few lines"} for that many in ${D} generations.`);
+  // living signed languages: most sign languages are young, born in a community within living memory, so they
+  // appear in the modern generation as daughters of the community's spoken language
+  const signedN = clamp(Math.round(P.signed), 0, nModern);
+  [...nodes.filter(n => n.gen === D && !n.origin)].sort(() => rs() - .5).slice(0, signedN).forEach(n => n.signed = true);
+
+  // ---------- drift strength: expected change between a language and its parent ----------
+  // change ∝ speaker generations elapsed (rate from lifespan), raised by migration distance (isolation) and by
+  // founder events, times the drift pace; lognormal noise for everything else. Light < 0.75 < Moderate < 1.8 < Heavy.
+  nodes.forEach(n => { if (!n.parent) return;
+    const score = rateOf(n.sp.life) * (1 + n.move / 30) * (n.founder ? 1.5 : 1) * Math.exp(gauss(rs) * .3) * P.drift;
+    n.strength = score < .75 ? "light" : score > 1.8 ? "heavy" : "moderate";
+    if (n.contact) n.influence = clamp(Math.round(68 - n.cdist * 1.6 + gauss(rs) * 6), 12, 78); // nearer = deeper contact
+  });
+
+  // ---------- phase 2: bake the languages with the app's generator ----------
+  lib.languages = []; langCache.clear();
+  const names = new Set();
+  nodes.forEach(n => {
+    let lang;
+    for (let attempt = 0; ; attempt++){ // roots are spoken (signed languages arise inside communities, not as family roots)
+      lang = {id:uid("lang"), v:LANG_V, parentId:n.parent ? n.parent.lang.id : null, seed:Math.floor(rs()*4294967296),
+        syntax:null, morphology:null, realms:[null,null], mix:null, strength:n.strength || "moderate", words:[]};
+      if (n.contact){ lang.contactId = n.contact.lang.id; lang.influence = n.influence; }
+      if (n.origin) lang.origins = [n.origin];
+      if (n.signed) lang.modality = "signed";
+      lib.languages.push(lang);
+      const st = langState(lang);
+      if (n.signed || !st.signed || attempt > 20) break;
+      lib.languages.pop(); langCache.delete(lang.id);
+    }
+    nameLanguage(lang);
+    for (let k = 1; names.has(lang.name) && k < 50; k++){ // keep names unique: another word from the same sounds
+      const st0 = langState(lang), st = st0.signed ? rootState(lang, {spoken:true}) : st0;
+      const nm = capFirst(spell(genWord(st, rngFrom(lang.seed ^ (0x51ed27 * k)), 2), "readable"));
+      lang.name = nm; lang.autoName = nm;
+    }
+    names.add(lang.name);
+    n.lang = lang; n.st = langState(lang);
+  });
+
+  // ---------- phase 3: orthographies ----------
+  const feat = n => { const st = n.st, tpl = st.templates || {}, tot = Object.values(tpl).reduce((a,b)=>a+b,0) || 1;
+    return {complex: Object.entries(tpl).filter(([t]) => t.includes("CC")).reduce((a,[,w])=>a+w,0) / tot,
+      vowels: new Set((st.V || []).map(v => v.normalize("NFD").replace(/[̀́]/g, ""))).size,
+      morph: st.morphology, tonal: !!st.tonal}; };
+  const tend = t => P.tendency && t === P.tendency ? 3 : 1;
+  function writeHistory(r){
+    const scripts = [], out = new Map(); // node -> [script]
+    const make = (n, type, parent, how, via) => { const s = {id:uid("script"), name:`${n.lang.name} ${type}`, type, desc:how, parentId:parent ? parent.id : null, born:n.lang.id, via};
+      scripts.push(s); return s; };
+    // the next type when a script is carried into a language, chosen by fit; scripts only move toward writing sound
+    function nextType(type, f, adopt){
+      const isoTone = f.morph === "isolating" || f.morph === "analytic" || f.tonal, rich = f.vowels >= 7;
+      const opts = { // [type, weight]; "stay" keeps the type
+        ideogram:   [["stay", isoTone ? .3 : .1], ["logography", f.morph === "isolating" ? 1 : 1.6]],
+        logography: [["stay", isoTone ? .8 : .2], ["syllabary", (1 - f.complex) * 1.6 + (f.morph === "agglutinative" ? .6 : 0)], ["abjad", f.complex * 1.4]],
+        syllabary:  [["stay", (1 - f.complex) * 1.2], ["abjad", .2 + f.complex * (rich ? .4 : 1.2)], ["alphabet", .2 + f.complex * (rich ? 1.2 : .4)]],
+        abjad:      [["stay", .7 + (f.morph === "fusional" ? .6 : 0)], ["alphabet", (rich ? 1.3 : .5) + (adopt ? .5 : 0)]],
+        alphabet:   [["stay", 1]],
+      }[type];
+      const t = pickW(r, opts.map(o => o[0]), opts.map(o => o[1] * tend(o[0] === "stay" ? type : o[0])));
+      return t === "stay" ? type : t;
+    }
+    const why = (from, to, n, f) => {
+      const L = n.lang.name;
+      if (from === to) return `A local form of the ${from} it came from, as written by ${L} speakers.`;
+      return {
+        "ideogram>logography": `Signs for ideas came to stand for words and their sounds (the rebus principle), so ${L} could write its grammar.`,
+        "logography>syllabary": `Signs kept only their sound values, one per syllable, which suits ${L}'s simple syllables.`,
+        "logography>abjad": `Each sign came to stand for the first consonant of its word (acrophony); ${L}'s syllables are too varied for a syllabary.`,
+        "syllabary>abjad": `Syllable signs dropped their vowels to cope with ${L}'s consonant clusters.`,
+        "syllabary>alphabet": `Syllable signs split into consonants and vowels to write ${L}'s clusters and ${f.vowels} vowels.`,
+        "abjad>alphabet": `Spare consonant letters were put to use as vowels, which ${L}'s ${f.vowels} vowels need.`,
+      }[from + ">" + to] || `Changed from ${from} to ${to} in ${L}.`;
+    };
+    const derive = (S, n, adopt, how0) => {
+      const f = feat(n), pStep = clamp((adopt ? .8 : .5 + ({light:0, moderate:.08, heavy:.15})[n.strength]) * P.phonetic, 0, .98);
+      const to = r() < pStep ? nextType(S.type, f, adopt) : S.type;
+      return make(n, to, S, (how0 ? how0 + " " : "") + why(S.type, to, n, f), adopt ? "borrowed" : "inherited");
+    };
+    const byGen = g => nodes.filter(n => n.gen === g);
+    // writing is invented independently in a few ancient societies, as an ideogram (a tendency can change that)
+    const firstType = P.tendency === "logography" ? "logography" : "ideogram";
+    const roots = byGen(1), inv = [...roots].sort(() => r() - .5).slice(0, clamp(Math.round(P.inventions), 0, roots.length));
+    roots.forEach(n => out.set(n, inv.includes(n) ? [make(n, firstType, null, `Invented by ${n.lang.name} speakers: pictures for ideas${firstType === "ideogram" ? ", with no sound values" : " that soon stood for words"}.`, "invented")] : []));
+    for (let g = 2; g <= D; g++) byGen(g).forEach(n => {
+      if (n.signed){ out.set(n, []); return; } // sign languages are rarely written
+      const own = [], Pn = n.parent, K = n.contact;
+      // inherited: kept as is, or carried on as a local form that may change type; proto-writing is unstable
+      (out.get(Pn) || []).forEach(S => {
+        const pDerive = clamp((.16 + ({light:0, moderate:.07, heavy:.15})[n.strength] + n.move / 150 + (S.type === "ideogram" ? .45 : 0)) * P.diversity, 0, .98);
+        own.push(r() < pDerive ? derive(S, n, false) : S);
+      });
+      // borrowed through contact: a written neighbour's script is taken up and fitted to the language
+      const ks = K ? (out.get(K) || []) : [];
+      if (ks.length && r() < Math.min(.98, (own.length ? .3 : .85) * P.spread)){
+        const S = ks[0], A = r() < .75 ? derive(S, n, true, `Borrowed from ${K.lang.name}.`) : S;
+        if (own.length && r() < .5) own.splice(0, own.length, A); else if (!own.includes(A)) own.push(A);
+      }
+      // stimulus diffusion: an unwritten people near a written one invents a sound-based script of its own
+      if (!own.length){
+        const near = byGen(Pn.gen).filter(m => (out.get(m) || []).length).map(m => [m, Math.hypot(m.x - n.x, m.y - n.y)]).sort((a,b) => a[1] - b[1])[0];
+        if (near && r() < Math.min(.98, .5 * P.spread * Math.exp(-near[1] / 14))){
+          const f = feat(n), w = {syllabary: (1 - f.complex) * 2, abjad: f.complex * (f.vowels >= 7 ? .5 : 2), alphabet: f.complex * (f.vowels >= 7 ? 2 : .5)};
+          const t = pickW(r, Object.keys(w), Object.entries(w).map(([k, v]) => v * tend(k))), S = out.get(near[0])[0];
+          own.push(make(n, t, S, `Invented by ${n.lang.name} speakers who had seen the ${S.name} in use; only the idea of writing was borrowed.`, "inspired"));
+        } else if (g <= 3 && P.inventions > 0 && r() < .02) own.push(make(n, firstType, null, `Invented by ${n.lang.name} speakers: pictures for ideas, with no sound values.`, "invented"));
+      }
+      out.set(n, own.slice(0, 2));
+    });
+    return {scripts, out};
+  }
+  const modernSpoken = nodes.filter(n => n.gen === D && !n.signed);
+  const needEach = modernSpoken.length >= 30 ? 2 : 1;
+  const penalty = hist => {
+    const cnt = t => modernSpoken.filter(n => hist.out.get(n).some(s => s.type === t)).length;
+    const written = modernSpoken.filter(n => hist.out.get(n).length).length * 100 / Math.max(1, modernSpoken.length);
+    let p = Math.max(0, P.writtenMin - written) + Math.max(0, written - P.writtenMax);
+    if (P.everyType && P.inventions > 0) p += HL_TYPES.reduce((a, t) => a + Math.max(0, needEach - cnt(t)) * 10, 0)
+      + (P.tendency === "ideogram" ? 0 : Math.max(0, cnt("ideogram") - Math.ceil(modernSpoken.length * .1)) * 3); // proto-writing rarely lasts
+    return p;
+  };
+  let hist = null, best = Infinity, htries = 0;
+  for (; htries < 3000 && best > 0; htries++){ const h = writeHistory(rs), p = penalty(h); if (p < best){ best = p; hist = h; } }
+  if (best > 0) warnings.push("The orthographies couldn't meet every target (written share, or every type in modern use); this is the closest history.");
+  // keep only scripts somebody uses; a dropped intermediate passes its parent on, so the chain of descent stays whole
+  const used = new Set(); hist.out.forEach(l => l.forEach(s => used.add(s.id)));
+  const all = new Map(hist.scripts.map(s => [s.id, s]));
+  const scripts = hist.scripts.filter(s => used.has(s.id));
+  scripts.forEach(s => { let p = s.parentId && all.get(s.parentId); while (p && !used.has(p.id)) p = p.parentId && all.get(p.parentId); s.parentId = p ? p.id : null; });
+  const seen = new Map(); scripts.forEach(s => { const k = s.name, c = (seen.get(k) || 0) + 1; seen.set(k, c); if (c > 1) s.name = `${k} ${["","","II","III","IV"][c] || c}`; });
+  nodes.forEach(n => { const l = hist.out.get(n); if (l.length) n.lang.scripts = l.map(s => s.id); });
+
+  const modernN = nodes.filter(n => n.gen === D);
+  const report = {
+    "Languages": `${nodes.length}: ${modernN.length} living, ${nodes.filter(n => n.gen < D && !n.dead && !n.lost).length} ancestral, ${nodes.filter(n => n.dead || n.lost).length} dead`,
+    "Families (living of all)": fams.map((f, k) => `${f.name} ${nodes.filter(n => n.fam === k && n.gen === D).length} of ${nodes.filter(n => n.fam === k).length}`).join(" · "),
+    "Signed (living)": String(modernN.filter(n => n.signed).length),
+    "Contact languages": String(nodes.filter(n => n.contact).length),
+    "Drift": ["light","moderate","heavy"].map(s => `${nodes.filter(n => n.strength === s).length} ${s}`).join(" · "),
+    "Orthographies": `${scripts.length}: ` + HL_TYPES.map(t => `${scripts.filter(s => s.type === t).length} ${t}`).join(" · "),
+    "Modern writing": HL_TYPES.map(t => `${modernSpoken.filter(n => hist.out.get(n).some(s => s.type === t)).length} ${t}`).join(" · ") + ` · ${modernSpoken.filter(n => !hist.out.get(n).length).length} unwritten`,
+    "Writing invented by": nodes.filter(n => n.gen === 1 && hist.out.get(n).length).map(n => n.lang.name).join(", ") || "nobody",
+  };
+  return {languages:lib.languages, scripts, report, warnings};
+}
+// Run the generator: replaces every language and orthography. Characters lose their languages and orthographies
+// (they pointed at languages that no longer exist), or are deleted with clearRoster.
+function runHistory(P, clearRoster){
+  const old = {languages:lib.languages, scripts:lib.scripts};
+  let res;
+  try { res = simulateHistory(P); }
+  catch (err){ lib.languages = old.languages; lib.scripts = old.scripts; langCache.clear(); throw err; }
+  lib.scripts = res.scripts; lib.histLing = {...HL_DEFAULTS, ...P};
+  if (clearRoster) roster = [];
+  else roster.forEach(c => { c.languages = {}; c.scripts = {}; if (c.prog){ delete c.prog.lang; delete c.prog.script; } });
+  if (clearRoster) setOpen(null);
+  langCache.clear(); langBaked = false; libSel.languages = null; libSel.scripts = null;
+  saveRoster(); saveLib();
+  return res;
+}
+
+// ---------------- the language tree: a radial family chart ----------------
+// Proto-Primordial in the centre; each ring is a generation (era), each family a wedge in its own colour; a
+// language's width is the number of languages its line ends in. A dead branch stops at its ring. Click to open.
+let vzContacts = store.get("vzContacts", false), hlOpen = store.get("hlOpen", false), hlReport = null;
+let hlForm = {...HL_DEFAULTS, ...(store.get("histLingForm", null) || lib.histLing || {})};
+const protoLang = () => lib.proto || (lib.proto = {name:"Proto-Primordial", desc:""});
+const polar = (r, a) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
+function arcPath(ri, ro, a0, a1){
+  const big = a1 - a0 > 180 ? 1 : 0, p = (r, a) => polar(r, a).map(n => n.toFixed(1)).join(" ");
+  return `M${p(ri, a0)} L${p(ro, a0)} A${ro} ${ro} 0 ${big} 1 ${p(ro, a1)} L${p(ri, a1)} A${ri} ${ri} 0 ${big} 0 ${p(ri, a0)} Z`;
+}
+// a label inside a sector: along the arc when it fits, else along the radius, cut short if it must be
+function sectorLabel(name, ri, ro, a0, a1, cls){
+  const am = (a0 + a1) / 2, rm = (ri + ro) / 2, w = ro - ri, arc = (a1 - a0) * Math.PI / 180 * rm, cw = 6.1;
+  let t = name, tf;
+  if (arc >= t.length * cw + 10 && w >= 14){ const flip = am > 90 && am < 270; tf = `rotate(${am.toFixed(2)}) translate(0 ${-rm.toFixed(1)})${flip ? " rotate(180)" : ""}`; }
+  else if (arc >= 11){
+    const fit = Math.floor((w - 8) / cw); if (fit < 2) return "";
+    if (t.length > fit) t = t.slice(0, Math.max(1, fit - 1)) + "…";
+    tf = `rotate(${(am - 90).toFixed(2)}) translate(${rm.toFixed(1)} 0)${am > 180 ? " rotate(180)" : ""}`;
+  } else return "";
+  return `<text class="${cls}" transform="${tf}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`;
+}
+const eraNames = n => n <= 0 ? [] : n === 1 ? ["Ancient"] : n === 2 ? ["Ancient","Middle"] : ["Ancient","Old","Middle"];
+function eraOfGen(gen, max){ if (gen >= max) return "Modern"; const n = max - 1, k = Math.min(3, n), names = eraNames(k); return names[Math.min(k - 1, Math.floor((gen - 1) * k / n))]; }
+function renderLangViz(){
+  const el = $("#langViz"); el.hidden = libView !== "languages"; if (el.hidden) return;
+  const bar = `<div class="vizbar"><h2>Languages</h2><span class="spacer"></span>
+      ${lib.languages.length ? `<label class="muted" style="font-size:13px"><input type="checkbox" id="vzContacts" ${vzContacts ? "checked" : ""}> Show contacts</label>
+      <select id="vzFind" class="selsm" aria-label="Find a language"><option value="">Find a language…</option>${[...lib.languages].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(l => `<option value="${esc(l.id)}">${esc(l.name || "Unnamed")} · ${esc(langEra(l))}</option>`).join("")}</select>` : ""}
+      <button class="btn small ${hlOpen ? "on" : ""}" id="hlToggle" aria-expanded="${hlOpen}">Historical Linguistics generator</button>
+      <button class="btn small primary" id="vzNewLang">+ New language family</button></div>`;
+  el.innerHTML = bar + (hlOpen ? hlPanel() : "") + (lib.languages.length ? sunburst() : `<div class="empty">No languages yet. Start a family, or grow a whole world of them with the Historical Linguistics generator.</div>`);
+  if (langBaked){ langBaked = false; saveLib(); } // languages generated for the first time are saved
+}
+function sunburst(){
+  const roots = langRoots(), D = worldDepth(), r0 = 64, R = 480, w = (R - r0) / D;
+  const sel = libSel.languages, selPath = new Set(sel && langById(sel) ? langPath(langById(sel)).map(l => l.id) : []);
+  const units = new Map(), unit = l => { if (units.has(l.id)) return units.get(l.id); const k = langChildren(l.id);
+    const u = k.length ? k.reduce((s, c) => s + unit(c), 0) : (langGen(l) >= D ? 1 : .7); units.set(l.id, u); return u; };
+  const total = roots.reduce((s, r) => s + unit(r), 0) || 1, gapTop = 18, famGap = roots.length > 1 ? 1.4 : 0;
+  const span = 360 - gapTop - famGap * roots.length;
+  const pos = new Map(); let a = gapTop / 2 + famGap / 2, g = "", labels = "";
+  roots.forEach((root, fi) => {
+    const hue = Math.round((fi * 360 / roots.length + 205) % 360);
+    const place = (l, a0, a1) => {
+      const gen = langGen(l), ri = r0 + (gen - 1) * w, ro = ri + w, life = langLife(l), signed = langState(l).signed;
+      pos.set(l.id, {am:(a0 + a1) / 2, rm:(ri + ro) / 2});
+      const alpha = (.78 - (gen - 1) / Math.max(1, D - 1) * .52).toFixed(2);
+      const fill = life.id === "dead" ? "var(--line)" : `hsl(${hue} 52% 52% / ${alpha})`;
+      const orig = (l.origins || []).map(originLabel).filter(Boolean);
+      const tip = `${l.name || "Unnamed"}: ${langEra(l)}, ${life.id === "living" ? "living" : life.id === "ancestor" ? "ancestral" : "dead"}${signed ? ", signed" : ""}${orig.length ? `. Origin language of ${orig.join(", ")}` : ""}${langContact(l) ? `. In contact with ${langContact(l).name}` : ""}`;
+      g += `<g class="sec${selPath.has(l.id) ? " path" : ""}${sel === l.id ? " on" : ""}${signed ? " signed" : ""}${life.id === "dead" ? " dead" : ""}" data-lpick="${esc(l.id)}">
+        <path d="${arcPath(ri, ro, a0, a1)}" style="fill:${fill}" data-tip="${esc(tip)}"/></g>`;
+      labels += sectorLabel((life.id === "dead" ? "† " : "") + (l.name || "Unnamed"), ri, ro, a0, a1, "sl" + (orig.length ? " orig" : "") + (life.id === "dead" ? " dl" : ""));
+      let c = a0; const k = langChildren(l.id), u = unit(l);
+      k.forEach(ch => { const d = (a1 - a0) * unit(ch) / u; place(ch, c, c + d); c += d; });
+    };
+    const d = span * unit(root) / total; place(root, a, a + d); a += d + famGap;
+  });
+  // contacts: a curve from the contact language to the language it shaped; all of them, or the selected one's
+  let links = "";
+  lib.languages.forEach(l => { const k = langContact(l); if (!k || !pos.has(k.id) || !pos.has(l.id)) return;
+    const show = vzContacts || sel === l.id || sel === k.id; if (!show) return;
+    const p1 = polar(pos.get(k.id).rm, pos.get(k.id).am), p2 = polar(pos.get(l.id).rm, pos.get(l.id).am);
+    const mx = (p1[0] + p2[0]) / 2 * .35, my = (p1[1] + p2[1]) / 2 * .35;
+    links += `<path class="clink${sel === l.id || sel === k.id ? " on" : ""}" d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}"/>`; });
+  // era names in the gap at the top
+  let eras = ""; for (let gen = 1; gen <= D; gen++){ const rm = r0 + (gen - .5) * w; eras += `<text class="era" x="0" y="${(-rm).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${eraOfGen(gen, D)}</text>`; }
+  const pr = protoLang();
+  const center = `<g class="sec proto${sel === "proto" ? " on" : ""}" data-lpick="proto"><circle r="${r0 - 4}" data-tip="${esc(pr.name)}: unattested, the theoretical ancestor of every family"/></g>
+    <text class="pl" y="-6" text-anchor="middle">${esc(pr.name.replace(/-/, "-​").split("​")[0])}</text><text class="pl" y="9" text-anchor="middle">${esc(pr.name.split("-").slice(1).join("-"))}</text>`;
+  return `<div class="sunwrap"><svg class="sun" viewBox="-500 -500 1000 1000" role="img" aria-label="Language family chart">${g}${center}${labels}${eras}${links}</svg></div>
+    <div class="legend" style="justify-content:center"><span>Rings: generations, oldest inside</span><span><b>Bold</b>: origin language of a species</span><span>† dead</span><span><i class="lg" style="border:1.5px dashed var(--ink);background:none"></i>signed</span><span><i class="lg" style="background:var(--accent)"></i>contact</span></div>`;
+}
+// ---------------- the orthography tree ----------------
+// Each orthography is a box coloured by type, in the column of the era it first took shape in, with arrows from
+// the script it came from: solid = evolved, long dashes = borrowed through contact, short dashes = inspired by.
+const SCRIPT_COLORS = {ideogram:"hsl(205 60% 52%)", logography:"hsl(175 50% 42%)", syllabary:"hsl(130 40% 45%)", abjad:"hsl(32 75% 52%)", alphabet:"hsl(350 60% 55%)"};
+function renderScriptViz(){
+  const el = $("#scriptViz"); el.hidden = libView !== "scripts"; if (el.hidden) return;
+  const bar = `<div class="vizbar"><h2>Orthographies</h2><span class="spacer"></span>
+    ${lib.scripts.length ? `<select id="vzFindScript" class="selsm" aria-label="Find an orthography"><option value="">Find an orthography…</option>${[...lib.scripts].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(s => `<option value="${esc(s.id)}">${esc(s.name || "Unnamed")}</option>`).join("")}</select>` : ""}
+    <button class="btn small primary" id="vzNewScript">+ New orthography</button></div>`;
+  if (!lib.scripts.length){ el.innerHTML = bar + `<div class="empty">No orthographies yet. Create one here or from a language's page, or run the Historical Linguistics generator in Languages.</div>`; return; }
+  const D = Math.max(1, worldDepth()), byId = new Map(lib.scripts.map(s => [s.id, s]));
+  const par = s => s.parentId && byId.get(s.parentId) && s.parentId !== s.id ? byId.get(s.parentId) : null;
+  const kids = new Map(); lib.scripts.forEach(s => { const p = par(s); if (p){ if (!kids.has(p.id)) kids.set(p.id, []); kids.get(p.id).push(s); } });
+  const genOf = s => { const b = s.born && langById(s.born); if (b) return langGen(b); const ls = scriptLangs(s.id); return ls.length ? Math.min(...ls.map(langGen)) : 1; };
+  const col = new Map(), setCol = (s, min) => { const c = Math.max(genOf(s) - 1, min); col.set(s.id, c); (kids.get(s.id) || []).forEach(k => setCol(k, c + 1)); };
+  const roots = lib.scripts.filter(s => !par(s)).sort((a, b) => genOf(a) - genOf(b));
+  roots.forEach(s => setCol(s, 0));
+  const nCols = Math.max(D, ...[...col.values()].map(c => c + 1));
+  const row = new Map(); let next = 0;
+  const lay = s => { const ks = kids.get(s.id) || []; if (!ks.length){ row.set(s.id, next++); return; } ks.forEach(lay); row.set(s.id, (row.get(ks[0].id) + row.get(ks[ks.length - 1].id)) / 2); };
+  roots.forEach((s, i) => { if (i) next += .5; lay(s); });
+  const BW = 168, BH = 30, CG = 214, RH = 38, X0 = 10, Y0 = 34, cw = 6.4;
+  const xy = s => [X0 + col.get(s.id) * CG, Y0 + row.get(s.id) * RH];
+  let edges = "", boxes = "", heads = "";
+  for (let c = 0; c < nCols; c++) heads += `<text class="sh" x="${X0 + c * CG + BW / 2}" y="16" text-anchor="middle">${c < D ? eraOfGen(c + 1, D) : ""}</text>`;
+  lib.scripts.forEach(s => { const p = par(s); if (!p) return; const [x1, y1] = xy(p), [x2, y2] = xy(s), mx = (x1 + BW + x2) / 2;
+    edges += `<path class="sedge ${esc(s.via || "inherited")}" d="M${x1 + BW} ${y1 + BH / 2} C${mx} ${y1 + BH / 2} ${mx} ${y2 + BH / 2} ${x2 - 4} ${y2 + BH / 2}" marker-end="url(#sarrow)"/>`; });
+  lib.scripts.forEach(s => { const [x, y] = xy(s), n = scriptLangs(s.id).length, t = scriptType(s);
+    let name = s.name || "Unnamed"; const fit = Math.floor((BW - 34) / cw); if (name.length > fit) name = name.slice(0, fit - 1) + "…";
+    boxes += `<g class="sbox${libSel.scripts === s.id ? " on" : ""}" data-spick="${esc(s.id)}"><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="7" style="fill:${SCRIPT_COLORS[t.id]}" data-tip="${esc(`${s.name || "Unnamed"}: ${t.name}, ${n ? `used by ${n} language${n > 1 ? "s" : ""}` : "no longer used"}`)}"/>
+      <text x="${x + 9}" y="${y + BH / 2}" dominant-baseline="central">${esc(name)}</text><text class="n" x="${x + BW - 8}" y="${y + BH / 2}" text-anchor="end" dominant-baseline="central">${n || "–"}</text></g>`; });
+  const W = X0 + nCols * CG, H = Y0 + next * RH + 6;
+  el.innerHTML = bar + `<div class="swrap"><svg class="stree" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Orthography family tree">
+    <defs><marker id="sarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sarrowh"/></marker></defs>${heads}${edges}${boxes}</svg></div>
+    <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>number: languages using it</span></div>`;
+}
+// ---------------- the generator's settings ----------------
+const HL_FIELDS = [
+  ["Tree", [
+    ["living", "Living languages", "num", {min:1, max:300}],
+    ["generations", "Generations", "num", {min:3, max:8, tip:"From the first languages to the modern era"}],
+    ["lineages", "One family per lineage", "check", {tip:"Each family's first language is the origin language of the lineage's namesake species; its daughters give every other species one"}],
+    ["families", "Families", "num", {min:1, max:20, tip:"Starting trees, when families aren't tied to lineages"}],
+    ["extinct", "Extinct families", "num", {min:0, max:10, tip:"Extra families whose every language died out"}],
+    ["deadMin", "Dead languages, at least", "num", {min:0, max:100}],
+    ["deadMax", "Dead languages, at most", "num", {min:0, max:100}],
+    ["signed", "Living signed languages", "num", {min:0, max:50}],
+  ]],
+  ["Change", [
+    ["contact", "Contact frequency ×", "num", {min:0, max:3, step:.1}],
+    ["drift", "Drift pace ×", "num", {min:.2, max:3, step:.1}],
+    ["lifespanDrift", "Long-lived peoples change slower", "check", {}],
+  ]],
+  ["Orthographies", [
+    ["inventions", "Independent inventions of writing", "num", {min:0, max:10}],
+    ["tendency", "Tendency toward", "select", {opts:[["", "No preference"], ...SCRIPT_TYPES.map(t => [t.id, t.name])]}],
+    ["phonetic", "Pace toward sound-writing ×", "num", {min:0, max:2, step:.1}],
+    ["diversity", "Local forms (script variety) ×", "num", {min:0, max:3, step:.1}],
+    ["spread", "Spread to neighbours ×", "num", {min:0, max:3, step:.1}],
+    ["writtenMin", "Modern languages written, at least %", "num", {min:0, max:100}],
+    ["writtenMax", "…at most %", "num", {min:0, max:100}],
+    ["everyType", "Every type in modern use", "check", {}],
+  ]],
+];
+function hlPanel(){
+  const F = hlForm, famLocked = F.lineages, nLin = lib.lineages.filter(ln => (ln.species || []).length).length;
+  const field = ([k, label, type, o]) => {
+    const tip = o.tip ? ` data-tip="${esc(o.tip)}"` : "";
+    if (type === "check") return `<label class="hlc"${tip}><input type="checkbox" data-hl="${k}" ${F[k] ? "checked" : ""}> ${esc(label)}</label>`;
+    if (type === "select") return `<label${tip}>${esc(label)}<select data-hl="${k}">${o.opts.map(([v, n]) => `<option value="${esc(v)}" ${F[k] === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+    const dis = k === "families" && famLocked;
+    return `<label${tip}>${esc(label)}<input type="number" data-hl="${k}" min="${o.min}" max="${o.max}" step="${o.step || 1}" value="${dis ? nLin : esc(F[k])}" ${dis ? "disabled" : ""}></label>`;
+  };
+  return `<div class="hlpanel">
+    <p class="note" style="margin:0 0 10px">Grows every language and orthography from ${esc(protoLang().name)} by simulation. Running it replaces all of them; characters lose their languages and orthographies.</p>
+    <div class="hlgrid">${HL_FIELDS.map(([h, fs]) => `<div class="hlgrp"><h4>${esc(h)}</h4>${fs.map(field).join("")}</div>`).join("")}</div>
+    <div class="hlrun"><label>Seed<input type="number" data-hl="seed" value="${esc(F.seed)}" min="0"></label>
+      <button class="btn small" id="hlDice" title="A new random seed">New seed</button>
+      <button class="btn small ghost" id="hlReset">Defaults</button>
+      <span class="spacer"></span>
+      <label class="hlc"><input type="checkbox" id="hlClear"> Also delete all characters</label>
+      <button class="btn primary" id="hlRun">Run the simulation</button></div>
+    ${hlReport ? `<div class="hlreport"><dl class="stats">${Object.entries(hlReport.report).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${hlReport.warnings.map(x => `<p class="warn">${esc(x)}</p>`).join("")}</div>` : ""}
+  </div>`;
+}
+function openLang(id){ libSel.languages = id; renderLibrary(); requestAnimationFrame(() => $("#libEditor").scrollIntoView({behavior:"smooth", block:"start"})); }
+function openScript(id){ libSel.scripts = id; renderLibrary(); requestAnimationFrame(() => $("#libEditor").scrollIntoView({behavior:"smooth", block:"start"})); }
+$("#tab-lib").addEventListener("click", e => {
+  const lp = e.target.closest("[data-lpick]"); if (lp){ openLang(lp.dataset.lpick); return; }
+  const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick); return; }
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.classList.contains("backtree")){ $(libView === "scripts" ? "#scriptViz" : "#langViz").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if (t.id === "vzNewLang") return newLanguage(null);
+  if (t.id === "vzNewScript"){ const sc = newScript("alphabet"); saveLib(); openScript(sc.id); return; }
+  if (t.id === "hlToggle"){ hlOpen = !hlOpen; store.set("hlOpen", hlOpen); renderLangViz(); return; }
+  if (t.id === "hlDice"){ hlForm.seed = Math.floor(Math.random() * 1e6); store.set("histLingForm", hlForm); renderLangViz(); return; }
+  if (t.id === "hlReset"){ hlForm = {...HL_DEFAULTS}; store.set("histLingForm", hlForm); renderLangViz(); return; }
+  if (t.id === "hlRun"){
+    const clear = $("#hlClear").checked;
+    if (!confirm(`Replace all ${lib.languages.length} languages and ${lib.scripts.length} orthographies with a new simulated history?${clear ? " Every character will be deleted." : roster.length ? " Characters keep everything except their languages and orthographies." : ""}`)) return;
+    t.disabled = true; t.textContent = "Simulating…";
+    setTimeout(() => {
+      try { hlReport = runHistory(hlForm, clear); }
+      catch (err){ hlReport = {report:{}, warnings:["The simulation failed: " + err.message]}; }
+      renderLibrary(); renderRosterView();
+    }, 30);
+  }
+});
+$("#tab-lib").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "vzContacts"){ vzContacts = t.checked; store.set("vzContacts", vzContacts); renderLangViz(); return; }
+  if (t.id === "vzFind" && t.value) return openLang(t.value);
+  if (t.id === "vzFindScript" && t.value) return openScript(t.value);
+  const k = t.dataset.hl; if (!k) return;
+  hlForm[k] = t.type === "checkbox" ? t.checked : t.tagName === "SELECT" ? t.value : +t.value;
+  store.set("histLingForm", hlForm);
+  if (k === "lineages") renderLangViz();
+});
+function renderProtoEditor(el){
+  const pr = protoLang(), fams = langRoots();
+  el.innerHTML = `<div class="ed"><button class="linkbtn backtree">↑ Back to the chart</button>
+    <div class="edhead"><input class="ed-title" data-proto="name" value="${esc(pr.name)}" aria-label="Name"></div>
+    <div class="lifeline"><b>Unattested</b> <span>A theoretical language: nothing of it survives. It is reconstructed as the common ancestor of every family, so it has no sounds, words or grammar of its own.</span></div>
+    <label class="f">Description<textarea data-proto="desc" placeholder="What is believed about it, and where its speakers lived">${esc(pr.desc || "")}</textarea></label>
+    <h4>Families descended from it</h4>
+    <div class="lorig">${fams.map(l => `<span class="ochip lang"><button class="linkbtn" data-lpick="${esc(l.id)}">${esc(l.name || "Unnamed")}</button></span>`).join("") || `<span class="faint">none yet</span>`}</div></div>`;
+}
+$("#libEditor").addEventListener("input", e => {
+  const k = e.target.dataset.proto; if (!k) return;
+  protoLang()[k] = e.target.value; saveLib();
+  if (k === "name") renderLangViz();
+});
+
 const FILE_TYPES = [{description:"Magic library", accept:{"application/json":[".json"]}}];
 
 function snapshot(){
@@ -3818,6 +4353,7 @@ function snapshot(){
     lineages:lib.lineages,
     languages:lib.languages,
     scripts:lib.scripts,
+    proto:protoLang(), historicalLinguistics:lib.histLing || null,
     roster,
   };
 }
@@ -3835,6 +4371,8 @@ function applySnapshot(d){
     }
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
+    if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || "")};
+    if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
     langCache.clear();
     cleanLib();
     store.set("library", lib);

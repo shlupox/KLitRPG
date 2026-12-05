@@ -1,6 +1,35 @@
+# The Historical Linguistics generator
+
+The generator lives in the app: **Library → Languages → Historical Linguistics generator**. It can also run headless with `node tools/run-simulation.js [seed] [--set key=value]`. It grows every language and orthography from **Proto-Primordial**, an unattested theoretical language that is the root of every family. Running it replaces all languages and orthographies. Characters keep everything except their languages and orthographies, or are deleted if you choose. The settings of the last run are saved in the library (`historicalLinguistics`).
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Living languages | 64 | Languages in the modern (deepest) generation, hit exactly when the tree has room. |
+| Generations | 5 | From the first languages to the modern era (3–8). |
+| One family per lineage | on | Each family's root is the origin language of the lineage's namesake species, and generation 2 gives every other species its origin language. Off: unattached families. |
+| Families | 5 | Starting trees, when not tied to lineages. |
+| Extinct families | 0 | Extra families whose every language died out (a root and one or two daughters). |
+| Dead languages, at least / at most | 6 / 12 | Single dead languages (not counting extinct families). |
+| Living signed languages | 0 | Modern languages that are signed. They are born in the modern generation from a community's spoken language, as most real sign languages are young, and are unwritten. |
+| Contact frequency × | 1 | Scales the chance a new language forms in contact with a neighbour. |
+| Drift pace × | 1 | Scales every language's expected change (light / moderate / heavy). |
+| Long-lived peoples change slower | on | Drift follows the speakers' lifespan. Off: every people changes at the human pace. |
+| Independent inventions of writing | 2 | Ancient peoples who invent writing. |
+| Tendency toward | none | Triples the weight of one script type wherever it is a possible next step or a place to stay. |
+| Pace toward sound-writing × | 1 | How readily a script changes type when it is carried on. |
+| Local forms (script variety) × | 1 | How often a daughter makes its own form of a script instead of sharing it, which gives more orthographies. |
+| Spread to neighbours × | 1 | Borrowing through contact, and stimulus diffusion. |
+| Modern languages written, at least / at most % | 70 / 95 | Target share of spoken modern languages with writing. |
+| Every type in modern use | on | Histories are redrawn until every type is in modern use (two of each from 30 spoken languages up), with ideograms in at most about 10%. |
+| Seed | 26 | The same settings and seed give the same world. |
+
+If a target can't be met, the generator keeps the closest result and says so in its report.
+
 # How the languages and orthographies were simulated
 
-On 2026-12-05 every language, orthography and roster character was deleted, and the five language families were grown by simulation (`tools/simulate-languages.js`, run with `node tools/run-simulation.js 26`). The run is deterministic: the same seed gives the same world. The sounds, words and grammar of each language come from the app's own generator. The simulation decides only the shape of the history: who descends from whom, who was in contact with whom, how fast each language changed, and how writing spread.
+On 2026-12-05 every language, orthography and roster character was deleted, and the five language families were grown by an early version of this simulation (seed 26). The run is deterministic: the same seed gives the same world. The sounds, words and grammar of each language come from the app's own generator. The simulation decides only the shape of the history: who descends from whom, who was in contact with whom, how fast each language changed, and how writing spread.
 
 ## Result (seed 26)
 
@@ -41,7 +70,8 @@ On 2026-12-05 every language, orthography and roster character was deleted, and 
   - Each line has one, two or three continuing daughters per generation. Splits are slightly likelier for short-lived peoples, because faster change makes dialects drift apart sooner.
   - Some lines also leave a daughter that dies out.
   - Dead branches are always a single language, never a dead subtree, as asked.
-  - About 400 random trees were drawn. The first with exactly 64 modern languages, 6–12 dead and at least 6 modern languages in every family was kept. This is *conditioning* on the outcome, which is how such constraints are normally imposed on a stochastic model.
+  - The birth rate is calibrated from the target, so the expected number of living languages is right: each line has 1 + Binomial(3, q) continuing daughters, with q set from the target and the number of generations. A few modern or dead languages are then added or removed where a line has room, to hit the target exactly. Trees are redrawn until every family has a fair share of living languages. Fitting a model to the outcome like this is called *conditioning*, which is how such constraints are normally imposed on a stochastic model.
+  - (The world made on 2026-12-05 used an earlier version that redrew whole trees until one hit 64 exactly.)
 
 ## Geography and contact (the wave model alongside the tree)
 

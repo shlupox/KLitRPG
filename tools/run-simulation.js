@@ -1,31 +1,35 @@
-// Runs tools/simulate-languages.js inside the app and writes the result into magic-library.json.
-//   node tools/run-simulation.js [seed] [--dry]
-// Replaces every language, orthography and roster character. Needs Playwright with Chromium.
-// --dry prints the report without writing. Afterwards, click "Load from repo" in the Library tab.
+// Runs the Historical Linguistics generator (built into index.html) headless and writes the result into
+// magic-library.json. The same generator runs in the app: Library → Languages → Historical Linguistics generator.
+//   node tools/run-simulation.js [seed] [--dry] [--set key=value ...]
+// Settings start from the library's last run (historicalLinguistics), then the seed and any --set overrides,
+// e.g. --set living=48 --set signed=2. Replaces every language and orthography and empties the roster.
+// Needs Playwright with Chromium. Afterwards, click "Load from repo" in the Library tab.
 const fs = require("fs"), path = require("path"), os = require("os");
 const { chromium } = require("playwright");
-const root = path.join(__dirname, "..");
-const seed = +(process.argv.find(a => /^\d+$/.test(a)) || 26), dry = process.argv.includes("--dry");
+const root = path.join(__dirname, ".."), argv = process.argv.slice(2);
+const dry = argv.includes("--dry"), seedArg = argv.find(a => /^\d+$/.test(a));
+const sets = {}; argv.forEach((a, i) => { if (a === "--set" && argv[i + 1]){ const [k, v] = argv[i + 1].split("="); sets[k] = v === "true" ? true : v === "false" ? false : isNaN(+v) || v === "" ? v : +v; } });
 
 (async () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const expose = `window.__t = {lib, langCache, uid, LANG_V, langState, nameLanguage, capFirst, spell, genWord, rngFrom};\n})();`;
   const at = html.lastIndexOf("})();");
   const tmp = path.join(os.tmpdir(), "klitrpg-sim.html");
-  fs.writeFileSync(tmp, html.slice(0, at) + expose + html.slice(at + 5));
+  fs.writeFileSync(tmp, html.slice(0, at) + "window.__t = {lib, simulateHistory, HL_DEFAULTS, protoLang};\n})();" + html.slice(at + 5));
   const libPath = path.join(root, "magic-library.json"), data = JSON.parse(fs.readFileSync(libPath, "utf8"));
+  const P = {...(data.historicalLinguistics || {}), ...sets};
+  if (seedArg) P.seed = +seedArg;
 
   const browser = await chromium.launch(), page = await browser.newPage();
   await page.route("**/*", r => r.request().url().startsWith("file:") ? r.continue() : r.abort());
   await page.goto("file://" + tmp);
   await page.evaluate(d => { localStorage.clear(); localStorage.setItem("latentgen:library", JSON.stringify({...d, languages:[], scripts:[], roster:[]})); }, data);
   await page.reload();
-  await page.addScriptTag({content: fs.readFileSync(path.join(__dirname, "simulate-languages.js"), "utf8")});
-  const res = await page.evaluate(s => { const r = simulate(window.__t, s); return JSON.parse(JSON.stringify(r)); }, seed);
+  const res = await page.evaluate(P => { const T = window.__t, r = T.simulateHistory(P);
+    return JSON.parse(JSON.stringify({languages:r.languages, scripts:r.scripts, report:r.report, warnings:r.warnings, params:{...T.HL_DEFAULTS, ...P}, proto:T.protoLang()})); }, P);
   await browser.close();
-  console.log(JSON.stringify(res.report, null, 1));
+  console.log(res.report); res.warnings.forEach(w => console.warn("warning:", w));
   if (dry) return;
-  data.languages = res.languages; data.scripts = res.scripts; data.roster = []; data.savedAt = new Date().toISOString();
+  Object.assign(data, {languages:res.languages, scripts:res.scripts, roster:[], proto:res.proto, historicalLinguistics:res.params, savedAt:new Date().toISOString()});
   fs.writeFileSync(libPath, JSON.stringify(data, null, 2) + "\n");
   console.log("wrote", libPath);
 })();
