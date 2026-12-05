@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:00:19.732Z",
+  "savedAt": "2026-12-05T05:00:42.124Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -693,7 +693,10 @@
         "gv": 3
       },
       "name": "Pōmbō",
-      "autoName": "Pōmbō"
+      "autoName": "Pōmbō",
+      "origins": [
+        "forod"
+      ]
     }
   ],
   "roster": []
