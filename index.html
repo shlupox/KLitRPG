@@ -3742,10 +3742,22 @@ function renderScriptEditor(el){
     <div class="edhead"><input class="ed-title" data-sc="name" value="${esc(s.name || "")}" placeholder="Orthography name" aria-label="Orthography name"><button class="btn small ghost" data-sca="delete">Delete</button></div>
     <div class="ed-row"><label class="f">Type<select data-sc="type">${SCRIPT_TYPES.map(t => `<option value="${t.id}" ${scriptType(s).id === t.id ? "selected" : ""}>${esc(t.name)}: ${esc(t.desc)}</option>`).join("")}</select></label></div>
     <label class="f">Description<textarea data-sc="desc" placeholder="Its look, materials, who uses it and for what">${esc(s.desc || "")}</textarea></label>
+    ${scriptLineage(s)}
     <h4>Used by <span class="sub">languages written in it; a character's skill in it is shared across them, capped by their level in each language</span></h4>
     <div class="lorig">${ls.map(l => `<span class="ochip lang"><button class="linkbtn" data-sca="openlang" data-id="${esc(l.id)}">${esc(l.name || "Unnamed")}</button><button class="skrow-x" data-sca="rmlang" data-id="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></span>`).join("") || `<span class="faint">no languages yet</span>`}
       ${lib.languages.length ? `<select class="selsm" data-sc="addlang" aria-label="Add a language written in it"><option value="">Add a language…</option>${langPickerOptions(new Set(ls.map(l => l.id)))}</select>` : ""}</div>
   </div>`;
+}
+// where an orthography came from and what came of it (parentId: the script it evolved from or was inspired by;
+// born: the language it first took shape in). Set by the language simulation; hand-made scripts have neither.
+function scriptLineage(s){
+  const par = s.parentId && scriptById(s.parentId), kids = lib.scripts.filter(x => x.parentId === s.id), born = s.born && langById(s.born);
+  if (!par && !kids.length && !born) return "";
+  const sl = x => `<button class="linkbtn" data-sca="openscript" data-id="${esc(x.id)}">${esc(x.name || "Unnamed")}</button> <span class="faint">${esc(scriptType(x).name.toLowerCase())}</span>`;
+  return `<h4>History</h4><dl class="stats" style="margin-bottom:12px">
+    ${born ? `<dt>First written in</dt><dd><button class="linkbtn" data-sca="openlang" data-id="${esc(born.id)}">${esc(born.name || "Unnamed")}</button> <span class="faint" style="font-weight:400">${esc(langEra(born))}</span></dd>` : ""}
+    ${par ? `<dt>Came from</dt><dd>${sl(par)}</dd>` : born ? `<dt>Came from</dt><dd class="faint" style="font-weight:400">invented</dd>` : ""}
+    ${kids.length ? `<dt>Gave rise to</dt><dd>${kids.map(sl).join("<br>")}</dd>` : ""}</dl>`;
 }
 function newScript(type, name){
   const s = {id: uid("script"), name: name || `New ${SCRIPT_TYPES.find(t => t.id === type).name.toLowerCase()}`, type, desc:""};
@@ -3768,6 +3780,7 @@ $("#libEditor").addEventListener("click", e => {
   if (libView !== "scripts") return;
   const b = e.target.closest("[data-sca]"), s = scriptById(libSel.scripts); if (!b || !s) return;
   const act = b.dataset.sca;
+  if (act === "openscript"){ libSel.scripts = b.dataset.id; renderLibrary(); return; }
   if (act === "openlang"){ libView = "languages"; store.set("libView", libView); libSel.languages = b.dataset.id; revealLang(b.dataset.id); renderLibrary(); return; }
   if (act === "rmlang"){ const l = langById(b.dataset.id); if (l) l.scripts = (l.scripts || []).filter(x => x !== s.id); }
   else if (act === "delete"){

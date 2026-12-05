@@ -10,6 +10,8 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 | `magic-library.json` | The world data: latent rules, the Adjuration magic system, skills, spells, lineages, languages, writing systems and saved characters. |
 | `docs/The System.md` | The setting's source document: latents, experientials, logorrhea, primordial magics. |
 | `docs/DECISIONS.md` | Running log of design decisions, with dates and what is still only proposed. |
+| `docs/language-simulation.md` | How the language families and orthographies were simulated, and why. |
+| `tools/` | The simulation (`node tools/run-simulation.js [seed]`; needs Playwright). Rerunning replaces every language, orthography and roster character. |
 | `CLAUDE.md` | Working notes for Claude sessions on this repo. |
 
 ## Using it

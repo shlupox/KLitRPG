@@ -1,0 +1,99 @@
+# How the languages and orthographies were simulated
+
+On 2026-12-05 every language, orthography and roster character was deleted, and the five language families were grown by simulation (`tools/simulate-languages.js`, run with `node tools/run-simulation.js 26`). The run is deterministic: the same seed gives the same world. The sounds, words and grammar of each language come from the app's own generator. The simulation decides only the shape of the history: who descends from whom, who was in contact with whom, how fast each language changed, and how writing spread.
+
+## Result (seed 26)
+
+- **167 languages: 64 modern (living), 95 ancestral, 8 dead.**
+
+  | Family | Modern | Total |
+  | --- | --- | --- |
+  | Human | 17 | 43 |
+  | Elf | 11 | 37 |
+  | Gnome | 17 | 39 |
+  | Dwarf | 10 | 27 |
+  | Ogre | 9 | 21 |
+
+- **55 contact languages.**
+- **Drift:** 58 light, 49 moderate, 55 heavy.
+- **57 orthographies:** 8 ideograms, 15 logographies, 17 syllabaries, 6 abjads, 11 alphabets. Writing was invented independently by two ancient peoples (Shukefk, the Gnome root, and Nelypa, the Ogre root).
+- **Writing in the modern era:**
+
+  | Type | Modern languages using it |
+  | --- | --- |
+  | Logography | 20 |
+  | Syllabary | 15 |
+  | Alphabet | 9 |
+  | Abjad | 4 |
+  | Ideogram | 2 |
+  | Unwritten | 18 |
+
+## The tree
+
+- **Five families**, one for each lineage that has species. Primordial has none, so it has no family.
+- **Five generations.** All families share one timeline, so generation *g* in one family is contemporary with generation *g* in another.
+  - Generation 1 is the root: the origin language of the species named after the lineage (Human, Elf, Gnome, Dwarf, Ogre).
+  - Generation 2 is the **species split**. The root divides into a core line, which carries on the head species, plus one daughter per other species, and that daughter is its origin language.
+  - Generations 3 and 4 branch.
+  - Generation 5 is the modern era.
+  - In the app's era labels, generations 1–2 are Ancient, 3 Old, 4 Middle and 5 Modern.
+- **Branching is a birth–death process**, the standard model for language phylogenies (as in Bayesian phylogenetics of Indo-European and Austronesian).
+  - Each line has one, two or three continuing daughters per generation. Splits are slightly likelier for short-lived peoples, because faster change makes dialects drift apart sooner.
+  - Some lines also leave a daughter that dies out.
+  - Dead branches are always a single language, never a dead subtree, as asked.
+  - About 400 random trees were drawn. The first with exactly 64 modern languages, 6–12 dead and at least 6 modern languages in every family was kept. This is *conditioning* on the outcome, which is how such constraints are normally imposed on a stochastic model.
+
+## Geography and contact (the wave model alongside the tree)
+
+- **Homelands:** each family starts in its own region of a continent, spread around a circle.
+- **Daughters migrate:** each daughter moves a random distance from its parent. Species-forming daughters move further (founder migrations).
+- **Who meets whom:** contact follows a **gravity model**. A new language's chance of contact falls off with the distance to its nearest contemporary, and the partner is chosen with weight exp(−distance / 8).
+  - Partners are always contemporaries of the parent, so they can be in another family, or a sibling line within a dialect continuum.
+  - A contact language settles between its two sources.
+- **Influence** (10–80%) is higher the closer the two languages are.
+
+## How much each language changed (drift)
+
+Language change is transmitted between generations of speakers. Over the same span of time, a people with longer generations goes through fewer transmissions and changes less. So each language's expected change is:
+
+> change = (80 / speakers' lifespan) × (1 + migration distance / 30) × (1.5 if a founder event) × lognormal noise
+
+This is mapped to **Light** (below 0.75), **Moderate** or **Heavy** (above 1.8).
+
+| Peoples | Lifespan (years) | Usual drift |
+| --- | --- | --- |
+| Elves, Gnomes, Guenir, Teufel | 260–400 | Light |
+| Humans, Dwarves, Ogres | 60–120 | Moderate |
+| Goblins, Shelvet, Sektin, Varnal | 30–50 | Heavy |
+
+Founder events (a new species' origin language) and long migrations push drift up, in line with founder effects and isolation in historical linguistics. The noise stands for everything a world model can't see.
+
+## Orthographies
+
+Scripts were simulated on the finished tree, using each language's actual sounds and grammar.
+
+- **Invention:** writing begins as **ideograms**, invented independently in two or three ancient societies, as it was in Mesopotamia, Egypt, China and Mesoamerica. Later independent invention is very rare (2% at generations 2–3).
+- **Inheritance:** a daughter keeps its parent's script.
+  - Sometimes it develops a local form instead: more often with heavy drift or a long migration, and much more often for ideograms, because proto-writing is unstable and rarely survives long unchanged.
+  - Many modern languages share one script, as dozens of languages share the Latin, Arabic or Cyrillic scripts.
+- **Borrowing through contact:** a language in contact with a written language usually takes up its script (85% if it has none of its own). It sometimes replaces its own script, or uses both (digraphia). A borrowed script is usually refitted to the new language, and borrowing is when a script is most likely to change type, as with cuneiform for Akkadian, Chinese characters for Japanese, and Phoenician for Greek.
+- **Stimulus diffusion:** an unwritten people near a written one may invent a script of its own from the idea alone, as Cherokee did. The new script is sound-based, with its type chosen by fit.
+- **Direction of change:** scripts only move toward writing sound (ideogram → logography → syllabary or abjad → alphabet). No phonetic script is known to have turned back into a logography. The step taken depends on the language:
+
+| From | Stays when | Moves to |
+| --- | --- | --- |
+| Ideogram | rarely | Logography: signs gain sound values (the rebus principle) to write grammar, especially in languages with endings |
+| Logography | isolating, analytic or tonal languages (as Chinese kept characters) | Syllabary for simple syllables, especially agglutinative languages (kana); Abjad for complex syllables (acrophony, as Egyptian → Proto-Sinaitic) |
+| Syllabary | simple syllables | Abjad for clusters with few vowels; Alphabet for clusters with many vowels |
+| Abjad | fusional languages (root-and-pattern words read well without vowels, as in Semitic) | Alphabet when there are many vowels (7+), especially when borrowed (Greek) |
+| Alphabet | always | — |
+
+- **History on each script:** each orthography records the script it came from (`parentId`) and the language it first took shape in (`born`). Its Library page shows this history, and its description says what happened and why.
+- **Selection:** histories were drawn until the modern era had at least two languages using each of the five types, no more than six using ideograms, and 70–95% written. The selected history is the fifth one drawn.
+
+## Limits
+
+- Five generations is coarse; a real family's history has many more splits.
+- Geography is an abstract plane, with no mountains or seas.
+- Writing confers no prestige in the model, and contact never kills a language.
+- These are deliberate simplifications so the world stays readable.
