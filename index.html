@@ -257,6 +257,10 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .rung[style*="--g:100%"]::before{border-radius:0 0 5px 5px}
 .rung.cost small{color:var(--danger);opacity:1}
 .ss select.via{font-size:11.5px;padding:1px 4px;max-width:100%;margin-top:2px}
+.lname .sn .skname{display:inline-flex;align-items:baseline}
+.lname .sn select.via.inl{font:inherit;color:inherit;border:0;border-bottom:1px dashed var(--line2);background:transparent;padding:0 12px 0 0;cursor:pointer;max-width:200px;field-sizing:content;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:4px 4px;background-position:calc(100% - 6px) 55%,calc(100% - 2px) 55%;background-repeat:no-repeat}
+.lname .sn select.via.inl:hover{border-bottom-color:var(--accent);color:var(--accent)}
 .varrow{display:grid;grid-template-columns:150px 170px 1fr;gap:8px;margin-bottom:8px}
 .varrow select,.varrow input{padding:6px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;min-width:0}
 @media (max-width:700px){.varrow{grid-template-columns:1fr}}
@@ -1393,8 +1397,13 @@ function renderSheetSkills(c){
   $("#shAddSkill").disabled = !unknown.length;
   $("#shSkills").innerHTML = known.length
     ? groupSkills(known).map(([g, l]) => groupHead("sk:" + g, g, l.length) + (sheetFold.has("sk:" + g) ? "" : l.map(sk=>{ const via = skillVia(sk, c), ap = skillApproaches(sk, c), v = skillVariant(sk, via);
-      const pick = ap.length ? `<select class="selsm via" data-skvia="${esc(sk.id)}" aria-label="${esc(sk.name)} variation" data-tip="${esc(v && v.desc ? variantName(v) + ": " + v.desc : "The variation this character learns it through")}">${ap.map(a => `<option value="${esc(a.v.latent)}" ${a.v.latent === via ? "selected" : ""}>${esc(variantName(a.v))} · ${esc(latentName(sk.latents[0]))} + ${esc(latentName(a.v.latent))} · ${TIERS[a.r.potTier]}</option>`).join("")}</select>` : "";
-      return ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), subHTML:pick, r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true}); }).join(""))).join("")
+      const nm = sk.name || "Untitled skill", p = sk.latents[0];
+      // line 1 "Skill: Variation" (the name opens the skill in the Library; the variation stays changeable), line 2 the two latents
+      const tip = ap.map(a => `${variantName(a.v)} (${latentName(a.v.latent)}): ${TIERS[a.r.potTier]} potential${a.v.desc ? ". " + a.v.desc : ""}`).join("\n");
+      const pick = ap.length > 1 ? `<select class="via inl" data-skvia="${esc(sk.id)}" aria-label="${esc(nm)} variation" data-tip="${esc(tip)}">${ap.map(a => `<option value="${esc(a.v.latent)}" ${a.v.latent === via ? "selected" : ""}>${esc(variantName(a.v))}</option>`).join("")}</select>`
+        : v ? `<span data-tip="${esc(tip)}">${esc(variantName(v))}</span>` : "";
+      const nameHTML = `<span class="skname"><button class="linkbtn namelink" data-open-lib="skills|${esc(sk.id)}" title="Open in the Library">${esc(nm)}</button>${pick ? ":&nbsp;" + pick : ""}</span>`;
+      return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, sub:p ? latentName(p) + (v ? " + " + latentName(v.latent) : "") : "no latents set", r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true, noRankText:true}); }).join(""))).join("")
     : `<div class="empty">${lib.skills.length ? "Knows no skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here."}</div>`;
   const srows = groupSkills(known).flatMap(([, l]) => l).map(sk => { const st = c.skills[sk.id] || 0; return {sk, name:sk.name || "Untitled skill", ...skillScore(sk, c), steps:st, att:st/STEPS}; });
   $("#shSkillRadar").innerHTML = radar(srows);
@@ -1885,27 +1894,27 @@ const SKILL_GROUP_OF = {"skill-athletics":"Body","skill-acrobatics":"Body","skil
   "skill-investigation":"Mind","skill-lore":"Mind","skill-spellcraft":"Mind","skill-linguistics":"Mind",
   "skill-empathy":"People","skill-therapeutics":"People","skill-influence":"People","skill-performance":"People","skill-leadership":"People"};
 const skillGroup = sk => SKILL_GROUPS.includes(sk.group) ? sk.group : "Other";
-// the built-in skills' primaries and named variations (2026-12-05): [primary, [secondary, name, description] ×3]
+// the built-in skills' primaries and named variations (2026-12-05): [primary, [secondary, name, description] ×4], one per related latent
 const SKILL_VARIANTS = {
-  "skill-athletics":    ["endurance", [["strength","Powerhouse","Lifting, hauling, climbing and swimming on raw power"], ["focus","Pacer","Breath and pace held for the longest runs, marches and swims"], ["fortitude","Unbroken","Keeps going through pain, cold and exhaustion"]]],
-  "skill-acrobatics":   ["dexterity", [["strength","Vaulter","Explosive leaps, swings and holds"], ["awareness","Wire-walker","Balance and a sense of space at height"], ["adaptability","Scrambler","Lands on anything, recovers from any fall"]]],
-  "skill-fighting":     ["strength", [["dexterity","Duelist","Footwork and precise strikes"], ["endurance","Brawler","Takes the hits and outlasts the other fighter"], ["cognition","Technician","Schooled technique; reads openings and counters"]]],
-  "skill-marksmanship": ["focus", [["awareness","Hawkeye","Spots the target and reads wind and distance"], ["cognition","Reckoner","Works out angles, drop and lead"], ["endurance","Steady Arm","Heavy draws and a long, still aim"]]],
-  "skill-fingerwork":   ["dexterity", [["awareness","Light Fingers","Picks the mark and the moment; sleight of hand"], ["adaptability","Tinker","Locks, traps and improvised tools"], ["endurance","Steady Hands","Long, delicate work without a tremor"]]],
-  "skill-sneakery":     ["awareness", [["dexterity","Shadow","Silent, quick movement out of sight"], ["focus","Lurker","Patience; stays hidden and still for hours"], ["adaptability","Infiltrator","Blends into crowds and places; disguise"]]],
-  "skill-perception":   ["awareness", [["focus","Sentinel","Vigilance over a long watch"], ["cognition","Keen Eye","Notices what is out of place"], ["adaptability","Sixth Sense","Feels a change in mood or danger before seeing it"]]],
-  "skill-survival":     ["fortitude", [["endurance","Hardened","Shrugs off exposure, hunger and thirst"], ["adaptability","Forager","Lives off whatever land it finds"], ["focus","Wayfinder","Navigation and disciplined rationing"]]],
-  "skill-hunting":      ["endurance", [["focus","Stalker","Patient tracking over days"], ["dexterity","Trapper","Snares, and quick, clean butchery and harvesting"], ["strength","Big Game","Brings down and hauls large prey"]]],
-  "skill-beastology":   ["charisma", [["fortitude","Tamer","Calm, unflinching handling of dangerous beasts"], ["adaptability","Whisperer","Reads an animal's mood and earns its trust"], ["cognition","Naturalist","Knows creatures' anatomy, habits and uses"]]],
-  "skill-investigation":["cognition", [["awareness","Sleuth","Finds the clue at the scene"], ["focus","Archivist","Methodical work through records and accounts"], ["charisma","Interrogator","Gets answers out of people"]]],
-  "skill-lore":         ["fortitude", [["focus","Scholar","Deep, disciplined study"], ["charisma","Storykeeper","Oral tradition: tales, songs and genealogies"], ["adaptability","Polymath","Connects knowledge across fields"]]],
-  "skill-spellcraft":   ["focus", [["cognition","Theorist","Understands how spells are built"], ["awareness","Spell-reader","Reads a spell as it is being cast"], ["fortitude","Warder","Holds firm against magic; counters and wards"]]],
-  "skill-linguistics":  ["adaptability", [["charisma","Interpreter","Speaks with anyone, through any language"], ["awareness","Mimic","An ear for sounds, accents and idiom"], ["fortitude","Philologist","Patient, rigorous study of texts and grammar"]]],
-  "skill-empathy":      ["adaptability", [["awareness","Intuitive","Reads faces and moods"], ["charisma","Confidant","Draws people out; they tell it things"], ["fortitude","Anchor","Takes in others' pain without breaking"]]],
-  "skill-therapeutics": ["cognition", [["focus","Surgeon","Precise, steady treatment"], ["awareness","Diagnostician","Finds what is wrong"], ["charisma","Caretaker","Comfort, morale and long care"]]],
-  "skill-influence":    ["charisma", [["adaptability","Silver Tongue","Reads the room and says what it wants to hear"], ["cognition","Advocate","Argues the case"], ["fortitude","Hard Bargainer","Won't back down"]]],
-  "skill-performance":  ["charisma", [["adaptability","Improviser","Plays to the crowd in front of it"], ["cognition","Composer","Writes and arranges"], ["strength","Spectacle","Feats, dance and physical theatre"]]],
-  "skill-leadership":   ["strength", [["charisma","Commander","Inspires and commands"], ["cognition","Tactician","Plans the fight and calls the moves"], ["endurance","Vanguard","Leads from the front, last to fall"]]],
+  "skill-athletics":    ["endurance", [["strength","Powerhouse","Lifting, hauling, climbing and swimming on raw power"], ["focus","Pacer","Breath and pace held for the longest runs, marches and swims"], ["fortitude","Unbroken","Keeps going through pain, cold and exhaustion"], ["dexterity","Sprinter","Bursts of speed, quick feet and sure footing"]]],
+  "skill-acrobatics":   ["dexterity", [["strength","Vaulter","Explosive leaps, swings and holds"], ["awareness","Wire-walker","Balance and a sense of space at height"], ["adaptability","Scrambler","Lands on anything, recovers from any fall"], ["endurance","Contortionist","Flexibility; holds hard positions as long as it takes"]]],
+  "skill-fighting":     ["strength", [["dexterity","Duelist","Footwork and precise strikes"], ["endurance","Brawler","Takes the hits and outlasts the other fighter"], ["cognition","Technician","Schooled technique; reads openings and counters"], ["charisma","Champion","A presence that cows opponents and lifts allies"]]],
+  "skill-marksmanship": ["focus", [["awareness","Hawkeye","Spots the target and reads wind and distance"], ["cognition","Reckoner","Works out angles, drop and lead"], ["endurance","Steady Arm","Heavy draws and a long, still aim"], ["fortitude","Cold Blood","Keeps the aim true under fire and fear"]]],
+  "skill-fingerwork":   ["dexterity", [["awareness","Light Fingers","Picks the mark and the moment; sleight of hand"], ["adaptability","Tinker","Locks, traps and improvised tools"], ["endurance","Steady Hands","Long, delicate work without a tremor"], ["strength","Breaker","Forces locks and bends bars with exactly enough force"]]],
+  "skill-sneakery":     ["awareness", [["dexterity","Shadow","Silent, quick movement out of sight"], ["focus","Lurker","Patience; stays hidden and still for hours"], ["adaptability","Infiltrator","Blends into crowds and places; disguise"], ["cognition","Planner","Cases the place; plans routes, timings and exits"]]],
+  "skill-perception":   ["awareness", [["focus","Sentinel","Vigilance over a long watch"], ["cognition","Keen Eye","Notices what is out of place"], ["adaptability","Sixth Sense","Feels a change in mood or danger before seeing it"], ["dexterity","Hair-trigger","Sees and reacts in the same instant"]]],
+  "skill-survival":     ["fortitude", [["endurance","Hardened","Shrugs off exposure, hunger and thirst"], ["adaptability","Forager","Lives off whatever land it finds"], ["focus","Wayfinder","Navigation and disciplined rationing"], ["charisma","Shepherd","Keeps a whole group alive and together"]]],
+  "skill-hunting":      ["endurance", [["focus","Stalker","Patient tracking over days"], ["dexterity","Trapper","Snares, and quick, clean butchery and harvesting"], ["strength","Big Game","Brings down and hauls large prey"], ["fortitude","Relentless","Runs prey down by sheer persistence"]]],
+  "skill-beastology":   ["charisma", [["fortitude","Tamer","Calm, unflinching handling of dangerous beasts"], ["adaptability","Whisperer","Reads an animal's mood and earns its trust"], ["cognition","Naturalist","Knows creatures' anatomy, habits and uses"], ["strength","Wrangler","Handles and restrains big beasts by force"]]],
+  "skill-investigation":["cognition", [["awareness","Sleuth","Finds the clue at the scene"], ["focus","Archivist","Methodical work through records and accounts"], ["charisma","Interrogator","Gets answers out of people"], ["strength","Enforcer","Investigation by pressure: doors kicked in, suspects leaned on, leads run down"]]],
+  "skill-lore":         ["fortitude", [["focus","Scholar","Deep, disciplined study"], ["charisma","Storykeeper","Oral tradition: tales, songs and genealogies"], ["adaptability","Polymath","Connects knowledge across fields"], ["endurance","Wanderer","Knowledge gathered on the road, from long journeys to distant sources"]]],
+  "skill-spellcraft":   ["focus", [["cognition","Theorist","Understands how spells are built"], ["awareness","Spell-reader","Reads a spell as it is being cast"], ["fortitude","Warder","Holds firm against magic; counters and wards"], ["endurance","Channeler","Sustains long, draining castings"]]],
+  "skill-linguistics":  ["adaptability", [["charisma","Interpreter","Speaks with anyone, through any language"], ["awareness","Mimic","An ear for sounds, accents and idiom"], ["fortitude","Philologist","Patient, rigorous study of texts and grammar"], ["dexterity","Signer","Sign languages, gesture and a fast writing hand"]]],
+  "skill-empathy":      ["adaptability", [["awareness","Intuitive","Reads faces and moods"], ["charisma","Confidant","Draws people out; they tell it things"], ["fortitude","Anchor","Takes in others' pain without breaking"], ["dexterity","Mirror","Matches posture, pace and gesture to put people at ease"]]],
+  "skill-therapeutics": ["cognition", [["focus","Surgeon","Precise, steady treatment"], ["awareness","Diagnostician","Finds what is wrong"], ["charisma","Caretaker","Comfort, morale and long care"], ["strength","Bonesetter","Sets bones and holds patients steady; rough field medicine"]]],
+  "skill-influence":    ["charisma", [["adaptability","Silver Tongue","Reads the room and says what it wants to hear"], ["cognition","Advocate","Argues the case"], ["fortitude","Hard Bargainer","Won't back down"], ["strength","Strongarm","Menace as persuasion"]]],
+  "skill-performance":  ["charisma", [["adaptability","Improviser","Plays to the crowd in front of it"], ["cognition","Composer","Writes and arranges"], ["strength","Spectacle","Feats, dance and physical theatre"], ["fortitude","Trouper","The show goes on through hecklers, nerves and injury"]]],
+  "skill-leadership":   ["strength", [["charisma","Commander","Inspires and commands"], ["cognition","Tactician","Plans the fight and calls the moves"], ["endurance","Vanguard","Leads from the front, last to fall"], ["dexterity","Skirmisher","Leads small, quick units; fast calls in a moving fight"]]],
 };
 const builtInVariants = id => { const d = SKILL_VARIANTS[id]; return d && {primary:d[0], variants:d[1].map(([latent, name, desc]) => ({latent, name, desc}))}; };
 // skills grouped in sheet order: [[group, [skills in library order]]]
@@ -1937,10 +1946,18 @@ function cleanLib(){
       const b = builtInVariants(sk.id);
       if (b && (!sk.latents[0] || sk.latents[0] === b.primary)){ sk.latents = [b.primary]; sk.variants = b.variants; }
       else { const rel = relatedLatents(sk.latents[0]), old = sk.latents[1];
-        sk.variants = [...new Set([...(rel.includes(old) ? [old] : []), ...rel])].slice(0, 3).map(latent => ({latent, name:"", desc:""})); }
+        sk.variants = [...new Set([...(rel.includes(old) ? [old] : []), ...rel])].map(latent => ({latent, name:"", desc:""})); }
     }
     sk.latents = [sk.latents[0] || ""];
+    // every related latent offers a variation (2026-12-05: four, up from three). Once per library, so a variation
+    // the owner later deletes stays deleted: built-in skills gain their missing named variations, others unnamed ones
+    if (!lib.skillVariants4 && sk.latents[0]){
+      const b = builtInVariants(sk.id), have = new Set(sk.variants.map(v => v && v.latent));
+      const extra = b && b.primary === sk.latents[0] ? b.variants : relatedLatents(sk.latents[0]).map(latent => ({latent, name:"", desc:""}));
+      extra.forEach(v => { if (!have.has(v.latent)){ sk.variants.push(clone(v)); have.add(v.latent); } });
+    }
   });
+  lib.skillVariants4 = true;
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -2038,7 +2055,7 @@ function scoreFor(rules, weights, c){
   return {pot, cur, potTier, curTier, reachedTier, parts, W};
 }
 const schoolScore = (sys, s, c) => scoreFor(sys, s.latents||{}, c);
-// Skills (changed 2026-12-05): a skill has one primary latent (sk.latents[0]), which pulls 55%, and up to three
+// Skills (changed 2026-12-05): a skill has one primary latent (sk.latents[0]), which pulls 55%, and up to four
 // named variations, each with a secondary latent that pulls 45%. A character learns a skill through one variation
 // of their choosing (c.skillVia = {skillId: latent}). A variation's latent must be related to the primary: one of
 // the other latents in its Physical/Mental/Emotional row or its Offense/Pliability/Defense column.
@@ -2100,11 +2117,11 @@ function ladderRow(o){
   const attLabel = steps ? `${TIERS[atFull?7:at]} <span class="frac">${atFull?"max":(steps%STEPS)+"/"+STEPS}</span>` : "none";
   const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
-      <div class="sn">${o.fold||""}${esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
+      <div class="sn">${o.fold||""}${o.nameHTML || esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
       ${o.subHTML ? `<div class="ss">${o.subHTML}</div>` : o.sub ? `<div class="ss" data-tip="${esc(o.subTip || contrib)}">${esc(o.sub)}</div>` : ""}
       ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
-        <span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier."><b>rank ${attLabel}</b></span>
+        ${o.noRankText ? "" : `<span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier."><b>rank ${attLabel}</b></span>`}
         <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
       </div>`}
     </div><div class="rungs">${rungs}</div>`;
@@ -2636,7 +2653,7 @@ function renderLibEditor(){
       </div>
       <label class="f">Description<textarea data-sk="desc" placeholder="What the skill covers">${esc(sk.desc||"")}</textarea></label>
       <h4>Variations <span class="sub">a character learns the skill through one of these, whose latent pulls 45%. It shares the primary's row (Physical, Mental, Emotional) or column (Offense, Pliability, Defense)${sk.latents[0] ? ": " + rel.map(latentName).join(", ") : ""}</span></h4>
-      <div class="vars">${[0, 1, 2].map(varRow).join("")}</div>
+      <div class="vars">${[0, 1, 2, 3].map(varRow).join("")}</div>
     </div>`;
   }
 }

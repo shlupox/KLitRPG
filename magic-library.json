@@ -235,6 +235,11 @@
           "latent": "fortitude",
           "name": "Unbroken",
           "desc": "Keeps going through pain, cold and exhaustion"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Sprinter",
+          "desc": "Bursts of speed, quick feet and sure footing"
         }
       ]
     },
@@ -261,6 +266,11 @@
           "latent": "adaptability",
           "name": "Scrambler",
           "desc": "Lands on anything, recovers from any fall"
+        },
+        {
+          "latent": "endurance",
+          "name": "Contortionist",
+          "desc": "Flexibility; holds hard positions as long as it takes"
         }
       ]
     },
@@ -287,6 +297,11 @@
           "latent": "cognition",
           "name": "Technician",
           "desc": "Schooled technique; reads openings and counters"
+        },
+        {
+          "latent": "charisma",
+          "name": "Champion",
+          "desc": "A presence that cows opponents and lifts allies"
         }
       ]
     },
@@ -313,6 +328,11 @@
           "latent": "endurance",
           "name": "Steady Arm",
           "desc": "Heavy draws and a long, still aim"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Cold Blood",
+          "desc": "Keeps the aim true under fire and fear"
         }
       ]
     },
@@ -339,6 +359,11 @@
           "latent": "endurance",
           "name": "Steady Hands",
           "desc": "Long, delicate work without a tremor"
+        },
+        {
+          "latent": "strength",
+          "name": "Breaker",
+          "desc": "Forces locks and bends bars with exactly enough force"
         }
       ]
     },
@@ -365,6 +390,11 @@
           "latent": "adaptability",
           "name": "Infiltrator",
           "desc": "Blends into crowds and places; disguise"
+        },
+        {
+          "latent": "cognition",
+          "name": "Planner",
+          "desc": "Cases the place; plans routes, timings and exits"
         }
       ]
     },
@@ -391,6 +421,11 @@
           "latent": "adaptability",
           "name": "Sixth Sense",
           "desc": "Feels a change in mood or danger before seeing it"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Hair-trigger",
+          "desc": "Sees and reacts in the same instant"
         }
       ]
     },
@@ -417,6 +452,11 @@
           "latent": "focus",
           "name": "Wayfinder",
           "desc": "Navigation and disciplined rationing"
+        },
+        {
+          "latent": "charisma",
+          "name": "Shepherd",
+          "desc": "Keeps a whole group alive and together"
         }
       ]
     },
@@ -443,6 +483,11 @@
           "latent": "strength",
           "name": "Big Game",
           "desc": "Brings down and hauls large prey"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Relentless",
+          "desc": "Runs prey down by sheer persistence"
         }
       ]
     },
@@ -469,6 +514,11 @@
           "latent": "cognition",
           "name": "Naturalist",
           "desc": "Knows creatures' anatomy, habits and uses"
+        },
+        {
+          "latent": "strength",
+          "name": "Wrangler",
+          "desc": "Handles and restrains big beasts by force"
         }
       ]
     },
@@ -495,6 +545,11 @@
           "latent": "charisma",
           "name": "Interrogator",
           "desc": "Gets answers out of people"
+        },
+        {
+          "latent": "strength",
+          "name": "Enforcer",
+          "desc": "Investigation by pressure: doors kicked in, suspects leaned on, leads run down"
         }
       ]
     },
@@ -521,6 +576,11 @@
           "latent": "adaptability",
           "name": "Polymath",
           "desc": "Connects knowledge across fields"
+        },
+        {
+          "latent": "endurance",
+          "name": "Wanderer",
+          "desc": "Knowledge gathered on the road, from long journeys to distant sources"
         }
       ]
     },
@@ -547,6 +607,11 @@
           "latent": "fortitude",
           "name": "Warder",
           "desc": "Holds firm against magic; counters and wards"
+        },
+        {
+          "latent": "endurance",
+          "name": "Channeler",
+          "desc": "Sustains long, draining castings"
         }
       ]
     },
@@ -573,6 +638,11 @@
           "latent": "fortitude",
           "name": "Philologist",
           "desc": "Patient, rigorous study of texts and grammar"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Signer",
+          "desc": "Sign languages, gesture and a fast writing hand"
         }
       ]
     },
@@ -599,6 +669,11 @@
           "latent": "fortitude",
           "name": "Anchor",
           "desc": "Takes in others' pain without breaking"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Mirror",
+          "desc": "Matches posture, pace and gesture to put people at ease"
         }
       ]
     },
@@ -625,6 +700,11 @@
           "latent": "charisma",
           "name": "Caretaker",
           "desc": "Comfort, morale and long care"
+        },
+        {
+          "latent": "strength",
+          "name": "Bonesetter",
+          "desc": "Sets bones and holds patients steady; rough field medicine"
         }
       ]
     },
@@ -651,6 +731,11 @@
           "latent": "fortitude",
           "name": "Hard Bargainer",
           "desc": "Won't back down"
+        },
+        {
+          "latent": "strength",
+          "name": "Strongarm",
+          "desc": "Menace as persuasion"
         }
       ]
     },
@@ -677,6 +762,11 @@
           "latent": "strength",
           "name": "Spectacle",
           "desc": "Feats, dance and physical theatre"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Trouper",
+          "desc": "The show goes on through hecklers, nerves and injury"
         }
       ]
     },
@@ -703,6 +793,11 @@
           "latent": "endurance",
           "name": "Vanguard",
           "desc": "Leads from the front, last to fall"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Skirmisher",
+          "desc": "Leads small, quick units; fast calls in a moving fight"
         }
       ]
     }
@@ -19343,5 +19438,6 @@
         "script-mxaxbm71ci9": 1
       }
     }
-  ]
+  ],
+  "skillVariants4": true
 }

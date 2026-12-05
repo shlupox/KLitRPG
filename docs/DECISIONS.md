@@ -96,33 +96,37 @@ Decided (2026-12-03):
   - People: Empathy (Adaptability / Awareness), Therapeutics (Cognition / Fortitude), Influence (Charisma / Adaptability; persuasion and deception), Performance (Charisma / Dexterity), Leadership (Strength / Charisma; includes intimidation and tactics)
   - Every latent is primary twice and secondary twice, except Charisma (primary three times) and Dexterity (secondary three times), from Performance getting its own skill. Merged: History into Lore, Nature into Survival and Beastology, Deception and Persuasion into Influence, Intimidation into Leadership.
 
-- **Skill variations** (2026-12-05, replacing fixed secondaries): a skill has one **primary latent**, which pulls **55%**, and **three named variations**. Each variation has a secondary latent, which pulls **45%** (the split was ⅔ / ⅓). A variation's latent must be **related** to the primary: one of the other two latents in its Physical/Mental/Emotional row or its Offense/Pliability/Defense column, so each primary has four candidates and a skill uses three. A character learns a skill **through one variation of their choosing**, picked from the sheet's add menu (which shows each variation's potential for them) and changeable on the sheet (the rank is kept). Skills are meant to be democratic, a path to mastery for those with little access to magic.
+- **Skill variations** (2026-12-05, replacing fixed secondaries): a skill has one **primary latent**, which pulls **55%**, and named variations (**four**, one per related latent, since later the same day). Each variation has a secondary latent, which pulls **45%** (the split was ⅔ / ⅓). A variation's latent must be **related** to the primary: one of the other two latents in its Physical/Mental/Emotional row or its Offense/Pliability/Defense column, so each primary has four candidates. A character learns a skill **through one variation of their choosing**, picked from the sheet's add menu (which shows each variation's potential for them) and changeable on the sheet (the rank is kept). Skills are meant to be democratic, a path to mastery for those with little access to magic.
   - The generator shows each skill's potential through the character's **best** variation, names it, lists every variation's tier in the tooltip, and outlines (dashed) the tiers only some variations reach.
   - What Marches Together scores each person's skills through their best variation.
   - Linguistics aptitude for orthographies uses the character's chosen variation (or their best).
   - Population effect (4,000 random people, all 19 skills): average skill potential rises from about D+ to C+ (tier index 1.84 → 2.49 through the best variation; 1.29 through the worst). With a primary of 0–8 it rises 1.15 → 2.04. Skill potentials of A or better go from 12.8% to 23.4%.
-  - The library's skill editor sets the primary and up to three variations (latent, name, description); a variation's latent menu offers only the related latents. Stored as `latents: [primary]` and `variants: [{latent, name, desc}]` on a skill, and `skillVia: {skillId: latent}` on a character.
+  - The library's skill editor sets the primary and up to four variations (latent, name, description); a variation's latent menu offers only the related latents. Stored as `latents: [primary]` and `variants: [{latent, name, desc}]` on a skill, and `skillVia: {skillId: latent}` on a character.
 - **The built-in skills' variations** (2026-12-05), primary: variations (secondary latent):
-  - Athletics (Endurance): Powerhouse (Strength), Pacer (Focus), Unbroken (Fortitude)
-  - Acrobatics (Dexterity): Vaulter (Strength), Wire-walker (Awareness), Scrambler (Adaptability)
-  - Fighting (Strength): Duelist (Dexterity), Brawler (Endurance), Technician (Cognition)
-  - Marksmanship (Focus): Hawkeye (Awareness), Reckoner (Cognition), Steady Arm (Endurance)
-  - Fingerwork (Dexterity): Light Fingers (Awareness), Tinker (Adaptability), Steady Hands (Endurance)
-  - Sneakery (Awareness): Shadow (Dexterity), Lurker (Focus), Infiltrator (Adaptability)
-  - Perception (Awareness): Sentinel (Focus), Keen Eye (Cognition), Sixth Sense (Adaptability)
-  - Survival (Fortitude): Hardened (Endurance), Forager (Adaptability), Wayfinder (Focus)
-  - Hunting (Endurance): Stalker (Focus), Trapper (Dexterity), Big Game (Strength)
-  - Beastology (Charisma): Tamer (Fortitude), Whisperer (Adaptability), Naturalist (Cognition)
-  - Investigation (Cognition): Sleuth (Awareness), Archivist (Focus), Interrogator (Charisma)
-  - Lore (Fortitude): Scholar (Focus), Storykeeper (Charisma), Polymath (Adaptability)
-  - Spellcraft (Focus): Theorist (Cognition), Spell-reader (Awareness), Warder (Fortitude)
-  - Linguistics (Adaptability): Interpreter (Charisma), Mimic (Awareness), Philologist (Fortitude)
-  - Empathy (Adaptability): Intuitive (Awareness), Confidant (Charisma), Anchor (Fortitude)
-  - Therapeutics (Cognition): Surgeon (Focus), Diagnostician (Awareness), Caretaker (Charisma)
-  - Influence (Charisma): Silver Tongue (Adaptability), Advocate (Cognition), Hard Bargainer (Fortitude)
-  - Performance (Charisma): Improviser (Adaptability), Composer (Cognition), Spectacle (Strength)
-  - Leadership (Strength): Commander (Charisma), Tactician (Cognition), Vanguard (Endurance)
+  - Athletics (Endurance): Powerhouse (Strength), Pacer (Focus), Unbroken (Fortitude), Sprinter (Dexterity)
+  - Acrobatics (Dexterity): Vaulter (Strength), Wire-walker (Awareness), Scrambler (Adaptability), Contortionist (Endurance)
+  - Fighting (Strength): Duelist (Dexterity), Brawler (Endurance), Technician (Cognition), Champion (Charisma)
+  - Marksmanship (Focus): Hawkeye (Awareness), Reckoner (Cognition), Steady Arm (Endurance), Cold Blood (Fortitude)
+  - Fingerwork (Dexterity): Light Fingers (Awareness), Tinker (Adaptability), Steady Hands (Endurance), Breaker (Strength)
+  - Sneakery (Awareness): Shadow (Dexterity), Lurker (Focus), Infiltrator (Adaptability), Planner (Cognition)
+  - Perception (Awareness): Sentinel (Focus), Keen Eye (Cognition), Sixth Sense (Adaptability), Hair-trigger (Dexterity)
+  - Survival (Fortitude): Hardened (Endurance), Forager (Adaptability), Wayfinder (Focus), Shepherd (Charisma)
+  - Hunting (Endurance): Stalker (Focus), Trapper (Dexterity), Big Game (Strength), Relentless (Fortitude)
+  - Beastology (Charisma): Tamer (Fortitude), Whisperer (Adaptability), Naturalist (Cognition), Wrangler (Strength)
+  - Investigation (Cognition): Sleuth (Awareness), Archivist (Focus), Interrogator (Charisma), Enforcer (Strength)
+  - Lore (Fortitude): Scholar (Focus), Storykeeper (Charisma), Polymath (Adaptability), Wanderer (Endurance)
+  - Spellcraft (Focus): Theorist (Cognition), Spell-reader (Awareness), Warder (Fortitude), Channeler (Endurance)
+  - Linguistics (Adaptability): Interpreter (Charisma), Mimic (Awareness), Philologist (Fortitude), Signer (Dexterity)
+  - Empathy (Adaptability): Intuitive (Awareness), Confidant (Charisma), Anchor (Fortitude), Mirror (Dexterity)
+  - Therapeutics (Cognition): Surgeon (Focus), Diagnostician (Awareness), Caretaker (Charisma), Bonesetter (Strength)
+  - Influence (Charisma): Silver Tongue (Adaptability), Advocate (Cognition), Hard Bargainer (Fortitude), Strongarm (Strength)
+  - Performance (Charisma): Improviser (Adaptability), Composer (Cognition), Spectacle (Strength), Trouper (Fortitude)
+  - Leadership (Strength): Commander (Charisma), Tactician (Cognition), Vanguard (Endurance), Skirmisher (Dexterity)
   - Primaries are unchanged. Old secondaries that weren't related to the primary were replaced (Marksmanship's Strength, Fingerwork's Focus, Perception's Endurance, Hunting's Awareness, Lore's Cognition, Therapeutics' Fortitude, Performance's Dexterity). As secondaries: Adaptability 9, Awareness, Cognition and Focus 8 each, Charisma and Fortitude 6, Endurance 5, Strength 4, Dexterity 3.
+- **Four variations per skill: every related latent** (2026-12-05, was three). Each skill offers a variation through all four latents that share its primary's row or column; the fourth for each built-in skill is the last one in its list above. Existing libraries gain them once (built-in skills their named fourth, other skills unnamed variations for the missing related latents); a variation deleted later stays deleted. As secondaries every latent now appears 8 times, and 9 for Strength, Cognition, Adaptability and Fortitude (the four related to Charisma, which is the one primary with three skills).
+  - Primaries stay as they were: two skills per latent and three on Charisma (Beastology, Influence, Performance), which is as even as 19 skills over 9 latents allows. Rows 6/6/7, columns 7/6/6.
+  - Population effect: through the best variation, average skill potential goes from 2.49 (three variations) to 2.72; with a primary of 0–8, from 2.04 to 2.29; skills at A or better from 23.4% to 28.3%. Through the worst, 1.23.
+- **Sheet skill rows** (2026-12-05): line one reads "Skill: Variation" (e.g. Beastology: Whisperer); the skill name opens the skill's library page, and the variation is a menu to change it (its tooltip gives every variation's potential). Line two names the two latents (Charisma + Adaptability). The row's rank text is gone; the − and + buttons stay, and the rungs show the rank.
 - **Skill groups** (2026-12-05): Body, Finesse, Senses, Mind, People (Senses was "Senses and wilds"). Each skill has a group, set in its library page; the library list, the generator and the sheet show skills by group. The ⅔ and ⅓ marks were dropped from skill lists (the editor still labels primary and secondary).
 
 Proposed: skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
