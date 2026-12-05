@@ -211,7 +211,179 @@
       233
     ]
   },
-  "skills": [],
+  "skills": [
+    {
+      "id": "skill-athletics",
+      "name": "Athletics",
+      "desc": "Running, climbing, swimming, jumping and carrying: sustained physical effort.",
+      "latents": [
+        "endurance",
+        "strength"
+      ]
+    },
+    {
+      "id": "skill-acrobatics",
+      "name": "Acrobatics",
+      "desc": "Balance, tumbling, landing a fall and moving through tight or unstable spaces.",
+      "latents": [
+        "dexterity",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "skill-fighting",
+      "name": "Fighting",
+      "desc": "Melee combat, armed or unarmed: striking, parrying, grappling.",
+      "latents": [
+        "strength",
+        "dexterity"
+      ]
+    },
+    {
+      "id": "skill-marksmanship",
+      "name": "Marksmanship",
+      "desc": "Bows, slings, thrown weapons and anything aimed.",
+      "latents": [
+        "focus",
+        "strength"
+      ]
+    },
+    {
+      "id": "skill-fingerwork",
+      "name": "Fingerwork",
+      "desc": "Pickpocketing, palming, locks, traps and other delicate handwork.",
+      "latents": [
+        "dexterity",
+        "focus"
+      ]
+    },
+    {
+      "id": "skill-sneakery",
+      "name": "Sneakery",
+      "desc": "Moving unseen and unheard, hiding and blending into a place.",
+      "latents": [
+        "awareness",
+        "dexterity"
+      ]
+    },
+    {
+      "id": "skill-perception",
+      "name": "Perception",
+      "desc": "Noticing what others miss and staying alert through long watches.",
+      "latents": [
+        "awareness",
+        "endurance"
+      ]
+    },
+    {
+      "id": "skill-survival",
+      "name": "Survival",
+      "desc": "Foraging, shelter, terrain, weather, navigation and the ecosystems of dungeons.",
+      "latents": [
+        "fortitude",
+        "endurance"
+      ]
+    },
+    {
+      "id": "skill-hunting",
+      "name": "Hunting",
+      "desc": "Tracking, stalking and killing prey, then butchering and preserving its parts, including the organs of primordial creatures.",
+      "latents": [
+        "endurance",
+        "awareness"
+      ]
+    },
+    {
+      "id": "skill-beastology",
+      "name": "Beastology",
+      "desc": "Knowledge of creatures, and handling, taming and riding them.",
+      "latents": [
+        "charisma",
+        "fortitude"
+      ]
+    },
+    {
+      "id": "skill-investigation",
+      "name": "Investigation",
+      "desc": "Methodical searching, deduction from clues and appraising what things are worth.",
+      "latents": [
+        "cognition",
+        "focus"
+      ]
+    },
+    {
+      "id": "skill-lore",
+      "name": "Lore",
+      "desc": "History, legends, faiths, the hieros and the experientials.",
+      "latents": [
+        "fortitude",
+        "cognition"
+      ]
+    },
+    {
+      "id": "skill-spellcraft",
+      "name": "Spellcraft",
+      "desc": "Magic systems and schools, reading and recognizing adjurations, and the signs of logorrhea.",
+      "latents": [
+        "focus",
+        "cognition"
+      ]
+    },
+    {
+      "id": "skill-linguistics",
+      "name": "Linguistics",
+      "desc": "Picking up languages and writing systems, accents, mimicry and making yourself understood. Makes learning languages and orthographies easier.",
+      "latents": [
+        "adaptability",
+        "charisma"
+      ]
+    },
+    {
+      "id": "skill-empathy",
+      "name": "Empathy",
+      "desc": "Reading people: their motives, moods and honesty.",
+      "latents": [
+        "adaptability",
+        "awareness"
+      ]
+    },
+    {
+      "id": "skill-therapeutics",
+      "name": "Therapeutics",
+      "desc": "Healing body and mind: treating wounds, illness and logorrhea, and staying calm under pressure.",
+      "latents": [
+        "cognition",
+        "fortitude"
+      ]
+    },
+    {
+      "id": "skill-influence",
+      "name": "Influence",
+      "desc": "Persuasion and deception: winning people over or selling a lie.",
+      "latents": [
+        "charisma",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "skill-performance",
+      "name": "Performance",
+      "desc": "Music, dance, acting, storytelling: captivating an audience.",
+      "latents": [
+        "charisma",
+        "dexterity"
+      ]
+    },
+    {
+      "id": "skill-leadership",
+      "name": "Leadership",
+      "desc": "Commanding presence, intimidation, rallying others and tactics.",
+      "latents": [
+        "strength",
+        "charisma"
+      ]
+    }
+  ],
   "spells": [],
   "lineages": [
     {

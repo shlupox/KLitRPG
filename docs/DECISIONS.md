@@ -86,6 +86,14 @@ Decided (2026-12-03):
 - **Primary and secondary latents** (2026-12-05): a skill's first latent is its primary and pulls 2/3, the second is its secondary and pulls 1/3 (was equal). Skills are graded F–SSS with attained, current potential and latent potential exactly like magic schools.
 - **The skill list leaves out profession skills**, which will come from the settlement system's vocations; Hunting is the exception (2026-12-05).
 
+- **The skill list** (2026-12-05), 19 skills in groups, primary / secondary latent:
+  - Body: Athletics (Endurance / Strength), Acrobatics (Dexterity / Adaptability), Fighting (Strength / Dexterity), Marksmanship (Focus / Strength)
+  - Finesse: Fingerwork (Dexterity / Focus), Sneakery (Awareness / Dexterity)
+  - Senses and wilds: Perception (Awareness / Endurance), Survival (Fortitude / Endurance), Hunting (Endurance / Awareness; includes harvesting and preserving parts), Beastology (Charisma / Fortitude)
+  - Mind: Investigation (Cognition / Focus), Lore (Fortitude / Cognition; includes history), Spellcraft (Focus / Cognition), Linguistics (Adaptability / Charisma)
+  - People: Empathy (Adaptability / Awareness), Therapeutics (Cognition / Fortitude), Influence (Charisma / Adaptability; persuasion and deception), Performance (Charisma / Dexterity), Leadership (Strength / Charisma; includes intimidation and tactics)
+  - Every latent is primary twice and secondary twice, except Charisma (primary three times) and Dexterity (secondary three times), from Performance getting its own skill. Merged: History into Lore, Nature into Survival and Beastology, Deception and Persuasion into Influence, Intimidation into Leadership.
+
 Proposed: skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
 
 ## Spells and reagents
