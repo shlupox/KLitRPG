@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:04:17.857Z",
+  "savedAt": "2026-12-05T13:05:51.009Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5991,6 +5991,111 @@
       },
       "name": "Þōfish",
       "autoName": "Þōfish"
+    },
+    {
+      "id": "lang-mxafe86vv6w",
+      "v": 2,
+      "parentId": "lang-mxafbotyavl",
+      "seed": 483695277,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "vso",
+        "morphology": "fusional",
+        "realms": [
+          "labial",
+          "melodic"
+        ],
+        "mix": 89,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 4,
+        "influence": null,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "fusional",
+          "realms": [
+            "labial",
+            "melodic"
+          ],
+          "mix": 89,
+          "influence": 42
+        },
+        "C": "p b m w β ʍ pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʂ ʐ ʈ ɖ c ɟ ɲ ʎ kʼ q ɢ",
+        "V": "iː ɪ y e eː ø ə ʌ o õ ɔ u uː ʊ",
+        "words": {
+          "person": "pʼ iː ʃ y m ʈ",
+          "child": "e ʐ ɫ y ʂ",
+          "water": "ɟ ɾ ɪ tʼ ɪ",
+          "fire": "tʃ e",
+          "sun": "ɪ ʐ tʃ eː l",
+          "moon": "kʼ o",
+          "stone": "ø b ɪ",
+          "tree": "m u l o",
+          "hand": "ø dʒ ə ɖ",
+          "eye": "dʒ ɪ ɾ ɔ ʈ u c",
+          "be": "pʼ ɪ ɖ ʌ",
+          "go": "m ø ʈ",
+          "see": "b ə ɢ o m ø",
+          "eat": "ɲ u",
+          "know": "t o ɖ u β ʊ m",
+          "sit": "ʃ e t ɢ e",
+          "wish": "ʃ l ʊ s",
+          "give": "dʒ iː",
+          "good": "tʼ õ n õ",
+          "bad": "q ɪ tʃ",
+          "big": "ɾ ʊ ɾ ɔ",
+          "small": "tʼ ø",
+          "old": "ʎ ʊ r ɪ",
+          "young": "pʼ ʊ ʎ ɪ",
+          "new": "ʃ y ʐ ʎ ə"
+        },
+        "gram": {
+          "I": "ø t",
+          "NEG": "pʼ o",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "y",
+          "PRS.1SG": "ə p",
+          "be.PST": "tʃ ø",
+          "once": "pʼ ʊ",
+          "anymore": "tʼ uː",
+          "but": "dʒ e",
+          "sometimes": "pʼ ø",
+          "and": "l y",
+          "again": "ɲ e"
+        },
+        "changes": [
+          "Initial stops become ejectives",
+          "Diphthongs flatten (ai → e, au → o)",
+          "Vowels round next to lip sounds",
+          "Back stops shift to the lips before round vowels",
+          "Final devoicing",
+          "Initial s shifts to sh",
+          "Vowel shift: a → u"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "tree",
+          "hand",
+          "eye",
+          "see",
+          "know",
+          "good"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Posho",
+      "autoName": "Posho"
     }
   ],
   "roster": [
