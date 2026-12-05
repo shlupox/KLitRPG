@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:50:02.063Z",
+  "savedAt": "2026-12-05T01:50:31.247Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -723,7 +723,7 @@
     {
       "id": "lang-mx9r94fhx6x",
       "parentId": "lang-mx9r8hfq1a9",
-      "seed": 1434953407,
+      "seed": 2602928209,
       "syntax": null,
       "morphology": null,
       "realms": [
@@ -731,10 +731,10 @@
         null
       ],
       "mix": null,
-      "strength": "moderate",
+      "strength": "heavy",
       "words": [],
-      "name": "Waní",
-      "autoName": "Waní"
+      "name": "Heqâ",
+      "autoName": "Heqâ"
     }
   ],
   "roster": []
