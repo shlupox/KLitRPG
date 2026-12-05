@@ -166,6 +166,28 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - The Library shows which roster characters know each spell or skill, with links to their sheets.
 - **Population moves into the Generator; tabs are Generator, Rules, Library, Roster** (2026-12-04). The Population tab is gone: its charts sit at the bottom of the Generator and mark where the current character falls (outlined in gold, with percentiles). The population is simulated once and re-simulated when rules change or on **Simulate again**; rolling only redraws the markers. Species are picked from lineages (see Lineages and species).
 
+## Languages
+
+- **Language generator in the Library** (2026-12-05). Languages are naming languages, not full languages: a sound inventory (IPA with a spelling), syllable shapes, 25 sample words, one sample sentence, and a word/name generator. Saved in `magic-library.json` as `languages`; each stores only its parameters (seed, overrides, drift strength, parent) plus the words generated for it, and everything else is regenerated from those, so a change to a parent carries down to its descendants.
+- **Syntax (4):** Head-final (SOV), Head-initial (SVO), Verb-initial (VSO), Non-configurational (free order; shown in a seeded most-common order).
+- **Morphology (5, a scale from fewest pieces per word to most):** Isolating, Analytic (English-like), Agglutinative, Fusional, Polysynthetic.
+- **Phonology realms (6); each language blends two, a primary and a secondary, 50–95% primary:**
+
+| Realm | Feel | Consonants | Vowels | Syllables |
+| --- | --- | --- | --- | --- |
+| Labial | soft, round, murmuring | p b m f v w | o u y ø | CV, CVC, V |
+| Sibilant | sharp, whispering, crisp | s z ʃ ʒ ts tʃ dʒ | i e | CV, CVC, CCV |
+| Guttural | deep, rough, ancient | k g q x ɣ χ ħ ʔ h | a ɑ o | CVC, CV, CVCC |
+| Percussive | clipped, martial, rhythmic | t d k g p b tʼ kʼ pʼ | a e ə | CCVC, CVC, CVCC, CV |
+| Liquid | smooth, lilting, elegant | l r j w m n ŋ | long vowels | open CV, V, CVC |
+| Melodic | sung, airy, hypnotic | m n l h w j | many vowels, high/low tones | V, CV |
+
+  Every language also has m n t k and a i u.
+- **Family trees:** a family's root gets a random syntax, morphology, two realms and blend, each overridable. Child and sibling languages start from the parent's words and grammar and drift by Light, Moderate or Heavy: sound changes chosen to suit the child's realms (lenition, palatalization, tonogenesis, final consonant loss and so on), some words replaced by new roots, and sometimes a shift in word order (to a neighboring order or free), morphology (one step on the scale) or sound blend. The detail page lists the changes from the parent and shows the parent's form of each sample word that changed. Every drift can be overridden too.
+- **Sample words (same 25 for every language):** nouns person, child, water, fire, sun, moon, stone, tree, hand, eye; verbs be, go, see, eat, know, sit, wish, give; adjectives good, bad, big, small, old, young, new.
+- **Sample sentence:** "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again." Rendered in the language's word order and morphology with a word-by-word gloss and IPA.
+- **Word generator:** one word at a time from the language's sounds, for a typed English word or a random common one; **Generate name** compounds two sample words (e.g. "Stone-Hand"). Generated words are saved with the language.
+
 ## Repo and hosting
 
 - **Repo** (2026-12-03): https://github.com/shlupox/KLitRPG. Layout: `index.html` (the app), `magic-library.json` (world data), `docs/` (The System, this log), `README.md`. Old one-off exports (`latent-roster-*.json`) and editor/OS clutter are gitignored.

@@ -7,7 +7,7 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 | Path | What it is |
 | --- | --- |
 | `index.html` | The app. One self-contained page, no build step or dependencies. |
-| `magic-library.json` | The world data: latent rules, the Adjuration magic system, skills, spells, lineages and saved characters. |
+| `magic-library.json` | The world data: latent rules, the Adjuration magic system, skills, spells, lineages, languages and saved characters. |
 | `docs/The System.md` | The setting's source document: latents, experientials, logorrhea, primordial magics. |
 | `docs/DECISIONS.md` | Running log of design decisions, with dates and what is still only proposed. |
 | `CLAUDE.md` | Working notes for Claude sessions on this repo. |
@@ -24,5 +24,5 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 
 - **Generator**: roll a character and see everything about their potential: identity (name, species, age category: Baby, Child, Adolescent, Adult, Elder, which caps current values for the young), latent sheet (current value big, latent potential small), experientials, the magic tier ladder for every school, and potential in every library skill. At the bottom, population charts show where this character falls among thousands of random people. **Save to roster** keeps them.
 - **Rules**: latent value tiers, noise share, magic system rules, skill rules.
-- **Library**: spells (base tier, plus an effect for each tier with its reagent class), skills, and lineages with their sub-species. A lineage sets lifespan, size, and a gain/decay modifier per latent (+ gain, − decay); each sub-species inherits them and can override any. A gain/decay map compares every lineage and sub-species at a glance.
+- **Library**: spells (base tier, plus an effect for each tier with its reagent class), skills, and lineages with their sub-species. A lineage sets lifespan, size, and a gain/decay modifier per latent (+ gain, − decay); each sub-species inherits them and can override any. A gain/decay map compares every lineage and sub-species at a glance. Languages are built in family trees: a root language gets a random word order, morphology and blend of two sound realms (all overridable), and child languages drift from their parent. Each language page shows its sounds (IPA and spelling), the same 25 sample words and sample sentence as every other language, and generates new words and names.
 - **Roster**: a card for each saved character. Opening one shows their sheet: identity, latents (current values editable as they grow), experientials, and only what they know: schools (with attained, in gold), skills, and spells with the level each is known at. A new character knows nothing; add schools, skills and spells from the sheet.

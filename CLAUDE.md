@@ -9,7 +9,7 @@ A worldbuilding workbench for a LitRPG magic system. See `README.md` for what's 
 
 ## The data
 
-- `magic-library.json` is the source of truth for world data: latent rules, the Adjuration magic system, skill rules, skills, spells (base tier + per-tier effects), lineages (each with its sub-species) and the roster.
+- `magic-library.json` is the source of truth for world data: latent rules, the Adjuration magic system, skill rules, skills, spells (base tier + per-tier effects), lineages (each with its sub-species), languages and the roster. A language stores only its parameters (seed, overrides, drift, parent) and saved words; the app regenerates the rest.
 - The hosted app (https://shlupox.github.io/KLitRPG/) commits straight to `main` as "Update library from the web app" whenever the owner edits. Pull before reading or editing the file, and expect it to change under you.
 - To evaluate spells or recommend tiers, read the `spells` array: each spell has `schoolId`, `tier` (base tier, 0 = F … 7 = SSS) and `scaling` (effect text keyed by tier index).
 - If you edit `magic-library.json` directly, keep the format the app writes (2-space JSON, `format: "latent-generator-library"`), and tell the owner to click **Load from repo** in the Library tab.

@@ -363,6 +363,29 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .ed h4{margin:0;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;display:flex;gap:10px;align-items:baseline}
 .ed h4 .sub{text-transform:none;letter-spacing:0;font-weight:400;font-size:12px}
 .ed h4 .sub b{color:var(--danger)}
+.ltree{padding-left:calc(9px + var(--d) * 18px)}
+.ltree .tw{width:10px;height:10px;border-left:1.5px solid var(--line2);border-bottom:1.5px solid var(--line2);border-radius:0 0 0 4px;margin:-6px -2px 0 -4px;flex:none}
+.ltree .m{padding-left:calc(min(var(--d),1) * 14px)}
+.lpath{font-size:13px;margin-top:-6px}
+.ed input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+.phs{display:flex;flex-wrap:wrap;gap:5px}
+.ph{display:inline-flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);line-height:1.15}
+.ph b{font-size:15px;font-weight:600}.ph small{font-size:10.5px;color:var(--muted)}
+.swords{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px}
+.swgrp .lgroup{margin-top:0}
+.sw{display:flex;align-items:baseline;gap:8px;padding:3px 2px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.sw .en,.gw .en{color:var(--muted);font-size:12px;min-width:60px}
+.sw b{font-weight:600}.sw .was{margin-left:auto;font-size:12px;text-decoration:line-through}
+.newb{margin-left:auto;font-size:10px;font-weight:700;padding:0 6px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.interlin{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+.il{display:inline-flex;flex-direction:column}.il b{font-size:15px;font-weight:600}.il small{font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.ilp{font-size:15px;margin-left:-9px}
+.ipa{margin-top:6px;font-size:13px}
+.lchanges ul{margin:6px 0 0;padding-left:18px;font-size:13px}.lchanges li{margin:2px 0}
+.lgen{display:flex;gap:6px;flex-wrap:wrap}.lgen input{flex:1 1 200px}
+.gws{display:flex;flex-direction:column;gap:2px}
+.gw{display:flex;align-items:baseline;gap:8px;padding:3px 2px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.gw b{font-weight:600}.gw .skrow-x{margin-left:auto}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
 .usedby{font-size:12.5px;color:var(--muted)}
 .scal{display:flex;flex-direction:column;gap:6px}
@@ -687,6 +710,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
       <button data-libview="spells">Spells<span class="n"></span></button>
       <button data-libview="skills">Skills<span class="n"></span></button>
       <button data-libview="lineages">Lineages<span class="n"></span></button>
+      <button data-libview="languages">Languages<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="lib-layout">
@@ -1581,6 +1605,7 @@ if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
 function cleanLib(){
   delete lib.requirements;
   if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
+  if (!Array.isArray(lib.languages)) lib.languages = [];
   lib.lineages.forEach(ln => {
     if (!Array.isArray(ln.species)) ln.species = [];
     [ln, ...ln.species].forEach(x => {
@@ -1942,10 +1967,10 @@ $("#skillRulesBody").addEventListener("change", e => {
 
 // ---------------- library tab ----------------
 let libView = store.get("libView", "spells");
-if (!["spells","skills","lineages"].includes(libView)) libView = "spells";
-const libSel = {spells:null, skills:null, lineages:null};
+if (!["spells","skills","lineages","languages"].includes(libView)) libView = "spells";
+const libSel = {spells:null, skills:null, lineages:null, languages:null};
 const libFilter = {q:"", school:"", tier:""};
-const NOUN = {spells:"spell", skills:"skill", lineages:"lineage"};
+const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family"};
 const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
 const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
 const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
@@ -2035,6 +2060,7 @@ function renderLibHead(){
 }
 function renderLibItems(){
   const el = $("#libItems");
+  if (libView === "languages") return renderLangTree(el);
   if (libView === "lineages"){
     if (!lib.lineages.length){ el.innerHTML = `<div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
     el.innerHTML = lib.lineages.map(ln => `<button class="litem ${libSel.lineages===ln.id?"on":""}" data-pick="${esc(ln.id)}"><div class="t">${esc(ln.name||"Untitled lineage")}<span class="faint" style="font-weight:400;font-size:12px">${ln.species.length || ""}</span></div><div class="m">${ln.species.length ? ln.species.map(sp=>esc(sp.name||"Unnamed")).join(", ") : "No sub-species yet"}</div></button>`).join("");
@@ -2099,6 +2125,7 @@ $("#libEditor").addEventListener("toggle", e => {
 }, true);
 function renderLibEditor(){
   const el = $("#libEditor");
+  if (libView === "languages") return renderLangEditor(el);
   if (libView === "lineages"){
     const ln = curLineage();
     if (!ln){ el.innerHTML = `<div class="empty-ed">Select a lineage, or create a new one.</div>`; return; }
@@ -2174,6 +2201,7 @@ $("#libListHead").addEventListener("input", e => {
 });
 $("#libListHead").addEventListener("click", e => {
   if (e.target.id !== "libNew") return;
+  if (libView === "languages") return newLanguage(null);
   let item;
   if (libView === "lineages"){
     item = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", mods:{}, species:[]};
@@ -2192,6 +2220,7 @@ $("#libItems").addEventListener("click", e => {
 });
 $("#libEditor").addEventListener("input", e => {
   const t = e.target, d = t.dataset;
+  if (libView === "languages") return;
   if (libView === "lineages"){
     const ln = curLineage(); if (!ln) return;
     const setMod = (obj, k, a, v) => { obj[k] = obj[k] || {}; if (numOrNull(v) == null) delete obj[k][a]; else obj[k][a] = +v; };
@@ -2217,6 +2246,7 @@ $("#libEditor").addEventListener("input", e => {
 });
 $("#libEditor").addEventListener("change", e => {
   const t = e.target, d = t.dataset;
+  if (libView === "languages") return;
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
     if (d.sp === "school"){ const [s,c] = t.value.split("|"); sp.systemId = s||""; sp.schoolId = c||""; }
@@ -2234,6 +2264,7 @@ $("#libEditor").addEventListener("change", e => {
   }
 });
 $("#libEditor").addEventListener("click", e => {
+  if (libView === "languages") return;
   const t = e.target.closest("button"); if (!t) return;
   const d = t.dataset;
   if (d.delLineage != null || d.rmSs != null){
@@ -2268,6 +2299,517 @@ $("#libEditor").addEventListener("click", e => {
   saveLib(); renderLibrary();
 });
 
+// ---------------- languages: families of related languages ----------------
+// A language is stored as its parameters only (seed, overrides, drift); its sounds, sample words and
+// grammar are generated from them on demand, so changing a parent carries through to its descendants.
+// A root picks syntax, morphology and two blended sound realms at random (each can be overridden).
+// A child starts from its parent's words and grammar and drifts: sound changes, some fresh roots,
+// sometimes a new word order or morphology.
+const SYNTAX = [
+  {id:"sov",  name:"Head-final (SOV)",  short:"SOV",  desc:"Subject, object, then verb; postpositions"},
+  {id:"svo",  name:"Head-initial (SVO)", short:"SVO",  desc:"Subject, verb, object; prepositions"},
+  {id:"vso",  name:"Verb-initial (VSO)", short:"VSO",  desc:"Verb first, then subject and object"},
+  {id:"free", name:"Non-configurational (free order)", short:"Free", desc:"Any order; position marks emphasis"},
+];
+const MORPH = [ // ordered from fewest pieces per word to most
+  {id:"isolating",     name:"Isolating",     desc:"No endings; every word is one fixed piece"},
+  {id:"analytic",      name:"Analytic",      desc:"Mostly helper words and word order, a few leftover endings"},
+  {id:"agglutinative", name:"Agglutinative", desc:"Chains of clear endings, one meaning each"},
+  {id:"fusional",      name:"Fusional",      desc:"One ending carries several meanings; roots change shape"},
+  {id:"polysynthetic", name:"Polysynthetic", desc:"Whole sentences built into one word"},
+];
+const REALMS = [
+  {id:"labial",     name:"Labial",     feel:"soft, round, murmuring",    C:["p","b","m","f","v","w"], V:["o","u","y","ø"], T:{CV:4, CVC:2, V:1}},
+  {id:"sibilant",   name:"Sibilant",   feel:"sharp, whispering, crisp",  C:["s","z","ʃ","ʒ","ts","tʃ","dʒ"], V:["i","e"], T:{CV:3, CVC:3, CCV:2}},
+  {id:"guttural",   name:"Guttural",   feel:"deep, rough, ancient",      C:["k","g","q","x","ɣ","χ","ħ","ʔ","h"], V:["a","ɑ","o"], T:{CVC:4, CV:2, CVCC:1}},
+  {id:"percussive", name:"Percussive", feel:"clipped, martial, rhythmic", C:["t","d","k","g","p","b","tʼ","kʼ","pʼ"], V:["a","e","ə"], T:{CCVC:3, CVC:3, CVCC:2, CV:1}},
+  {id:"liquid",     name:"Liquid",     feel:"smooth, lilting, elegant",  C:["l","r","j","w","m","n","ŋ"], V:["a","e","i","o","u","aː","eː"], T:{CV:5, V:2, CVC:2}},
+  {id:"melodic",    name:"Melodic",    feel:"sung, airy, hypnotic",      C:["m","n","l","h","w","j"], V:["a","e","i","o","u","á","à","í","ú","é","ó"], T:{V:3, CV:5}},
+];
+const CORE = {C:["m","n","t","k"], V:["a","i","u"]};
+const ROMAN = {"ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","x":"kh","ɣ":"gh","χ":"qh","ħ":"hh","ʔ":"'","ŋ":"ng","j":"y","tʼ":"t'","kʼ":"k'","pʼ":"p'","y":"ü","ø":"ö","ɑ":"â","ə":"ë","aː":"aa","eː":"ee"};
+const VOWELS = new Set(REALMS.flatMap(r=>r.V).concat(CORE.V, ["è","ì","ò","ù"]));
+const FRONT = new Set(["i","e","y","ø","eː","í","é","ì","è"]);
+const ROUND = new Set(["o","u","y","ø","ó","ú","ò","ù"]);
+const LABIALS = new Set(["p","b","m","f","v","w","pʼ"]);
+const SONORANTS = new Set(["m","n","ŋ","l","r","j","w"]);
+const OBSTRUENTS = new Set(["p","b","t","d","k","g","q","s","z","ʃ","ʒ","ts","tʃ","dʒ","f","v","x","ɣ","χ"]);
+const isV = s => VOWELS.has(s);
+const realmById = id => REALMS.find(r=>r.id===id);
+const romanize = segs => segs.map(s => ROMAN[s] ?? s).join("");
+const ipaOf = segs => "/" + segs.join("") + "/";
+const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// The 25 sample words: common nouns, verbs and adjectives, the same for every language
+const SAMPLE = {
+  Nouns:["person","child","water","fire","sun","moon","stone","tree","hand","eye"],
+  Verbs:["be","go","see","eat","know","sit","wish","give"],
+  Adjectives:["good","bad","big","small","old","young","new"],
+};
+const SAMPLE_WORDS = Object.values(SAMPLE).flat();
+// grammar pieces the sample sentence needs (any morphology can use them)
+const GRAMMAR = {
+  "I":"I", "NEG":"NEG", "PST":"PST", "1SG":"1SG", "PST.1SG":"PST.1SG", "PRS.1SG":"PRS.1SG", "be.PST":"be.PST",
+  "once":"once", "anymore":"anymore", "but":"but", "sometimes":"sometimes", "and":"and", "again":"again",
+};
+const SENTENCE_EN = "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again.";
+const COMMON_EN = [...new Set(["house","road","river","mountain","sky","rain","wind","night","day","year","king","queen","friend","enemy","mother","father","brother","sister","dog","horse","bird","fish","wolf","bear","snake","sword","shield","bread","salt","gold","iron","blood","bone","heart","head","mouth","tongue","word","song","name","god","spirit","death","life","war","peace","home","village","city","forest","sea","island","star","dream","fear","love","hope","truth","magic","door","fire-pit","tower","grave","ship","boat","field","seed","flower","leaf","root","winter","summer","morning","shadow","light","smoke","ash","storm","ice","speak","walk","run","fight","sleep","die","live","love","hate","take","hold","break","make","build","burn","sing","hear","think","fly","swim","hunt","strong","weak","dark","bright","cold","hot","fast","slow","high","deep","true","false","wild","holy","red","black","white","green","far","near","alone","many"])];
+
+const LANG_DRIFT = {
+  light:    {label:"Light",    rules:2, replace:.06, syn:.10, mor:.15, mix:8,  swap:.05},
+  moderate: {label:"Moderate", rules:4, replace:.15, syn:.25, mor:.30, mix:15, swap:.20},
+  heavy:    {label:"Heavy",    rules:7, replace:.35, syn:.50, mor:.55, mix:30, swap:.45},
+};
+
+// seeded randomness, so a language regenerates the same way every time
+function rngFrom(seed){
+  let a = seed >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const newSeed = () => Math.floor(Math.random() * 4294967296);
+function wpick(rng, items, weight){
+  const ws = items.map(weight), tot = ws.reduce((a,b)=>a+b, 0);
+  if (!tot) return items[Math.floor(rng()*items.length)];
+  let r = rng()*tot;
+  for (let i=0;i<items.length;i++){ r -= ws[i]; if (r < 0) return items[i]; }
+  return items[items.length-1];
+}
+
+// ---- sounds ----
+const realmWeight = (st, seg, kind) => REALMS.reduce((w, r) => w + (r[kind].includes(seg) ? (st.weights[r.id]||0) : 0), 0);
+function segWeight(st, seg){ const kind = isV(seg) ? "V" : "C"; return (CORE[kind].includes(seg) ? 1 : 0.15) + realmWeight(st, seg, kind) / 25; }
+function blendTemplates(weights){
+  const T = {};
+  Object.entries(weights).forEach(([id, w]) => { const r = realmById(id); if (r) Object.entries(r.T).forEach(([t, x]) => T[t] = (T[t]||0) + x * w); });
+  return T;
+}
+function genSyllable(st, rng, onlyShort){
+  let T = Object.keys(st.templates);
+  if (onlyShort) T = T.filter(t => !/CC/.test(t));
+  if (!T.length) T = ["CV"];
+  const t = wpick(rng, T, x => st.templates[x] || 1);
+  const onset = t.match(/^C*/)[0].length, coda = t.length - onset - 1;
+  const C = st.C, out = [];
+  const pickC = (pool) => wpick(rng, pool.length ? pool : C, s => segWeight(st, s));
+  if (onset === 1) out.push(pickC(C));
+  if (onset === 2){
+    const first = C.filter(s => OBSTRUENTS.has(s)), second = C.filter(s => ["l","r","w","j"].includes(s));
+    const a = pickC(first.length ? first : C);
+    out.push(a); if (second.length) out.push(pickC(second)); // a cluster needs an l, r, w or y to glide into
+  }
+  out.push(wpick(rng, st.V, s => segWeight(st, s)));
+  if (coda >= 1){
+    const son = C.filter(s => SONORANTS.has(s) && s !== "j" && s !== "w");
+    const pool = st.sonorantCodas && son.length ? son : C.filter(s => !/ʼ/.test(s));
+    out.push(pickC(pool));
+    if (coda === 2){ const stops = C.filter(s => ["t","k","p","d","g","q"].includes(s)); out.push(pickC(stops.length ? stops : C)); }
+  }
+  return out;
+}
+// join two pieces; a vowel slips in rather than pile up three consonants (or two, if the language has no clusters)
+const runEnd = w => { let n = 0; for (let i=w.length-1;i>=0 && !isV(w[i]);i--) n++; return n; };
+const runStart = w => { let n = 0; for (let i=0;i<w.length && !isV(w[i]);i++) n++; return n; };
+function seam(st, a, b){
+  if (!a.length || !b.length) return a.concat(b);
+  const run = runEnd(a) + runStart(b);
+  if (run >= 3 || (run >= 2 && !st.clusters && runEnd(a) && runStart(b))) return a.concat([st.V.find(v => "aeiou".includes(v)) || st.V[0]], b);
+  return a.concat(b);
+}
+function genWord(st, rng, syl){
+  const n = syl || wpick(rng, [1,2,3], k => (st.sylls||[1,2,1])[k-1]);
+  let w = [];
+  for (let i=0;i<n;i++){
+    const s = genSyllable(st, rng);
+    if (w.length && w[w.length-1] === s[0]) s.shift(); // no doubled sound across the seam
+    w = seam(st, w, s);
+  }
+  return w.length ? w : [st.V[0] || "a"];
+}
+// a new word that isn't already a word in the language (a few tries; short words can run out)
+function freshWord(st, rng, syl, taken){
+  let w;
+  for (let i=0;i<8;i++){ w = genWord(st, rng, syl); const k = w.join(""); if (!taken.has(k)){ taken.add(k); break; } }
+  return w;
+}
+const SYLLS = {isolating:[6,2,0], analytic:[4,4,1], agglutinative:[2,5,2], fusional:[2,5,2], polysynthetic:[1,4,4]};
+
+function finishState(st){
+  st.weights = {[st.realms[0]]: st.mix, [st.realms[1]]: 100 - st.mix};
+  st.templates = blendTemplates(st.weights);
+  st.sonorantCodas = (st.weights.liquid||0) + (st.weights.melodic||0) >= 60;
+  st.clusters = Object.keys(st.templates).some(t => /CC/.test(t));
+  st.sylls = SYLLS[st.morphology];
+  return st;
+}
+function pickInventory(st, rng, have){
+  const C = new Set(have ? have.C : CORE.C), V = new Set(have ? have.V : CORE.V);
+  st.realms.forEach((id, i) => {
+    const r = realmById(id), w = st.weights[id] / 100;
+    r.C.forEach(s => { if (rng() < (have ? w * 0.5 : Math.min(1, w * 1.4))) C.add(s); });
+    r.V.forEach(s => { if (rng() < (have ? w * 0.4 : Math.min(1, w * 1.3))) V.add(s); });
+  });
+  st.C = [...C]; st.V = [...V];
+}
+// lay out an inventory in a fixed, readable order
+const SEG_ORDER = [...new Set(["p","b","pʼ","m","f","v","w","t","d","tʼ","n","s","z","ts","l","r","ʃ","ʒ","tʃ","dʒ","j","k","g","kʼ","ŋ","x","ɣ","q","χ","ħ","ʔ","h", "i","í","ì","y","e","é","è","eː","ø","ə","a","á","à","aː","ɑ","o","ó","ò","u","ú","ù"])];
+const sortSegs = a => [...a].sort((x,y) => (SEG_ORDER.indexOf(x)+1||99) - (SEG_ORDER.indexOf(y)+1||99));
+
+// ---- sound changes (children) ----
+const RULES = [
+  {id:"lenition",  aff:{sibilant:1, guttural:1, liquid:1}, ctx:"VV", map:{p:"f",b:"v",t:"s",d:"z",k:"x",g:"ɣ"}, label:"Lenition: stops soften to fricatives between vowels"},
+  {id:"fortition", aff:{percussive:2}, ctx:"any", map:{f:"p",v:"b",x:"k",ɣ:"g",z:"d"}, label:"Fortition: fricatives harden into stops"},
+  {id:"voicing",   aff:{liquid:1, labial:1}, ctx:"VV", map:{p:"b",t:"d",k:"g",s:"z"}, label:"Voicing: stops become voiced between vowels"},
+  {id:"devoicing", aff:{percussive:1, guttural:1}, ctx:"final", map:{b:"p",d:"t",g:"k",z:"s",v:"f",ʒ:"ʃ",dʒ:"tʃ"}, label:"Final devoicing"},
+  {id:"palatal",   aff:{sibilant:3}, ctx:"front", map:{k:"tʃ",g:"dʒ",t:"ts",s:"ʃ",d:"dʒ"}, label:"Palatalization: k, g, t, s shift before front vowels"},
+  {id:"sibshift",  aff:{sibilant:2}, ctx:"initial", map:{s:"ʃ",z:"ʒ",ts:"tʃ"}, label:"Initial s shifts to sh"},
+  {id:"backing",   aff:{guttural:3}, ctx:"any", map:{k:"q",x:"χ",h:"ħ",g:"ɣ"}, label:"Backing: sounds move deeper into the throat"},
+  {id:"glottal",   aff:{guttural:1, melodic:1}, ctx:"final", map:{t:"ʔ",k:"ʔ",p:"ʔ",q:"ʔ"}, label:"Final stops become glottal stops"},
+  {id:"ejective",  aff:{percussive:3}, ctx:"initial", map:{t:"tʼ",k:"kʼ",p:"pʼ"}, label:"Initial stops become ejectives"},
+  {id:"rounding",  aff:{labial:3}, ctx:"labial", map:{i:"y",e:"ø",a:"o"}, label:"Vowels round next to lip sounds"},
+  {id:"labialize", aff:{labial:2}, ctx:"round", map:{k:"p",g:"b",x:"f",q:"p"}, label:"Back stops shift to the lips before round vowels"},
+  {id:"rhotacism", aff:{liquid:2}, ctx:"VV", map:{s:"r",z:"r",d:"r"}, label:"Rhotacism: s, z, d become r between vowels"},
+  {id:"lr",        aff:{liquid:1, melodic:1}, ctx:"any", map:null, label:null},
+  {id:"hloss",     aff:{melodic:2, liquid:1}, ctx:"any", map:{h:"",ʔ:"",ħ:""}, label:"h and glottal stops disappear"},
+  {id:"finalloss", aff:{melodic:3, liquid:1}, special:"finalloss", label:"Final consonants are lost"},
+  {id:"syncope",   aff:{percussive:2, sibilant:1}, special:"syncope", label:"Syncope: middle vowels drop out, making clusters"},
+  {id:"tone",      aff:{melodic:3}, special:"tone", label:"Tonogenesis: vowels gain high and low tones"},
+  {id:"vshift",    aff:{labial:1, sibilant:1, guttural:1, percussive:1, liquid:1, melodic:1}, special:"vshift", label:null},
+];
+const TONE = {a:["á","à"], e:["é","è"], i:["í","ì"], o:["ó","ò"], u:["ú","ù"]};
+function inCtx(ctx, w, i){
+  const prev = w[i-1], next = w[i+1];
+  if (ctx === "VV") return prev != null && next != null && isV(prev) && isV(next);
+  if (ctx === "final") return i === w.length-1;
+  if (ctx === "initial") return i === 0;
+  if (ctx === "front") return next != null && FRONT.has(next);
+  if (ctx === "round") return next != null && ROUND.has(next);
+  if (ctx === "labial") return LABIALS.has(prev) || LABIALS.has(next);
+  return true;
+}
+// configure a rule (a few pick their details), then apply it to every word: returns {label, apply}
+function configureRule(rule, rng, st){
+  if (rule.id === "lr"){ const toL = rng() < .5; return {label: toL ? "r becomes l" : "l becomes r", apply: w => w.map(s => toL ? (s==="r"?"l":s) : (s==="l"?"r":s))}; }
+  if (rule.id === "vshift"){
+    const vs = st.V.filter(v => "aeiou".includes(v));
+    if (!vs.length) return {label:"", apply: w => w};
+    const from = vs[Math.floor(rng()*vs.length)];
+    const opts = ["a","e","i","o","u"].filter(v => v !== from), to = opts[Math.floor(rng()*opts.length)];
+    return {label:`Vowel shift: ${from} → ${to}`, apply: w => w.map(s => s === from ? to : s)};
+  }
+  if (rule.special === "finalloss") return {label:rule.label, apply: w => w.length > 2 && !isV(w[w.length-1]) ? w.slice(0,-1) : w};
+  if (rule.special === "syncope") return {label:rule.label, apply: w => {
+    if (w.length < 5) return w;
+    for (let i=2;i<w.length-2;i++) if (isV(w[i]) && !isV(w[i-1]) && !isV(w[i+1]) && isV(w[i-2]) && isV(w[i+2])) return w.slice(0,i).concat(w.slice(i+1));
+    return w; }};
+  if (rule.special === "tone") return {label:rule.label, apply: w => { const i = w.findIndex(s => TONE[s]); if (i < 0) return w; const c = w.slice(); c[i] = TONE[w[i]][w.length % 2]; return c; }};
+  return {label:rule.label, apply: w => w.map((s,i) => rule.map[s] != null && inCtx(rule.ctx, w, i) ? rule.map[s] : s).filter(s => s !== "")};
+}
+const sameWord = (a, b) => a.length === b.length && a.every((s,i) => s === b[i]);
+const usedSegs = st => { const all = [...Object.values(st.words), ...Object.values(st.gram)].flat(); return {C:[...new Set(all.filter(s => !isV(s)))], V:[...new Set(all.filter(isV))]}; };
+
+function drift(list, cur, rng){ // move to a neighbor in the list (morphology scale, word-order shifts)
+  const i = list.indexOf(cur);
+  return list[i <= 0 ? 1 : i >= list.length-1 ? list.length-2 : i + (rng() < .5 ? -1 : 1)];
+}
+const SYNTAX_SHIFT = {sov:["svo","svo","free"], svo:["sov","vso","free"], vso:["svo","svo","free"], free:["sov","svo","vso"]};
+
+function rootState(lang){
+  const rng = rngFrom(lang.seed);
+  const syn = SYNTAX[Math.floor(rng()*SYNTAX.length)].id, mor = MORPH[Math.floor(rng()*MORPH.length)].id;
+  const r1 = REALMS[Math.floor(rng()*REALMS.length)].id, rest = REALMS.filter(r=>r.id!==r1);
+  const r2 = rest[Math.floor(rng()*rest.length)].id, mix = 55 + Math.floor(rng()*36);
+  const freeOrder = ["SOV","OSV","OVS","VOS","SVO","VSO"][Math.floor(rng()*6)];
+  const st = {random:{syntax:syn, morphology:mor, realms:[r1,r2], mix}, freeOrder, changes:[], replaced:new Set(), depth:0};
+  applyOverrides(st, lang, {syntax:syn, morphology:mor, realms:[r1,r2], mix});
+  finishState(st);
+  pickInventory(st, rng, null);
+  const taken = new Set();
+  st.words = {}; SAMPLE_WORDS.forEach(k => st.words[k] = freshWord(st, rng, 0, taken));
+  st.gram = {}; Object.keys(GRAMMAR).forEach(k => st.gram[k] = freshWord(st, rng, 1, taken));
+  return st;
+}
+function applyOverrides(st, lang, auto){
+  st.syntax = lang.syntax || auto.syntax;
+  st.morphology = lang.morphology || auto.morphology;
+  let [r1, r2] = auto.realms;
+  if (lang.realms && lang.realms[0]) r1 = lang.realms[0];
+  if (lang.realms && lang.realms[1]) r2 = lang.realms[1];
+  if (r1 === r2){ // never the same realm twice: move whichever side was not chosen by hand
+    const alt = [...auto.realms, ...REALMS.map(r => r.id)].find(x => x !== r1);
+    if (lang.realms && lang.realms[1] && !lang.realms[0]) r1 = alt; else r2 = alt;
+  }
+  st.realms = [r1, r2];
+  st.mix = lang.mix != null ? lang.mix : auto.mix;
+  st.auto = auto;
+}
+function childState(parent, lang){
+  const rng = rngFrom(lang.seed), D = LANG_DRIFT[lang.strength] || LANG_DRIFT.moderate;
+  // draw every drift up front so overriding one thing doesn't reshuffle the rest
+  const dSyn = rng() < D.syn, synPick = rng(), dMor = rng() < D.mor, morPick = rng();
+  const mixD = Math.round((rng()*2 - 1) * D.mix), swap = rng() < D.swap, swapPick = rng();
+  let syn = dSyn ? SYNTAX_SHIFT[parent.syntax][Math.floor(synPick*3)] : parent.syntax;
+  let mor = dMor ? drift(MORPH.map(m=>m.id), parent.morphology, () => morPick) : parent.morphology;
+  let [r1, r2] = parent.realms, mix = parent.mix + mixD;
+  if (swap){ const opts = REALMS.filter(r => r.id !== r1 && r.id !== r2); r2 = opts[Math.floor(swapPick*opts.length)].id; }
+  if (mix < 50){ [r1, r2] = [r2, r1]; mix = 100 - mix; }
+  mix = Math.max(50, Math.min(95, mix));
+  const st = {freeOrder: parent.freeOrder, changes:[], replaced:new Set(), depth: parent.depth + 1};
+  applyOverrides(st, lang, {syntax:syn, morphology:mor, realms:[r1,r2], mix});
+  finishState(st);
+  st.C = parent.C.slice(); st.V = parent.V.slice();
+  st.words = {}; SAMPLE_WORDS.forEach(k => st.words[k] = parent.words[k].slice());
+  st.gram = {}; Object.keys(GRAMMAR).forEach(k => st.gram[k] = parent.gram[k].slice());
+  // sound changes, favoring the child's realms; a rule only counts if it changes something
+  const pool = RULES.slice(), all = () => [...Object.values(st.words), ...Object.values(st.gram)];
+  let tries = 0;
+  while (st.changes.length < D.rules && pool.length && tries++ < 40){
+    const rule = wpick(rng, pool, r => 0.3 + Object.entries(r.aff).reduce((a,[id,x]) => a + x * (st.weights[id]||0) / 100, 0));
+    pool.splice(pool.indexOf(rule), 1);
+    const cfg = configureRule(rule, rng, st);
+    let changed = 0;
+    const apply = w => { const n = cfg.apply(w); if (!sameWord(n, w)) changed++; return n.length ? n : w; };
+    const nextWords = {}, nextGram = {};
+    Object.keys(st.words).forEach(k => nextWords[k] = apply(st.words[k]));
+    Object.keys(st.gram).forEach(k => nextGram[k] = apply(st.gram[k]));
+    if (changed){ st.words = nextWords; st.gram = nextGram; st.changes.push(cfg.label); }
+  }
+  // the sounds now in use, plus a few new ones from the child's realms
+  pickInventory(st, rng, usedSegs(st));
+  // some words are replaced outright by new roots
+  const taken = new Set([...Object.values(st.words), ...Object.values(st.gram)].map(w => w.join("")));
+  SAMPLE_WORDS.forEach(k => { if (rng() < D.replace){ st.words[k] = freshWord(st, rng, 0, taken); st.replaced.add(k); } });
+  Object.keys(GRAMMAR).forEach(k => { if (rng() < D.replace / 2) st.gram[k] = freshWord(st, rng, 1, taken); });
+  const u = usedSegs(st); st.C = [...new Set([...st.C, ...u.C])]; st.V = [...new Set([...st.V, ...u.V])];
+  return st;
+}
+let langCache = new Map();
+const langById = id => lib.languages.find(l => l.id === id);
+function langState(lang, guard = 0){
+  if (langCache.has(lang.id)) return langCache.get(lang.id);
+  const parent = lang.parentId && guard < 50 ? langById(lang.parentId) : null;
+  const st = parent ? childState(langState(parent, guard + 1), lang) : rootState(lang);
+  st.parent = parent ? langState(parent) : null;
+  langCache.set(lang.id, st);
+  return st;
+}
+const langChildren = id => lib.languages.filter(l => l.parentId === id);
+function langDescendants(id){ const out = []; const walk = p => langChildren(p).forEach(c => { out.push(c); walk(c.id); }); walk(id); return out; }
+function langPath(lang){ const out = [lang]; let p = lang, n = 0; while (p.parentId && (p = langById(p.parentId)) && n++ < 50) out.unshift(p); return out; }
+const langRoots = () => lib.languages.filter(l => !l.parentId || !langById(l.parentId));
+
+// ---- the sample sentence ----
+// "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again."
+function joinParts(st, parts){
+  let w = [];
+  parts.forEach(p => {
+    const seg = p.slice();
+    if (w.length && seg.length > 1 && w[w.length-1] === seg[0]) seg.shift();
+    w = seam(st, w, seg);
+  });
+  return w;
+}
+function ablaut(w){ const m = {a:"o", e:"a", i:"a", o:"u", u:"o"}; const i = w.findIndex(s => m[s]); if (i < 0) return w; const c = w.slice(); c[i] = m[w[i]]; return c; }
+function renderSentence(st){
+  const G = k => ({segs: st.gram[k], gloss: GRAMMAR[k]}), W = k => ({segs: st.words[k], gloss: k === "child" ? "child" : k});
+  const word = parts => ({segs: joinParts(st, parts.map(p => p.segs)), gloss: parts.map(p => p.gloss).join("-")});
+  const head = st.syntax === "sov" || (st.syntax === "free" && st.freeOrder.indexOf("V") === 2);
+  function verb(v, past, neg, comp){
+    const root = W(v), M = st.morphology;
+    if (M === "isolating" || M === "analytic"){
+      let core = [root];
+      if (M === "analytic" && past && v === "be") core = [G("be.PST")];
+      else if (past) core = head ? [root, G("PST")] : [G("PST"), root];
+      if (neg) core = head ? core.concat(G("NEG")) : [G("NEG")].concat(core);
+      return {tokens: core.map(t => word([t])), dropSubj:false, comp};
+    }
+    if (M === "agglutinative") return {tokens:[word([root, ...(neg ? [G("NEG")] : []), ...(past ? [G("PST")] : []), G("1SG")])], dropSubj:false, comp};
+    if (M === "fusional"){
+      const stem = past ? {segs: ablaut(root.segs), gloss: v} : root;
+      const vw = word([stem, G(past ? "PST.1SG" : "PRS.1SG")]);
+      return {tokens: neg ? [word([G("NEG")]), vw] : [vw], dropSubj:true, comp};
+    }
+    // polysynthetic: one word, with the complement built in when it is a single word
+    const inc = comp && comp.segs ? [comp] : [];
+    return {tokens:[word([G("1SG"), ...(neg ? [G("NEG")] : []), ...(past ? [G("PST")] : []), root, ...inc])], dropSubj:true, comp: inc.length ? null : comp};
+  }
+  function clause(c){
+    const v = verb(c.verb, c.past, c.neg, c.comp);
+    const S = v.dropSubj ? [] : [word([G("I")])];
+    const O = !v.comp ? [] : v.comp.segs ? [word([v.comp])] : clause(v.comp);
+    const V = v.tokens.slice();
+    const post = (c.post || []).map(k => word([G(k)]));
+    if (head) V.unshift(...post); else V.push(...post);
+    const order = st.syntax === "free" ? st.freeOrder : st.syntax.toUpperCase();
+    const parts = {S, V, O};
+    return [...(c.pre || []).map(k => word([G(k)])), ...[...order].flatMap(x => parts[x])];
+  }
+  const comma = {punct:","}, period = {punct:"."};
+  const toks = [
+    ...clause({pre:["once"], verb:"be", past:true, comp:W("young")}), comma,
+    ...clause({verb:"be", neg:true, comp:W("child"), post:["anymore"]}), comma,
+    word([G("but")]), ...clause({pre:["sometimes"], verb:"sit"}),
+    word([G("and")]), ...clause({verb:"wish", comp:{verb:"be", past:true, comp:W("child"), post:["again"]}}), period,
+  ];
+  return toks;
+}
+
+// ---- library view ----
+function langSummary(st){ return `${SYNTAX.find(x=>x.id===st.syntax).short} · ${MORPH.find(x=>x.id===st.morphology).name} · ${realmById(st.realms[0]).name}/${realmById(st.realms[1]).name}`; }
+function renderLangTree(el){
+  if (!lib.languages.length){ el.innerHTML = `<div class="empty">No languages yet. Start a family: its first language gets a random word order, morphology and blend of sounds, and its descendants drift from it.</div>`; return; }
+  let h = "";
+  langRoots().forEach(root => {
+    const fam = [root, ...langDescendants(root.id)];
+    h += `<div class="lgroup">${esc(root.name || "Unnamed")} family · ${fam.length} language${fam.length>1?"s":""}</div>`;
+    const walk = (l, d) => {
+      const st = langState(l);
+      h += `<button class="litem ltree" style="--d:${d}" data-pick="${esc(l.id)}"><div class="t">${d ? `<span class="tw"></span>` : ""}${esc(l.name || "Unnamed")}</div><div class="m">${esc(langSummary(st))}</div></button>`;
+      langChildren(l.id).forEach(c => walk(c, d + 1));
+    };
+    walk(root, 0);
+  });
+  el.innerHTML = h;
+  el.querySelectorAll(".ltree").forEach(b => b.classList.toggle("on", b.dataset.pick === libSel.languages));
+}
+function langSelect(key, list, cur, autoVal, isChild, parentVal){
+  const autoName = list.find(x => x.id === autoVal).name;
+  const autoLabel = !isChild ? `Random: ${autoName}` : autoVal === parentVal ? `From parent: ${autoName}` : `Drifted: ${autoName}`;
+  return `<select data-lgp="${key}"><option value="">${esc(autoLabel)}</option>${list.map(x => `<option value="${x.id}" ${cur===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`;
+}
+function renderLangEditor(el){
+  const lang = langById(libSel.languages);
+  if (!lang){ el.innerHTML = `<div class="empty-ed">Select a language in a family tree, or start a new family.</div>`; return; }
+  const st = langState(lang), P = st.parent, path = langPath(lang), isChild = !!P;
+  const sel = (k, list, cur, autoV, pv) => langSelect(k, list, cur, autoV, isChild, pv);
+  const realmOpts = (i) => sel("r"+i, REALMS, (lang.realms||[])[i], st.auto.realms[i], P && P.realms[i]);
+  const chip = s => `<span class="ph" data-tip="${esc(ROMAN[s] ? `spelled “${ROMAN[s]}”` : "spelled as written")}"><b>${esc(s)}</b>${ROMAN[s] ? `<small>${esc(ROMAN[s])}</small>` : ""}</span>`;
+  const T = st.templates, tTot = Object.values(T).reduce((a,b)=>a+b,0);
+  const toks = renderSentence(st);
+  const sentence = toks.map((t,i) => t.punct ? `<span class="ilp">${t.punct}</span>` : `<span class="il"><b>${esc(i === 0 ? capFirst(romanize(t.segs)) : romanize(t.segs))}</b><small>${esc(t.gloss)}</small></span>`).join("");
+  const ipaLine = toks.map(t => t.punct ? t.punct : t.segs.join("")).join(" ").replace(/ ([,.])/g, "$1");
+  const wordsTable = Object.entries(SAMPLE).map(([grp, list]) => `<div class="swgrp"><div class="lgroup">${grp}</div>${list.map(k => {
+    const w = st.words[k], pw = P && P.words[k], changed = pw && !sameWord(w, pw);
+    return `<div class="sw" data-tip="${esc(k)}: ${esc(ipaOf(w))}${pw ? ` · parent ${esc(romanize(pw))}${st.replaced.has(k) ? " (new root)" : ""}` : ""}"><span class="en">${esc(k)}</span><b>${esc(romanize(w))}</b>${st.replaced.has(k) ? `<span class="newb">new</span>` : P && changed ? `<span class="faint was">${esc(romanize(pw))}</span>` : ""}</div>`;
+  }).join("")}</div>`).join("");
+  const gen = (lang.words || []).map((w,i) => `<div class="gw"><b>${esc(w.roman)}</b> <span class="faint">${esc(w.ipa)}</span> <span class="en">${w.kind === "name" ? "name: " : ""}${esc(w.en)}</span><button class="skrow-x" data-lga="rmword" data-i="${i}" aria-label="Remove ${esc(w.roman)}">×</button></div>`).reverse().join("");
+  const kids = langChildren(lang.id);
+  el.innerHTML = `<div class="ed lang">
+    <div class="edhead"><input class="ed-title" data-lgf="name" value="${esc(lang.name||"")}" placeholder="Language name" aria-label="Language name">
+      <button class="btn small" data-lga="reroll" title="${isChild ? "Roll a different drift from the parent" : "Roll new random parameters and sounds"}">Reroll</button>
+      <button class="btn small ghost" data-lga="delete">Delete</button></div>
+    <div class="lpath">${path.map((p,i) => i === path.length-1 ? `<b>${esc(p.name||"Unnamed")}</b>` : `<button class="linkbtn" data-lga="open" data-id="${esc(p.id)}">${esc(p.name||"Unnamed")}</button>`).join(" › ")}
+      <span class="faint"> · ${st.depth ? `generation ${st.depth + 1}` : "family root"}${kids.length ? ` · ${kids.length} child language${kids.length>1?"s":""}` : ""}</span></div>
+    <h4>Parameters <span class="sub">${isChild ? "anything left on “From parent” or “Drifted” follows the parent" : "anything left on “Random” comes from the seed; Reroll for new ones"}</span></h4>
+    <div class="ed-row">
+      <label class="f">Syntax${sel("syntax", SYNTAX, lang.syntax, st.auto.syntax, P && P.syntax)}</label>
+      <label class="f">Morphology${sel("morphology", MORPH, lang.morphology, st.auto.morphology, P && P.morphology)}</label>
+      ${isChild ? `<label class="f">Drift from parent<select data-lgp="strength">${Object.entries(LANG_DRIFT).map(([k,d]) => `<option value="${k}" ${(lang.strength||"moderate")===k?"selected":""}>${d.label}</option>`).join("")}</select></label>` : ""}
+    </div>
+    <div class="ed-row">
+      <label class="f">Primary sounds${realmOpts(0)}</label>
+      <label class="f">Secondary sounds${realmOpts(1)}</label>
+      <label class="f">Blend: ${st.mix}% ${esc(realmById(st.realms[0]).name)} / ${100-st.mix}% ${esc(realmById(st.realms[1]).name)} ${lang.mix != null ? `<button class="linkbtn" data-lga="mixauto">reset</button>` : `<span class="faint">(${isChild ? "drifted" : "random"})</span>`}
+        <input type="range" min="50" max="95" step="5" value="${st.mix}" data-lgp="mix" aria-label="Primary share"></label>
+    </div>
+    <p class="usedby" style="margin:-6px 0 0">${esc(realmById(st.realms[0]).name)}: ${esc(realmById(st.realms[0]).feel)}. ${esc(realmById(st.realms[1]).name)}: ${esc(realmById(st.realms[1]).feel)}. ${esc(MORPH.find(m=>m.id===st.morphology).desc)}. ${esc(SYNTAX.find(s=>s.id===st.syntax).desc)}${st.syntax === "free" ? `; shown in its most common order (${st.freeOrder})` : ""}.</p>
+    ${isChild ? `<div class="subpanel lchanges"><b>Changes from ${esc(langById(lang.parentId).name || "its parent")}</b>
+      <ul>${[
+        st.syntax !== P.syntax ? `Word order: ${esc(SYNTAX.find(x=>x.id===P.syntax).short)} → ${esc(SYNTAX.find(x=>x.id===st.syntax).short)}` : "",
+        st.morphology !== P.morphology ? `Morphology: ${esc(MORPH.find(x=>x.id===P.morphology).name)} → ${esc(MORPH.find(x=>x.id===st.morphology).name)}` : "",
+        st.realms[0] !== P.realms[0] || st.realms[1] !== P.realms[1] ? `Sounds: ${esc(realmById(P.realms[0]).name)}/${esc(realmById(P.realms[1]).name)} → ${esc(realmById(st.realms[0]).name)}/${esc(realmById(st.realms[1]).name)}` : "",
+        ...st.changes.map(esc),
+        st.replaced.size ? `${st.replaced.size} sample word${st.replaced.size>1?"s":""} replaced by new roots` : "",
+      ].filter(Boolean).map(x => `<li>${x}</li>`).join("") || "<li>No changes yet. Try a heavier drift or Reroll.</li>"}</ul></div>` : ""}
+    <h4>Sounds <span class="sub">${st.C.length} consonants, ${st.V.length} vowels · IPA with spelling</span></h4>
+    <div class="phs">${sortSegs(st.C).map(chip).join("")}</div>
+    <div class="phs">${sortSegs(st.V).map(chip).join("")}</div>
+    <p class="usedby" style="margin:0">Syllables: ${Object.entries(T).sort((a,b)=>b[1]-a[1]).map(([t,x]) => `${t} ${Math.round(x/tTot*100)}%`).join(" · ")} <span class="faint">(C consonant, V vowel)</span></p>
+    <h4>Sample words <span class="sub">the same 25 in every language${P ? `; grey shows the parent's form where it changed` : ""}</span></h4>
+    <div class="swords">${wordsTable}</div>
+    <h4>Sample sentence</h4>
+    <div class="subpanel"><div class="interlin">${sentence}</div><div class="faint ipa">${esc("/" + ipaLine + "/")}</div><div class="usedby" style="margin-top:6px">“${esc(SENTENCE_EN)}”</div></div>
+    <h4>Word generator <span class="sub">new words and names in this language's sounds</span></h4>
+    <div class="lgen"><input data-lgf="en" placeholder="English word (blank for a random one)" aria-label="English word"><button class="btn small primary" data-lga="genword">Generate word</button><button class="btn small" data-lga="genname" title="A name compounded from two of this language's words">Generate name</button></div>
+    ${gen ? `<div class="gws">${gen}</div>` : `<p class="usedby" style="margin:0">Generated words are saved with the language.</p>`}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn small" data-lga="child">+ Child language</button>
+      ${isChild ? `<button class="btn small" data-lga="sibling">+ Sibling language</button>` : ""}
+    </div>
+  </div>`;
+}
+function newLanguage(parentId){
+  const lang = {id:uid("lang"), parentId:parentId || null, seed:newSeed(), syntax:null, morphology:null, realms:[null,null], mix:null, strength:"moderate", words:[]};
+  nameLanguage(lang);
+  lib.languages.push(lang); libSel.languages = lang.id;
+  langCache.clear(); saveLib(); renderLibrary();
+}
+function nameLanguage(lang){
+  langCache.delete(lang.id);
+  const st = langState(lang), rng = rngFrom(lang.seed ^ 0x9e3779b9);
+  const nm = capFirst(romanize(genWord(st, rng, 2)));
+  lang.name = nm; lang.autoName = nm;
+  langCache.delete(lang.id);
+}
+$("#libEditor").addEventListener("input", e => {
+  if (libView !== "languages") return;
+  const lang = langById(libSel.languages); if (!lang) return;
+  if (e.target.dataset.lgf === "name"){ lang.name = e.target.value; saveLib(); renderLibItems(); }
+});
+$("#libEditor").addEventListener("change", e => {
+  if (libView !== "languages") return;
+  const lang = langById(libSel.languages), k = e.target.dataset.lgp; if (!lang || !k) return;
+  const v = e.target.value;
+  if (k === "syntax" || k === "morphology") lang[k] = v || null;
+  else if (k === "r0" || k === "r1"){ lang.realms = lang.realms || [null,null]; lang.realms[+k[1]] = v || null; }
+  else if (k === "mix") lang.mix = +v;
+  else if (k === "strength") lang.strength = v;
+  langCache.clear(); saveLib(); renderLibrary();
+});
+$("#libEditor").addEventListener("keydown", e => { if (libView === "languages" && e.key === "Enter" && e.target.dataset.lgf === "en"){ e.preventDefault(); langAction("genword"); } });
+$("#libEditor").addEventListener("click", e => {
+  if (libView !== "languages") return;
+  const b = e.target.closest("[data-lga]"); if (!b) return;
+  langAction(b.dataset.lga, b);
+});
+function langAction(act, b){
+  const lang = langById(libSel.languages); if (!lang) return;
+  const st = langState(lang);
+  if (act === "open"){ libSel.languages = b.dataset.id; renderLibrary(); return; }
+  if (act === "child") return newLanguage(lang.id);
+  if (act === "sibling") return newLanguage(lang.parentId);
+  if (act === "mixauto") lang.mix = null;
+  else if (act === "reroll"){
+    const n = langDescendants(lang.id).length;
+    if (n && !confirm(`Reroll ${lang.name || "this language"}? Its ${n} descendant language${n>1?"s":""} will change with it.`)) return;
+    const keepName = lang.name !== lang.autoName;
+    lang.seed = newSeed(); langCache.clear();
+    if (!keepName) nameLanguage(lang);
+  } else if (act === "delete"){
+    const d = langDescendants(lang.id);
+    if (!confirm(`Delete ${lang.name || "this language"}${d.length ? ` and its ${d.length} descendant language${d.length>1?"s":""}` : ""}?`)) return;
+    const gone = new Set([lang.id, ...d.map(x => x.id)]);
+    lib.languages = lib.languages.filter(x => !gone.has(x.id)); libSel.languages = null;
+  } else if (act === "genword" || act === "genname"){
+    const rng = rngFrom(newSeed());
+    lang.words = lang.words || [];
+    if (act === "genword"){
+      const input = $("#libEditor [data-lgf=en]");
+      let en = (input && input.value.trim()) || "";
+      if (!en){ const used = new Set(lang.words.map(w => w.en)); const free = COMMON_EN.filter(w => !used.has(w)); en = (free.length ? free : COMMON_EN)[Math.floor(rng()*(free.length || COMMON_EN.length))]; }
+      const w = genWord(st, rng);
+      lang.words.push({en, roman: romanize(w), ipa: ipaOf(w), kind:"word"});
+    } else {
+      const pool = SAMPLE_WORDS.filter(k => k !== "be");
+      const a = pool[Math.floor(rng()*pool.length)]; let c = pool[Math.floor(rng()*pool.length)]; if (c === a) c = pool[(pool.indexOf(a)+1) % pool.length];
+      let second = st.words[c];
+      if (st.words[a].length + second.length > 8){ const v = second.findIndex(isV); second = second.slice(0, v + 1); } // keep names short
+      const w = joinParts(st, [st.words[a], second]);
+      lang.words.push({en: `${capFirst(a)}-${capFirst(c)}`, roman: capFirst(romanize(w)), ipa: ipaOf(w), kind:"name"});
+    }
+  } else if (act === "rmword"){ lang.words.splice(+b.dataset.i, 1); }
+  langCache.clear(); saveLib(); renderLibrary();
+}
+
 // ---------------- saving: browser storage + library file ----------------
 const HOSTED = /^https?:$/.test(location.protocol); // served from a website (e.g. GitHub Pages) rather than opened as a file
 const FS_OK = typeof window.showOpenFilePicker === "function" && typeof window.showSaveFilePicker === "function";
@@ -2282,6 +2824,7 @@ function snapshot(){
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
     lineages:lib.lineages,
+    languages:lib.languages,
     roster,
   };
 }
@@ -2298,13 +2841,14 @@ function applySnapshot(d){
       store.set("systems", systems);
     }
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
-    ["skills","spells","lineages"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
+    ["skills","spells","lineages","languages"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
+    langCache.clear();
     cleanLib();
     store.set("library", lib);
     if (Array.isArray(d.roster)){ roster = d.roster.filter(r => Array.isArray(r.latents) && r.latents.length===9); store.set("roster", roster); }
   } finally { sync.applying = false; }
   FLAT = table(); magicPopDirty = true;
-  ["spells","skills","lineages"].forEach(k => { if (!lib[k].some(x=>x.id===libSel[k])) libSel[k] = null; });
+  ["spells","skills","lineages","languages"].forEach(k => { if (!lib[k].some(x=>x.id===libSel[k])) libSel[k] = null; });
   runPop();
   renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary();
 }
