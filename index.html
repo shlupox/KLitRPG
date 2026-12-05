@@ -3156,52 +3156,68 @@ function langAction(act, b){
 // ---------------- languages a character knows ----------------
 // c.languages = {languageId: level}: 0 Basic, 1 Intermediate, 2 Advanced, 3 Fluent, 4 Native.
 // Every character should have at least one native language (not required when rolled).
-// A language being learned is Easy, Challenging or Difficult for that character, from how close it is to
-// what they already speak: word order and morphology count most, sounds less. Each native language counts
-// fully and each other language spoken fluently counts half; for each feature the closest of them is used,
-// so speaking several languages makes more languages easy.
+// A language being learned is Easy, Challenging or Difficult for that character. Each of its three systems
+// (word order, morphology, sounds) starts at difficulty 100, and every language the learner already speaks
+// cuts it: natives first, then fluent ones. The systems sit on circles, so a learner's system is the same
+// as the target's, a neighbor on the circle, or far from it (no help).
 const LANG_LEVELS = ["Basic","Intermediate","Advanced","Fluent","Native"];
 const NATIVE = 4, FLUENT = 3;
-const SYNTAX_SIM = {"sov|svo":.5, "svo|vso":.5, "sov|vso":.2}; // free order sits 0.35 from any fixed order
-function syntaxSim(a, b){ if (a === b) return 1; if (a === "free" || b === "free") return .35; return SYNTAX_SIM[a+"|"+b] ?? SYNTAX_SIM[b+"|"+a] ?? 0; }
-const morphSim = (a, b) => 1 - Math.abs(MORPH_IDS.indexOf(a) - MORPH_IDS.indexOf(b)) / 4;
-function soundShare(A, B){ // share of the target's sounds the learner already has
-  const have = new Set([...A.C, ...A.V]), tgt = [...B.C, ...B.V];
-  return tgt.length ? tgt.filter(s => have.has(s)).length / tgt.length : 0;
+// the circles: neighbors help a little, across the circle not at all
+const LANG_RINGS = {
+  syntax: ["sov","vso","svo","free"],                                         // N SOV, E VSO, S SVO, W free
+  morphology: MORPH_IDS,                                                      // isolating … polysynthetic, wrapping round
+  sounds: ["melodic","liquid","labial","guttural","percussive","sibilant"],   // opposites: melodic/guttural, liquid/percussive, labial/sibilant
+};
+function ringRel(ring, a, b){
+  if (a === b) return "same";
+  const n = ring.length, i = ring.indexOf(a), j = ring.indexOf(b), d = Math.min((i - j + n) % n, (j - i + n) % n);
+  return d === 1 ? "near" : "far";
 }
-const LANG_WEIGHTS = {syntax:.4, morphology:.4, sounds:.2};
-const DIFFICULTY = [
-  {id:"easy",        name:"Easy",        min:.75, cls:"d-easy"},
-  {id:"challenging", name:"Challenging", min:.5, cls:"d-mid"},
-  {id:"difficult",   name:"Difficult",   min:0,  cls:"d-hard"},
+// how much one known language cuts a system's difficulty
+const LANG_CUT = {native:{same:1/2, near:1/6}, fluent:{same:1/3, near:1/12}};
+const LANG_MAX = {syntax:100, morphology:100, sounds:40}; // out of 240
+const DIFFICULTY = [ // by difficulty out of 100
+  {id:"easy",        name:"Easy",        max:65,  cls:"d-easy"},
+  {id:"challenging", name:"Challenging", max:85,  cls:"d-mid"},
+  {id:"difficult",   name:"Difficult",   max:101, cls:"d-hard"},
 ];
-// the languages a character draws on: native at full weight, fluent at half
+// the languages a character draws on: native, then fluent
 function langBases(c, exceptId){
   return Object.entries(c.languages || {}).filter(([id, lv]) => id !== exceptId && lv >= FLUENT && langById(id))
-    .map(([id, lv]) => ({lang: langById(id), st: langState(langById(id)), w: lv >= NATIVE ? 1 : .5}));
+    .map(([id, lv]) => ({lang: langById(id), st: langState(langById(id)), kind: lv >= NATIVE ? "native" : "fluent"}))
+    .sort((a, b) => (a.kind === "native" ? 0 : 1) - (b.kind === "native" ? 0 : 1));
+}
+// one system: start at 100 and apply each known language's cut in turn
+function systemDifficulty(ring, target, bases, valsOf){
+  let d = 100; const steps = [];
+  bases.forEach(b => {
+    const rel = valsOf(b.st).map(v => ringRel(ring, v, target)).sort((x, y) => ["same","near","far"].indexOf(x) - ["same","near","far"].indexOf(y))[0];
+    const cut = rel === "far" ? 0 : LANG_CUT[b.kind][rel];
+    if (cut){ d *= 1 - cut; steps.push({b, rel, cut, d}); }
+  });
+  return {d, steps};
 }
 function langDifficulty(c, targetId){
   const T = langById(targetId); if (!T) return null;
-  const bases = langBases(c, targetId); if (!bases.some(b => b.w === 1)) return null; // needs a native language to judge
+  const bases = langBases(c, targetId); if (!bases.some(b => b.kind === "native")) return null; // needs a native language to judge
   const t = langState(T);
-  const best = (f) => bases.map(b => ({b, v: f(b.st) * b.w})).sort((x, y) => y.v - x.v)[0];
-  const parts = {
-    syntax: best(s => syntaxSim(s.syntax, t.syntax)),
-    morphology: best(s => morphSim(s.morphology, t.morphology)),
-    sounds: best(s => soundShare(s, t)),
-  };
-  const score = Object.entries(parts).reduce((a, [k, p]) => a + p.v * LANG_WEIGHTS[k], 0);
-  return {score, parts, t, level: DIFFICULTY.find(d => score >= d.min)};
+  const syntax = systemDifficulty(LANG_RINGS.syntax, t.syntax, bases, s => [s.syntax]);
+  const morphology = systemDifficulty(LANG_RINGS.morphology, t.morphology, bases, s => [s.morphology]);
+  // sounds: each of the target's two realms, weighted by its share of the blend; a known language knows both its realms
+  const realms = t.realms.map((r, i) => ({r, share: (i ? 100 - t.mix : t.mix) / 100, ...systemDifficulty(LANG_RINGS.sounds, r, bases, s => s.realms)}));
+  const sounds = {d: realms.reduce((a, x) => a + x.d * x.share, 0), realms};
+  const total = (syntax.d * LANG_MAX.syntax + morphology.d * LANG_MAX.morphology + sounds.d * LANG_MAX.sounds) / 100; // out of 240
+  const score = total / 240 * 100;
+  return {score, total, syntax, morphology, sounds, t, level: DIFFICULTY.find(d => score < d.max)};
 }
 function difficultyTip(d){
-  const nm = p => `${p.b.lang.name || "Unnamed"}${p.b.w < 1 ? " (fluent, half weight)" : ""}`;
-  const syn = id => SYNTAX.find(x => x.id === id).short, mor = id => MORPH.find(x => x.id === id).name;
-  const P = d.parts, t = d.t;
-  return `${d.level.name}: ${Math.round(d.score * 100)}/100 similarity. `
-    + `Word order ${syn(t.syntax)}: closest is ${nm(P.syntax)}, ${syn(P.syntax.b.st.syntax)} (${Math.round(P.syntax.v*100)}%). `
-    + `Morphology ${mor(t.morphology)}: closest is ${nm(P.morphology)}, ${mor(P.morphology.b.st.morphology)} (${Math.round(P.morphology.v*100)}%). `
-    + `Sounds: ${nm(P.sounds)} already has ${Math.round(soundShare(P.sounds.b.st, t)*100)}% of them (${Math.round(P.sounds.v*100)}%). `
-    + `Word order and morphology weigh 40% each, sounds 20%.`;
+  const nm = b => b.lang.name || "Unnamed";
+  const how = s => s.steps.length ? s.steps.map(x => `${nm(x.b)} ${x.b.kind}, ${x.rel === "same" ? "same system" : "neighboring system"} (−${Math.round(x.cut*100)}%)`).join(", ") : "nothing known is close";
+  const syn = id => SYNTAX.find(x => x.id === id).short, mor = id => MORPH.find(x => x.id === id).name, rn = id => realmById(id).name;
+  return `${d.level.name}: difficulty ${Math.round(d.score)}/100 (${Math.round(d.total)} of 240). `
+    + `Word order ${syn(d.t.syntax)}: ${Math.round(d.syntax.d)}/100 — ${how(d.syntax)}. `
+    + `Morphology ${mor(d.t.morphology)}: ${Math.round(d.morphology.d)}/100 — ${how(d.morphology)}. `
+    + `Sounds: ${Math.round(d.sounds.d * .4)}/40 — ${d.sounds.realms.map(x => `${rn(x.r)} ${Math.round(x.share*100)}%: ${how(x)}`).join("; ")}.`;
 }
 // languages whose origin includes a species (a sub-species id, or its lineage)
 function originLangs(speciesId){
@@ -3234,7 +3250,7 @@ function renderSheetLanguages(c){
     const track = lv >= NATIVE
       ? `<div class="lnote">Native speaker. Counts fully toward learning other languages.</div>`
       : `<div class="lprog">${LANG_LEVELS.slice(0, NATIVE).map((n, i) => `<span class="lstep ${i <= lv ? "on" : ""}" data-tip="${n}${i <= lv ? ": reached" : ""}">${n}</span>`).join("")}
-          ${d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name}</span>` : `<span class="faint" style="font-size:12px">Set a native language to see how hard this is</span>`}</div>
+          ${d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name} · ${Math.round(d.score)}</span>` : `<span class="faint" style="font-size:12px">Set a native language to see how hard this is</span>`}</div>
          ${lv === FLUENT ? `<div class="lnote">Fluent: counts at half weight toward learning other languages.</div>` : ""}`;
     return `<div class="kspell klang">
       <div class="kh"><b>${esc(l.name || "Unnamed")}</b><span class="sch">${esc(langSummary(st))}${isOrigin}</span><span class="spacer"></span>
