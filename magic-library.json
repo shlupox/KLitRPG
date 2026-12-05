@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:07:09.195Z",
+  "savedAt": "2026-12-05T05:07:45.496Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2053,6 +2053,223 @@
       },
       "name": "Pi",
       "autoName": "Pi"
+    },
+    {
+      "id": "lang-mx9yaqb7puw",
+      "v": 2,
+      "parentId": "lang-mx9y99e43o1",
+      "seed": 2803430730,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "fusional",
+        "realms": [
+          "labial",
+          "guttural"
+        ],
+        "mix": 86,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "fusional",
+          "realms": [
+            "labial",
+            "guttural"
+          ],
+          "mix": 86,
+          "influence": 51
+        },
+        "C": "p b m f v ɸ β pʼ t d n s z ts l ɫ ɾ tʼ ʃ tʃ dʒ ʂ ɲ ʎ k g ŋ x ɣ kʼ h",
+        "V": "i iː y e eː ø œ a ʌ ɒ o ɔ uː ʊ",
+        "words": {
+          "person": "m í t ɾ a g",
+          "child": "d ʊ β tʼ ɒ",
+          "water": "g ó ɣ œ m",
+          "fire": "h œ ɸ é",
+          "sun": "œ β l y",
+          "moon": "p y f œ v tʃ ʊ n",
+          "stone": "v ʊ",
+          "tree": "b uː v í",
+          "hand": "ɾ á",
+          "eye": "ŋ ʊ m í dʒ œ b",
+          "be": "h œ ʂ p ò",
+          "go": "t á g ɾ a ɾ",
+          "see": "ɾ ɒ b í",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "kʼ ʌ t",
+          "sit": "b à ɾ ŋ ɒ",
+          "wish": "a v ɔ",
+          "give": "ʎ uː d uː s b ʊ",
+          "good": "z ʊ β ʂ y",
+          "bad": "ɾ ò ɾ e ɾ ŋ ʊ",
+          "big": "ʊ ŋ g ʊ m",
+          "small": "f ó v œ h ø",
+          "old": "d à dʒ",
+          "young": "ɔ tʃ m o",
+          "new": "kʼ ó d a"
+        },
+        "gram": {
+          "I": "ʎ y",
+          "NEG": "pʼ y",
+          "PST": "ó n",
+          "1SG": "m í",
+          "PST.1SG": "ɸ œ",
+          "PRS.1SG": "β y",
+          "be.PST": "ɲ è",
+          "once": "kʼ o",
+          "anymore": "v y",
+          "but": "m é",
+          "sometimes": "ø t",
+          "and": "ʂ ì",
+          "again": "t ø"
+        },
+        "changes": [
+          "Tonogenesis: vowels gain high and low tones",
+          "Voicing: sounds become voiced between vowels",
+          "Back stops shift to the lips before round vowels",
+          "th becomes f and v",
+          "Diphthongs flatten (ai → e, au → o)",
+          "s and f wear down to h at word edges",
+          "w becomes v"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "water",
+          "sun",
+          "moon",
+          "stone",
+          "eye",
+          "wish",
+          "good",
+          "big",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ngokô",
+      "autoName": "Ngokô"
+    },
+    {
+      "id": "lang-mx9ybeb3ta5",
+      "v": 2,
+      "parentId": "lang-mx9y3et3mul",
+      "seed": 3828845505,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "vso",
+        "morphology": "analytic",
+        "realms": [
+          "percussive",
+          "sibilant"
+        ],
+        "mix": 73,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 3,
+        "influence": null,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "analytic",
+          "realms": [
+            "percussive",
+            "sibilant"
+          ],
+          "mix": 73,
+          "influence": 45
+        },
+        "C": "p b m w ʍ pʼ t d n s ts ɫ r ɾ tʼ ʃ tʃ dʒ ʑ ɖ ɟ j ɲ ʎ k g ŋ kʼ q χ",
+        "V": "i iː y e eː ɛ ø ə a aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "r e b r aː",
+          "child": "kʼ ɾ i dʒ",
+          "water": "ʍ ø m j iː",
+          "fire": "χ aː w u p tʃ ɛ b",
+          "sun": "ʃ e",
+          "moon": "eː ɾ a",
+          "stone": "ɖ r iː",
+          "tree": "w u t j i",
+          "hand": "kʼ j e k eː",
+          "eye": "pʼ a ts k",
+          "be": "ɖ r ɛ n",
+          "go": "g w oː g",
+          "see": "ɾ ɒ b y",
+          "eat": "b o ɖ eː p",
+          "know": "kʼ u",
+          "sit": "b o r ŋ ɒ",
+          "wish": "ɖ ə dʒ",
+          "give": "k iː s r ʌ",
+          "good": "tʼ ʌ tʃ",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "ø pʼ w a",
+          "small": "iː ɫ ʎ i",
+          "old": "r iː r ɲ e",
+          "young": "j eː",
+          "new": "ʃ w uː"
+        },
+        "gram": {
+          "I": "g ɛ",
+          "NEG": "ʊ",
+          "PST": "aː",
+          "1SG": "k ə",
+          "PST.1SG": "r ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "u",
+          "once": "kʼ ø",
+          "anymore": "r ʊ",
+          "but": "d y",
+          "sometimes": "iː",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "l becomes r",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "k and g move back before back vowels",
+          "Voicing: sounds become voiced between vowels",
+          "Rhotacism: s, z, d become r between vowels",
+          "Initial stops become ejectives",
+          "Fortition: fricatives harden into stops"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "child",
+          "fire",
+          "hand",
+          "go",
+          "wish",
+          "give",
+          "good",
+          "big"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Whaprok",
+      "autoName": "Whaprok"
     }
   ],
   "roster": []
