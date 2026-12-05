@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:34:20.075Z",
+  "savedAt": "2026-12-05T21:34:30.157Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18975,7 +18975,7 @@
       ],
       "attained": {},
       "skills": {
-        "skill-linguistics": 0
+        "skill-linguistics": 17
       },
       "spells": {},
       "saved": 1796506358973,
