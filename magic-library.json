@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T02:45:28.414Z",
+  "savedAt": "2026-12-05T02:45:36.388Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -494,6 +494,96 @@
       "size": "Huge"
     }
   ],
-  "languages": [],
+  "languages": [
+    {
+      "id": "lang-mx9t8l7c76k",
+      "v": 2,
+      "parentId": null,
+      "seed": 1467138387,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "fusional",
+        "realms": [
+          "percussive",
+          "labial"
+        ],
+        "mix": 71,
+        "freeOrder": "VOS",
+        "tonal": false,
+        "depth": 0,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "fusional",
+          "realms": [
+            "percussive",
+            "labial"
+          ],
+          "mix": 71
+        },
+        "C": "p b m v ʍ pʼ t d n s l tʼ ʑ ʈ ɖ c k g kʼ ɢ ʔ",
+        "V": "i e ẽ ø œ ə a ʌ o ou ɔ u",
+        "words": {
+          "person": "p ʌ b l ʌ",
+          "child": "pʼ l ɔ",
+          "water": "m u d l u ɖ",
+          "fire": "ʈ e m",
+          "sun": "b o d",
+          "moon": "k i l c",
+          "stone": "pʼ o",
+          "tree": "ø ɖ n a",
+          "hand": "k ə",
+          "eye": "p ʌ",
+          "be": "d l a k ø kʼ i",
+          "go": "kʼ i p l e g",
+          "see": "n a ɖ",
+          "eat": "c u b l a k",
+          "know": "k ɔ",
+          "sit": "m ʌ v ɔ t kʼ ou g",
+          "wish": "k l ɔ t",
+          "give": "ʈ l u tʼ a d",
+          "good": "s a",
+          "bad": "d ə p e c",
+          "big": "ɖ ɔ g b o m",
+          "small": "d ə k l a ɖ",
+          "old": "tʼ l ʌ ɢ",
+          "young": "l a b l ʌ c",
+          "new": "m œ ɖ l o k"
+        },
+        "gram": {
+          "I": "k ẽ",
+          "NEG": "ɖ u",
+          "PST": "t ɔ",
+          "1SG": "d i",
+          "PST.1SG": "tʼ i",
+          "PRS.1SG": "ɖ o",
+          "be.PST": "b u",
+          "once": "ʍ e",
+          "anymore": "c ə",
+          "but": "ʈ e",
+          "sometimes": "a",
+          "and": "m ɔ",
+          "again": "k œ"
+        },
+        "changes": [],
+        "contactNotes": [],
+        "replaced": [],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ëde",
+      "autoName": "Ëde"
+    }
+  ],
   "roster": []
 }
