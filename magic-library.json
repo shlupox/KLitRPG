@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T17:16:21.094Z",
+  "savedAt": "2026-12-05T17:31:02.994Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7010,7 +7010,7 @@
       "attained": {
         "adjuration": {
           "adjuration": 16,
-          "palladium": 0
+          "palladium": 1
         }
       },
       "skills": {
