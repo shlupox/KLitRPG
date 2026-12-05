@@ -356,7 +356,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .seg .n{font-size:11px;opacity:.7;margin-left:6px;font-weight:500}
 .lib-layout{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:16px;align-items:start}
 .lib-layout.solo{grid-template-columns:minmax(0,1fr)}
-.backtree{display:block;margin:0 0 8px;font-size:12.5px}
 .vizpanel{margin-bottom:16px}
 .vizbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
 .vizbar h2{margin:0}.vizbar .spacer{flex:1}
@@ -400,6 +399,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .hlgrp label.hlc,.hlrun label.hlc{justify-content:flex-start}
 .hlrun{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .hlrun .spacer{flex:1}
+.hllin{margin-top:12px;overflow-x:auto}
+.hllin table{border-collapse:collapse;font-size:12.5px;width:100%}
+.hllin th{text-align:left;font-weight:600;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+.hllin td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.hllin input[type=number]{width:64px;padding:3px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink);text-align:right}
+.hllin select{padding:3px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink)}
+.hllin .abs{display:flex;flex-wrap:wrap;gap:2px 10px}.hllin .abs label{display:flex;align-items:center;gap:3px;color:var(--muted)}
 .hlreport{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .hlreport .stats dd{text-align:right;font-weight:500}
 @media (max-width:860px){.lib-layout{grid-template-columns:1fr}}
@@ -2328,7 +2334,6 @@ function renderLibrary(){
   document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
   if (!solo){ renderLibHead(); renderLibItems(); }
   renderLibEditor(); renderLinMap(); renderLangViz(); renderScriptViz();
-  if (solo && (libSel[libView]) && !$("#libEditor .backtree")) $("#libEditor").insertAdjacentHTML("afterbegin", `<button class="linkbtn backtree">↑ Back to the chart</button>`);
 }
 // Gain / decay map: every lineage and sub-species against the nine latents, as a diverging heatmap.
 // Green = gain (+), red = decay (−), shade = size relative to the largest value anywhere. Numbers always shown.
@@ -3311,7 +3316,7 @@ const realmLabel = st => st.signed ? "Signed" : `${realmById(st.realms[0]).name}
 function langSummary(st, lang){ return `${SYNTAX.find(x=>x.id===st.syntax).short} · ${MORPH.find(x=>x.id===st.morphology).name} · ${realmLabel(st)}${lang && lang.modality === "both" && !st.signed ? " · with signs" : ""}`; }
 function renderLangTree(el){
   if (!lib.languages.length){ el.innerHTML = `<div class="empty">No languages yet. Start a family: its first language gets a random word order, morphology and blend of sounds, and its descendants drift from it.</div>`; return; }
-  let h = `<div class="lifekey"><span><span class="life living"></span>living</span><span><span class="life ancestor"></span>ancestor of a living language</span><span><span class="life dead">−n</span>dead, n generations short</span></div>`;
+  let h = `<div class="lifekey"><span><span class="life living"></span>living</span><span><span class="life ancestor"></span>dead, ancestor of living languages</span><span><span class="life dead">−n</span>extinct branch, ending n generations before the modern era</span></div>`;
   langRoots().forEach(root => {
     const fam = [root, ...langDescendants(root.id)], shut = langFold.has("fam:" + root.id);
     const famMax = langBranchMax(root), living = fam.filter(l => langGen(l) === famMax).length;
@@ -3389,7 +3394,7 @@ function renderLangEditor(el){
       ${K ? ` ⇄ <button class="linkbtn" data-lga="open" data-id="${esc(K.id || lang.contactId)}">${esc(kName)}</button>` : ""}
       <span class="faint"> · ${st.depth ? `generation ${st.depth + 1}` : "family root"}${kids.length ? ` · ${kids.length} child language${kids.length>1?"s":""}` : ""}</span>
       ${!origins.length && langOriginPick !== lang.id ? `<button class="linkbtn subtle" data-lga="originopen" title="Mark this as the origin language of a species or lineage">+ origin of a species</button>` : ""}</div>
-    ${(() => { const f = langLife(lang); return `<div class="lifeline ${f.id}">${lifeDot(lang)}<b>${langEra(lang)} · ${f.id === "living" ? "Living" : f.id === "ancestor" ? "Ancestral" : "Dead"}</b> <span>generation ${f.gen} of ${f.famMax}. ${f.id === "living" ? "Spoken in modern times." : f.id === "ancestor" ? "Its line continues to the living languages." : `Its branch ends at generation ${f.reach}, ${f.short} short of the living line; extend it ${f.short} generation${f.short > 1 ? "s" : ""} to keep it alive.`}</span></div>`; })()}
+    ${(() => { const f = langLife(lang); return `<div class="lifeline ${f.id}">${lifeDot(lang)}<b>${langEra(lang)} · ${f.id === "living" ? "Living" : f.id === "ancestor" ? "Dead · ancestral" : "Dead · extinct branch"}</b> <span>generation ${f.gen} of ${f.famMax}. ${f.id === "living" ? "Spoken in modern times." : f.id === "ancestor" ? "No longer spoken; its descendants are the living languages." : `No longer spoken, and it left no living descendants: its branch ends at generation ${f.reach}, ${f.short} before the modern era. Extend it ${f.short} generation${f.short > 1 ? "s" : ""} to bring the line to the modern era.`}</span></div>`; })()}
     ${stale ? `<div class="subpanel lstale">Made with an earlier version of the generator (longer words, harder spelling). <button class="btn small primary" data-lga="update">Update</button> <span class="faint">rebuilds ${esc(path[0].name || "this family")} and every language built from it with the same seeds and settings; generated words are kept.</span></div>` : ""}
     <h4>Parameters <span class="sub">${isChild ? "anything left on “From parent” or “Drifted” follows the parent" : "anything left on “Random” comes from the seed; Reroll for new ones"}</span></h4>
     ${contactRow}
@@ -3682,9 +3687,9 @@ $("#shLangs").addEventListener("click", e => {
   else if (nat){ c.languages = c.languages || {}; c.languages[nat.dataset.klNative] = NATIVE; sheetChanged(c); }
 });
 // ---------------- living and dead languages ----------------
-// All generations count as contemporary. In "modern times" only the languages at the deepest generation are
-// spoken (living); a language whose line reaches that depth is the ancestor of a living one; any
-// other branch is dead, some number of generations short of the living line.
+// Only the languages of the deepest generation (the modern era) are living; every other language is dead.
+// A dead language whose line reaches the modern era is ancestral; one whose line stops short is on an extinct
+// branch, some number of generations before the modern era.
 const langGen = l => langPath(l).length; // the root is generation 1
 function langBranchMax(l){ return Math.max(langGen(l), ...langDescendants(l.id).map(langGen)); }
 // Every family descends from Proto-Primordial and shares one timeline (changed 2026-12-05): the modern era is the
@@ -3694,17 +3699,17 @@ function worldDepth(){ const now = performance.now(); if (now - worldDepthMemo.t
 function langLife(l){
   const famMax = worldDepth(), gen = langGen(l), reach = langBranchMax(l);
   if (gen === famMax) return {id:"living", gen, famMax, reach, short:0, label:"Living"};
-  if (reach === famMax) return {id:"ancestor", gen, famMax, reach, short:0, label:"Ancestor of a living language"};
-  return {id:"dead", gen, famMax, reach, short: famMax - reach, label:`Dead: its branch ends ${famMax - reach} generation${famMax - reach > 1 ? "s" : ""} short of the living line`};
+  if (reach === famMax) return {id:"ancestor", gen, famMax, reach, short:0, label:"Dead, the ancestor of living languages"};
+  return {id:"dead", gen, famMax, reach, short: famMax - reach, label:`Dead, on an extinct branch that ends ${famMax - reach} generation${famMax - reach > 1 ? "s" : ""} before the modern era`};
 }
-// eras: Modern is the deepest generation (the living languages); the generations above it are split, oldest
-// first, into Ancient, Old and Middle (with one generation above: Ancient; with two: Ancient, Middle)
+// eras (decided 2026-12-05): only the oldest generation is Ancient and only the newest Modern; the generations
+// between are split as evenly as possible into Old, then Middle (the odd one out goes to Middle)
 const ERAS = ["Ancient","Old","Middle","Modern"];
-function langEra(l){
-  const f = langLife(l); if (f.gen >= f.famMax) return "Modern";
-  const n = f.famMax - 1, k = Math.min(3, n), names = k === 1 ? ["Ancient"] : k === 2 ? ["Ancient","Middle"] : ["Ancient","Old","Middle"];
-  return names[Math.min(k - 1, Math.floor((f.gen - 1) * k / n))];
+function eraOfGen(gen, max){
+  if (gen >= max) return "Modern"; if (gen <= 1) return "Ancient";
+  return gen - 2 < Math.floor((max - 2) / 2) ? "Old" : "Middle";
 }
+const langEra = l => eraOfGen(langGen(l), worldDepth());
 function lifeDot(l){
   const f = langLife(l);
   return `<span class="life ${f.id}" data-tip="${esc(`${langEra(l)}. Generation ${f.gen} of ${f.famMax}. ${f.label}.`)}">${f.id === "dead" ? `−${f.short}` : ""}</span>`;
@@ -3868,11 +3873,38 @@ const sync = {handle:null, name:"", state:"off", savedAt:null, err:"", timer:nul
 // Grows language families and their orthographies by simulation. Method and reasoning: docs/language-simulation.md.
 // The sounds, words and grammar of each language come from the generator above; the simulation decides the history:
 // who descends from whom, who was in contact, how fast each changed, and how writing spread. Deterministic per seed.
-const HL_DEFAULTS = {seed:26, living:64, generations:5, lineages:true, families:5, extinct:0, deadMin:6, deadMax:12, signed:0,
-  contact:1, drift:1, lifespanDrift:true, inventions:2, tendency:"", phonetic:1, diversity:1, spread:1, writtenMin:70, writtenMax:95, everyType:true};
+const HL_DEFAULTS = {seed:26, living:64, generations:5, protoLineage:"", branchMin:6, branchMax:12, signed:0,
+  contact:1, drift:1, lifespanDrift:true, inventions:2, tendency:"", phonetic:1, diversity:1, spread:1, writtenMin:70, writtenMax:95, everyType:true, lineages:{}};
 const HL_TYPES = ["ideogram","logography","syllabary","abjad","alphabet"];
+// the lineage the proto-language belongs to (it is unattested and starts no family), and the lineages that do
+const hlProtoLineage = P => lib.lineages.find(ln => ln.id === P.protoLineage) || lib.lineages.find(ln => !(ln.species || []).length) || lib.lineages[0] || null;
+const hlFamilyLineages = P => { const pl = hlProtoLineage(P); return lib.lineages.filter(ln => ln !== pl); };
+// per-lineage settings, with defaults: P.living languages shared out by species count, everything else neutral
+function hlLineageSettings(P){
+  const fl = hlFamilyLineages(P), w = fl.map(ln => (ln.species || []).length + 1), tot = w.reduce((a,b)=>a+b,0) || 1;
+  const out = {};
+  fl.forEach((ln, i) => { const s = (P.lineages || {})[ln.id] || {};
+    out[ln.id] = {living: s.living ?? Math.max(1, Math.round((+P.living || 64) * w[i] / tot)), drift: s.drift ?? 1, contact: s.contact ?? 1, fate: s.fate ?? "live", absorbers: s.absorbers || []}; });
+  return out;
+}
+// a language's word for writing; each further script born in it takes a synonym. Saved with its words.
+const WRITING_WORDS = ["writing", "script", "letters", "signs", "marks", "inscription"];
+function writingWord(lang, k, taken){
+  const st0 = langState(lang), st = st0.signed ? rootState(lang, {spoken:true}) : st0, en = WRITING_WORDS[k % WRITING_WORDS.length];
+  lang.words = lang.words || [];
+  let w = lang.words.find(x => x.en === en && x.kind === "word"), segs = w && w.segs ? w.segs.split(" ") : null;
+  for (let tries = 0; !segs || (taken && taken.has(capFirst(spell(segs, "readable")))); tries++){
+    if (tries > 30) break;
+    segs = genWord(st, rngFrom(lang.seed ^ (0x7a11e5 + (k + 1) * 0x9e3779b1 + tries * 0x85ebca6b)), 2);
+    w = null;
+  }
+  if (!w){ lang.words = lang.words.filter(x => !(x.en === en && x.kind === "word")); lang.words.push({en, roman: spell(segs, lang.spelling || "readable"), ipa: ipaOf(segs), segs: segs.join(" "), kind:"word"}); }
+  const name = capFirst(spell(segs, lang.spelling || "readable"));
+  if (taken) taken.add(name);
+  return name;
+}
 function simulateHistory(P){
-  P = {...HL_DEFAULTS, ...P};
+  P = {...HL_DEFAULTS, ...hlMigrate(P)};
   const mk = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); };
   const pickW = (r, items, w) => { const tot = w.reduce((a,b)=>a+b,0); let x = r()*tot; for (let i = 0; i < items.length; i++){ if ((x -= w[i]) < 0) return items[i]; } return items[items.length-1]; };
@@ -3881,23 +3913,21 @@ function simulateHistory(P){
   const warnings = [];
   const D = clamp(Math.round(P.generations), 3, 8);
 
-  // ---------- families: one per lineage that has species, or a set number of unattached families ----------
-  let fams;
-  if (P.lineages){
-    fams = lib.lineages.filter(ln => (ln.species || []).length).map(ln => {
-      const sp = ln.species.map(s => ({id:s.id, name:s.name, life:+(s.lifespan ?? ln.lifespan) || 80}));
-      const head = sp.find(s => s.name === ln.name) || sp[0];
-      return {name:ln.name, head, others: sp.filter(s => s !== head)};
-    });
-    if (!fams.length){ warnings.push("No lineage has species, so families are unattached."); P.lineages = false; }
-  }
-  if (!P.lineages) fams = Array.from({length: clamp(Math.round(P.families), 1, 20)}, (_, k) => ({name:"Family " + (k + 1), head:{id:null, life:80}, others:[]}));
-  const E = clamp(Math.round(P.extinct), 0, 10);
-  for (let k = 0; k < E; k++) fams.push({name:"Lost family " + (k + 1), head:{id:null, life:80}, others:[], extinct:true});
+  // ---------- families: one per lineage (except the proto-language's own) ----------
+  const LS = hlLineageSettings(P);
+  const fams = hlFamilyLineages(P).map(ln => {
+    const s = LS[ln.id], sp = (ln.species || []).map(x => ({id:x.id, name:x.name, life:+(x.lifespan ?? ln.lifespan) || 80}));
+    const head = sp.find(x => x.name === ln.name) || sp[0] || {id:ln.id, name:ln.name, life:+ln.lifespan || 80};
+    const end = s.fate === "live" ? D : clamp(+s.fate, 1, D - 1); // the last generation its languages reach
+    return {id:ln.id, name:ln.name || "Unnamed", head, others: sp.filter(x => x !== head), end, living: end === D ? Math.max(1, Math.round(s.living)) : 0,
+      drift: +s.drift || 1, contact: +s.contact, absorbers: end < D ? s.absorbers.filter(id => id !== ln.id) : []};
+  });
+  if (!fams.length) throw new Error("There are no lineages to start families from (other than the proto-language's).");
+  if (!fams.some(f => f.end === D)) warnings.push("Every family dies out, so there are no living languages.");
+  const famById = new Map(fams.map((f, k) => [f.id, k]));
   // speakers' lifespan sets the pace of change: languages change between speaker generations, so a people
   // whose generations are long changes less per era. rate 1 = an 80-year (human) lifespan
   const rateOf = life => P.lifespanDrift ? clamp(80 / life, .2, 3) : 1;
-  const living = Math.max(1, Math.round(P.living));
 
   // ---------- phase 1: the tree, its geography and contacts ----------
   function growTree(r){
@@ -3905,84 +3935,91 @@ function simulateHistory(P){
     const add = o => { o.kids = []; nodes.push(o); if (o.parent) o.parent.kids.push(o); return o; };
     const a0 = r() * Math.PI * 2; // homelands spread around a continent, each family in its own region
     fams.forEach((f, k) => { const a = a0 + k * 2*Math.PI/fams.length + gauss(r)*.25, rad = 30 + gauss(r)*4;
-      add({gen:1, fam:k, sp:f.head, x:50 + rad*Math.cos(a), y:50 + rad*Math.sin(a), origin:P.lineages && !f.extinct ? f.head.id : null, move:0, lost:!!f.extinct}); });
+      add({gen:1, fam:k, sp:f.head, x:50 + rad*Math.cos(a), y:50 + rad*Math.sin(a), origin:f.head.id, move:0}); });
     const place = (p, sigma) => { const dx = gauss(r)*sigma, dy = gauss(r)*sigma; return {x:p.x + dx, y:p.y + dy, move:Math.hypot(dx, dy)}; };
     const contactFor = (p, child) => { // contemporaries of the parent, weighted by closeness (a gravity model)
-      const cands = nodes.filter(n => n.gen === p.gen && n !== p);
-      if (!cands.length || P.contact <= 0) return null;
+      const cands = nodes.filter(n => n.gen === p.gen && n !== p), mult = P.contact * fams[p.fam].contact;
+      if (!cands.length || mult <= 0) return null;
       const d = cands.map(n => Math.hypot(n.x - child.x, n.y - child.y)), dmin = Math.min(...d);
-      if (r() >= Math.min(.95, .55 * P.contact * Math.exp(-dmin / 12))) return null;
+      if (r() >= Math.min(.95, .55 * mult * Math.exp(-dmin / 12))) return null;
       const k = pickW(r, cands.map((_, i) => i), d.map(x => Math.exp(-x / 8)));
       return {n:cands[k], d:d[k]};
     };
     const makeChild = (p, sp, sigma, extra) => {
-      const c = {gen:p.gen + 1, fam:p.fam, sp, parent:p, lost:p.lost, ...place(p, sigma), ...extra};
+      const c = {gen:p.gen + 1, fam:p.fam, sp, parent:p, ...place(p, sigma), ...extra};
       const k = contactFor(p, c);
       if (k){ c.contact = k.n; c.cdist = k.d; c.x = c.x*.7 + k.n.x*.3; c.y = c.y*.7 + k.n.y*.3; } // a contact zone sits between the two
       return add(c);
     };
-    // generation 2: with lineages, the root splits so every other species has an origin language and a core
-    // line carries on the namesake species (a species forming is a founder event); otherwise 1-3 daughters
-    nodes.filter(n => n.gen === 1).forEach(root => {
+    const ends = n => n.gen >= fams[n.fam].end; // the family has died out by the next generation
+    // generation 2: the root splits so every other species of the lineage has an origin language, and a core
+    // line carries on the namesake species (a species forming is a founder event)
+    nodes.filter(n => n.gen === 1 && !ends(n)).forEach(root => {
       const f = fams[root.fam];
-      if (f.extinct){ const k = 1 + (r() < .5 ? 1 : 0); for (let j = 0; j < k; j++) makeChild(root, f.head, 6, {dead:true}); return; }
-      if (P.lineages){ makeChild(root, f.head, 5, {}); f.others.forEach(s => makeChild(root, s, 11, {origin:s.id, founder:true})); }
-      else { const k = 1 + (r() < .5 ? 1 : 0) + (r() < .25 ? 1 : 0); for (let j = 0; j < k; j++) makeChild(root, f.head, 6, {}); }
-      if (D > 2 && r() < .25) makeChild(root, f.head, 7, {dead:true}); // an early offshoot that dies out
+      makeChild(root, f.head, 5, {}); f.others.forEach(s => makeChild(root, s, 11, {origin:s.id, founder:true}));
+      if (D > 3 && f.end === D && r() < .25) makeChild(root, f.head, 7, {branchEnd:true}); // an early branch that dies out
     });
-    // generations 3..D: a birth–death process calibrated so the expected number of living languages is the target:
-    // each line has 1 + Binomial(3, q) continuing daughters, slightly more for faster-changing (short-lived) peoples
-    const n2 = nodes.filter(n => n.gen === 2 && !n.dead).length;
-    const m = Math.pow(living / Math.max(1, n2), 1 / Math.max(1, D - 2)), q = clamp((m - 1) / 3, 0, 1);
+    // generations 3..D: a birth–death process calibrated per family so the expected number of living languages is
+    // its target: each line has 1 + Binomial(3, q) continuing daughters, slightly more for fast-changing peoples.
+    // A family that dies out keeps branching at a modest pace until its last generation.
+    const q = fams.map((f, k) => { const n2 = nodes.filter(n => n.gen === 2 && n.fam === k && !n.branchEnd).length;
+      const target = f.end === D ? f.living : n2 * 1.4 ** (f.end - 2);
+      return clamp((Math.pow(target / Math.max(1, n2), 1 / Math.max(1, (f.end === D ? D : f.end) - 2)) - 1) / 3, 0, 1); });
     for (let g = 2; g < D; g++){
-      nodes.filter(n => n.gen === g && !n.dead).forEach(p => {
-        const qq = clamp(q * (1 + .12 * (rateOf(p.sp.life) - 1)), 0, 1);
+      nodes.filter(n => n.gen === g && !n.branchEnd && !ends(n)).forEach(p => {
+        const qq = clamp(q[p.fam] * (1 + .12 * (rateOf(p.sp.life) - 1)), 0, 1);
         let k = 1; for (let j = 0; j < 3; j++) if (r() < qq) k++;
         for (let j = 0; j < k; j++) makeChild(p, p.sp, 5.5, {});
-        if (g + 1 < D && r() < .09) makeChild(p, p.sp, 6, {dead:true});
+        if (g + 1 < D && fams[p.fam].end === D && r() < .09) makeChild(p, p.sp, 6, {branchEnd:true});
       });
     }
-    // hit the target exactly: trim or add modern languages where a line already has room
-    const modern = () => nodes.filter(n => n.gen === D);
-    for (let guard = 0; modern().length > living && guard < 500; guard++){
-      const opts = modern().filter(n => n.parent.kids.filter(k => k.gen === D).length > 1); if (!opts.length) break;
-      const x = pickOne(r, opts); nodes.splice(nodes.indexOf(x), 1); x.parent.kids.splice(x.parent.kids.indexOf(x), 1);
+    // hit each family's target exactly: trim or add modern languages where a line already has room
+    fams.forEach((f, k) => { if (f.end < D) return;
+      const modern = () => nodes.filter(n => n.gen === D && n.fam === k);
+      for (let guard = 0; modern().length > f.living && guard < 500; guard++){
+        const opts = modern().filter(n => n.parent.kids.filter(c => c.gen === D).length > 1); if (!opts.length) break;
+        const x = pickOne(r, opts); nodes.splice(nodes.indexOf(x), 1); x.parent.kids.splice(x.parent.kids.indexOf(x), 1);
+      }
+      for (let guard = 0; modern().length < f.living && guard < 2000; guard++){
+        const opts = nodes.filter(n => n.fam === k && n.gen === D - 1 && !n.branchEnd && n.kids.length < 5); if (!opts.length) break;
+        const p = pickOne(r, opts); makeChild(p, p.sp, 5.5, {});
+      }
+    });
+    // extinct branches within the range: drop or add single languages whose line ends early (in living families)
+    const brs = () => nodes.filter(n => n.branchEnd);
+    for (let guard = 0; brs().length > P.branchMax && guard < 500; guard++){ const x = pickOne(r, brs()); nodes.splice(nodes.indexOf(x), 1); x.parent.kids.splice(x.parent.kids.indexOf(x), 1); }
+    for (let guard = 0; brs().length < P.branchMin && guard < 500; guard++){
+      const opts = nodes.filter(n => n.gen <= D - 2 && !n.branchEnd && fams[n.fam].end === D); if (!opts.length) break;
+      const p = pickOne(r, opts); makeChild(p, p.sp, 6, {branchEnd:true});
     }
-    for (let guard = 0; modern().length < living && guard < 2000; guard++){
-      const opts = nodes.filter(n => n.gen === D - 1 && !n.dead && !n.lost && n.kids.length < 5); if (!opts.length) break;
-      const p = pickOne(r, opts); makeChild(p, p.sp, 5.5, {});
-    }
-    // dead languages within the range: drop or add single dead leaves (never in a lost family)
-    const deads = () => nodes.filter(n => n.dead && !n.lost);
-    for (let guard = 0; deads().length > P.deadMax && guard < 500; guard++){ const x = pickOne(r, deads()); nodes.splice(nodes.indexOf(x), 1); x.parent.kids.splice(x.parent.kids.indexOf(x), 1); }
-    for (let guard = 0; deads().length < P.deadMin && guard < 500 && D > 2; guard++){
-      const opts = nodes.filter(n => n.gen <= D - 2 && !n.dead && !n.lost); if (!opts.length) break;
-      const p = pickOne(r, opts); makeChild(p, p.sp, 6, {dead:true});
-    }
+    // language shift: when a family dies out, its people move into the societies of the lineages that absorb them;
+    // their last languages live on as substrates, each shaping a daughter language of an absorbing family
+    fams.forEach((f, k) => { if (f.end >= D || !f.absorbers.length) return;
+      const last = nodes.filter(n => n.fam === k && n.gen === f.end);
+      const hosts = nodes.filter(n => n.gen === f.end + 1 && f.absorbers.includes(fams[n.fam].id) && !n.shift);
+      [...hosts].sort(() => r() - .5).slice(0, Math.max(last.length, Math.ceil(hosts.length / 3))).forEach((h, i) => {
+        const s = last[i % last.length]; if (!s) return;
+        h.contact = s; h.cdist = 8 + r() * 8; h.shift = true; });
+    });
     return nodes;
   }
   const rs = mk(Math.round(P.seed) >>> 0);
-  let nodes, tries = 0;
-  const minPer = Math.max(1, Math.floor(living / Math.max(1, fams.filter(f => !f.extinct).length) / 2.2));
-  for (;;){
-    tries++; nodes = growTree(rs);
-    const perFam = fams.map((f, k) => f.extinct ? Infinity : nodes.filter(n => n.gen === D && n.fam === k).length);
-    if (Math.min(...perFam) >= minPer || tries >= 300) break;
-  }
-  const nModern = nodes.filter(n => n.gen === D).length;
-  if (nModern !== living) warnings.push(`Made ${nModern} living languages, not ${living}: the tree has too ${nModern > living ? "many lines" : "few lines"} for that many in ${D} generations.`);
+  const nodes = growTree(rs);
+  fams.forEach((f, k) => { if (f.end < D) return; const n = nodes.filter(x => x.gen === D && x.fam === k).length;
+    if (n !== f.living) warnings.push(`${f.name} has ${n} living languages, not ${f.living}: its tree has too ${n > f.living ? "many lines" : "few lines"} for that in ${D} generations.`); });
+  const modernAll = nodes.filter(n => n.gen === D);
   // living signed languages: most sign languages are young, born in a community within living memory, so they
   // appear in the modern generation as daughters of the community's spoken language
-  const signedN = clamp(Math.round(P.signed), 0, nModern);
-  [...nodes.filter(n => n.gen === D && !n.origin)].sort(() => rs() - .5).slice(0, signedN).forEach(n => n.signed = true);
+  const signedN = clamp(Math.round(P.signed), 0, modernAll.length);
+  [...modernAll.filter(n => !n.origin)].sort(() => rs() - .5).slice(0, signedN).forEach(n => n.signed = true);
 
   // ---------- drift strength: expected change between a language and its parent ----------
   // change ∝ speaker generations elapsed (rate from lifespan), raised by migration distance (isolation) and by
-  // founder events, times the drift pace; lognormal noise for everything else. Light < 0.75 < Moderate < 1.8 < Heavy.
+  // founder events, times the drift paces; lognormal noise for everything else. Light < 0.75 < Moderate < 1.8 < Heavy.
   nodes.forEach(n => { if (!n.parent) return;
-    const score = rateOf(n.sp.life) * (1 + n.move / 30) * (n.founder ? 1.5 : 1) * Math.exp(gauss(rs) * .3) * P.drift;
+    const score = rateOf(n.sp.life) * (1 + n.move / 30) * (n.founder ? 1.5 : 1) * Math.exp(gauss(rs) * .3) * P.drift * fams[n.fam].drift;
     n.strength = score < .75 ? "light" : score > 1.8 ? "heavy" : "moderate";
-    if (n.contact) n.influence = clamp(Math.round(68 - n.cdist * 1.6 + gauss(rs) * 6), 12, 78); // nearer = deeper contact
+    if (n.contact) n.influence = n.shift ? clamp(Math.round(40 + gauss(rs) * 8), 20, 65) : clamp(Math.round(68 - n.cdist * 1.6 + gauss(rs) * 6), 12, 78);
   });
 
   // ---------- phase 2: bake the languages with the app's generator ----------
@@ -4019,7 +4056,7 @@ function simulateHistory(P){
   const tend = t => P.tendency && t === P.tendency ? 3 : 1;
   function writeHistory(r){
     const scripts = [], out = new Map(); // node -> [script]
-    const make = (n, type, parent, how, via) => { const s = {id:uid("script"), name:`${n.lang.name} ${type}`, type, desc:how, parentId:parent ? parent.id : null, born:n.lang.id, via};
+    const make = (n, type, parent, how, via) => { const s = {id:uid("script"), name:"", type, desc:how, parentId:parent ? parent.id : null, born:n.lang.id, via, node:n};
       scripts.push(s); return s; };
     // the next type when a script is carried into a language, chosen by fit; scripts only move toward writing sound
     function nextType(type, f, adopt){
@@ -4076,7 +4113,7 @@ function simulateHistory(P){
         if (near && r() < Math.min(.98, .5 * P.spread * Math.exp(-near[1] / 14))){
           const f = feat(n), w = {syllabary: (1 - f.complex) * 2, abjad: f.complex * (f.vowels >= 7 ? .5 : 2), alphabet: f.complex * (f.vowels >= 7 ? 2 : .5)};
           const t = pickW(r, Object.keys(w), Object.entries(w).map(([k, v]) => v * tend(k))), S = out.get(near[0])[0];
-          own.push(make(n, t, S, `Invented by ${n.lang.name} speakers who had seen the ${S.name} in use; only the idea of writing was borrowed.`, "inspired"));
+          own.push(make(n, t, S, `Invented by ${n.lang.name} speakers who had seen ${n.lang.name === near[0].lang.name ? "it" : `the writing of ${near[0].lang.name}`} in use; only the idea of writing was borrowed.`, "inspired"));
         } else if (g <= 3 && P.inventions > 0 && r() < .02) own.push(make(n, firstType, null, `Invented by ${n.lang.name} speakers: pictures for ideas, with no sound values.`, "invented"));
       }
       out.set(n, own.slice(0, 2));
@@ -4101,18 +4138,21 @@ function simulateHistory(P){
   const all = new Map(hist.scripts.map(s => [s.id, s]));
   const scripts = hist.scripts.filter(s => used.has(s.id));
   scripts.forEach(s => { let p = s.parentId && all.get(s.parentId); while (p && !used.has(p.id)) p = p.parentId && all.get(p.parentId); s.parentId = p ? p.id : null; });
-  const seen = new Map(); scripts.forEach(s => { const k = s.name, c = (seen.get(k) || 0) + 1; seen.set(k, c); if (c > 1) s.name = `${k} ${["","","II","III","IV"][c] || c}`; });
+  // names: the host language's word for writing (a synonym for each further script born in the same language)
+  const taken = new Set(), bornCount = new Map();
+  scripts.forEach(s => { const k = bornCount.get(s.node) || 0; bornCount.set(s.node, k + 1); s.name = writingWord(s.node.lang, k, taken); delete s.node; });
   nodes.forEach(n => { const l = hist.out.get(n); if (l.length) n.lang.scripts = l.map(s => s.id); });
 
-  const modernN = nodes.filter(n => n.gen === D);
+  const modernN = nodes.filter(n => n.gen === D), ofType = (list, t) => list.filter(n => hist.out.get(n).some(s => s.type === t)).length;
   const report = {
-    "Languages": `${nodes.length}: ${modernN.length} living, ${nodes.filter(n => n.gen < D && !n.dead && !n.lost).length} ancestral, ${nodes.filter(n => n.dead || n.lost).length} dead`,
-    "Families (living of all)": fams.map((f, k) => `${f.name} ${nodes.filter(n => n.fam === k && n.gen === D).length} of ${nodes.filter(n => n.fam === k).length}`).join(" · "),
+    "Languages": `${nodes.length}: ${modernN.length} living, ${nodes.filter(n => n.gen < D && n.kids.length).length} ancestral, ${nodes.filter(n => n.gen < D && !n.kids.length).length} extinct branches`,
+    "Families (living of all)": fams.map((f, k) => `${f.name} ${nodes.filter(n => n.fam === k && n.gen === D).length} of ${nodes.filter(n => n.fam === k).length}` +
+      (f.end < D ? ` (died out after ${eraOfGen(f.end, D)}${f.absorbers.length ? `, absorbed by ${f.absorbers.map(id => (fams[famById.get(id)] || {}).name).filter(Boolean).join(" and ")}` : ""})` : "")).join(" · "),
     "Signed (living)": String(modernN.filter(n => n.signed).length),
-    "Contact languages": String(nodes.filter(n => n.contact).length),
+    "Contact languages": `${nodes.filter(n => n.contact).length}` + (nodes.some(n => n.shift) ? ` (${nodes.filter(n => n.shift).length} from language shift)` : ""),
     "Drift": ["light","moderate","heavy"].map(s => `${nodes.filter(n => n.strength === s).length} ${s}`).join(" · "),
     "Orthographies": `${scripts.length}: ` + HL_TYPES.map(t => `${scripts.filter(s => s.type === t).length} ${t}`).join(" · "),
-    "Modern writing": HL_TYPES.map(t => `${modernSpoken.filter(n => hist.out.get(n).some(s => s.type === t)).length} ${t}`).join(" · ") + ` · ${modernSpoken.filter(n => !hist.out.get(n).length).length} unwritten`,
+    "Modern writing": HL_TYPES.map(t => `${ofType(modernSpoken, t)} ${t}`).join(" · ") + ` · ${modernSpoken.filter(n => !hist.out.get(n).length).length} unwritten`,
     "Writing invented by": nodes.filter(n => n.gen === 1 && hist.out.get(n).length).map(n => n.lang.name).join(", ") || "nobody",
   };
   return {languages:lib.languages, scripts, report, warnings};
@@ -4124,7 +4164,9 @@ function runHistory(P, clearRoster){
   let res;
   try { res = simulateHistory(P); }
   catch (err){ lib.languages = old.languages; lib.scripts = old.scripts; langCache.clear(); throw err; }
-  lib.scripts = res.scripts; lib.histLing = {...HL_DEFAULTS, ...P};
+  lib.scripts = res.scripts; lib.histLing = JSON.parse(JSON.stringify({...HL_DEFAULTS, ...P}));
+  const pl = hlProtoLineage(P); // the proto-language takes its lineage's name
+  if (pl) lib.proto = {...protoLang(), name:"Proto-" + (pl.name || "Unnamed"), lineage:pl.id};
   if (clearRoster) roster = [];
   else roster.forEach(c => { c.languages = {}; c.scripts = {}; if (c.prog){ delete c.prog.lang; delete c.prog.script; } });
   if (clearRoster) setOpen(null);
@@ -4135,9 +4177,12 @@ function runHistory(P, clearRoster){
 
 // ---------------- the language tree: a radial family chart ----------------
 // Proto-Primordial in the centre; each ring is a generation (era), each family a wedge in its own colour; a
-// language's width is the number of languages its line ends in. A dead branch stops at its ring. Click to open.
+// language's width is the number of languages its line ends in. An extinct branch stops at its ring. Click to open.
 let vzContacts = store.get("vzContacts", false), hlOpen = store.get("hlOpen", false), hlReport = null;
-let hlForm = {...HL_DEFAULTS, ...(store.get("histLingForm", null) || lib.histLing || {})};
+// settings from before 2026-12-05 named extinct branches "dead languages" and set families by count
+const hlMigrate = F => { F = {...F}; if (F.deadMin != null && F.branchMin == null) F.branchMin = F.deadMin; if (F.deadMax != null && F.branchMax == null) F.branchMax = F.deadMax;
+  ["deadMin","deadMax","families","extinct"].forEach(k => delete F[k]); if (typeof F.lineages !== "object" || !F.lineages) F.lineages = {}; return F; };
+let hlForm = {...HL_DEFAULTS, ...hlMigrate(store.get("histLingForm", null) || lib.histLing || {})};
 const protoLang = () => lib.proto || (lib.proto = {name:"Proto-Primordial", desc:""});
 const polar = (r, a) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
 function arcPath(ri, ro, a0, a1){
@@ -4156,8 +4201,6 @@ function sectorLabel(name, ri, ro, a0, a1, cls){
   } else return "";
   return `<text class="${cls}" transform="${tf}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`;
 }
-const eraNames = n => n <= 0 ? [] : n === 1 ? ["Ancient"] : n === 2 ? ["Ancient","Middle"] : ["Ancient","Old","Middle"];
-function eraOfGen(gen, max){ if (gen >= max) return "Modern"; const n = max - 1, k = Math.min(3, n), names = eraNames(k); return names[Math.min(k - 1, Math.floor((gen - 1) * k / n))]; }
 function renderLangViz(){
   const el = $("#langViz"); el.hidden = libView !== "languages"; if (el.hidden) return;
   const bar = `<div class="vizbar"><h2>Languages</h2><span class="spacer"></span>
@@ -4182,9 +4225,9 @@ function sunburst(){
       const gen = langGen(l), ri = r0 + (gen - 1) * w, ro = ri + w, life = langLife(l), signed = langState(l).signed;
       pos.set(l.id, {am:(a0 + a1) / 2, rm:(ri + ro) / 2});
       const alpha = (.78 - (gen - 1) / Math.max(1, D - 1) * .52).toFixed(2);
-      const fill = life.id === "dead" ? "var(--line)" : `hsl(${hue} 52% 52% / ${alpha})`;
+      const fill = `hsl(${hue} 52% 52% / ${alpha})`;
       const orig = (l.origins || []).map(originLabel).filter(Boolean);
-      const tip = `${l.name || "Unnamed"}: ${langEra(l)}, ${life.id === "living" ? "living" : life.id === "ancestor" ? "ancestral" : "dead"}${signed ? ", signed" : ""}${orig.length ? `. Origin language of ${orig.join(", ")}` : ""}${langContact(l) ? `. In contact with ${langContact(l).name}` : ""}`;
+      const tip = `${l.name || "Unnamed"}: ${langEra(l)}, ${life.id === "living" ? "living" : life.id === "ancestor" ? "dead, ancestral" : "dead, extinct branch"}${signed ? ", signed" : ""}${orig.length ? `. Origin language of ${orig.join(", ")}` : ""}${langContact(l) ? `. In contact with ${langContact(l).name}` : ""}`;
       g += `<g class="sec${selPath.has(l.id) ? " path" : ""}${sel === l.id ? " on" : ""}${signed ? " signed" : ""}${life.id === "dead" ? " dead" : ""}" data-lpick="${esc(l.id)}">
         <path d="${arcPath(ri, ro, a0, a1)}" style="fill:${fill}" data-tip="${esc(tip)}"/></g>`;
       labels += sectorLabel((life.id === "dead" ? "† " : "") + (l.name || "Unnamed"), ri, ro, a0, a1, "sl" + (orig.length ? " orig" : "") + (life.id === "dead" ? " dl" : ""));
@@ -4206,7 +4249,7 @@ function sunburst(){
   const center = `<g class="sec proto${sel === "proto" ? " on" : ""}" data-lpick="proto"><circle r="${r0 - 4}" data-tip="${esc(pr.name)}: unattested, the theoretical ancestor of every family"/></g>
     <text class="pl" y="-6" text-anchor="middle">${esc(pr.name.replace(/-/, "-​").split("​")[0])}</text><text class="pl" y="9" text-anchor="middle">${esc(pr.name.split("-").slice(1).join("-"))}</text>`;
   return `<div class="sunwrap"><svg class="sun" viewBox="-500 -500 1000 1000" role="img" aria-label="Language family chart">${g}${center}${labels}${eras}${links}</svg></div>
-    <div class="legend" style="justify-content:center"><span>Rings: generations, oldest inside</span><span><b>Bold</b>: origin language of a species</span><span>† dead</span><span><i class="lg" style="border:1.5px dashed var(--ink);background:none"></i>signed</span><span><i class="lg" style="background:var(--accent)"></i>contact</span></div>`;
+    <div class="legend" style="justify-content:center"><span>Rings: generations, oldest inside</span><span><b>Bold</b>: origin language of a species</span><span>Only the outer ring is living</span><span>† extinct branch</span><span><i class="lg" style="border:1.5px dashed var(--ink);background:none"></i>signed</span><span><i class="lg" style="background:var(--accent)"></i>contact</span></div>`;
 }
 // ---------------- the orthography tree ----------------
 // Each orthography is a box coloured by type, in the column of the era it first took shape in, with arrows from
@@ -4226,34 +4269,39 @@ function renderScriptViz(){
   const roots = lib.scripts.filter(s => !par(s)).sort((a, b) => genOf(a) - genOf(b));
   roots.forEach(s => setCol(s, 0));
   const nCols = Math.max(D, ...[...col.values()].map(c => c + 1));
-  const row = new Map(); let next = 0;
-  const lay = s => { const ks = kids.get(s.id) || []; if (!ks.length){ row.set(s.id, next++); return; } ks.forEach(lay); row.set(s.id, (row.get(ks[0].id) + row.get(ks[ks.length - 1].id)) / 2); };
-  roots.forEach((s, i) => { if (i) next += .5; lay(s); });
-  const BW = 168, BH = 30, CG = 214, RH = 38, X0 = 10, Y0 = 34, cw = 6.4;
-  const xy = s => [X0 + col.get(s.id) * CG, Y0 + row.get(s.id) * RH];
+  // a box grows with the number of languages using it; rows are laid out top to bottom, each tree's leaves in order,
+  // and a parent sits level with the middle of its subtree
+  const BW = 168, CG = 214, GAP = 8, X0 = 10, Y0 = 34, cw = 6.4;
+  const nUse = new Map(lib.scripts.map(s => [s.id, scriptLangs(s.id).length]));
+  const bh = s => Math.min(76, Math.round(26 + 7 * Math.sqrt(nUse.get(s.id))));
+  const top = new Map(); let cur = Y0;
+  const lay = s => { const ks = kids.get(s.id) || [], h0 = bh(s);
+    if (!ks.length){ top.set(s.id, cur); cur += h0 + GAP; return; }
+    const start = cur; ks.forEach(lay);
+    const a = top.get(ks[0].id) + bh(ks[0]) / 2, b = top.get(ks[ks.length - 1].id) + bh(ks[ks.length - 1]) / 2;
+    top.set(s.id, Math.max(start, (a + b) / 2 - h0 / 2)); cur = Math.max(cur, top.get(s.id) + h0 + GAP); };
+  roots.forEach((s, i) => { if (i) cur += 14; lay(s); });
+  const xy = s => [X0 + col.get(s.id) * CG, top.get(s.id)], mid = s => top.get(s.id) + bh(s) / 2;
   let edges = "", boxes = "", heads = "";
   for (let c = 0; c < nCols; c++) heads += `<text class="sh" x="${X0 + c * CG + BW / 2}" y="16" text-anchor="middle">${c < D ? eraOfGen(c + 1, D) : ""}</text>`;
-  lib.scripts.forEach(s => { const p = par(s); if (!p) return; const [x1, y1] = xy(p), [x2, y2] = xy(s), mx = (x1 + BW + x2) / 2;
-    edges += `<path class="sedge ${esc(s.via || "inherited")}" d="M${x1 + BW} ${y1 + BH / 2} C${mx} ${y1 + BH / 2} ${mx} ${y2 + BH / 2} ${x2 - 4} ${y2 + BH / 2}" marker-end="url(#sarrow)"/>`; });
-  lib.scripts.forEach(s => { const [x, y] = xy(s), n = scriptLangs(s.id).length, t = scriptType(s);
+  lib.scripts.forEach(s => { const p = par(s); if (!p) return; const x1 = xy(p)[0], x2 = xy(s)[0], y1 = mid(p), y2 = mid(s), mx = (x1 + BW + x2) / 2;
+    edges += `<path class="sedge ${esc(s.via || "inherited")}" d="M${x1 + BW} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2 - 4} ${y2}" marker-end="url(#sarrow)"/>`; });
+  lib.scripts.forEach(s => { const [x, y] = xy(s), n = nUse.get(s.id), t = scriptType(s), BH = bh(s);
     let name = s.name || "Unnamed"; const fit = Math.floor((BW - 34) / cw); if (name.length > fit) name = name.slice(0, fit - 1) + "…";
     boxes += `<g class="sbox${libSel.scripts === s.id ? " on" : ""}" data-spick="${esc(s.id)}"><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="7" style="fill:${SCRIPT_COLORS[t.id]}" data-tip="${esc(`${s.name || "Unnamed"}: ${t.name}, ${n ? `used by ${n} language${n > 1 ? "s" : ""}` : "no longer used"}`)}"/>
       <text x="${x + 9}" y="${y + BH / 2}" dominant-baseline="central">${esc(name)}</text><text class="n" x="${x + BW - 8}" y="${y + BH / 2}" text-anchor="end" dominant-baseline="central">${n || "–"}</text></g>`; });
-  const W = X0 + nCols * CG, H = Y0 + next * RH + 6;
+  const W = X0 + nCols * CG, H = cur + 4;
   el.innerHTML = bar + `<div class="swrap"><svg class="stree" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Orthography family tree">
     <defs><marker id="sarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sarrowh"/></marker></defs>${heads}${edges}${boxes}</svg></div>
-    <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>number: languages using it</span></div>`;
+    <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>size and number: languages using it</span></div>`;
 }
 // ---------------- the generator's settings ----------------
 const HL_FIELDS = [
   ["Tree", [
-    ["living", "Living languages", "num", {min:1, max:300}],
+    ["protoLineage", "Proto-language lineage", "lineage", {tip:"The lineage of the unattested common ancestor. It starts no family of its own; every other lineage starts one"}],
     ["generations", "Generations", "num", {min:3, max:8, tip:"From the first languages to the modern era"}],
-    ["lineages", "One family per lineage", "check", {tip:"Each family's first language is the origin language of the lineage's namesake species; its daughters give every other species one"}],
-    ["families", "Families", "num", {min:1, max:20, tip:"Starting trees, when families aren't tied to lineages"}],
-    ["extinct", "Extinct families", "num", {min:0, max:10, tip:"Extra families whose every language died out"}],
-    ["deadMin", "Dead languages, at least", "num", {min:0, max:100}],
-    ["deadMax", "Dead languages, at most", "num", {min:0, max:100}],
+    ["branchMin", "Extinct branches, at least", "num", {min:0, max:100, tip:"Branches inside living families that end before the modern era"}],
+    ["branchMax", "Extinct branches, at most", "num", {min:0, max:100}],
     ["signed", "Living signed languages", "num", {min:0, max:50}],
   ]],
   ["Change", [
@@ -4272,18 +4320,35 @@ const HL_FIELDS = [
     ["everyType", "Every type in modern use", "check", {}],
   ]],
 ];
+// the families table: one row per lineage that starts a family
+function hlLineageTable(F){
+  const LS = hlLineageSettings(F), fl = hlFamilyLineages(F), D = Math.max(3, Math.min(8, Math.round(F.generations)));
+  const total = fl.reduce((s, ln) => s + (LS[ln.id].fate === "live" || +LS[ln.id].fate >= D ? LS[ln.id].living : 0), 0);
+  const fateOpts = ln => { const f = LS[ln.id].fate; return `<option value="live">Lives on</option>` + Array.from({length:D - 1}, (_, i) => i + 1)
+    .map(g => `<option value="${g}" ${String(f) === String(g) || (g === D - 1 && f !== "live" && +f >= D - 1) ? "selected" : ""}>Dies out after generation ${g} (${eraOfGen(g, D)})</option>`).join(""); };
+  return `<div class="hllin"><table><thead><tr><th>Family (lineage)</th><th data-tip="Living languages in the modern era">Living</th><th data-tip="How fast its languages change, on top of the overall pace">Drift ×</th><th data-tip="How often its languages borrow from neighbours, on top of the overall frequency">Contact ×</th><th>Fate</th><th data-tip="When a family dies out, its people shift to these lineages' languages and leave a substrate in them">Absorbed by</th></tr></thead><tbody>
+    ${fl.map(ln => { const s = LS[ln.id], dies = s.fate !== "live", id = esc(ln.id);
+      return `<tr><td>${esc(ln.name || "Unnamed")} <span class="faint">${(ln.species || []).length} species</span></td>
+        <td><input type="number" data-hll="${id}:living" min="1" max="300" value="${dies ? "" : esc(s.living)}" ${dies ? "disabled placeholder=\"–\"" : ""}></td>
+        <td><input type="number" data-hll="${id}:drift" min=".2" max="3" step=".1" value="${esc(s.drift)}"></td>
+        <td><input type="number" data-hll="${id}:contact" min="0" max="3" step=".1" value="${esc(s.contact)}"></td>
+        <td><select data-hll="${id}:fate">${fateOpts(ln)}</select></td>
+        <td>${dies ? `<div class="abs">${fl.filter(o => o !== ln).map(o => `<label><input type="checkbox" data-hlabs="${id}:${esc(o.id)}" ${s.absorbers.includes(o.id) ? "checked" : ""}>${esc(o.name || "Unnamed")}</label>`).join("")}</div>` : `<span class="faint">–</span>`}</td></tr>`; }).join("")}
+    </tbody></table><p class="faint" style="margin:6px 0 0;font-size:12px">${total} living languages in all.</p></div>`;
+}
 function hlPanel(){
-  const F = hlForm, famLocked = F.lineages, nLin = lib.lineages.filter(ln => (ln.species || []).length).length;
+  const F = hlForm, pl = hlProtoLineage(F);
   const field = ([k, label, type, o]) => {
     const tip = o.tip ? ` data-tip="${esc(o.tip)}"` : "";
     if (type === "check") return `<label class="hlc"${tip}><input type="checkbox" data-hl="${k}" ${F[k] ? "checked" : ""}> ${esc(label)}</label>`;
+    if (type === "lineage") return `<label${tip}>${esc(label)}<select data-hl="${k}">${lib.lineages.map(ln => `<option value="${esc(ln.id)}" ${pl === ln ? "selected" : ""}>${esc(ln.name || "Unnamed")}</option>`).join("")}</select></label>`;
     if (type === "select") return `<label${tip}>${esc(label)}<select data-hl="${k}">${o.opts.map(([v, n]) => `<option value="${esc(v)}" ${F[k] === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
-    const dis = k === "families" && famLocked;
-    return `<label${tip}>${esc(label)}<input type="number" data-hl="${k}" min="${o.min}" max="${o.max}" step="${o.step || 1}" value="${dis ? nLin : esc(F[k])}" ${dis ? "disabled" : ""}></label>`;
+    return `<label${tip}>${esc(label)}<input type="number" data-hl="${k}" min="${o.min}" max="${o.max}" step="${o.step || 1}" value="${esc(F[k])}"></label>`;
   };
   return `<div class="hlpanel">
-    <p class="note" style="margin:0 0 10px">Grows every language and orthography from ${esc(protoLang().name)} by simulation. Running it replaces all of them; characters lose their languages and orthographies.</p>
+    <p class="note" style="margin:0 0 10px">Grows every language and orthography by simulation, from ${esc(pl ? "Proto-" + (pl.name || "Unnamed") : protoLang().name)}: one family per lineage. Running it replaces all of them; characters lose their languages and orthographies.</p>
     <div class="hlgrid">${HL_FIELDS.map(([h, fs]) => `<div class="hlgrp"><h4>${esc(h)}</h4>${fs.map(field).join("")}</div>`).join("")}</div>
+    ${hlLineageTable(F)}
     <div class="hlrun"><label>Seed<input type="number" data-hl="seed" value="${esc(F.seed)}" min="0"></label>
       <button class="btn small" id="hlDice" title="A new random seed">New seed</button>
       <button class="btn small ghost" id="hlReset">Defaults</button>
@@ -4293,18 +4358,17 @@ function hlPanel(){
     ${hlReport ? `<div class="hlreport"><dl class="stats">${Object.entries(hlReport.report).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${hlReport.warnings.map(x => `<p class="warn">${esc(x)}</p>`).join("")}</div>` : ""}
   </div>`;
 }
-function openLang(id){ libSel.languages = id; renderLibrary(); requestAnimationFrame(() => $("#libEditor").scrollIntoView({behavior:"smooth", block:"start"})); }
-function openScript(id){ libSel.scripts = id; renderLibrary(); requestAnimationFrame(() => $("#libEditor").scrollIntoView({behavior:"smooth", block:"start"})); }
+function openLang(id){ libSel.languages = id; renderLibrary(); }
+function openScript(id){ libSel.scripts = id; renderLibrary(); }
 $("#tab-lib").addEventListener("click", e => {
   const lp = e.target.closest("[data-lpick]"); if (lp){ openLang(lp.dataset.lpick); return; }
   const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick); return; }
   const t = e.target.closest("button"); if (!t) return;
-  if (t.classList.contains("backtree")){ $(libView === "scripts" ? "#scriptViz" : "#langViz").scrollIntoView({behavior:"smooth", block:"start"}); return; }
   if (t.id === "vzNewLang") return newLanguage(null);
   if (t.id === "vzNewScript"){ const sc = newScript("alphabet"); saveLib(); openScript(sc.id); return; }
   if (t.id === "hlToggle"){ hlOpen = !hlOpen; store.set("hlOpen", hlOpen); renderLangViz(); return; }
   if (t.id === "hlDice"){ hlForm.seed = Math.floor(Math.random() * 1e6); store.set("histLingForm", hlForm); renderLangViz(); return; }
-  if (t.id === "hlReset"){ hlForm = {...HL_DEFAULTS}; store.set("histLingForm", hlForm); renderLangViz(); return; }
+  if (t.id === "hlReset"){ hlForm = {...HL_DEFAULTS, lineages:{}}; store.set("histLingForm", hlForm); renderLangViz(); return; }
   if (t.id === "hlRun"){
     const clear = $("#hlClear").checked;
     if (!confirm(`Replace all ${lib.languages.length} languages and ${lib.scripts.length} orthographies with a new simulated history?${clear ? " Every character will be deleted." : roster.length ? " Characters keep everything except their languages and orthographies." : ""}`)) return;
@@ -4321,14 +4385,21 @@ $("#tab-lib").addEventListener("change", e => {
   if (t.id === "vzContacts"){ vzContacts = t.checked; store.set("vzContacts", vzContacts); renderLangViz(); return; }
   if (t.id === "vzFind" && t.value) return openLang(t.value);
   if (t.id === "vzFindScript" && t.value) return openScript(t.value);
+  if (t.dataset.hll || t.dataset.hlabs){ // a family's own settings
+    const [id, key] = (t.dataset.hll || t.dataset.hlabs).split(":"), s = {...hlLineageSettings(hlForm)[id]};
+    if (t.dataset.hlabs) s.absorbers = t.checked ? [...new Set([...s.absorbers, key])] : s.absorbers.filter(x => x !== key);
+    else s[key] = key === "fate" ? (t.value === "live" ? "live" : +t.value) : +t.value;
+    hlForm.lineages = {...(hlForm.lineages || {}), [id]: s};
+    store.set("histLingForm", hlForm); renderLangViz(); return;
+  }
   const k = t.dataset.hl; if (!k) return;
   hlForm[k] = t.type === "checkbox" ? t.checked : t.tagName === "SELECT" ? t.value : +t.value;
   store.set("histLingForm", hlForm);
-  if (k === "lineages") renderLangViz();
+  if (k === "protoLineage" || k === "generations") renderLangViz();
 });
 function renderProtoEditor(el){
   const pr = protoLang(), fams = langRoots();
-  el.innerHTML = `<div class="ed"><button class="linkbtn backtree">↑ Back to the chart</button>
+  el.innerHTML = `<div class="ed">
     <div class="edhead"><input class="ed-title" data-proto="name" value="${esc(pr.name)}" aria-label="Name"></div>
     <div class="lifeline"><b>Unattested</b> <span>A theoretical language: nothing of it survives. It is reconstructed as the common ancestor of every family, so it has no sounds, words or grammar of its own.</span></div>
     <label class="f">Description<textarea data-proto="desc" placeholder="What is believed about it, and where its speakers lived">${esc(pr.desc || "")}</textarea></label>

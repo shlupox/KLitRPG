@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T20:21:49.336Z",
+  "savedAt": "2026-12-05T20:35:19.030Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -852,7 +852,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "yulai",
+          "ipa": "/jùɫai/",
+          "segs": "j ù ɫ ai",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "elf"
       ],
@@ -1051,7 +1059,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "sûmum",
+          "ipa": "/sʊmum/",
+          "segs": "s ʊ m u m",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "dwarf"
       ],
@@ -1574,7 +1590,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "tsaða",
+          "ipa": "/tsaða/",
+          "segs": "ts a ð a",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "forod"
       ],
@@ -1828,7 +1852,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "tsu",
+          "ipa": "/tsu/",
+          "segs": "ts u",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "fusional",
@@ -1951,7 +1983,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ngoupï",
+          "ipa": "/ŋoupɪ/",
+          "segs": "ŋ ou p ɪ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "analytic",
@@ -2060,7 +2100,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ērai",
+          "ipa": "/eːrai/",
+          "segs": "eː r ai",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "elohin"
       ],
@@ -2180,7 +2228,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ðûwau",
+          "ipa": "/ðʊwau/",
+          "segs": "ð ʊ w au",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "guenir"
       ],
@@ -2291,7 +2347,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "lôru",
+          "ipa": "/ɫɔɾu/",
+          "segs": "ɫ ɔ ɾ u",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "mapokante"
       ],
@@ -2914,7 +2978,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "molū",
+          "ipa": "/moɫuː/",
+          "segs": "m o ɫ uː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "isolating",
@@ -3023,7 +3095,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "wømdzīng",
+          "ipa": "/wømdziːŋ/",
+          "segs": "w ø m dz iː ŋ",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "orc"
       ],
@@ -3154,7 +3234,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "lëtløf",
+          "ipa": "/lətʼløf/",
+          "segs": "l ə tʼ l ø f",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "darug"
       ],
@@ -3273,7 +3361,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "mosmë",
+          "ipa": "/mosmə/",
+          "segs": "m o s m ə",
+          "kind": "word"
+        }
+      ],
       "origins": [
         "sektin"
       ],
@@ -3666,7 +3762,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ëmes",
+          "ipa": "/əmès/",
+          "segs": "ə m è s",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "sov",
         "morphology": "polysynthetic",
@@ -4158,7 +4262,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "iswū",
+          "ipa": "/iswuː/",
+          "segs": "i s w uː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "fusional",
@@ -4276,7 +4388,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "zhöþkun",
+          "ipa": "/ʑœθkun/",
+          "segs": "ʑ œ θ k u n",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "fusional",
@@ -4387,7 +4507,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "upō",
+          "ipa": "/upoː/",
+          "segs": "u p oː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "polysynthetic",
@@ -4866,7 +4994,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "yûle",
+          "ipa": "/jʊle/",
+          "segs": "j ʊ l e",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "fusional",
@@ -4974,7 +5110,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "mûat",
+          "ipa": "/mʊàt/",
+          "segs": "m ʊ à t",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "vso",
         "morphology": "analytic",
@@ -5083,7 +5227,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "vlegyuk",
+          "ipa": "/vleɟuk/",
+          "segs": "v l e ɟ u k",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -5194,7 +5346,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "kigyëg",
+          "ipa": "/kígɟəg/",
+          "segs": "k í g ɟ ə g",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -5816,7 +5976,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "bōzoly",
+          "ipa": "/boːzoʎ/",
+          "segs": "b oː z o ʎ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -5936,7 +6104,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ðongðoly",
+          "ipa": "/ðóŋðóʎ/",
+          "segs": "ð ó ŋ ð ó ʎ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "analytic",
@@ -6065,7 +6241,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "būbond",
+          "ipa": "/buːbõɖɖ/",
+          "segs": "b uː b õ ɖ ɖ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -6194,7 +6378,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "nëlno",
+          "ipa": "/nəlno/",
+          "segs": "n ə l n o",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "isolating",
@@ -6310,7 +6502,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ledzü",
+          "ipa": "/ɫedzy/",
+          "segs": "ɫ e dz y",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "sov",
         "morphology": "analytic",
@@ -6436,7 +6636,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "henyū",
+          "ipa": "/hẽjuː/",
+          "segs": "h ẽ j uː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "vso",
         "morphology": "analytic",
@@ -6568,7 +6776,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ghâgh'o",
+          "ipa": "/ɣɑɣʔó/",
+          "segs": "ɣ ɑ ɣ ʔ ó",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "polysynthetic",
@@ -6850,7 +7066,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ðävī",
+          "ipa": "/ðɛviː/",
+          "segs": "ð ɛ v iː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "vso",
         "morphology": "fusional",
@@ -7185,7 +7409,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "täzôdz",
+          "ipa": "/tʼɛzɔdz/",
+          "segs": "tʼ ɛ z ɔ dz",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw1kspo",
       "influence": 25,
       "baked": {
@@ -7415,7 +7647,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "sōtī",
+          "ipa": "/soːtʼiː/",
+          "segs": "s oː tʼ iː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "fusional",
@@ -8122,7 +8362,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "bafū",
+          "ipa": "/bafuː/",
+          "segs": "b a f uː",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw1ia5i",
       "influence": 33,
       "baked": {
@@ -8369,7 +8617,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "këklŭgy",
+          "ipa": "/kəkʼlʌɟ/",
+          "segs": "k ə kʼ l ʌ ɟ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -8596,7 +8852,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "vütū",
+          "ipa": "/vytuː/",
+          "segs": "v y t uː",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "sov",
         "morphology": "agglutinative",
@@ -8729,7 +8993,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "dŭdkyŭ",
+          "ipa": "/ɖʌɖcʌ/",
+          "segs": "ɖ ʌ ɖ c ʌ",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw1v2qp",
       "influence": 42,
       "baked": {
@@ -9139,7 +9411,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "dinyīny",
+          "ipa": "/diɲiːɲ/",
+          "segs": "d i ɲ iː ɲ",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw1mwh4",
       "influence": 32,
       "baked": {
@@ -9393,7 +9673,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "pingpad",
+          "ipa": "/pĩgpʼád/",
+          "segs": "p ĩ g pʼ á d",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -9514,7 +9802,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "tantpäm",
+          "ipa": "/tãtpɛm/",
+          "segs": "t ã t p ɛ m",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "isolating",
@@ -9753,7 +10049,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "aurmeil",
+          "ipa": "/auɾmeiɫ/",
+          "segs": "au ɾ m ei ɫ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "agglutinative",
@@ -9891,7 +10195,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "khävåg",
+          "ipa": "/χɛvɒɢ/",
+          "segs": "χ ɛ v ɒ ɢ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "polysynthetic",
@@ -10006,7 +10318,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "khaqbo",
+          "ipa": "/χàqbò/",
+          "segs": "χ à q b ò",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw1xsz8",
       "influence": 57,
       "baked": {
@@ -10161,7 +10481,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "mejtous",
+          "ipa": "/mèdʒʈous/",
+          "segs": "m è dʒ ʈ ou s",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw1rl9h",
       "influence": 36,
       "baked": {
@@ -10664,7 +10992,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "punge",
+          "ipa": "/púŋe/",
+          "segs": "p ú ŋ e",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "vso",
         "morphology": "fusional",
@@ -11024,7 +11360,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "dôgyzhâh",
+          "ipa": "/dɔɟʑɑh/",
+          "segs": "d ɔ ɟ ʑ ɑ h",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "sov",
         "morphology": "agglutinative",
@@ -11643,7 +11987,15 @@
       ],
       "mix": null,
       "strength": "heavy",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "ini",
+          "ipa": "/ini/",
+          "segs": "i n i",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "free",
         "morphology": "polysynthetic",
@@ -11769,7 +12121,15 @@
       ],
       "mix": null,
       "strength": "moderate",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "shäjtsäs",
+          "ipa": "/ʂɛdʒtsɛs/",
+          "segs": "ʂ ɛ dʒ ts ɛ s",
+          "kind": "word"
+        }
+      ],
       "contactId": "lang-mxauyw0ra2j",
       "influence": 52,
       "baked": {
@@ -11903,7 +12263,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "kûdlid",
+          "ipa": "/kʼʊɖlid/",
+          "segs": "kʼ ʊ ɖ l i d",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "isolating",
@@ -12117,7 +12485,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "īkä",
+          "ipa": "/iːkɛ/",
+          "segs": "iː k ɛ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "analytic",
@@ -12223,7 +12599,15 @@
       ],
       "mix": null,
       "strength": "light",
-      "words": [],
+      "words": [
+        {
+          "en": "writing",
+          "roman": "urû",
+          "ipa": "/úrʊ/",
+          "segs": "ú r ʊ",
+          "kind": "word"
+        }
+      ],
       "baked": {
         "syntax": "svo",
         "morphology": "agglutinative",
@@ -12426,7 +12810,7 @@
   "scripts": [
     {
       "id": "script-mxauyw393rb",
-      "name": "Yāla ideogram",
+      "name": "Yulai",
       "type": "ideogram",
       "desc": "Invented by Yāla speakers: pictures for ideas, with no sound values.",
       "parentId": null,
@@ -12435,7 +12819,7 @@
     },
     {
       "id": "script-mxauyw39sop",
-      "name": "Oðïb ideogram",
+      "name": "Sûmum",
       "type": "ideogram",
       "desc": "Invented by Oðïb speakers: pictures for ideas, with no sound values.",
       "parentId": null,
@@ -12444,25 +12828,25 @@
     },
     {
       "id": "script-mxauyw39t8n",
-      "name": "Äzhwī syllabary",
+      "name": "Tsaða",
       "type": "syllabary",
-      "desc": "Invented by Äzhwī speakers who had seen the Yāla ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Äzhwī speakers who had seen the writing of Yāla in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw393rb",
       "born": "lang-mxauyw0ra2j",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39dj8",
-      "name": "Tiþri alphabet",
+      "name": "Tsu",
       "type": "alphabet",
-      "desc": "Invented by Tiþri speakers who had seen the Yāla ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Tiþri speakers who had seen the writing of Yāla in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw393rb",
       "born": "lang-mxauyw0u3oq",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39ah1",
-      "name": "Olā logography",
+      "name": "Ngoupï",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Olā could write its grammar.",
       "parentId": "script-mxauyw393rb",
@@ -12471,7 +12855,7 @@
     },
     {
       "id": "script-mxauyw39pcr",
-      "name": "Sauro logography",
+      "name": "Ērai",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Sauro could write its grammar.",
       "parentId": "script-mxauyw393rb",
@@ -12480,7 +12864,7 @@
     },
     {
       "id": "script-mxauyw39qsj",
-      "name": "Rīnū ideogram",
+      "name": "Ðûwau",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Rīnū speakers.",
       "parentId": "script-mxauyw393rb",
@@ -12489,7 +12873,7 @@
     },
     {
       "id": "script-mxauyw399td",
-      "name": "Ūlyur ideogram",
+      "name": "Lôru",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Ūlyur speakers.",
       "parentId": "script-mxauyw393rb",
@@ -12498,7 +12882,7 @@
     },
     {
       "id": "script-mxauyw39g2w",
-      "name": "Ðīfīr ideogram",
+      "name": "Molū",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Ðīfīr speakers.",
       "parentId": "script-mxauyw39sop",
@@ -12507,7 +12891,7 @@
     },
     {
       "id": "script-mxauyw39s4l",
-      "name": "Zheingwō ideogram",
+      "name": "Wømdzīng",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Zheingwō speakers.",
       "parentId": "script-mxauyw39sop",
@@ -12516,7 +12900,7 @@
     },
     {
       "id": "script-mxauyw39tgd",
-      "name": "Nemunb ideogram",
+      "name": "Lëtløf",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Nemunb speakers.",
       "parentId": "script-mxauyw39sop",
@@ -12525,7 +12909,7 @@
     },
     {
       "id": "script-mxauyw39x6j",
-      "name": "Shitbëð ideogram",
+      "name": "Mosmë",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Shitbëð speakers.",
       "parentId": "script-mxauyw39sop",
@@ -12534,7 +12918,7 @@
     },
     {
       "id": "script-mxauyw39b7b",
-      "name": "Ovô ideogram",
+      "name": "Ëmes",
       "type": "ideogram",
       "desc": "Invented by Ovô speakers: pictures for ideas, with no sound values.",
       "parentId": null,
@@ -12543,7 +12927,7 @@
     },
     {
       "id": "script-mxauyw39kpg",
-      "name": "Pila ideogram",
+      "name": "Īkä",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Pila speakers.",
       "parentId": "script-mxauyw393rb",
@@ -12552,7 +12936,7 @@
     },
     {
       "id": "script-mxauyw39fk8",
-      "name": "Hore logography",
+      "name": "Urû",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Hore could write its grammar.",
       "parentId": "script-mxauyw393rb",
@@ -12561,16 +12945,16 @@
     },
     {
       "id": "script-mxauyw39337",
-      "name": "Āskhenf syllabary",
+      "name": "Iswū",
       "type": "syllabary",
-      "desc": "Invented by Āskhenf speakers who had seen the Äzhwī syllabary in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Āskhenf speakers who had seen the writing of Äzhwī in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39t8n",
       "born": "lang-mxauyw1efte",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39xp3",
-      "name": "Kluzhī syllabary",
+      "name": "Zhöþkun",
       "type": "syllabary",
       "desc": "A local form of the syllabary it came from, as written by Kluzhī speakers.",
       "parentId": "script-mxauyw39t8n",
@@ -12579,7 +12963,7 @@
     },
     {
       "id": "script-mxauyw39q0x",
-      "name": "Tānyjā ideogram",
+      "name": "Upō",
       "type": "ideogram",
       "desc": "Invented by Tānyjā speakers: pictures for ideas, with no sound values.",
       "parentId": null,
@@ -12588,7 +12972,7 @@
     },
     {
       "id": "script-mxauyw39jwo",
-      "name": "Ngura logography",
+      "name": "Yûle",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Ngura could write its grammar.",
       "parentId": "script-mxauyw39qsj",
@@ -12597,7 +12981,7 @@
     },
     {
       "id": "script-mxauyw3987p",
-      "name": "Ngaulyo logography",
+      "name": "Mûat",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Ngaulyo could write its grammar.",
       "parentId": "script-mxauyw399td",
@@ -12606,25 +12990,25 @@
     },
     {
       "id": "script-mxauyw394f8",
-      "name": "Mujtëk syllabary",
+      "name": "Vlegyuk",
       "type": "syllabary",
-      "desc": "Invented by Mujtëk speakers who had seen the Nemunb ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Mujtëk speakers who had seen the writing of Nemunb in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39tgd",
       "born": "lang-mxauyw1ktcg",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39uyh",
-      "name": "Bëgle alphabet",
+      "name": "Kigyëg",
       "type": "alphabet",
-      "desc": "Invented by Bëgle speakers who had seen the Nemunb ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Bëgle speakers who had seen the writing of Nemunb in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39tgd",
       "born": "lang-mxauyw1lt25",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39esa",
-      "name": "Rübon logography",
+      "name": "Bōzoly",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Rübon could write its grammar.",
       "parentId": "script-mxauyw39g2w",
@@ -12633,7 +13017,7 @@
     },
     {
       "id": "script-mxauyw3992j",
-      "name": "Nire ideogram",
+      "name": "Ðongðoly",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Nire speakers.",
       "parentId": "script-mxauyw39s4l",
@@ -12642,7 +13026,7 @@
     },
     {
       "id": "script-mxauyw39nt8",
-      "name": "Tapïf ideogram",
+      "name": "Būbond",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Tapïf speakers.",
       "parentId": "script-mxauyw39tgd",
@@ -12651,7 +13035,7 @@
     },
     {
       "id": "script-mxauyw396cu",
-      "name": "Falye logography",
+      "name": "Nëlno",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Falye could write its grammar.",
       "parentId": "script-mxauyw39tgd",
@@ -12660,7 +13044,7 @@
     },
     {
       "id": "script-mxauyw39bnk",
-      "name": "Nātres ideogram",
+      "name": "Ledzü",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Nātres speakers.",
       "parentId": "script-mxauyw39tgd",
@@ -12669,7 +13053,7 @@
     },
     {
       "id": "script-mxauyw394yb",
-      "name": "Antai ideogram",
+      "name": "Henyū",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Antai speakers.",
       "parentId": "script-mxauyw39x6j",
@@ -12678,34 +13062,34 @@
     },
     {
       "id": "script-mxauyw392wm",
-      "name": "Onr'onb alphabet",
+      "name": "Ghâgh'o",
       "type": "alphabet",
-      "desc": "Invented by Onr'onb speakers who had seen the Ovô ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Onr'onb speakers who had seen the writing of Ovô in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39b7b",
       "born": "lang-mxauyw1xsz8",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw392j4",
-      "name": "Garghong syllabary",
+      "name": "Dôgyzhâh",
       "type": "syllabary",
-      "desc": "Invented by Garghong speakers who had seen the Ovô ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Garghong speakers who had seen the writing of Ovô in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39b7b",
       "born": "lang-mxauyw2x5xu",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39e33",
-      "name": "Püny'ï syllabary",
+      "name": "Ini",
       "type": "syllabary",
-      "desc": "Invented by Püny'ï speakers who had seen the Äzhwī syllabary in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Püny'ï speakers who had seen the writing of Äzhwī in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39t8n",
       "born": "lang-mxauyw333tv",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39s8d",
-      "name": "Jūzlī syllabary",
+      "name": "Shäjtsäs",
       "type": "syllabary",
       "desc": "Borrowed from Äzhwī. A local form of the syllabary it came from, as written by Jūzlī speakers.",
       "parentId": "script-mxauyw39t8n",
@@ -12714,25 +13098,25 @@
     },
     {
       "id": "script-mxauyw39m9k",
-      "name": "Kyëtlid alphabet",
+      "name": "Kûdlid",
       "type": "alphabet",
-      "desc": "Invented by Kyëtlid speakers who had seen the Yāla ideogram in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Kyëtlid speakers who had seen the writing of Yāla in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw393rb",
       "born": "lang-mxauyw34m94",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39mg1",
-      "name": "Zhöfle alphabet",
+      "name": "Ðävī",
       "type": "alphabet",
-      "desc": "Invented by Zhöfle speakers who had seen the Jūzlī syllabary in use; only the idea of writing was borrowed.",
+      "desc": "Invented by Zhöfle speakers who had seen the writing of Jūzlī in use; only the idea of writing was borrowed.",
       "parentId": "script-mxauyw39s8d",
       "born": "lang-mxauyw22jc5",
       "via": "inspired"
     },
     {
       "id": "script-mxauyw39gp7",
-      "name": "Ôzhkëz abjad",
+      "name": "Täzôdz",
       "type": "abjad",
       "desc": "Borrowed from Ngaulyo. Each sign came to stand for the first consonant of its word (acrophony); Ôzhkëz's syllables are too varied for a syllabary.",
       "parentId": "script-mxauyw3987p",
@@ -12741,7 +13125,7 @@
     },
     {
       "id": "script-mxauyw392lg",
-      "name": "Ōkonly logography",
+      "name": "Sōtī",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Ōkonly could write its grammar.",
       "parentId": "script-mxauyw39q0x",
@@ -12750,7 +13134,7 @@
     },
     {
       "id": "script-mxauyw39sa2",
-      "name": "Baðōm logography",
+      "name": "Bafū",
       "type": "logography",
       "desc": "A local form of the logography it came from, as written by Baðōm speakers.",
       "parentId": "script-mxauyw3987p",
@@ -12759,7 +13143,7 @@
     },
     {
       "id": "script-mxauyw399vt",
-      "name": "Shëqtad alphabet",
+      "name": "Këklŭgy",
       "type": "alphabet",
       "desc": "A local form of the alphabet it came from, as written by Shëqtad speakers.",
       "parentId": "script-mxauyw39uyh",
@@ -12768,7 +13152,7 @@
     },
     {
       "id": "script-mxauyw39dqe",
-      "name": "Øŭm ideogram",
+      "name": "Vütū",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Øŭm speakers.",
       "parentId": "script-mxauyw39tgd",
@@ -12777,7 +13161,7 @@
     },
     {
       "id": "script-mxauyw396z1",
-      "name": "Kyïkyet abjad",
+      "name": "Dŭdkyŭ",
       "type": "abjad",
       "desc": "Borrowed from Falye. Each sign came to stand for the first consonant of its word (acrophony); Kyïkyet's syllables are too varied for a syllabary.",
       "parentId": "script-mxauyw396cu",
@@ -12786,7 +13170,7 @@
     },
     {
       "id": "script-mxauyw39jj6",
-      "name": "Ābyir logography",
+      "name": "Dinyīny",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Ābyir could write its grammar.",
       "parentId": "script-mxauyw3992j",
@@ -12804,7 +13188,7 @@
     },
     {
       "id": "script-mxauyw398ow",
-      "name": "Gudrŭsh logography",
+      "name": "Pingpad",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Gudrŭsh could write its grammar.",
       "parentId": "script-mxauyw39nt8",
@@ -12813,7 +13197,7 @@
     },
     {
       "id": "script-mxauyw39x05",
-      "name": "Danklin ideogram",
+      "name": "Tantpäm",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Danklin speakers.",
       "parentId": "script-mxauyw39nt8",
@@ -12822,7 +13206,7 @@
     },
     {
       "id": "script-mxauyw39rts",
-      "name": "Fue ideogram",
+      "name": "Aurmeil",
       "type": "ideogram",
       "desc": "A local form of the ideogram it came from, as written by Fue speakers.",
       "parentId": "script-mxauyw394yb",
@@ -12831,7 +13215,7 @@
     },
     {
       "id": "script-mxauyw395pu",
-      "name": "Chåfkhå alphabet",
+      "name": "Khävåg",
       "type": "alphabet",
       "desc": "A local form of the alphabet it came from, as written by Chåfkhå speakers.",
       "parentId": "script-mxauyw392wm",
@@ -12840,7 +13224,7 @@
     },
     {
       "id": "script-mxauyw39gk0",
-      "name": "Vo'onh alphabet",
+      "name": "Khaqbo",
       "type": "alphabet",
       "desc": "Borrowed from Onr'onb. A local form of the alphabet it came from, as written by Vo'onh speakers.",
       "parentId": "script-mxauyw392wm",
@@ -12849,7 +13233,7 @@
     },
     {
       "id": "script-mxauyw395ys",
-      "name": "Rûpfou logography",
+      "name": "Mejtous",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Rûpfou could write its grammar.",
       "parentId": "script-mxauyw39tgd",
@@ -12858,7 +13242,7 @@
     },
     {
       "id": "script-mxauyw39hlo",
-      "name": "Matun logography",
+      "name": "Punge",
       "type": "logography",
       "desc": "Signs for ideas came to stand for words and their sounds (the rebus principle), so Matun could write its grammar.",
       "parentId": "script-mxauyw394yb",
@@ -12868,17 +13252,14 @@
   ],
   "proto": {
     "name": "Proto-Primordial",
-    "desc": ""
+    "desc": "",
+    "lineage": "lin-primordial"
   },
   "historicalLinguistics": {
     "seed": 172534,
     "living": 32,
     "generations": 4,
-    "lineages": true,
-    "families": 5,
-    "extinct": 1,
-    "deadMin": 18,
-    "deadMax": 32,
+    "lineages": {},
     "signed": 2,
     "contact": 1,
     "drift": 1,
@@ -12890,7 +13271,10 @@
     "spread": 1,
     "writtenMin": 75,
     "writtenMax": 95,
-    "everyType": false
+    "everyType": false,
+    "branchMin": 18,
+    "branchMax": 32,
+    "protoLineage": "lin-primordial"
   },
   "roster": []
 }

@@ -1,17 +1,16 @@
 # The Historical Linguistics generator
 
-The generator lives in the app: **Library → Languages → Historical Linguistics generator**. It can also run headless with `node tools/run-simulation.js [seed] [--set key=value]`. It grows every language and orthography from **Proto-Primordial**, an unattested theoretical language that is the root of every family. Running it replaces all languages and orthographies. Characters keep everything except their languages and orthographies, or are deleted if you choose. The settings of the last run are saved in the library (`historicalLinguistics`).
+The generator lives in the app: **Library → Languages → Historical Linguistics generator**. It can also run headless with `node tools/run-simulation.js [seed] [--set key=value]`. It grows every language and orthography from a proto-language (**Proto-Primordial** by default), an unattested theoretical language that is the root of every family. Running it replaces all languages and orthographies. Characters keep everything except their languages and orthographies, or are deleted if you choose. The settings of the last run are saved in the library (`historicalLinguistics`).
 
 ## Settings
 
+The generator works from the lineages: one lineage is the proto-language's, and every other lineage starts one family.
+
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Living languages | 64 | Languages in the modern (deepest) generation, hit exactly when the tree has room. |
+| Proto-language lineage | Primordial | The lineage of the unattested common ancestor. It starts no family; the proto-language is named "Proto-" plus its name. |
 | Generations | 5 | From the first languages to the modern era (3–8). |
-| One family per lineage | on | Each family's root is the origin language of the lineage's namesake species, and generation 2 gives every other species its origin language. Off: unattached families. |
-| Families | 5 | Starting trees, when not tied to lineages. |
-| Extinct families | 0 | Extra families whose every language died out (a root and one or two daughters). |
-| Dead languages, at least / at most | 6 / 12 | Single dead languages (not counting extinct families). |
+| Extinct branches, at least / at most | 6 / 12 | Single languages inside living families whose line ends before the modern era. |
 | Living signed languages | 0 | Modern languages that are signed. They are born in the modern generation from a community's spoken language, as most real sign languages are young, and are unwritten. |
 | Contact frequency × | 1 | Scales the chance a new language forms in contact with a neighbour. |
 | Drift pace × | 1 | Scales every language's expected change (light / moderate / heavy). |
@@ -25,6 +24,18 @@ The generator lives in the app: **Library → Languages → Historical Linguisti
 | Every type in modern use | on | Histories are redrawn until every type is in modern use (two of each from 30 spoken languages up), with ideograms in at most about 10%. |
 | Seed | 26 | The same settings and seed give the same world. |
 
+Each family (lineage) has its own row:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Living | 64 shared out by species count + 1 | The family's languages in the modern era, hit exactly when its tree has room. |
+| Drift × | 1 | Its languages' pace of change, on top of the overall pace. |
+| Contact × | 1 | How often its languages form in contact with neighbours, on top of the overall frequency. |
+| Fate | Lives on | Or **dies out after generation g**: the family keeps branching until generation g and has no languages after it. |
+| Absorbed by | none | For a family that dies out: the lineages its people moved into. Their next-generation languages get the dying family's last languages as substrates (contact, influence about 40%), as when a people shifts to its neighbours' language and leaves words and sounds behind. |
+
+Settings are saved in the library as `historicalLinguistics` (the family rows under `lineages`, keyed by lineage id). Settings saved before 2026-12-05 are read as before: "dead languages, at least/at most" became the extinct-branch range, and the number of families became the lineages.
+
 If a target can't be met, the generator keeps the closest result and says so in its report.
 
 # How the languages and orthographies were simulated
@@ -33,7 +44,7 @@ On 2026-12-05 every language, orthography and roster character was deleted, and 
 
 ## Result (seed 26)
 
-- **167 languages: 64 modern (living), 95 ancestral, 8 dead.**
+- **167 languages: 64 modern (living), 95 ancestral, 8 extinct branches.**
 
   | Family | Modern | Total |
   | --- | --- | --- |
@@ -59,17 +70,17 @@ On 2026-12-05 every language, orthography and roster character was deleted, and 
 
 ## The tree
 
-- **Five families**, one for each lineage that has species. Primordial has none, so it has no family.
+- **Five families**, one for each lineage other than the proto-language's (Primordial).
 - **Five generations.** All families share one timeline, so generation *g* in one family is contemporary with generation *g* in another.
   - Generation 1 is the root: the origin language of the species named after the lineage (Human, Elf, Gnome, Dwarf, Ogre).
   - Generation 2 is the **species split**. The root divides into a core line, which carries on the head species, plus one daughter per other species, and that daughter is its origin language.
   - Generations 3 and 4 branch.
   - Generation 5 is the modern era.
-  - In the app's era labels, generations 1–2 are Ancient, 3 Old, 4 Middle and 5 Modern.
+  - In the app's era labels, generation 1 is Ancient, 2 Old, 3–4 Middle and 5 Modern (only the oldest generation is Ancient and only the newest Modern; the rest split evenly into Old then Middle).
 - **Branching is a birth–death process**, the standard model for language phylogenies (as in Bayesian phylogenetics of Indo-European and Austronesian).
   - Each line has one, two or three continuing daughters per generation. Splits are slightly likelier for short-lived peoples, because faster change makes dialects drift apart sooner.
   - Some lines also leave a daughter that dies out.
-  - Dead branches are always a single language, never a dead subtree, as asked.
+  - Extinct branches are always a single language, never a whole subtree, as asked. (A family set to die out is the exception: its whole tree ends.)
   - The birth rate is calibrated from the target, so the expected number of living languages is right: each line has 1 + Binomial(3, q) continuing daughters, with q set from the target and the number of generations. A few modern or dead languages are then added or removed where a line has room, to hit the target exactly. Trees are redrawn until every family has a fair share of living languages. Fitting a model to the outcome like this is called *conditioning*, which is how such constraints are normally imposed on a stochastic model.
   - (The world made on 2026-12-05 used an earlier version that redrew whole trees until one hit 64 exactly.)
 
@@ -97,6 +108,10 @@ This is mapped to **Light** (below 0.75), **Moderate** or **Heavy** (above 1.8).
 | Goblins, Shelvet, Sektin, Varnal | 30–50 | Heavy |
 
 Founder events (a new species' origin language) and long migrations push drift up, in line with founder effects and isolation in historical linguistics. The noise stands for everything a world model can't see.
+
+## Names of orthographies
+
+An orthography is named with the word for "writing" in the language it first took shape in (a new word, saved with that language's words). A second or third orthography born in the same language takes a synonym instead: script, letters, signs, marks, inscription. Names are never repeated, and never include the type, which the chart's colours show.
 
 ## Orthographies
 
