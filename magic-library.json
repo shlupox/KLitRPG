@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:00:42.124Z",
+  "savedAt": "2026-12-05T05:01:02.927Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -694,9 +694,114 @@
       },
       "name": "Pōmbō",
       "autoName": "Pōmbō",
-      "origins": [
-        "forod"
-      ]
+      "origins": []
+    },
+    {
+      "id": "lang-mx9y2ropqr7",
+      "v": 2,
+      "parentId": "lang-mx9t8l7c76k",
+      "seed": 3513815002,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "agglutinative",
+        "realms": [
+          "liquid",
+          "guttural"
+        ],
+        "mix": 95,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 1,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "agglutinative",
+          "realms": [
+            "liquid",
+            "guttural"
+          ],
+          "mix": 95,
+          "influence": 45
+        },
+        "C": "p m w ʍ ð t d n s l ɫ r ɾ j ʎ k ŋ x χ",
+        "V": "i iː y a aː ɒ o ou ɔ u uː ʊ",
+        "words": {
+          "person": "r u ɫ m uː r",
+          "child": "n u n aː",
+          "water": "ʍ o m j iː",
+          "fire": "m aː ʎ m ʊ",
+          "sun": "iː ð o",
+          "moon": "s i m ɒ aː",
+          "stone": "ɾ i",
+          "tree": "ð uː w y",
+          "hand": "m ɔ w ʊ ŋ",
+          "eye": "ʍ a p ʊ ɾ",
+          "be": "ŋ a ŋ",
+          "go": "w o ʎ o",
+          "see": "ɾ ɒ p y l",
+          "eat": "ɾ ʊ ɫ ð iː n",
+          "know": "ou l uː ɫ ɔ",
+          "sit": "ð ɔ r aː ŋ ɒ",
+          "wish": "ŋ uː ŋ ɒ x aː",
+          "give": "j uː ð ʊ n uː m",
+          "good": "n u k o",
+          "bad": "ʍ uː ɫ uː",
+          "big": "p ʊ l ɔ ð a",
+          "small": "iː ɫ o l i",
+          "old": "r iː l n a",
+          "young": "ð ʊ ɾ ɫ ʊ",
+          "new": "ʍ ʊ k i ʎ"
+        },
+        "gram": {
+          "I": "r i",
+          "NEG": "ʊ",
+          "PST": "ŋ aː",
+          "1SG": "n u",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "u",
+          "once": "l a",
+          "anymore": "r ʊ",
+          "but": "m o",
+          "sometimes": "iː",
+          "and": "x uː",
+          "again": "m uː"
+        },
+        "changes": [
+          "Vowel shift: a → ɔ",
+          "Final stops become glottal stops",
+          "h and glottal sounds disappear",
+          "Rhotacism: s, z, d become r between vowels",
+          "Vowel shift: e → a",
+          "Stressed o breaks into ou",
+          "Vowels round next to lip sounds"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "child",
+          "moon",
+          "stone",
+          "hand",
+          "eye",
+          "wish",
+          "give",
+          "bad"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Worlyô",
+      "autoName": "Worlyô"
     }
   ],
   "roster": []
