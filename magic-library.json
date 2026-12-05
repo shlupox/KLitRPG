@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:11:16.181Z",
+  "savedAt": "2026-12-05T05:11:26.459Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2844,7 +2844,10 @@
         "gv": 3
       },
       "name": "Gizhtagy",
-      "autoName": "Gizhtagy"
+      "autoName": "Gizhtagy",
+      "origins": [
+        "dwarf"
+      ]
     }
   ],
   "roster": []
