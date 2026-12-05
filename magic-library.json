@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:53:07.084Z",
+  "savedAt": "2026-12-05T16:02:10.230Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6983,7 +6983,9 @@
           "adjuration": 0
         }
       },
-      "skills": {},
+      "skills": {
+        "skill-acrobatics": 0
+      },
       "spells": {},
       "saved": 1796474874775,
       "languages": {
