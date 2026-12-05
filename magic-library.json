@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:03:52.607Z",
+  "savedAt": "2026-12-05T13:04:17.857Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5860,6 +5860,137 @@
       },
       "name": "Qlurī",
       "autoName": "Qlurī"
+    },
+    {
+      "id": "lang-mxafc8bd0e3",
+      "v": 2,
+      "parentId": "lang-mxafbotyavl",
+      "seed": 3772788544,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mxafbdnojy3",
+      "influence": null,
+      "baked": {
+        "syntax": "vso",
+        "morphology": "fusional",
+        "realms": [
+          "sibilant",
+          "guttural"
+        ],
+        "mix": 83,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 4,
+        "influence": 52,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "fusional",
+          "realms": [
+            "sibilant",
+            "guttural"
+          ],
+          "mix": 83,
+          "influence": 52
+        },
+        "C": "p b m f v pʼ θ ð t d n s ts l ɫ r ɾ tʼ ʃ ʒ tʃ dʒ ɕ ʂ ʐ ʈ ɖ c ɟ ɲ ʎ k g x kʼ q ɢ h",
+        "V": "i iː ɪ y eː ø ei ə a ʌ o oː ɔ u uː ʊ",
+        "words": {
+          "person": "tʃ ei ʂ u",
+          "child": "ɫ uː h x uː ɫ",
+          "water": "ɟ ɾ ɪ tʼ ɪ",
+          "fire": "tʃ ei",
+          "sun": "ɪ ʐ tʃ eː l",
+          "moon": "b iː ɾ uː",
+          "stone": "f a k h",
+          "tree": "y v iː b ɢ ɔ ɾ",
+          "hand": "q ʌ ts o x",
+          "eye": "y v y p",
+          "be": "pʼ ɪ ɖ ʌ",
+          "go": "h ø m",
+          "see": "x ə x ɪ p",
+          "eat": "s l ei ɕ ʌ",
+          "know": "ts ɔ h o b x o",
+          "sit": "ʃ ei t ɢ a",
+          "wish": "h l ʊ h",
+          "give": "q o",
+          "good": "pʼ ʊ c tʃ ø",
+          "bad": "q ɪ tʃ",
+          "big": "ʃ y h a q",
+          "small": "ɾ iː h ə m",
+          "old": "ɪ ɕ ʃ ɪ c y θ",
+          "young": "θ ʌ ʒ u g",
+          "new": "h i x ɢ o q o h"
+        },
+        "gram": {
+          "I": "ø t",
+          "NEG": "oː d",
+          "PST": "ɾ eː",
+          "1SG": "u ʂ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "ə p",
+          "be.PST": "ʒ y",
+          "once": "dʒ ei",
+          "anymore": "tʼ uː",
+          "but": "l ei",
+          "sometimes": "h o",
+          "and": "ɢ o",
+          "again": "ɲ ei"
+        },
+        "changes": [
+          "Lenition: stops soften to fricatives between vowels",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "s and f wear down to h at word edges",
+          "Vowel shift: o → a",
+          "Vowels round next to lip sounds",
+          "Vowel shift: e → a",
+          "Final devoicing"
+        ],
+        "contactNotes": [
+          "Borrowed 13 of the 25 sample words and the small words “but”, “sometimes”, “and”",
+          "Adopted sounds: oː g i",
+          "Loanwords fitted to its sounds: ħ → h, χ → x, ʔ → h, ɣ → x, ɑ → a"
+        ],
+        "replaced": [
+          "person",
+          "eat",
+          "old",
+          "young"
+        ],
+        "borrowed": [
+          "child",
+          "moon",
+          "stone",
+          "tree",
+          "hand",
+          "eye",
+          "go",
+          "see",
+          "know",
+          "give",
+          "big",
+          "small",
+          "new",
+          "but",
+          "sometimes",
+          "and"
+        ],
+        "irregular": [
+          [
+            "eye",
+            "Palatalization: sounds shift before front vowels (k → ch, n → ny)"
+          ]
+        ],
+        "gv": 3
+      },
+      "name": "Þōfish",
+      "autoName": "Þōfish"
     }
   ],
   "roster": [
