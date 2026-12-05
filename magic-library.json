@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:06:35.674Z",
+  "savedAt": "2026-12-05T05:06:46.495Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1833,6 +1833,115 @@
       "origins": [
         "guenir"
       ]
+    },
+    {
+      "id": "lang-mx9ya4s7fxt",
+      "v": 2,
+      "parentId": "lang-mx9y99e43o1",
+      "seed": 3103260291,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "agglutinative",
+        "realms": [
+          "labial",
+          "sibilant"
+        ],
+        "mix": 95,
+        "freeOrder": "OVS",
+        "tonal": true,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "agglutinative",
+          "realms": [
+            "labial",
+            "sibilant"
+          ],
+          "mix": 95,
+          "influence": 34
+        },
+        "C": "p b m f v w ɸ β ʍ pʼ t d n s z ts l ɫ ɾ tʼ ʃ tʃ dʒ ʂ ɲ ʎ k g ŋ x ɣ kʼ h",
+        "V": "i iː y e eː ø œ ə a au ʌ ɒ ɔ u uː ʊ",
+        "words": {
+          "person": "z ʌ ɸ ʌ",
+          "child": "dʒ e v ʊ",
+          "water": "t e",
+          "fire": "h œ ɸ é",
+          "sun": "ʂ ʊ ʎ b ɒ z a",
+          "moon": "z ú m ʌ ts œ v",
+          "stone": "y h b œ",
+          "tree": "b uː v i",
+          "hand": "ts a k ʊ β au m",
+          "eye": "m ɔ v ʊ ɸ",
+          "be": "h œ ʂ p ə",
+          "go": "œ ɸ l eː",
+          "see": "ɾ ɒ v i",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "ʃ uː ɫ b ɒ ɸ",
+          "sit": "m iː v n ɔ",
+          "wish": "ɲ ʊ ɸ ɔ h",
+          "give": "ɔ ʎ œ ɣ u",
+          "good": "e ɣ iː",
+          "bad": "ɾ ə ɾ e ɾ ŋ ʊ",
+          "big": "pʼ ʊ ɾ b e",
+          "small": "ʍ ə v h ø",
+          "old": "d a dʒ",
+          "young": "v œ p n e b",
+          "new": "kʼ ə v a"
+        },
+        "gram": {
+          "I": "ʎ y",
+          "NEG": "ʊ",
+          "PST": "ə n",
+          "1SG": "m í",
+          "PST.1SG": "ɸ œ",
+          "PRS.1SG": "β y",
+          "be.PST": "ɲ è",
+          "once": "y",
+          "anymore": "w y",
+          "but": "p ø",
+          "sometimes": "ø t",
+          "and": "f a",
+          "again": "œ"
+        },
+        "changes": [
+          "Vowel shift: o → ə",
+          "Voicing: sounds become voiced between vowels",
+          "Back stops shift to the lips before round vowels",
+          "Syncope: middle vowels drop out, making clusters",
+          "Lenition: stops soften to fricatives between vowels",
+          "th becomes f and v",
+          "s and f wear down to h at word edges"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "child",
+          "sun",
+          "moon",
+          "stone",
+          "hand",
+          "go",
+          "know",
+          "sit",
+          "give"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ûhu",
+      "autoName": "Ûhu"
     }
   ],
   "roster": []
