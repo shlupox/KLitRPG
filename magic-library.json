@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T18:01:35.593Z",
+  "savedAt": "2026-12-05T18:02:00.172Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -417,7 +417,43 @@
       "id": "spell-mxapyk04wdi",
       "name": "New spell",
       "systemId": "adjuration",
-      "schoolId": "palladium",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
+    },
+    {
+      "id": "spell-mxapyu18pmw",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
+    },
+    {
+      "id": "spell-mxapyx74kfw",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
+    },
+    {
+      "id": "spell-mxapyzbio31",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
+    },
+    {
+      "id": "spell-mxapz1hqpr4",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
       "tier": 0,
       "desc": "",
       "scaling": {}
