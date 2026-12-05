@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:52:35.787Z",
+  "savedAt": "2026-12-05T15:52:43.687Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -763,6 +763,9 @@
       },
       "origins": [
         "human"
+      ],
+      "scripts": [
+        "script-mxalcu0z017"
       ]
     },
     {
@@ -6899,6 +6902,12 @@
       "id": "script-mxalcnxku7j",
       "name": "Renghan syllabary",
       "type": "syllabary",
+      "desc": ""
+    },
+    {
+      "id": "script-mxalcu0z017",
+      "name": "Milyār alphabet",
+      "type": "alphabet",
       "desc": ""
     }
   ],
