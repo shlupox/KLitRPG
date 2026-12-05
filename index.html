@@ -267,6 +267,21 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .radar .rl{font-size:9.5px;fill:var(--faint);font-weight:600}
 .radar .al{font-size:11.5px;fill:var(--ink);font-weight:600}
 .radar .al.sm{font-size:10.5px}
+.march{display:grid;grid-template-columns:minmax(0,auto) minmax(240px,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.march{grid-template-columns:1fr}}
+.march .hm{overflow-x:auto}
+.march svg{display:block;max-width:100%;height:auto}
+.march .lab{font-size:11px;fill:var(--ink)}
+.march .lab.school{fill:var(--accent);font-weight:600}
+.march .grpbox{fill:none;stroke:var(--ink);stroke-width:1.5}
+.march .mc:hover{stroke:var(--ink);stroke-width:1.5}
+.march h3{margin:0 0 8px}
+.march ol{margin:0 0 14px;padding-left:20px;font-size:13px}
+.march li{margin:3px 0}
+.march .mg{font-size:13px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.march .mg b{font-weight:600}
+.march .rv{color:var(--muted);font-variant-numeric:tabular-nums}
+.radar circle.cur{fill:var(--accent);fill-opacity:.85}.radar circle.pot{fill:none}.radar circle.attp{fill:var(--gold)}
 .radar .alt{font-size:10px;fill:var(--muted)}
 .radar .pot{fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3}
 .radar .cur{fill:var(--accent);fill-opacity:.42;stroke:var(--accent);stroke-width:1.5}
@@ -596,12 +611,12 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
         <div class="grid" id="grid"></div>
         <div class="shapes">
           <div class="subpanel">
-            <h3 style="margin-bottom:4px">Shape of their magic</h3>
+            <h3 style="margin-bottom:4px">Magic Map</h3>
             <div class="radar" id="radar"></div>
             <dl class="stats" id="magicStats"></dl>
           </div>
           <div class="subpanel">
-            <h3 style="margin-bottom:4px">Shape of their skills</h3>
+            <h3 style="margin-bottom:4px">Skills Map</h3>
             <div class="radar" id="skillRadar"></div>
             <dl class="stats" id="skillStats"></dl>
           </div>
@@ -713,6 +728,18 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
             <label>Age<select id="shAge"></select><span class="traits" id="shLife"></span></label>
           </div>
           <div class="grid" id="shLatents"></div>
+          <div class="shapes">
+            <div class="subpanel">
+              <h3 style="margin-bottom:4px">Magic Map</h3>
+              <div class="radar" id="shMagicRadar"></div>
+              <dl class="stats" id="shMagicStats"></dl>
+            </div>
+            <div class="subpanel">
+              <h3 style="margin-bottom:4px">Skills Map</h3>
+              <div class="radar" id="shSkillRadar"></div>
+              <dl class="stats" id="shSkillStats"></dl>
+            </div>
+          </div>
         </div>
         <div class="side">
           <div class="panel">
@@ -803,10 +830,6 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     <div class="panel" style="margin-top:16px">
       <div class="magic-head">
         <h2>Magic System Rules</h2>
-        <label class="syspick" title="The system every character uses; you edit it below">Active system <select id="sysSel2" aria-label="Active magic system, used for every character"></select></label>
-        <button class="btn small" id="sysDup">Duplicate</button>
-        <button class="btn small" id="sysNew">New</button>
-        <button class="btn small ghost" id="sysDel">Delete</button>
       </div>
       <p class="note">How each school draws its potential from latents. Learning magic always takes study, practice and experimentation.</p>
       <div id="editorBody"></div>
@@ -815,6 +838,11 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <h2>Skill Rules</h2>
       <p class="note">How a skill's two latents become its tiers. Skills themselves are created in the Library tab.</p>
       <div id="skillRulesBody"></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>What Marches Together</h2>
+      <p class="note">How closely each pair of schools and skills rise and fall together across 4,000 random people, from the latents they draw on. Similar ones sit side by side; outlined blocks are groups that march together.</p>
+      <div class="march" id="march"></div>
     </div>
   </section>
 </div>
@@ -1250,19 +1278,22 @@ function renderSheetMagic(c){
   spSel.innerHTML = !lib.spells.length ? `<option value="">No spells in the library yet</option>`
     : `<option value="">${unSp.length ? "Add a known spell…" : "Knows every library spell"}</option>` + systems.list.flatMap(x => x.schools.map(sc => {
         const l = unSp.filter(sp => sp.systemId === x.id && sp.schoolId === sc.id).sort((a,b)=>(a.tier-b.tier)||(a.name||"").localeCompare(b.name||""));
-        return l.length ? `<optgroup label="${esc(sc.name)}${systems.list.length > 1 ? " · " + esc(x.name) : ""}">${l.map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : ""; })).join("")
+        return l.length ? `<optgroup label="${esc(sc.name)}">${l.map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : ""; })).join("")
       + (unSp.some(sp => !spellSchool(sp).sc) ? `<optgroup label="No school">${unSp.filter(sp => !spellSchool(sp).sc).map(sp => `<option value="${esc(sp.id)}">${esc(sp.name||"Untitled spell")} · ${TIERS[sp.tier]}</option>`).join("")}</optgroup>` : "");
   spSel.disabled = !unSp.length;
   const att = (c.attained||{})[sys.id] || {};
   const spellsOf = sc => lib.spells.filter(sp => sp.id in c.spells && sp.systemId === sys.id && sp.schoolId === sc.id).sort((a,b)=>(a.tier-b.tier)||(a.name||"").localeCompare(b.name||""));
   const rows = sys.schools.filter(s => known.includes(s.id));
   const other = lib.spells.filter(sp => sp.id in c.spells && !(spellSchool(sp).sc && sp.systemId === sys.id));
+  const mrows = rows.map(s => { const st = att[s.id] || 0; return {name:s.name, ...schoolScore(sys, s, c), steps:st, att:st/STEPS}; });
+  $("#shMagicRadar").innerHTML = radar(mrows);
+  $("#shMagicStats").innerHTML = mapStats(mrows, "school");
   $("#shSchools").innerHTML = (rows.length ? rows.map(s => { const sps = spellsOf(s), key = "school:" + s.id;
       return ladderRow({kind:"school", id:s.id, name:s.name, desc:s.desc, r:schoolScore(sys,s,c), steps:att[s.id]||0, growth:sys.growth, weights:true, removable:true,
           fold: sps.length ? foldBtn(key, s.name + " spells") : "", badge: sps.length ? `<span class="faint" style="font-size:12px;font-weight:400">${plural(sps.length, "spell")}</span>` : ""})
         + (sheetFold.has(key) ? "" : sps.map(sp => spellRow(c, sp)).join("")); }).join("")
-    : `<div class="empty">Knows no ${esc(sys.name)} magic yet. Add a school or a spell from the menus.</div>`)
-    + (other.length ? groupHead("school:other", "Spells of other systems or no school", other.length) + (sheetFold.has("school:other") ? "" : other.map(sp => spellRow(c, sp)).join("")) : "");
+    : `<div class="empty">Knows no magic yet. Add a school or a spell from the menus.</div>`)
+    + (other.length ? groupHead("school:other", "Spells with no school", other.length) + (sheetFold.has("school:other") ? "" : other.map(sp => spellRow(c, sp)).join("")) : "");
 }
 function renderSheetSkills(c){
   c.skills = c.skills || {};
@@ -1275,6 +1306,9 @@ function renderSheetSkills(c){
   $("#shSkills").innerHTML = known.length
     ? groupSkills(known).map(([g, l]) => groupHead("sk:" + g, g, l.length) + (sheetFold.has("sk:" + g) ? "" : l.map(sk=>ladderRow({kind:"skill", id:sk.id, name:sk.name||"Untitled skill", desc:sk.desc, sub:skillLatentLabel(sk), r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true})).join(""))).join("")
     : `<div class="empty">${lib.skills.length ? "Knows no skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here."}</div>`;
+  const srows = groupSkills(known).flatMap(([, l]) => l).map(sk => { const st = c.skills[sk.id] || 0; return {sk, name:sk.name || "Untitled skill", ...skillScore(sk, c), steps:st, att:st/STEPS}; });
+  $("#shSkillRadar").innerHTML = radar(srows);
+  $("#shSkillStats").innerHTML = mapStats(srows, "skill", groupStats(srows));
 }
 // sheet edits: change the roster entry, save, redraw
 function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidden) renderLibrary(); }
@@ -1705,11 +1739,16 @@ let systems = store.get("systems", null);
 if (!systems || !Array.isArray(systems.list) || !systems.list.length) systems = clone(DEFAULT_SYSTEMS);
 if ((systems.version||1) < 3) systems = {version:3, activeId:"adjuration", list:withBuiltIns(systems.list)};
 systems.list.forEach(cleanSystem);
+// There is one magic system (decided 2026-12-05): keep only the active one. The file format still holds a list of one.
+function oneSystem(){ const k = systems.list.find(x=>x.id===systems.activeId) || systems.list[0]; systems = {version:3, activeId:k.id, list:[k]}; }
+if (systems.list.length > 1){ oneSystem(); store.set("systems", systems); } else oneSystem();
 let magicSort = store.get("magicSort", "system"), skillSort = store.get("skillSort", "system");
 const genFold = new Set(store.get("genFold", [])); // collapsed generator panels: "magic", "skills"
 if (magicSort === "fit") magicSort = "system";
 let magicPopDirty = true;
-const curSystem = () => systems.list.find(x=>x.id===systems.activeId) || systems.list[0];
+const curSystem = () => systems.list[0];
+// spells saved under an older, now removed system move to the one system (keeping their school if it exists there)
+function adoptSpells(){ const id = curSystem().id; (lib.spells || []).forEach(sp => { if (sp.systemId && sp.systemId !== id) sp.systemId = id; }); }
 function saveSystems(){ store.set("systems", systems); }
 
 // ---------------- library: skills, spells, reagents ----------------
@@ -1751,6 +1790,7 @@ const skillGroup = sk => SKILL_GROUPS.includes(sk.group) ? sk.group : "Other";
 const groupSkills = list => [...SKILL_GROUPS, "Other"].map(g => [g, list.filter(sk => skillGroup(sk) === g)]).filter(([, l]) => l.length);
 function cleanLib(){
   delete lib.requirements;
+  adoptSpells();
   if (!Array.isArray(lib.lineages)) lib.lineages = clone(DEFAULT_LINEAGES);
   if (!Array.isArray(lib.languages)) lib.languages = [];
   if (!Array.isArray(lib.scripts)) lib.scripts = [];
@@ -1903,7 +1943,7 @@ function ladderRow(o){
   const key = `data-att-kind="${o.kind}" data-att-id="${esc(o.id)}"`;
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
       <div class="sn">${o.fold||""}${esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
-      ${o.readonly ? `<div class="ss" data-tip="${esc(contrib)}">${o.sub?esc(o.sub)+" · ":""}latent <b>${TIERS[pt]}</b> · aptitude <b>${TIERS[ct]}</b></div>` : o.sub ? `<div class="ss" data-tip="${esc(contrib)}">${esc(o.sub)}</div>` : ""}
+      ${o.sub ? `<div class="ss" data-tip="${esc(contrib)}">${esc(o.sub)}</div>` : ""}
       ${o.readonly ? "" : `<div class="att">
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
         <span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier."><b>rank ${attLabel}</b></span>
@@ -1927,19 +1967,11 @@ function renderMagic(){
     ? order.map(r=>ladderRow({kind:"school", id:r.s.id, name:r.s.name, desc:r.s.desc, r, steps:0, growth:sys.growth, weights:true, readonly:true})).join("")
     : `<div class="empty">This system has no schools yet. Add one in Rules → Magic System Rules.</div>`;
 
-  $("#radar").innerHTML = rows.length >= 3 ? radar(rows.map(r => ({...r, name:r.s.name}))) : `<div class="empty">Add at least three schools to see the shape.</div>`;
+  $("#radar").innerHTML = radar(rows.map(r => ({...r, name:r.s.name})));
 
-  if (rows.length){
-    const byPot = [...rows].sort((a,b)=>b.pot-a.pot);
-    const reachB = rows.filter(r=>r.potTier>=3).length;
-    const res = scoreFor(sys, {endurance:1,focus:1,fortitude:1}, ch);
-    const best = byPot[0], worst = byPot[byPot.length-1];
-    $("#magicStats").innerHTML = `
-      <dt>Strongest school</dt><dd>${esc(best.s.name)} ${TIERS[best.potTier]}</dd>
-      <dt>Weakest school</dt><dd>${esc(worst.s.name)} ${TIERS[worst.potTier]}</dd>
-      <dt>Schools with B+ potential</dt><dd>${reachB} of ${rows.length}</dd>
-      <dt title="Endurance, Focus and Fortitude combined the same way as a school">Logorrhea resistance</dt><dd>${TIERS[res.curTier]} <span class="faint" style="font-weight:400">/ ${TIERS[res.potTier]}</span></dd>`;
-  } else $("#magicStats").innerHTML = "";
+  const res = scoreFor(sys, {endurance:1,focus:1,fortitude:1}, ch);
+  $("#magicStats").innerHTML = mapStats(rows.map(r => ({...r, name:r.s.name})), "school",
+    `<dt title="Endurance, Focus and Fortitude combined the same way as a school">Logorrhea resistance</dt><dd>${TIERS[res.curTier]} <span class="faint" style="font-weight:400">/ ${TIERS[res.potTier]}</span></dd>`);
   renderGenSkills(); renderRosterView();
 }
 
@@ -1951,40 +1983,53 @@ function renderGenSkills(){
   $("#skillLadder").innerHTML = order.length
     ? order.map(r=>ladderRow({kind:"skill", id:r.sk.id, name:r.name, desc:r.sk.desc, sub:skillLatentLabel(r.sk), r, steps:0, growth:lib.skillRules.growth, readonly:true})).join("")
     : `<div class="empty">No skills in the library yet. Create them in the Library tab.</div>`;
-  $("#skillRadar").innerHTML = rows.length >= 3 ? radar(rows) : `<div class="empty">Add at least three skills to the library to see the shape.</div>`;
-  if (rows.length){
-    const byPot = [...rows].sort((a,b)=>b.pot-a.pot), best = byPot[0], worst = byPot[byPot.length-1];
-    const groups = groupSkills(rows.map(r => r.sk)).map(([g, l]) => { const rs = rows.filter(r => l.includes(r.sk)); return [g, rs.reduce((s,r)=>s+r.pot,0)/rs.length]; })
-      .sort((a,b)=>b[1]-a[1]);
-    $("#skillStats").innerHTML = `
-      <dt>Strongest skill</dt><dd>${esc(best.name)} ${TIERS[best.potTier]}</dd>
-      <dt>Weakest skill</dt><dd>${esc(worst.name)} ${TIERS[worst.potTier]}</dd>
-      <dt>Skills with B+ potential</dt><dd>${rows.filter(r=>r.potTier>=3).length} of ${rows.length}</dd>
-      ${groups.length > 1 ? `<dt title="Highest average potential across a group's skills">Strongest group</dt><dd>${esc(groups[0][0])}</dd>
-      <dt title="Lowest average potential across a group's skills">Weakest group</dt><dd>${esc(groups[groups.length-1][0])}</dd>` : ""}`;
-  } else $("#skillStats").innerHTML = "";
+  $("#skillRadar").innerHTML = radar(rows);
+  $("#skillStats").innerHTML = mapStats(rows, "skill", groupStats(rows));
+  scheduleMarch();
 }
 
-// rows: [{name, pot, cur, potTier, curTier, steps, att}]
+// rows: [{name, pot, cur, potTier, curTier, steps, att}]. Fewer than three rows still draws (empty rings for none).
 function radar(rows){
-  const N = rows.length, R = 112, step = 2*Math.PI/N, many = N > 10;
+  const N = rows.length, R = 112, step = 2*Math.PI/Math.max(N,1), many = N > 10;
   const pt = (score,i) => { const r=(score+1)/8*R, a=-Math.PI/2+i*step; return [r*Math.cos(a), r*Math.sin(a)]; };
   const poly = f => rows.map((r,i)=>pt(f(r),i).map(n=>n.toFixed(1)).join(",")).join(" ");
   let g = "";
-  for (let t=0;t<8;t++) g += `<polygon class="ring" points="${rows.map((_,i)=>pt(t,i).map(n=>n.toFixed(1)).join(",")).join(" ")}"/>`;
+  for (let t=0;t<8;t++) g += N >= 3 ? `<polygon class="ring" points="${rows.map((_,i)=>pt(t,i).map(n=>n.toFixed(1)).join(",")).join(" ")}"/>` : `<circle class="ring" r="${((t+1)/8*R).toFixed(1)}"/>`;
   rows.forEach((r,i)=>{ const [x,y]=pt(7,i); g += `<line class="axis" x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; });
   for (let t=0;t<8;t++){ const [x,y]=pt(t,0); g += `<text class="rl" x="${(x+4).toFixed(1)}" y="${(y+3).toFixed(1)}">${TIERS[t]}</text>`; }
-  g += `<polygon class="pot" points="${poly(r=>r.pot)}"/><polygon class="cur" points="${poly(r=>r.cur)}"/>`;
-  if (rows.some(r=>r.steps)) g += `<polygon class="attp" points="${poly(r=>Math.min(7,r.att))}"/>`;
+  if (N >= 3){
+    g += `<polygon class="pot" points="${poly(r=>r.pot)}"/><polygon class="cur" points="${poly(r=>r.cur)}"/>`;
+    if (rows.some(r=>r.steps)) g += `<polygon class="attp" points="${poly(r=>Math.min(7,r.att))}"/>`;
+  } else if (N){ // a line or a point: draw markers so one or two items still show
+    if (N === 2) g += `<polyline class="pot" points="${poly(r=>r.pot)}"/><polyline class="cur" points="${poly(r=>r.cur)}" style="fill:none;stroke-width:3"/>`;
+    rows.forEach((r,i)=>{ const [x,y]=pt(r.cur,i), [px,py]=pt(r.pot,i);
+      g += `<circle class="pot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/><circle class="cur" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
+      if (r.steps){ const [ax,ay]=pt(Math.min(7,r.att),i); g += `<circle class="attp" cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4"/>`; } });
+  }
   rows.forEach((r,i)=>{
-    const a=-Math.PI/2+i*step, x=(R+14)*Math.cos(a), y=(R+14)*Math.sin(a);
-    const anchor = Math.abs(Math.cos(a)) < (many ? .05 : .2) ? "middle" : Math.cos(a)>0 ? "start" : "end";
-    const dy = Math.sin(a) < -.5 ? -6 : Math.sin(a) > .5 ? 10 : 2;
-    const dyy = many ? (Math.sin(a) < -.5 ? -3 : Math.sin(a) > .5 ? 8 : 3) : dy;
-    g += `<text class="al${many ? " sm" : ""}" text-anchor="${anchor}" x="${x.toFixed(1)}" y="${(y+dyy).toFixed(1)}"><title>${esc(r.name)}: aptitude ${TIERS[r.curTier]}, latent ${TIERS[r.potTier]}</title>${esc(r.name)}${many ? "" : `<tspan class="alt" dx="4">${TIERS[r.curTier]}/${TIERS[r.potTier]}</tspan>`}${r.steps?`<tspan class="altg" dx="4">${attTierLabel(r.steps)}</tspan>`:""}</text>`;
+    const a=-Math.PI/2+i*step, c=Math.cos(a), sn=Math.sin(a);
+    // crowded maps: labels near the top or bottom are centred on their axis, every other one set further out
+    const vert = many && Math.abs(c) < .3, off = vert && i % 2 ? 26 : 14;
+    const x=(R+off)*c, y=(R+off)*sn;
+    const anchor = vert || (!many && Math.abs(c)<.2) ? "middle" : c>0 ? "start" : "end";
+    const dy = many ? (sn < -.5 ? -3 : sn > .5 ? 8 : 3) : (sn < -.5 ? -6 : sn > .5 ? 10 : 2);
+    g += `<text class="al${many ? " sm" : ""}" text-anchor="${anchor}" x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}"><title>${esc(r.name)}: aptitude ${TIERS[r.curTier]}, latent ${TIERS[r.potTier]}${r.steps ? ", rank " + attTierLabel(r.steps) : ""}</title>${esc(r.name)}${many ? "" : `<tspan class="alt" dx="4">${TIERS[r.curTier]}/${TIERS[r.potTier]}</tspan>`}${r.steps && !many ?`<tspan class="altg" dx="4">${attTierLabel(r.steps)}</tspan>`:""}</text>`;
   });
-  return `<svg viewBox="-245 -150 490 300" role="img" aria-label="Current and potential tier per ${many ? "skill" : "school"}">${g}</svg>`;
+  return `<svg viewBox="-245 -160 490 320" role="img" aria-label="Aptitude and latent tier per item">${g}</svg>`;
 }
+// The reading under a map: strongest and weakest by latent potential, how many reach B+, and (sheets) highest rank
+function mapStats(rows, noun, extra){
+  if (!rows.length) return "";
+  const byPot = [...rows].sort((a,b)=>b.pot-a.pot), best = byPot[0], worst = byPot[byPot.length-1];
+  const ranked = rows.filter(r => r.steps).sort((a,b)=>b.steps-a.steps)[0];
+  return `<dt>Strongest ${noun}</dt><dd>${esc(best.name)} ${TIERS[best.potTier]}</dd>
+    ${rows.length > 1 ? `<dt>Weakest ${noun}</dt><dd>${esc(worst.name)} ${TIERS[worst.potTier]}</dd>` : ""}
+    <dt>${noun[0].toUpperCase() + noun.slice(1)}s with B+ potential</dt><dd>${rows.filter(r=>r.potTier>=3).length} of ${rows.length}</dd>
+    ${ranked ? `<dt>Highest rank</dt><dd>${esc(ranked.name)} <span style="color:var(--gold-ink)">${attTierLabel(ranked.steps)}</span></dd>` : ""}${extra || ""}`;
+}
+const groupStats = rows => { const groups = groupSkills(rows.map(r => r.sk)).map(([g, l]) => { const rs = rows.filter(r => l.includes(r.sk)); return [g, rs.reduce((s,r)=>s+r.pot,0)/rs.length]; }).sort((a,b)=>b[1]-a[1]);
+  return groups.length > 1 ? `<dt title="Highest average potential across a group's skills">Strongest group</dt><dd>${esc(groups[0][0])}</dd>
+      <dt title="Lowest average potential across a group's skills">Weakest group</dt><dd>${esc(groups[groups.length-1][0])}</dd>` : ""; };
 
 // population of potential tiers
 let magicPopTimer = null;
@@ -2044,7 +2089,6 @@ function setThreshold(r, k, value, scope){
 }
 function renderEditor(){
   const sys = curSystem();
-  $("#sysSel2").innerHTML = systems.list.map(x=>`<option value="${esc(x.id)}" ${x.id===sys.id?"selected":""}>${esc(x.name)}</option>`).join("");
   $("#editorBody").innerHTML = `
     <div class="ed-top">
       <label>System name<input data-sys="name" value="${esc(sys.name)}"></label>
@@ -2066,7 +2110,7 @@ function renderEditor(){
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn small" id="addSchool">+ School</button>
       <span style="flex:1"></span>
-      ${sys.id==="adjuration" ? `<button class="btn small ghost" id="resetSystems">Restore Adjuration defaults</button>` : ""}
+      <button class="btn small ghost" id="resetSystems">Restore Adjuration defaults</button>
     </div>`;
 }
 function systemsChanged(structural){
@@ -2100,30 +2144,76 @@ $("#editorBody").addEventListener("click", e => {
   else if (e.target.id === "addSchool"){ sys.schools.push({id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}); systemsChanged(true); }
   else if (e.target.id === "resetSystems"){
     if (!confirm("Restore Adjuration's schools, weights and tier rules to the built-in defaults?")) return;
-    const fresh = clone(DEFAULT_SYSTEMS.list[0]), i = systems.list.findIndex(x=>x.id===fresh.id);
-    if (i>-1) systems.list[i] = fresh; else systems.list.unshift(fresh);
-    systems.activeId = fresh.id; systemsChanged(true);
+    const fresh = clone(DEFAULT_SYSTEMS.list[0]);
+    systems = {version:3, activeId:fresh.id, list:[fresh]}; adoptSpells(); saveLib(); systemsChanged(true);
   }
 });
-$("#sysSel2").onchange = e => { systems.activeId = e.target.value; systemsChanged(true); };
-$("#sysDup").onclick = () => {
-  const c = clone(curSystem()); c.id = "sys-" + Date.now().toString(36); c.name = c.name + " (copy)";
-  systems.list.push(c); systems.activeId = c.id; systemsChanged(true);
-};
-$("#sysNew").onclick = () => {
-  const c = {id:"sys-"+Date.now().toString(36), name:"New system", note:"", combine:"value", growth:3, thresholds:[...DEFAULT_THRESHOLDS], schools:[{id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}]};
-  systems.list.push(c); systems.activeId = c.id; systemsChanged(true);
-};
-$("#sysDel").onclick = () => {
-  if (systems.list.length <= 1){ alert("Keep at least one magic system."); return; }
-  const sys = curSystem();
-  if (!confirm(`Delete "${sys.name}"? This cannot be undone unless you exported it.`)) return;
-  systems.list = systems.list.filter(x=>x!==sys); systems.activeId = systems.list[0].id; systemsChanged(true);
-};
 $("#magicSort").onchange = e => { magicSort = e.target.value; store.set("magicSort", magicSort); renderMagic(); };
 $("#skillSort").onchange = e => { skillSort = e.target.value; store.set("skillSort", skillSort); renderGenSkills(); };
 document.querySelectorAll("[data-gfold]").forEach(b => b.onclick = () => { const k = b.dataset.gfold;
   if (genFold.has(k)) genFold.delete(k); else genFold.add(k); store.set("genFold", [...genFold]); renderMagic(); });
+
+// What marches together: correlation of latent potential between every school and skill across a simulated
+// population (seeded, so it only changes when rules, schools or skills change), clustered so similar ones sit together.
+let marchTimer = null, marchDirty = true;
+function scheduleMarch(){ marchDirty = true; if ($("#tab-rules").hidden) return; clearTimeout(marchTimer); marchTimer = setTimeout(renderMarch, 120); }
+function renderMarch(){
+  marchDirty = false;
+  const sys = curSystem();
+  const items = [...sys.schools.map(s => ({name:s.name, kind:"school", f:c => schoolScore(sys, s, c).pot})),
+    ...groupSkills(lib.skills).flatMap(([, l]) => l).map(sk => ({name:sk.name || "Untitled skill", kind:"skill", group:skillGroup(sk), f:c => skillScore(sk, c).pot}))];
+  const n = items.length, el = $("#march");
+  if (n < 2){ el.innerHTML = `<div class="empty">Add schools or skills to compare them.</div>`; return; }
+  let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const draw = () => { const r = rnd(); for (const f of FLAT) if (r < f.cum) return f; return FLAT[FLAT.length-1]; };
+  const M = 4000, X = items.map(() => new Float64Array(M));
+  for (let m = 0; m < M; m++){
+    const c = {latents: ATTRS.map(() => { const v = draw().v; return {v, cur:v}; })};
+    items.forEach((it, i) => X[i][m] = it.f(c));
+  }
+  const mean = X.map(a => a.reduce((s,x)=>s+x,0)/M), sd = X.map((a,i) => Math.sqrt(a.reduce((s,x)=>s+(x-mean[i])**2,0)/M));
+  const R = items.map((_, i) => items.map((_, j) => { if (i === j) return 1; if (!sd[i] || !sd[j]) return 0;
+    let s = 0; for (let m = 0; m < M; m++) s += (X[i][m]-mean[i])*(X[j][m]-mean[j]); return s/M/sd[i]/sd[j]; }));
+  // average-linkage clustering; clusters joined while their average r stays above 0.5 are the marching groups
+  let cl = items.map((_, i) => [i]), groups = null;
+  const link = (a, b) => { let s = 0; for (const i of a) for (const j of b) s += R[i][j]; return s/a.length/b.length; };
+  while (cl.length > 1){
+    let bi = 0, bj = 1, bv = -Infinity;
+    for (let i = 0; i < cl.length; i++) for (let j = i+1; j < cl.length; j++){ const v = link(cl[i], cl[j]); if (v > bv){ bv = v; bi = i; bj = j; } }
+    if (bv < .5 && !groups) groups = cl.map(x => [...x]);
+    let a = cl[bi], b = cl[bj]; // orient so the most alike ends meet
+    const ends = [[a, b], [a, [...b].reverse()], [[...a].reverse(), b], [[...a].reverse(), [...b].reverse()]];
+    [a, b] = ends.reduce((best, e) => R[e[0][e[0].length-1]][e[1][0]] > R[best[0][best[0].length-1]][best[1][0]] ? e : best);
+    cl = cl.filter((_, k) => k !== bi && k !== bj); cl.push([...a, ...b]);
+  }
+  if (!groups) groups = [cl[0]];
+  const order = cl[0], pos = new Map(order.map((i, k) => [i, k]));
+  const cs = n > 24 ? 16 : 20, L = 118, T = 118, W = L + n*cs + 62, H = T + n*cs + 2;
+  const col = r => r >= 0 ? `fill:var(--accent);fill-opacity:${(Math.min(1, r)*.95).toFixed(2)}` : `fill:var(--danger);fill-opacity:${(Math.min(1, -r)*.8).toFixed(2)}`;
+  const word = r => r >= .85 ? "almost always together" : r >= .6 ? "strongly together" : r >= .35 ? "somewhat together" : r > -.2 ? "unrelated" : "opposed";
+  let g = "";
+  order.forEach((i, k) => { const it = items[i];
+    g += `<text class="lab ${it.kind}" x="${L-6}" y="${T + k*cs + cs*.68}" text-anchor="end">${esc(it.name)}</text>`;
+    g += `<text class="lab ${it.kind}" transform="translate(${L + k*cs + cs*.68},${T-6}) rotate(-60)">${esc(it.name)}</text>`; });
+  order.forEach((i, y) => order.forEach((j, x) => { if (i === j){ g += `<rect x="${L+x*cs}" y="${T+y*cs}" width="${cs-1}" height="${cs-1}" style="fill:var(--line)"/>`; return; }
+    const r = R[i][j];
+    g += `<rect class="mc" x="${L+x*cs}" y="${T+y*cs}" width="${cs-1}" height="${cs-1}" style="${col(r)}" data-tip="${esc(items[i].name)} and ${esc(items[j].name)}: ${word(r)} (r ${r.toFixed(2)})"/>`; }));
+  const multi = groups.filter(gr => gr.length > 1);
+  multi.forEach(gr => { const ks = gr.map(i => pos.get(i)), a = Math.min(...ks), b = Math.max(...ks);
+    g += `<rect class="grpbox" x="${L+a*cs-1}" y="${T+a*cs-1}" width="${(b-a+1)*cs+1}" height="${(b-a+1)*cs+1}" rx="3"/>`; });
+  const pairs = [];
+  for (let i = 0; i < n; i++) for (let j = i+1; j < n; j++) if (items[i].kind !== items[j].kind) pairs.push([R[i][j], i, j]);
+  pairs.sort((a,b)=>b[0]-a[0]);
+  const nm = i => items[i].kind === "school" ? `<b style="color:var(--accent)">${esc(items[i].name)}</b>` : esc(items[i].name);
+  el.innerHTML = `<div class="hm"><svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="How closely schools and skills march together">${g}</svg></div>
+    <div>
+      <h3>Groups that march together</h3>
+      ${multi.length ? multi.sort((a,b)=>pos.get(a[0])-pos.get(b[0])).map(gr => `<div class="mg">${[...gr].sort((a,b)=>pos.get(a)-pos.get(b)).map(nm).join(" · ")}</div>`).join("") : `<div class="empty">No pairs move together closely.</div>`}
+      <h3 style="margin-top:14px">Schools and skills that march together</h3>
+      ${pairs.length ? `<ol>${pairs.slice(0, 10).map(([r,i,j]) => `<li>${nm(items[i].kind === "school" ? i : j)} &amp; ${nm(items[i].kind === "school" ? j : i)} <span class="rv">${r.toFixed(2)}</span></li>`).join("")}</ol>` : `<div class="empty">Needs both schools and skills.</div>`}
+      <div class="legend"><span><i class="lg" style="background:var(--accent)"></i>Together</span><span><i class="lg" style="background:var(--danger);opacity:.7"></i>Opposed</span><span><b style="color:var(--accent)">Purple names</b>&nbsp;are schools</span></div>
+    </div>`;
+}
 
 // skill rules
 function renderSkillRules(){
@@ -2215,7 +2305,7 @@ $("#linMap").addEventListener("click", e => {
 function renderLibHead(){
   let h = `<div style="margin-bottom:10px"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button></div>`;
   if (libView === "spells"){
-    const schoolOpts = systems.list.map(sys=>`<optgroup label="${esc(sys.name)}">${sys.schools.map(sc=>{ const v=sys.id+"|"+sc.id; return `<option value="${esc(v)}" ${libFilter.school===v?"selected":""}>${esc(sc.name)}</option>`; }).join("")}</optgroup>`).join("");
+    const sys1 = curSystem(), schoolOpts = sys1.schools.map(sc=>{ const v=sys1.id+"|"+sc.id; return `<option value="${esc(v)}" ${libFilter.school===v?"selected":""}>${esc(sc.name)}</option>`; }).join("");
     h += `<div class="filters">
       <input type="search" id="fQ" placeholder="Search spells" value="${esc(libFilter.q)}" aria-label="Search spells">
       <select id="fSchool" aria-label="Filter by school"><option value="">All schools</option>${schoolOpts}</select>
@@ -2242,7 +2332,7 @@ function renderLibItems(){
       (libFilter.tier==="" || String(sp.tier)===libFilter.tier));
     if (!list.length){ el.innerHTML = `<div class="empty">No spells match.</div>`; return; }
     const key = sp => { const {sys,sc} = spellSchool(sp); const si = systems.list.indexOf(sys), ci = sys ? sys.schools.indexOf(sc) : -1;
-      return [si<0||ci<0 ? 1e6 : si*1000+ci, sc ? (systems.list.length>1 ? sys.name+" · " : "")+sc.name : "No school"]; };
+      return [si<0||ci<0 ? 1e6 : si*1000+ci, sc ? sc.name : "No school"]; };
     list.sort((a,b)=>(key(a)[0]-key(b)[0]) || ((a.tier||0)-(b.tier||0)) || (a.name||"").localeCompare(b.name||""));
     const groups = new Map();
     list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
@@ -2320,7 +2410,7 @@ function renderLibEditor(){
   if (libView === "spells"){
     const sp = curSpell();
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
-    const schoolOpts = systems.list.map(sys=>`<optgroup label="${esc(sys.name)}">${sys.schools.map(sc=>`<option value="${esc(sys.id)}|${esc(sc.id)}" ${sp.systemId===sys.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("")}</optgroup>`).join("");
+    const sys1 = curSystem(), schoolOpts = sys1.schools.map(sc=>`<option value="${esc(sys1.id)}|${esc(sc.id)}" ${sp.systemId===sys1.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("");
     const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""}">
         <div class="lv"><span><span class="tierb">${TIERS[k]}</span>${k===sp.tier ? ` <span class="rg">base</span>` : ""}</span><span class="rg">${reagentName(k)}</span></div>
         <textarea data-scal="${k}" placeholder="${k===sp.tier ? "Effect at its base tier" : "How the effect grows at " + TIERS[k]}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea>
@@ -3702,7 +3792,7 @@ function applySnapshot(d){
     if (Array.isArray(d.magicSystems) && d.magicSystems.length){
       const list = legacy ? withBuiltIns(d.magicSystems) : d.magicSystems.map(cleanSystem);
       systems = {version:3, activeId:list.some(x=>x.id===d.activeSystemId) ? d.activeSystemId : list[0].id, list:list.length ? list : [clone(DEFAULT_SYSTEMS.list[0])]};
-      store.set("systems", systems);
+      oneSystem(); store.set("systems", systems);
     }
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
@@ -3999,6 +4089,7 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   if (b.dataset.tab==="roster"){ renderRosterView(); window.scrollTo(0,0); }
   store.set("tab", b.dataset.tab);
   if (b.dataset.tab==="lib") renderLibrary();
+  if (b.dataset.tab==="rules" && marchDirty) renderMarch();
 });
 
 renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary(); runPop(); initSync();

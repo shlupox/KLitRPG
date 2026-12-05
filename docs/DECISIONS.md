@@ -41,7 +41,7 @@ A running log of design decisions for the magic system and the KLitRPG app (`ind
 Decided (2026-12-03):
 - **Magic is not hard-capped by latents.** Latents set a *tier* per magic category: F, D, C, B, A, S, SS, SSS.
 - **A character's tier is where learning gets much harder.** Each tier above their potential is exponentially harder to learn.
-- **Multiple magic systems** can be defined, but **one system is active for everyone** (2026-12-05). It is chosen only in Rules → Magic System Rules ("Active system"); the generator and character sheets no longer have a system picker.
+- **One magic system** (2026-12-05, replacing "multiple systems, one active" from earlier the same day). There is only Adjuration: its schools can be added, removed and reweighted and its rules changed in Rules → Magic System Rules, but there is no creating, duplicating, switching or deleting systems. Browsers holding extra systems keep only the active one; spells saved under a removed system move to Adjuration (keeping their school where it exists). The file still stores `magicSystems` as a list of one.
 - **Adjuration is the magic system** (2026-12-03). It replaced the D&D-style "Eight Schools" placeholder, which is gone. Schools and latent weights (user-authored):
 
   | School | Covers | Latents (weight) |
@@ -182,6 +182,7 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - The Library shows which roster characters know each spell or skill, with links to their sheets.
 - **Population moves into the Generator; tabs are Generator, Rules, Library, Roster** (2026-12-04). The Population tab is gone: its charts sit at the bottom of the Generator and mark where the current character falls (outlined in gold, with percentiles). The population is simulated once and re-simulated when rules change or on **Simulate again**; rolling only redraws the markers. Species are picked from lineages (see Lineages and species).
 - **Generator layout** (2026-12-05): the "Shape of their magic" and new "Shape of their skills" diagrams, each with its reading (strongest and weakest, how many reach B+; for skills also strongest and weakest group), sit directly under the latent table so the page flows without a gap. The Magic and Skills panels below are full width, fold (remembered), and each sorts "as defined" or "by potential".
+- **Magic Map and Skills Map** (2026-12-05): the shape diagrams are named "Magic Map" and "Skills Map". Character sheets have them too, under the latent table, showing only known schools and known skills (rank in gold); with nothing known the map stays, empty. Generator ladders show no "latent X · aptitude Y" line (skills keep their latent names).
 - **Less text on the generator** (2026-12-05): no header subtitle, no explanatory notes under the latent table, identity or diagrams, no "(set in Rules)" after the system name. An age's cap rule shows only as a tooltip on that age.
 - **Latent table** (2026-12-05): row and column totals have no labels (the row and column headers already name them; "Total" keeps its label). Character sheets use the same table as the generator, totals included, with only current values editable.
 - **Deleting a character** (2026-12-05): the sheet has a red **Delete character** button (was a "Remove from roster" link); it still asks first.
@@ -268,6 +269,10 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 - **Names link to the Library** (2026-12-05): on the sheet, a spell, language or orthography name opens its library page.
 - **Collapsible** (2026-12-05): the Magic, Skills and Languages panels, each school's spells, each skill group, and each language's orthographies fold; folds are remembered.
 - **No roster information on library pages** (2026-12-05): spell, skill, lineage, language and orthography pages no longer list who knows them, and library lists no longer show "known by" counts.
+
+## Rules page
+
+- **What Marches Together** (2026-12-05): a diagram at the bottom of Rules shows how closely each pair of schools and skills rise and fall together, measured across 4,000 random people (fixed seed, so it changes only when rules, schools or skills change). It is a heatmap ordered so similar items sit side by side, with outlined blocks for groups whose average correlation is above 0.5, a list of those groups, and the ten school–skill pairs that march most closely. Hover a cell for the pair and its strength.
 
 ## Linguistics
 
