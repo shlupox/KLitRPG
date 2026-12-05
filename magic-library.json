@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:11:58.475Z",
+  "savedAt": "2026-12-05T05:12:07.713Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3623,6 +3623,115 @@
       "origins": [
         "orc"
       ]
+    },
+    {
+      "id": "lang-mx9yh0mwdz9",
+      "v": 2,
+      "parentId": "lang-mx9ygmb5i5x",
+      "seed": 2089841489,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "vso",
+        "morphology": "polysynthetic",
+        "realms": [
+          "guttural",
+          "sibilant"
+        ],
+        "mix": 95,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 4,
+        "influence": null,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "polysynthetic",
+          "realms": [
+            "guttural",
+            "sibilant"
+          ],
+          "mix": 95,
+          "influence": 42
+        },
+        "C": "p b m f v pʼ θ ð t d n s ts l tʼ ʃ tʃ dʒ ʑ ʂ ʈ ɖ c ɟ ɲ ʎ ɣ kʼ q ɢ χ ʁ h",
+        "V": "i y ɛ ø œ ə ʌ ɑ ou u ʊ",
+        "words": {
+          "person": "χ ʊ χ y ʁ q",
+          "child": "u c kʼ ø",
+          "water": "t ʌ q l ɛ",
+          "fire": "m ə d c u ʈ u l",
+          "sun": "q ʌ f ɑ",
+          "moon": "ð ʊ ʎ ɣ ɛ",
+          "stone": "ɲ u q ɖ",
+          "tree": "ʃ ʊ v y m",
+          "hand": "ʁ u ʁ",
+          "eye": "kʼ l ø v œ m",
+          "be": "ɖ ɛ ɖ i ɖ b ʊ tʃ",
+          "go": "s ɑ ɣ ɲ ʌ",
+          "see": "tʼ u c",
+          "eat": "ʁ y ɢ ʌ q ʈ ə",
+          "know": "p ɑ θ h ɑ dʒ ɑ ʂ ɑ b",
+          "sit": "ɣ ɑ ɖ n ɑ h",
+          "wish": "ɑ ʂ pʼ ʌ p",
+          "give": "t y ʎ ə χ l ɑ θ",
+          "good": "ɣ u h ɟ ɑ h",
+          "bad": "kʼ ø ɟ l ʊ p ou q",
+          "big": "ɲ u c q i t",
+          "small": "u q",
+          "old": "ʈ ə d ɢ i",
+          "young": "tʃ ə",
+          "new": "ɢ œ ʎ ʊ h f ɑ ɣ"
+        },
+        "gram": {
+          "I": "ɖ i",
+          "NEG": "ɖ ou",
+          "PST": "ɑ t",
+          "1SG": "u",
+          "PST.1SG": "q ʊ",
+          "PRS.1SG": "d u",
+          "be.PST": "ə",
+          "once": "h y",
+          "anymore": "q i",
+          "but": "ʊ",
+          "sometimes": "m ɛ",
+          "and": "h ʊ",
+          "again": "v ʊ"
+        },
+        "changes": [
+          "Final devoicing",
+          "Vowel shift: e → u",
+          "Stressed o breaks into ou",
+          "Vowel shift: o → ə",
+          "w becomes v",
+          "Apocope: final vowels drop off long words",
+          "s and f wear down to h at word edges"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "water",
+          "sun",
+          "moon",
+          "go",
+          "know",
+          "sit",
+          "wish",
+          "good",
+          "bad",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ghârâkh",
+      "autoName": "Ghârâkh"
     }
   ],
   "roster": []
