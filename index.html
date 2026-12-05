@@ -245,8 +245,11 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .lname .sn{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lname .ss{font-size:12px;color:var(--muted);margin-top:1px}
 .lname .ss b{color:var(--ink);font-weight:600}
-.rungs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.rung{height:34px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1.05;position:relative;background:var(--bar);color:var(--muted);letter-spacing:.02em}
+.rungs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+.rungrow{display:flex;align-items:center;gap:8px;min-width:0}
+.rungrow .ticks{display:flex;flex-direction:column;gap:4px;width:24px;flex:none}
+.rungrow .tick{width:24px;height:23px}
+.rung{height:50px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1.05;position:relative;background:var(--bar);color:var(--muted);letter-spacing:.02em}
 .rung small{font-size:10px;font-weight:600;opacity:.9;letter-spacing:0}
 .rung.have{background:var(--accent);color:var(--accent-ink)}
 .rung.part{background:linear-gradient(var(--accent),var(--accent)) left top/var(--f) 5px no-repeat,var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -335,7 +338,7 @@ details.editor[open] summary{margin-bottom:14px}
 @media (max-width:640px){
   .ladder{grid-template-columns:1fr;gap:4px}
   .lname{margin-top:8px}
-  .rung{height:30px;font-size:11px}
+  .rung{height:44px;font-size:11px}
   .rung small{font-size:8.5px}
 }
 
@@ -1316,8 +1319,8 @@ function stageRow(o){
     return `<${tag} class="rung ${x.cls || ""}" style="--g:${x.g || 0}%;${x.style || ""}" data-tip="${esc(x.tip || "")}" ${x.act || ""}>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ""}</${tag}>`; }).join("");
   return `<div class="lname ${o.child ? "child" : ""}" ${o.tip ? `data-tip="${esc(o.tip)}"` : ""}>
       <div class="sn">${o.fold || ""}${o.link ? `<button class="linkbtn namelink" data-open-lib="${esc(o.link)}" title="Open in the Library">${esc(o.name)}</button>` : esc(o.name)}${o.badge || ""}${o.remove || ""}</div>
-      ${o.sub ? `<div class="ss">${o.sub}</div>` : ""}${o.ticks || ""}
-    </div><div class="rungs" style="grid-template-columns:repeat(${o.stages.length},minmax(0,1fr))">${rungs}</div>`;
+      ${o.sub ? `<div class="ss">${o.sub}</div>` : ""}
+    </div><div class="rungrow"><div class="rungs" style="grid-template-columns:repeat(${o.stages.length},minmax(0,1fr))">${rungs}</div>${o.ticks || ""}</div>`;
 }
 // Progress within a level: like attained magic, a level takes STEPS (4) ticks. The level itself stays a whole
 // number (c.spells, c.languages, c.scripts); the ticks toward the next one are kept in c.prog[kind][id].
@@ -1329,10 +1332,11 @@ function tickLevel(L, p, d, min, max){
   else if (p > 0) p--; else if (L > min){ L--; p = STEPS - 1; }
   return [L, L >= max ? 0 : p];
 }
-// −/+ with the level between them; the label has a fixed width so the buttons never move
+// + over −, beside the bar (2026-12-05: the level label is gone; the rungs show it)
 function levelTicks(kind, id, name, L, p, min, max, nextName){
   const key = `data-lv-kind="${kind}" data-lv-id="${esc(id)}"`;
-  return `<div class="att"><button class="tick" ${key} data-d="-1" ${L > min || p ? "" : "disabled"} aria-label="Lower">−</button><span class="attv lvv" data-tip="${esc(L >= max ? "Highest level" : `${p} of ${STEPS} steps toward ${nextName}. Shift-click a button to move a whole level.`)}"><b>${name}</b> <span class="frac">${L >= max ? "max" : p + "/" + STEPS}</span></span><button class="tick" ${key} data-d="1" ${L < max ? "" : "disabled"} aria-label="Raise">+</button></div>`;
+  const tip = esc(`${name}${L >= max ? ", the highest level" : `, ${p} of ${STEPS} steps toward ${nextName}`}. Shift-click to move a whole level.`);
+  return `<div class="ticks"><button class="tick" ${key} data-d="1" ${L < max ? "" : "disabled"} aria-label="Raise" title="${tip}">+</button><button class="tick" ${key} data-d="-1" ${L > min || p ? "" : "disabled"} aria-label="Lower" title="${tip}">−</button></div>`;
 }
 // effort shading for a rung, like magic: normal effort is pale purple, more effort a deeper red
 const heat = m => m <= 1.0001 ? {cls:"nat", style:""} : {cls: "hard" + (m >= 27 ? " deep" : ""), style:`--h:${Math.min(85, Math.round(14 + Math.log(m) / Math.log(3) * 11))}%`};
@@ -1403,7 +1407,7 @@ function renderSheetSkills(c){
       const pick = ap.length > 1 ? `<select class="via inl" data-skvia="${esc(sk.id)}" aria-label="${esc(nm)} variation" data-tip="${esc(tip)}">${ap.map(a => `<option value="${esc(a.v.latent)}" ${a.v.latent === via ? "selected" : ""}>${esc(variantName(a.v))}</option>`).join("")}</select>`
         : v ? `<span data-tip="${esc(tip)}">${esc(variantName(v))}</span>` : "";
       const nameHTML = `<span class="skname"><button class="linkbtn namelink" data-open-lib="skills|${esc(sk.id)}" title="Open in the Library">${esc(nm)}</button>${pick ? ":&nbsp;" + pick : ""}</span>`;
-      return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, sub:p ? latentName(p) + (v ? " + " + latentName(v.latent) : "") : "no latents set", r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true, noRankText:true}); }).join(""))).join("")
+      return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, sub:p ? latentName(p) + (v ? " + " + latentName(v.latent) : "") : "no latents set", r:skillScore(sk,c), steps:c.skills[sk.id]||0, growth:lib.skillRules.growth, removable:true}); }).join(""))).join("")
     : `<div class="empty">${lib.skills.length ? "Knows no skills yet. Add one from the menu." : "Create skills in the Library tab, then add them here."}</div>`;
   const srows = groupSkills(known).flatMap(([, l]) => l).map(sk => { const st = c.skills[sk.id] || 0; return {sk, name:sk.name || "Untitled skill", ...skillScore(sk, c), steps:st, att:st/STEPS}; });
   $("#shSkillRadar").innerHTML = radar(srows);
@@ -1906,16 +1910,18 @@ const SKILL_VARIANTS = {
   "skill-survival":     ["fortitude", [["endurance","Hardened","Shrugs off exposure, hunger and thirst"], ["adaptability","Forager","Lives off whatever land it finds"], ["focus","Wayfinder","Navigation and disciplined rationing"], ["charisma","Shepherd","Keeps a whole group alive and together"]]],
   "skill-hunting":      ["endurance", [["focus","Stalker","Patient tracking over days"], ["dexterity","Trapper","Snares, and quick, clean butchery and harvesting"], ["strength","Big Game","Brings down and hauls large prey"], ["fortitude","Relentless","Runs prey down by sheer persistence"]]],
   "skill-beastology":   ["charisma", [["fortitude","Tamer","Calm, unflinching handling of dangerous beasts"], ["adaptability","Whisperer","Reads an animal's mood and earns its trust"], ["cognition","Naturalist","Knows creatures' anatomy, habits and uses"], ["strength","Wrangler","Handles and restrains big beasts by force"]]],
-  "skill-investigation":["cognition", [["awareness","Sleuth","Finds the clue at the scene"], ["focus","Archivist","Methodical work through records and accounts"], ["charisma","Interrogator","Gets answers out of people"], ["strength","Enforcer","Investigation by pressure: doors kicked in, suspects leaned on, leads run down"]]],
-  "skill-lore":         ["fortitude", [["focus","Scholar","Deep, disciplined study"], ["charisma","Storykeeper","Oral tradition: tales, songs and genealogies"], ["adaptability","Polymath","Connects knowledge across fields"], ["endurance","Wanderer","Knowledge gathered on the road, from long journeys to distant sources"]]],
+  "skill-investigation":["awareness", [["cognition","Sleuth","Works out what the clues mean"], ["focus","Archivist","Methodical work through records and accounts"], ["dexterity","Tail","Follows a suspect unseen"], ["adaptability","Undercover","Poses as someone else to get close"]]],
+  "skill-lore":         ["cognition", [["focus","Scholar","Deep, disciplined study"], ["charisma","Storykeeper","Oral tradition: tales, songs and genealogies"], ["awareness","Antiquarian","An eye for the telling detail in old things, ruins and texts"], ["strength","Delver","Digs through ruins and hauls back what it finds"]]],
   "skill-spellcraft":   ["focus", [["cognition","Theorist","Understands how spells are built"], ["awareness","Spell-reader","Reads a spell as it is being cast"], ["fortitude","Warder","Holds firm against magic; counters and wards"], ["endurance","Channeler","Sustains long, draining castings"]]],
   "skill-linguistics":  ["adaptability", [["charisma","Interpreter","Speaks with anyone, through any language"], ["awareness","Mimic","An ear for sounds, accents and idiom"], ["fortitude","Philologist","Patient, rigorous study of texts and grammar"], ["dexterity","Signer","Sign languages, gesture and a fast writing hand"]]],
-  "skill-empathy":      ["adaptability", [["awareness","Intuitive","Reads faces and moods"], ["charisma","Confidant","Draws people out; they tell it things"], ["fortitude","Anchor","Takes in others' pain without breaking"], ["dexterity","Mirror","Matches posture, pace and gesture to put people at ease"]]],
+  "skill-empathy":      ["fortitude", [["charisma","Confidant","Draws people out; they tell it things"], ["adaptability","Intuitive","Reads faces and moods and meets people where they are"], ["endurance","Anchor","Takes in others' pain for as long as they need"], ["focus","Listener","Full, patient attention; misses nothing said"]]],
   "skill-therapeutics": ["cognition", [["focus","Surgeon","Precise, steady treatment"], ["awareness","Diagnostician","Finds what is wrong"], ["charisma","Caretaker","Comfort, morale and long care"], ["strength","Bonesetter","Sets bones and holds patients steady; rough field medicine"]]],
   "skill-influence":    ["charisma", [["adaptability","Silver Tongue","Reads the room and says what it wants to hear"], ["cognition","Advocate","Argues the case"], ["fortitude","Hard Bargainer","Won't back down"], ["strength","Strongarm","Menace as persuasion"]]],
   "skill-performance":  ["charisma", [["adaptability","Improviser","Plays to the crowd in front of it"], ["cognition","Composer","Writes and arranges"], ["strength","Spectacle","Feats, dance and physical theatre"], ["fortitude","Trouper","The show goes on through hecklers, nerves and injury"]]],
-  "skill-leadership":   ["strength", [["charisma","Commander","Inspires and commands"], ["cognition","Tactician","Plans the fight and calls the moves"], ["endurance","Vanguard","Leads from the front, last to fall"], ["dexterity","Skirmisher","Leads small, quick units; fast calls in a moving fight"]]],
+  "skill-leadership":   ["adaptability", [["charisma","Commander","Inspires and commands"], ["fortitude","Vanguard","Leads from the front, last to fall"], ["dexterity","Skirmisher","Leads small, quick units; fast calls in a moving fight"], ["awareness","Tactician","Reads the field and calls the moves as it shifts"]]],
 };
+// primaries moved for balance (2026-12-05): skill id → the old primary
+const SKILL_MOVED = {"skill-lore":"fortitude", "skill-investigation":"cognition", "skill-leadership":"strength", "skill-empathy":"adaptability"};
 const builtInVariants = id => { const d = SKILL_VARIANTS[id]; return d && {primary:d[0], variants:d[1].map(([latent, name, desc]) => ({latent, name, desc}))}; };
 // skills grouped in sheet order: [[group, [skills in library order]]]
 const groupSkills = list => [...SKILL_GROUPS, "Other"].map(g => [g, list.filter(sk => skillGroup(sk) === g)]).filter(([, l]) => l.length);
@@ -1949,6 +1955,8 @@ function cleanLib(){
         sk.variants = [...new Set([...(rel.includes(old) ? [old] : []), ...rel])].map(latent => ({latent, name:"", desc:""})); }
     }
     sk.latents = [sk.latents[0] || ""];
+    // a built-in skill whose primary moved takes its new primary and variations, once, if it still has the old primary
+    if (!lib.skillPrimaries2 && SKILL_MOVED[sk.id] && sk.latents[0] === SKILL_MOVED[sk.id]){ const b = builtInVariants(sk.id); sk.latents = [b.primary]; sk.variants = b.variants; }
     // every related latent offers a variation (2026-12-05: four, up from three). Once per library, so a variation
     // the owner later deletes stays deleted: built-in skills gain their missing named variations, others unnamed ones
     if (!lib.skillVariants4 && sk.latents[0]){
@@ -1957,7 +1965,7 @@ function cleanLib(){
       extra.forEach(v => { if (!have.has(v.latent)){ sk.variants.push(clone(v)); have.add(v.latent); } });
     }
   });
-  lib.skillVariants4 = true;
+  lib.skillVariants4 = true; lib.skillPrimaries2 = true;
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -2119,12 +2127,9 @@ function ladderRow(o){
   return `<div class="lname" data-tip="${esc(o.desc||"")}">
       <div class="sn">${o.fold||""}${o.nameHTML || esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
       ${o.subHTML ? `<div class="ss">${o.subHTML}</div>` : o.sub ? `<div class="ss" data-tip="${esc(o.subTip || contrib)}">${esc(o.sub)}</div>` : ""}
-      ${o.readonly ? "" : `<div class="att">
-        <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}">−</button>
-        ${o.noRankText ? "" : `<span class="attv lvv" data-tip="Rank: learning actually done. ${STEPS} steps per tier."><b>rank ${attLabel}</b></span>`}
-        <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}">+</button>
-      </div>`}
-    </div><div class="rungs">${rungs}</div>`;
+    </div><div class="rungrow"><div class="rungs">${rungs}</div>${o.readonly ? "" : `<div class="ticks">
+        <button class="tick" ${key} data-d="1" ${atFull?"disabled":""} aria-label="Raise attained ${esc(o.name)}" title="Rank ${esc(attLabel.replace(/<[^>]+>/g, ""))}. Raise one step (${STEPS} a tier)">+</button>
+        <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}" title="Lower one step">−</button></div>`}</div>`;
 }
 
 function renderMagic(){
@@ -3806,7 +3811,7 @@ function langRow(c, l){
   const row = stageRow({name: l.name || "Unnamed", link: "languages|" + id, fold: scripts.length ? foldBtn(key, (l.name || "language") + " orthographies") : "",
     badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name}</span>` : "",
     remove: `<button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button>`,
-    ticks: native ? `<div class="att"><span class="attv lvv"><b>Native</b></span></div>`
+    ticks: native ? `<div class="ticks" aria-hidden="true"></div>`
       : levelTicks("lang", id, LANG_LEVELS[lv], lv, pr, 0, FLUENT, LANG_LEVELS[lv + 1]),
     stages});
   return row + (sheetFold.has(key) ? "" : scripts.map(s => scriptRow(c, l, s)).join(""));

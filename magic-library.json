@@ -527,14 +527,14 @@
       "name": "Investigation",
       "desc": "Methodical searching, deduction from clues and appraising what things are worth.",
       "latents": [
-        "cognition"
+        "awareness"
       ],
       "group": "Mind",
       "variants": [
         {
-          "latent": "awareness",
+          "latent": "cognition",
           "name": "Sleuth",
-          "desc": "Finds the clue at the scene"
+          "desc": "Works out what the clues mean"
         },
         {
           "latent": "focus",
@@ -542,14 +542,14 @@
           "desc": "Methodical work through records and accounts"
         },
         {
-          "latent": "charisma",
-          "name": "Interrogator",
-          "desc": "Gets answers out of people"
+          "latent": "dexterity",
+          "name": "Tail",
+          "desc": "Follows a suspect unseen"
         },
         {
-          "latent": "strength",
-          "name": "Enforcer",
-          "desc": "Investigation by pressure: doors kicked in, suspects leaned on, leads run down"
+          "latent": "adaptability",
+          "name": "Undercover",
+          "desc": "Poses as someone else to get close"
         }
       ]
     },
@@ -558,7 +558,7 @@
       "name": "Lore",
       "desc": "History, legends, faiths, the hieros and the experientials.",
       "latents": [
-        "fortitude"
+        "cognition"
       ],
       "group": "Mind",
       "variants": [
@@ -573,14 +573,14 @@
           "desc": "Oral tradition: tales, songs and genealogies"
         },
         {
-          "latent": "adaptability",
-          "name": "Polymath",
-          "desc": "Connects knowledge across fields"
+          "latent": "awareness",
+          "name": "Antiquarian",
+          "desc": "An eye for the telling detail in old things, ruins and texts"
         },
         {
-          "latent": "endurance",
-          "name": "Wanderer",
-          "desc": "Knowledge gathered on the road, from long journeys to distant sources"
+          "latent": "strength",
+          "name": "Delver",
+          "desc": "Digs through ruins and hauls back what it finds"
         }
       ]
     },
@@ -651,29 +651,29 @@
       "name": "Empathy",
       "desc": "Reading people: their motives, moods and honesty.",
       "latents": [
-        "adaptability"
+        "fortitude"
       ],
       "group": "People",
       "variants": [
-        {
-          "latent": "awareness",
-          "name": "Intuitive",
-          "desc": "Reads faces and moods"
-        },
         {
           "latent": "charisma",
           "name": "Confidant",
           "desc": "Draws people out; they tell it things"
         },
         {
-          "latent": "fortitude",
-          "name": "Anchor",
-          "desc": "Takes in others' pain without breaking"
+          "latent": "adaptability",
+          "name": "Intuitive",
+          "desc": "Reads faces and moods and meets people where they are"
         },
         {
-          "latent": "dexterity",
-          "name": "Mirror",
-          "desc": "Matches posture, pace and gesture to put people at ease"
+          "latent": "endurance",
+          "name": "Anchor",
+          "desc": "Takes in others' pain for as long as they need"
+        },
+        {
+          "latent": "focus",
+          "name": "Listener",
+          "desc": "Full, patient attention; misses nothing said"
         }
       ]
     },
@@ -775,7 +775,7 @@
       "name": "Leadership",
       "desc": "Commanding presence, intimidation, rallying others and tactics.",
       "latents": [
-        "strength"
+        "adaptability"
       ],
       "group": "People",
       "variants": [
@@ -785,12 +785,7 @@
           "desc": "Inspires and commands"
         },
         {
-          "latent": "cognition",
-          "name": "Tactician",
-          "desc": "Plans the fight and calls the moves"
-        },
-        {
-          "latent": "endurance",
+          "latent": "fortitude",
           "name": "Vanguard",
           "desc": "Leads from the front, last to fall"
         },
@@ -798,6 +793,11 @@
           "latent": "dexterity",
           "name": "Skirmisher",
           "desc": "Leads small, quick units; fast calls in a moving fight"
+        },
+        {
+          "latent": "awareness",
+          "name": "Tactician",
+          "desc": "Reads the field and calls the moves as it shifts"
         }
       ]
     }
@@ -19441,5 +19441,6 @@
         "skill-leadership": "charisma"
       }
     }
-  ]
+  ],
+  "skillPrimaries2": true
 }

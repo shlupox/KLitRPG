@@ -113,20 +113,29 @@ Decided (2026-12-03):
   - Survival (Fortitude): Hardened (Endurance), Forager (Adaptability), Wayfinder (Focus), Shepherd (Charisma)
   - Hunting (Endurance): Stalker (Focus), Trapper (Dexterity), Big Game (Strength), Relentless (Fortitude)
   - Beastology (Charisma): Tamer (Fortitude), Whisperer (Adaptability), Naturalist (Cognition), Wrangler (Strength)
-  - Investigation (Cognition): Sleuth (Awareness), Archivist (Focus), Interrogator (Charisma), Enforcer (Strength)
-  - Lore (Fortitude): Scholar (Focus), Storykeeper (Charisma), Polymath (Adaptability), Wanderer (Endurance)
+  - Investigation (Cognition; moved to Awareness below): Sleuth (Awareness), Archivist (Focus), Interrogator (Charisma), Enforcer (Strength)
+  - Lore (Fortitude; moved to Cognition below): Scholar (Focus), Storykeeper (Charisma), Polymath (Adaptability), Wanderer (Endurance)
   - Spellcraft (Focus): Theorist (Cognition), Spell-reader (Awareness), Warder (Fortitude), Channeler (Endurance)
   - Linguistics (Adaptability): Interpreter (Charisma), Mimic (Awareness), Philologist (Fortitude), Signer (Dexterity)
-  - Empathy (Adaptability): Intuitive (Awareness), Confidant (Charisma), Anchor (Fortitude), Mirror (Dexterity)
+  - Empathy (Adaptability; moved to Fortitude below): Intuitive (Awareness), Confidant (Charisma), Anchor (Fortitude), Mirror (Dexterity)
   - Therapeutics (Cognition): Surgeon (Focus), Diagnostician (Awareness), Caretaker (Charisma), Bonesetter (Strength)
   - Influence (Charisma): Silver Tongue (Adaptability), Advocate (Cognition), Hard Bargainer (Fortitude), Strongarm (Strength)
   - Performance (Charisma): Improviser (Adaptability), Composer (Cognition), Spectacle (Strength), Trouper (Fortitude)
-  - Leadership (Strength): Commander (Charisma), Tactician (Cognition), Vanguard (Endurance), Skirmisher (Dexterity)
+  - Leadership (Strength; moved to Adaptability below): Commander (Charisma), Tactician (Cognition), Vanguard (Endurance), Skirmisher (Dexterity)
   - Primaries are unchanged. Old secondaries that weren't related to the primary were replaced (Marksmanship's Strength, Fingerwork's Focus, Perception's Endurance, Hunting's Awareness, Lore's Cognition, Therapeutics' Fortitude, Performance's Dexterity). As secondaries: Adaptability 9, Awareness, Cognition and Focus 8 each, Charisma and Fortitude 6, Endurance 5, Strength 4, Dexterity 3.
 - **Four variations per skill: every related latent** (2026-12-05, was three). Each skill offers a variation through all four latents that share its primary's row or column; the fourth for each built-in skill is the last one in its list above. Existing libraries gain them once (built-in skills their named fourth, other skills unnamed variations for the missing related latents); a variation deleted later stays deleted. As secondaries every latent now appears 8 times, and 9 for Strength, Cognition, Adaptability and Fortitude (the four related to Charisma, which is the one primary with three skills).
-  - Primaries stay as they were: two skills per latent and three on Charisma (Beastology, Influence, Performance), which is as even as 19 skills over 9 latents allows. Rows 6/6/7, columns 7/6/6.
+  - Primaries stayed as they were at first (moved for balance later the same day, below): two skills per latent and three on Charisma (Beastology, Influence, Performance), which is as even as 19 skills over 9 latents allows. Rows 6/6/7, columns 7/6/6.
   - Population effect: through the best variation, average skill potential goes from 2.49 (three variations) to 2.72; with a primary of 0–8, from 2.04 to 2.29; skills at A or better from 23.4% to 28.3%. Through the worst, 1.23.
 - **Sheet skill rows** (2026-12-05): line one reads "Skill: Variation" (e.g. Beastology: Whisperer); the skill name opens the skill's library page, and the variation is a menu to change it (its tooltip gives every variation's potential). Line two names the two latents (Charisma + Adaptability). The row's rank text is gone; the − and + buttons stay, and the rungs show the rank.
+- **Primaries moved for balance** (2026-12-05, after the fourth variation): Lore Fortitude → **Cognition**; Investigation Cognition → **Awareness** (the owner's pick over Strength, which would have been perfectly even); Leadership Strength → **Adaptability**; Empathy Adaptability → **Fortitude**. Their variations now:
+  - Investigation (Awareness): Sleuth (Cognition), Archivist (Focus), Tail (Dexterity), Undercover (Adaptability). Interrogator and Enforcer went, as neither latent is related to Awareness.
+  - Lore (Cognition): Scholar (Focus), Storykeeper (Charisma), Antiquarian (Awareness), Delver (Strength). Polymath and Wanderer went.
+  - Empathy (Fortitude): Confidant (Charisma), Intuitive (Adaptability), Anchor (Endurance), Listener (Focus). Mirror went.
+  - Leadership (Adaptability): Commander (Charisma), Vanguard (Fortitude), Skirmisher (Dexterity), Tactician (Awareness).
+  - Primaries per latent: Strength 1 (Fighting), Awareness and Charisma 3, every other latent 2. Rows 5/7/7, columns 6/7/6. As secondaries: Adaptability 10; Strength, Cognition, Focus and Fortitude 9; Dexterity and Awareness 8; Endurance and Charisma 7.
+  - Existing libraries take the new primary and variations once, for any of these four skills still on its old primary. A character's chosen variation is kept when it still exists, otherwise they take their best.
+  - Population: unchanged in effect (best-variation average 2.71, A or better 28.3%).
+- **Progress bars** (2026-12-05), every one (magic schools, spells, skills, languages, orthographies, and the generator's ladders): taller and chunkier (rungs 50px, were 34), with + stacked over − beside the bar instead of under the name, and the name (and its second line) centred in the row. The level text that sat between − and + is gone; the rungs show the level, and the buttons' tooltips give the steps. The × to forget stays by the name.
 - **Skill groups** (2026-12-05): Body, Finesse, Senses, Mind, People (Senses was "Senses and wilds"). Each skill has a group, set in its library page; the library list, the generator and the sheet show skills by group. The ⅔ and ⅓ marks were dropped from skill lists (the editor still labels primary and secondary).
 
 Proposed: skills share one set of skill rules (thresholds, combine method, ×3 growth) with the same defaults as Adjuration, editable under Rules → Skill Rules. A new roll starts with no known skills.
