@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:01:21.078Z",
+  "savedAt": "2026-12-05T05:01:27.572Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -912,7 +912,10 @@
         "gv": 3
       },
       "name": "Tëfyåv",
-      "autoName": "Tëfyåv"
+      "autoName": "Tëfyåv",
+      "origins": [
+        "teufel"
+      ]
     }
   ],
   "roster": []
