@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:02:04.795Z",
+  "savedAt": "2026-12-05T05:02:18.104Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1148,7 +1148,10 @@
         "gv": 3
       },
       "name": "Lyinī",
-      "autoName": "Lyinī"
+      "autoName": "Lyinī",
+      "origins": [
+        "varnal"
+      ]
     }
   ],
   "roster": []
