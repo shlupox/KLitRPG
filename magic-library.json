@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:48:49.031Z",
+  "savedAt": "2026-12-05T01:48:59.030Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -659,7 +659,7 @@
     {
       "id": "lang-mx9r7k2sywp",
       "parentId": null,
-      "seed": 2580783148,
+      "seed": 499392826,
       "syntax": null,
       "morphology": null,
       "realms": [
@@ -669,8 +669,8 @@
       "mix": null,
       "strength": "moderate",
       "words": [],
-      "name": "Kumk'a",
-      "autoName": "Kumk'a"
+      "name": "Kâlkahí",
+      "autoName": "Kâlkahí"
     }
   ],
   "roster": []
