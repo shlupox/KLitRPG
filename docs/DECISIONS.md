@@ -199,6 +199,19 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 - **Sample sentence:** "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again." Rendered in the language's word order and morphology with a word-by-word gloss and IPA.
 - **Word generator:** one word at a time from the language's sounds, for a typed English word or a random common one; **Generate name** compounds two sample words (e.g. "Stone-Hand"). Generated words are saved with the language.
 
+- **Origin languages** (2026-12-05): a language can be marked as the origin language of one or more species (a sub-species, or a whole lineage), on its detail page. The tree shows the species on the language, and a character's sheet suggests their species' origin languages.
+
+## Character languages
+
+- **Known languages on the character sheet** (2026-12-05), with five levels: Basic, Intermediate, Advanced, Fluent, Native. Stored on each roster character as `languages: {languageId: level}` (0 Basic … 4 Native).
+- Every character needs at least one native language and can have several. It isn't set when rolling; the sheet warns until one is set. The first language added is Native; later ones start at Basic. Non-native languages are being learned.
+- **Difficulty** is per learner: Easy, Challenging or Difficult, shown on each language being learned like skill and magic labels, with a tooltip explaining it.
+  - Similarity to the target: word order 40%, morphology 40%, sounds 20%. Word order: same 1, SOV/SVO or SVO/VSO 0.5, SOV/VSO 0.2, free vs fixed 0.35. Morphology: 1 minus a quarter per step apart on the scale. Sounds: the share of the target's sounds the learner already has.
+  - Each native language counts fully; each other language spoken at Fluent counts half. For each feature the closest of these languages is used, so knowing several languages makes more languages easy.
+  - Easy at 75 or more out of 100, Challenging at 50–74, Difficult below 50. In testing, an unrelated language comes out about 15% Easy, 50% Challenging, 35% Difficult; a child of the native language about 60% Easy, 40% Challenging.
+  - No native language means no difficulty is shown.
+- A language's library page lists who on the roster speaks it, and at what level. Deleting a language removes it from every character.
+
 ## Repo and hosting
 
 - **Repo** (2026-12-03): https://github.com/shlupox/KLitRPG. Layout: `index.html` (the app), `magic-library.json` (world data), `docs/` (The System, this log), `README.md`. Old one-off exports (`latent-roster-*.json`) and editor/OS clutter are gitignored.
