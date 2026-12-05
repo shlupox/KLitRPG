@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:01:52.539Z",
+  "savedAt": "2026-12-05T13:02:24.391Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5073,6 +5073,133 @@
       },
       "name": "Ðlapō",
       "autoName": "Ðlapō"
+    },
+    {
+      "id": "lang-mxaf9sri0g7",
+      "v": 2,
+      "parentId": "lang-mxaf946rliy",
+      "seed": 3476933778,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9ye9ie9fp",
+      "influence": null,
+      "baked": {
+        "syntax": "sov",
+        "morphology": "isolating",
+        "realms": [
+          "melodic",
+          "sibilant"
+        ],
+        "mix": 53,
+        "freeOrder": "OSV",
+        "tonal": true,
+        "depth": 4,
+        "influence": 46,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "isolating",
+          "realms": [
+            "melodic",
+            "sibilant"
+          ],
+          "mix": 53,
+          "influence": 46
+        },
+        "C": "p b m f v pʼ θ ð t d n s ts dz l ɫ r ɾ tʼ ʃ tʃ dʒ ɕ ʑ ʂ ʐ ʈ ɖ j ɲ ʎ k ŋ x ɣ kʼ ʁ",
+        "V": "iː ɪ y e eː ø ə a aː ʌ ɒ o õ oː ou u uː ʊ",
+        "words": {
+          "person": "k ù",
+          "child": "ʊ ʃ",
+          "water": "b ù",
+          "fire": "ʁ eː ʑ r e",
+          "sun": "ʑ o j b ʌ s a",
+          "moon": "s ú m ʌ ts e v",
+          "stone": "b iː f uː",
+          "tree": "t eː ʂ ə tʃ b ø",
+          "hand": "ts a k o v a m",
+          "eye": "tʃ ɒ r iː",
+          "be": "ʁ e n b o",
+          "go": "õ e n",
+          "see": "ʃ ɒ",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "ʑ u l b ʌ f",
+          "sit": "m iː v n ʌ",
+          "wish": "ŋ ú",
+          "give": "ʌ j e ɣ u",
+          "good": "n ú x o",
+          "bad": "dʒ u",
+          "big": "ɣ ù",
+          "small": "f e v ʁ e",
+          "old": "t a ʑ",
+          "young": "v e p n e b",
+          "new": "à n ʌ"
+        },
+        "gram": {
+          "I": "r á",
+          "NEG": "n u",
+          "PST": "ɫ oː",
+          "1SG": "n ú",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "á r",
+          "once": "oː ʂ",
+          "anymore": "r ʊ",
+          "but": "p e",
+          "sometimes": "t uː",
+          "and": "tʃ ú",
+          "again": "m uː"
+        },
+        "changes": [
+          "Vowel shift: i → a",
+          "Final consonants are lost",
+          "Tonogenesis: vowels gain high and low tones",
+          "t and d become th between vowels",
+          "h and glottal sounds disappear",
+          "Vowel reduction: weak middle vowels become ə",
+          "Retroflexion: t, d, s merge with a following r"
+        ],
+        "contactNotes": [
+          "Borrowed 14 of the 25 sample words and the small words “but”",
+          "Adopted sounds: õ ɣ ʁ e",
+          "Loanwords fitted to its sounds: ɔ → ʌ, ɛ → e, ẽ → e, i → iː, ʍ → f"
+        ],
+        "replaced": [
+          "person",
+          "child",
+          "water",
+          "fire",
+          "see",
+          "bad"
+        ],
+        "borrowed": [
+          "sun",
+          "moon",
+          "hand",
+          "be",
+          "go",
+          "know",
+          "sit",
+          "wish",
+          "give",
+          "big",
+          "small",
+          "old",
+          "young",
+          "new",
+          "but"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Īda",
+      "autoName": "Īda"
     }
   ],
   "roster": [
