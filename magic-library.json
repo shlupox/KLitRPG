@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:06:46.495Z",
+  "savedAt": "2026-12-05T05:06:52.276Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1941,7 +1941,10 @@
         "gv": 3
       },
       "name": "Ûhu",
-      "autoName": "Ûhu"
+      "autoName": "Ûhu",
+      "origins": [
+        "mapokante"
+      ]
     }
   ],
   "roster": []
