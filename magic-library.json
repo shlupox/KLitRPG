@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:05:51.009Z",
+  "savedAt": "2026-12-05T13:06:07.291Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6096,6 +6096,115 @@
       },
       "name": "Posho",
       "autoName": "Posho"
+    },
+    {
+      "id": "lang-mxafekr6y71",
+      "v": 2,
+      "parentId": "lang-mx9yh0mwdz9",
+      "seed": 569025524,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "vso",
+        "morphology": "fusional",
+        "realms": [
+          "guttural",
+          "labial"
+        ],
+        "mix": 79,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 5,
+        "influence": null,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "fusional",
+          "realms": [
+            "guttural",
+            "labial"
+          ],
+          "mix": 79,
+          "influence": 40
+        },
+        "C": "p b m f v pʼ ð t d n s ts l tʼ ʃ tʃ dʒ ʑ ʂ ʈ ɖ c ɟ ɲ ʎ x kʼ q ɢ χ ʁ ħ ʔ",
+        "V": "i y ɛ ø œ ə ʌ ɑ ɒ o u ʊ",
+        "words": {
+          "person": "χ ʊ χ y ʁ ʔ",
+          "child": "u c kʼ ø",
+          "water": "t ʌ q l ɛ",
+          "fire": "c ɑ ʔ ɒ m ʔ ʊ n o",
+          "sun": "q ʌ f ɑ",
+          "moon": "ɛ f x ɒ",
+          "stone": "ɲ u q ɖ",
+          "tree": "ʃ ʊ v y m",
+          "hand": "ʁ u ʁ",
+          "eye": "c u ɢ ħ ɒ q y b",
+          "be": "ʌ s d u n ɑ ʔ",
+          "go": "ħ ɑ ɢ ɲ ʌ",
+          "see": "tʼ u c",
+          "eat": "ʁ y ɢ ʌ q ʈ ə",
+          "know": "p ɑ t ħ ɑ dʒ ɑ ʂ ɑ ʔ",
+          "sit": "ɢ ɑ ɖ n ɑ ħ",
+          "wish": "ø t",
+          "give": "ʃ ʊ ħ ʑ ʊ",
+          "good": "ʔ i χ",
+          "bad": "s ʌ ħ ɑ",
+          "big": "ɲ u c q i ʔ",
+          "small": "u ʔ",
+          "old": "ʈ ə d ɢ i",
+          "young": "p œ χ ʂ ɑ m",
+          "new": "f o dʒ ɒ n"
+        },
+        "gram": {
+          "I": "ɖ i",
+          "NEG": "ɖ o",
+          "PST": "ɑ ʔ",
+          "1SG": "u",
+          "PST.1SG": "q ʊ",
+          "PRS.1SG": "d u",
+          "be.PST": "ə",
+          "once": "ħ y",
+          "anymore": "q i",
+          "but": "s ɑ",
+          "sometimes": "n y",
+          "and": "ħ ʊ",
+          "again": "b ʊ"
+        },
+        "changes": [
+          "Final devoicing",
+          "Fortition: fricatives harden into stops",
+          "s and f wear down to h at word edges",
+          "Diphthongs flatten (ai → e, au → o)",
+          "Final stops become glottal stops",
+          "Lenition: stops soften to fricatives between vowels",
+          "Backing: sounds move deeper into the throat"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "fire",
+          "moon",
+          "eye",
+          "be",
+          "wish",
+          "give",
+          "good",
+          "bad",
+          "young",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Ö'ûtt",
+      "autoName": "Ö'ûtt"
     }
   ],
   "roster": [
