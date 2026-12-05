@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:01:27.572Z",
+  "savedAt": "2026-12-05T05:01:38.189Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -915,6 +915,116 @@
       "autoName": "Tëfyåv",
       "origins": [
         "teufel"
+      ]
+    },
+    {
+      "id": "lang-mx9y3et3mul",
+      "v": 2,
+      "parentId": "lang-mx9y1ucqrbf",
+      "seed": 1580325333,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "isolating",
+        "realms": [
+          "percussive",
+          "sibilant"
+        ],
+        "mix": 64,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "isolating",
+          "realms": [
+            "percussive",
+            "sibilant"
+          ],
+          "mix": 64,
+          "influence": 28
+        },
+        "C": "p b m f v w ʍ pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ɖ ɟ j ɲ ʎ k ŋ x kʼ",
+        "V": "i iː y e eː ɛ ø ə a aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "t ø b ɟ",
+          "child": "m o r ɫ uː",
+          "water": "ʍ ø m j iː",
+          "fire": "m aː ʎ m ʊ",
+          "sun": "ʃ e",
+          "moon": "eː d a",
+          "stone": "ɖ l iː",
+          "tree": "w u t j i",
+          "hand": "l aː",
+          "eye": "pʼ a ts k",
+          "be": "ɖ l ɛ n",
+          "go": "w ø ʎ o",
+          "see": "ɾ ɒ p y",
+          "eat": "b o ɖ eː f",
+          "know": "kʼ u",
+          "sit": "v o r ŋ ɒ",
+          "wish": "ɖ ø p ɲ a",
+          "give": "ʃ ɛ",
+          "good": "n u k o",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "pʼ ʊ l v ø",
+          "small": "iː ɫ ʎ i",
+          "old": "r iː l ɲ e",
+          "young": "j e k",
+          "new": "ʃ w u k"
+        },
+        "gram": {
+          "I": "r i",
+          "NEG": "ʊ",
+          "PST": "aː",
+          "1SG": "x ə",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "u",
+          "once": "kʼ ø",
+          "anymore": "r ʊ",
+          "but": "m ø",
+          "sometimes": "iː",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "Vowels round next to lip sounds",
+          "Syncope: middle vowels drop out, making clusters",
+          "Final devoicing",
+          "Initial y hardens to j",
+          "Initial stops become ejectives",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "h and glottal sounds disappear"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "stone",
+          "tree",
+          "eye",
+          "be",
+          "eat",
+          "give",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Kûted",
+      "autoName": "Kûted",
+      "origins": [
+        "forod"
       ]
     }
   ],
