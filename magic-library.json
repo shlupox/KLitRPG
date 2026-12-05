@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:45:25.667Z",
+  "savedAt": "2026-12-05T01:45:34.964Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -591,6 +591,22 @@
       "words": [],
       "name": "Pónu",
       "autoName": "Pónu"
+    },
+    {
+      "id": "lang-mx9r3ec3uf1",
+      "parentId": "lang-mx9r375r3fn",
+      "seed": 1791891585,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Níminu",
+      "autoName": "Níminu"
     }
   ],
   "roster": []
