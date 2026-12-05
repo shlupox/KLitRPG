@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:03:19.424Z",
+  "savedAt": "2026-12-05T13:03:32.271Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5419,6 +5419,126 @@
       },
       "name": "Gømrâ",
       "autoName": "Gømrâ"
+    },
+    {
+      "id": "lang-mxafb955et2",
+      "v": 2,
+      "parentId": "lang-mxafaxexovq",
+      "seed": 3303122222,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mxafaz87bsx",
+      "influence": null,
+      "baked": {
+        "syntax": "svo",
+        "morphology": "fusional",
+        "realms": [
+          "guttural",
+          "sibilant"
+        ],
+        "mix": 92,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 4,
+        "influence": 31,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "fusional",
+          "realms": [
+            "guttural",
+            "sibilant"
+          ],
+          "mix": 92,
+          "influence": 31
+        },
+        "C": "p b m v pʼ t d n s ts l ɫ ɾ tʼ ʃ dʒ ʑ ɲ ʎ g x q ɢ χ ʁ ħ ʔ",
+        "V": "i iː ɪ y e eː ø ei ə a aː ɑ o oː ɔ u uː ʊ",
+        "words": {
+          "person": "y b o",
+          "child": "ɫ uː ħ χ uː ɫ",
+          "water": "χ eː q ɑ v o t",
+          "fire": "q uː p uː",
+          "sun": "o l χ ɪ b ø",
+          "moon": "b iː ɾ uː",
+          "stone": "ħ ɪ q",
+          "tree": "i v iː b ɢ ɔ ɾ",
+          "hand": "g aː ɫ χ o q",
+          "eye": "y v y p",
+          "be": "x o p o q",
+          "go": "ħ ø m",
+          "see": "χ u χ ɪ p",
+          "eat": "ʁ iː ɲ e v ʁ ø q",
+          "know": "ts ɔ ʔ o b x o",
+          "sit": "ɲ eː m ts o",
+          "wish": "o ʎ ø ħ p ɔ",
+          "give": "q o",
+          "good": "ʎ y",
+          "bad": "i s ø l",
+          "big": "ʃ y ħ ɑ q oː",
+          "small": "ɾ iː ħ u m",
+          "old": "ʎ ʊ ʎ ɪ",
+          "young": "l o ħ",
+          "new": "ħ i x g o q o x"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "ħ ʊ",
+          "PST": "ɾ eː",
+          "1SG": "ħ a",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "ħ uː",
+          "anymore": "m a",
+          "but": "l ei",
+          "sometimes": "ʔ o",
+          "and": "ɢ o",
+          "again": "ɲ o"
+        },
+        "changes": [
+          "Lenition: stops soften to fricatives between vowels",
+          "Initial stops become ejectives",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "s and f wear down to h at word edges",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Backing: sounds move deeper into the throat",
+          "Fortition: fricatives harden into stops"
+        ],
+        "contactNotes": [
+          "Borrowed 9 of the 25 sample words and the small words “but”",
+          "Adopted sounds: ei v",
+          "Loanwords fitted to its sounds: f → v, œ → ø"
+        ],
+        "replaced": [
+          "hand",
+          "be",
+          "know",
+          "new"
+        ],
+        "borrowed": [
+          "water",
+          "moon",
+          "tree",
+          "eye",
+          "eat",
+          "give",
+          "bad",
+          "small",
+          "young",
+          "but"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Hø'ø",
+      "autoName": "Hø'ø"
     }
   ],
   "roster": [
