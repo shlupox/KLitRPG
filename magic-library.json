@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:48:59.030Z",
+  "savedAt": "2026-12-05T01:49:15.180Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -671,6 +671,22 @@
       "words": [],
       "name": "Kâlkahí",
       "autoName": "Kâlkahí"
+    },
+    {
+      "id": "lang-mx9r8496nw5",
+      "parentId": "lang-mx9r7k2sywp",
+      "seed": 658357814,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Íó",
+      "autoName": "Íó"
     }
   ],
   "roster": []
