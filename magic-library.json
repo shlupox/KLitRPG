@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:06:05.810Z",
+  "savedAt": "2026-12-05T05:06:15.723Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1610,7 +1610,10 @@
         "gv": 3
       },
       "name": "Chŭgī",
-      "autoName": "Chŭgī"
+      "autoName": "Chŭgī",
+      "origins": [
+        "elohin"
+      ]
     }
   ],
   "roster": []
