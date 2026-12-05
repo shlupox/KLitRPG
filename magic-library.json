@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:09:59.244Z",
+  "savedAt": "2026-12-05T05:10:05.057Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2628,7 +2628,10 @@
         "gv": 3
       },
       "name": "Ôsä",
-      "autoName": "Ôsä"
+      "autoName": "Ôsä",
+      "origins": [
+        "shelvet"
+      ]
     }
   ],
   "roster": []
