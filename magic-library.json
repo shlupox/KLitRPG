@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:12:40.261Z",
+  "savedAt": "2026-12-05T05:12:49.546Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3939,7 +3939,119 @@
         "gv": 3
       },
       "name": "Nôlya",
-      "autoName": "Nôlya"
+      "autoName": "Nôlya",
+      "origins": [
+        "ogre"
+      ]
+    },
+    {
+      "id": "lang-mx9yhwwxr4d",
+      "v": 2,
+      "parentId": "lang-mx9yhpr1607",
+      "seed": 4150765595,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "polysynthetic",
+        "realms": [
+          "percussive",
+          "labial"
+        ],
+        "mix": 80,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 1,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "polysynthetic",
+          "realms": [
+            "percussive",
+            "labial"
+          ],
+          "mix": 80,
+          "influence": 53
+        },
+        "C": "p b m v pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ c ɲ ʎ k g kʼ ʔ",
+        "V": "i iː ɪ y e eː ø ei ə a ʌ o ɔ u uː ʊ",
+        "words": {
+          "person": "y b a ɫ",
+          "child": "tʼ ʊ ə r ʊ l",
+          "water": "r a",
+          "fire": "ʎ ɪ p uː ɲ",
+          "sun": "pʼ ø c l iː",
+          "moon": "kʼ o k",
+          "stone": "e v ɪ",
+          "tree": "pʼ a ʎ ɪ m",
+          "hand": "ɾ ɪ p ɪ p",
+          "eye": "tʼ i r k",
+          "be": "ɲ i m u ʎ",
+          "go": "ʎ iː v ɔ ɾ ʊ b",
+          "see": "dʒ ø pʼ l ø",
+          "eat": "ɲ a",
+          "know": "n uː d r a",
+          "sit": "dʒ iː ɲ y r y r",
+          "wish": "k l ø",
+          "give": "dʒ iː t",
+          "good": "ʎ y",
+          "bad": "v ʊ p ə ɫ iː ʎ",
+          "big": "ɾ ʊ ɾ ɔ ʎ",
+          "small": "tʼ e b",
+          "old": "ʎ ʊ r ɪ",
+          "young": "pʼ ʊ ʎ ɪ",
+          "new": "kʼ a"
+        },
+        "gram": {
+          "I": "d uː",
+          "NEG": "pʼ o",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "k ɔ",
+          "be.PST": "n uː",
+          "once": "p ʊ",
+          "anymore": "ʊ",
+          "but": "a",
+          "sometimes": "v a",
+          "and": "m ɪ",
+          "again": "ɲ e"
+        },
+        "changes": [
+          "Fortition: fricatives harden into stops",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Vowel reduction: weak middle vowels become ə",
+          "Back stops shift to the lips before round vowels",
+          "w becomes v",
+          "Apocope: final vowels drop off long words",
+          "Initial stops become ejectives"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "sun",
+          "moon",
+          "eye",
+          "see",
+          "eat",
+          "know",
+          "wish",
+          "give",
+          "small",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Mobpuv",
+      "autoName": "Mobpuv"
     }
   ],
   "roster": []
