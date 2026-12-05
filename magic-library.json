@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T17:31:08.694Z",
+  "savedAt": "2026-12-05T17:31:20.277Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7014,7 +7014,7 @@
         }
       },
       "skills": {
-        "skill-acrobatics": 11
+        "skill-acrobatics": 12
       },
       "spells": {
         "spell-mxalp6urp5h": 1
