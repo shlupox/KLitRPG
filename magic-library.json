@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:12:24.809Z",
+  "savedAt": "2026-12-05T05:12:40.261Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -3851,6 +3851,95 @@
       "origins": [
         "sektin"
       ]
+    },
+    {
+      "id": "lang-mx9yhpr1607",
+      "v": 2,
+      "parentId": null,
+      "seed": 3253465074,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "polysynthetic",
+        "realms": [
+          "liquid",
+          "labial"
+        ],
+        "mix": 61,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 0,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "polysynthetic",
+          "realms": [
+            "liquid",
+            "labial"
+          ],
+          "mix": 61
+        },
+        "C": "p b m f v w ɸ ð t n s l ɫ r ɾ ɲ ʎ k ʔ",
+        "V": "i iː ɪ y e eː ø ei a o ɔ u uː ʊ",
+        "words": {
+          "person": "y v a ɫ",
+          "child": "t ʊ i r ʊ l",
+          "water": "r a",
+          "fire": "ʎ ɪ p uː ɲ",
+          "sun": "ø n y w o",
+          "moon": "y m ʊ",
+          "stone": "e w ɪ",
+          "tree": "ɸ a ʎ ɪ m",
+          "hand": "ɾ ɪ f ɪ k u",
+          "eye": "i f i w ʊ",
+          "be": "ɲ i m u ʎ",
+          "go": "l iː w ɔ ɾ ʊ b a",
+          "see": "ɔ iː k e",
+          "eat": "ɸ uː ʎ o m eː r",
+          "know": "l y r eː p o",
+          "sit": "ð iː ɲ y r y r",
+          "wish": "a b eː",
+          "give": "ɫ o v eː k o",
+          "good": "ʎ y",
+          "bad": "w ʊ ɸ ei ɫ iː ʎ",
+          "big": "ɾ ʊ ɾ ɔ ʎ ɪ",
+          "small": "o ʎ uː ʎ ɪ m",
+          "old": "ʎ ʊ r ɪ",
+          "young": "f ʊ ʎ ɪ",
+          "new": "l u v i"
+        },
+        "gram": {
+          "I": "ð uː",
+          "NEG": "l ɪ",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "s uː",
+          "anymore": "ʊ",
+          "but": "a",
+          "sometimes": "w a",
+          "and": "m ɪ",
+          "again": "ɲ e"
+        },
+        "changes": [],
+        "contactNotes": [],
+        "replaced": [],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Nôlya",
+      "autoName": "Nôlya"
     }
   ],
   "roster": []
