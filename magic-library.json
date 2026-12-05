@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T12:48:39.375Z",
+  "savedAt": "2026-12-05T12:58:36.702Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -211,17 +211,7 @@
       233
     ]
   },
-  "skills": [
-    {
-      "id": "skill-mx9yr8az073",
-      "name": "New skill",
-      "desc": "",
-      "latents": [
-        "",
-        ""
-      ]
-    }
-  ],
+  "skills": [],
   "spells": [],
   "lineages": [
     {
