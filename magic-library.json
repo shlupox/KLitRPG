@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T23:28:20.612Z",
+  "savedAt": "2026-12-05T23:46:26.754Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -19436,6 +19436,9 @@
         "script-mxaxbm71sw2": 2,
         "script-mxaxbm7198n": 1,
         "script-mxaxbm71ci9": 1
+      },
+      "skillVia": {
+        "skill-leadership": "charisma"
       }
     }
   ]
