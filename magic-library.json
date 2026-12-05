@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:47:47.969Z",
+  "savedAt": "2026-12-05T15:47:53.520Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -732,7 +732,12 @@
           "small": "iː ɫ o l i",
           "old": "r iː l n e",
           "young": "ð ʊ ɾ ɫ ʊ",
-          "new": "ʍ ʊ k i ʎ p"
+          "new": "ʍ ʊ k i ʎ p",
+          "speak": "r i r l ʊ",
+          "die": "k aː",
+          "cold": "ʕ a",
+          "red": "w u ɾ u m",
+          "long": "w e ɾ ŋ e"
         },
         "gram": {
           "I": "r i",
@@ -823,7 +828,12 @@
           "small": "iː ɫ ə ʎ i",
           "old": "r iː l ɲ e",
           "young": "ʕ j e k",
-          "new": "k oː ɖ a d"
+          "new": "k oː ɖ a d",
+          "speak": "r i r l ʊ",
+          "die": "p l iː ɲ",
+          "cold": "tʃ eː",
+          "red": "ɲ a p",
+          "long": "w e ɾ ŋ e"
         },
         "gram": {
           "I": "r i",
@@ -858,7 +868,10 @@
           "wish",
           "give",
           "young",
-          "new"
+          "new",
+          "die",
+          "cold",
+          "red"
         ],
         "borrowed": [],
         "irregular": [],
@@ -931,7 +944,12 @@
           "small": "iː ɫ o l i",
           "old": "r iː l n a",
           "young": "ð ʊ ɾ ɫ ʊ",
-          "new": "ʍ ʊ k i ʎ"
+          "new": "ʍ ʊ k i ʎ",
+          "speak": "r i r l ʊ",
+          "die": "ʍ a ð u iː",
+          "cold": "ʎ o ʎ i",
+          "red": "w u ɾ u m",
+          "long": "w i ɾ ŋ i"
         },
         "gram": {
           "I": "r i",
@@ -966,7 +984,9 @@
           "eye",
           "wish",
           "give",
-          "bad"
+          "bad",
+          "die",
+          "cold"
         ],
         "borrowed": [],
         "irregular": [],
@@ -1038,7 +1058,12 @@
           "small": "p ə k",
           "old": "ɖ a dʒ",
           "young": "kʼ ʊ g g",
-          "new": "kʼ oː ɖ aː"
+          "new": "kʼ oː ɖ aː",
+          "speak": "b j i p",
+          "die": "p ɫ iː ɲ",
+          "cold": "tʃ eː",
+          "red": "k ʌ t oː",
+          "long": "v e ɾ ŋ e"
         },
         "gram": {
           "I": "r i",
@@ -1077,7 +1102,9 @@
           "good",
           "small",
           "old",
-          "young"
+          "young",
+          "speak",
+          "red"
         ],
         "borrowed": [],
         "irregular": [],
@@ -1152,7 +1179,12 @@
           "small": "iː ɫ ʎ i",
           "old": "r iː l ɲ e",
           "young": "j e k",
-          "new": "ʃ w u k"
+          "new": "ʃ w u k",
+          "speak": "r i r l ʊ",
+          "die": "tʼ o",
+          "cold": "tʃ eː",
+          "red": "ɲ a p",
+          "long": "w e ɾ ŋ e"
         },
         "gram": {
           "I": "r i",
@@ -1187,7 +1219,8 @@
           "be",
           "eat",
           "give",
-          "new"
+          "new",
+          "die"
         ],
         "borrowed": [],
         "irregular": [],
@@ -1264,7 +1297,12 @@
           "small": "iː ɫ ò r",
           "old": "r iː r n à",
           "young": "j eː q",
-          "new": "s w u q"
+          "new": "s w u q",
+          "speak": "r i r ɫ ʊ",
+          "die": "ʍ a ð u iː",
+          "cold": "w o ŋ n uː r",
+          "red": "w u ɾ u m",
+          "long": "ʎ à"
         },
         "gram": {
           "I": "r í",
@@ -1297,7 +1335,9 @@
         ],
         "replaced": [
           "know",
-          "bad"
+          "bad",
+          "cold",
+          "long"
         ],
         "borrowed": [
           "child",
@@ -1388,7 +1428,12 @@
           "small": "iː ɫ o ʎ u",
           "old": "r iː l n a",
           "young": "ʎ y ɲ eː",
-          "new": "ʍ ʊ tʃ iː"
+          "new": "ʍ ʊ tʃ iː",
+          "speak": "r i r l ʊ",
+          "die": "ʍ a s u iː",
+          "cold": "ʎ o ʎ i",
+          "red": "w u ɾ u m",
+          "long": "w i ɾ ŋ i"
         },
         "gram": {
           "I": "r u",
@@ -1498,7 +1543,12 @@
           "small": "iː ɫ ʎ ə",
           "old": "r iː l ɲ e",
           "young": "ʎ y ɲ eː",
-          "new": "t ou n iː n i"
+          "new": "t ou n iː n i",
+          "speak": "r i r l ʊ",
+          "die": "ɫ e",
+          "cold": "ʎ o ʎ i",
+          "red": "w uː ɾ uː m",
+          "long": "w i ɾ ŋ i"
         },
         "gram": {
           "I": "r ə",
@@ -1533,7 +1583,8 @@
           "go",
           "see",
           "eat",
-          "new"
+          "new",
+          "die"
         ],
         "borrowed": [
           "child",
@@ -1624,7 +1675,12 @@
           "small": "v ʊ t o",
           "old": "h au β i",
           "young": "ʍ e ʂ y",
-          "new": "o w œ"
+          "new": "o w œ",
+          "speak": "n í b e ɲ",
+          "die": "ʍ œ l œ",
+          "cold": "ʍ u p ɔ f",
+          "red": "ʊ β ɔ ɸ o",
+          "long": "ɔ ʊ"
         },
         "gram": {
           "I": "l y",
@@ -1719,7 +1775,12 @@
           "small": "ʍ o f œ h ø",
           "old": "d a dʒ",
           "young": "ð œ p n e b",
-          "new": "kʼ o d a"
+          "new": "kʼ o d a",
+          "speak": "iː p",
+          "die": "ʍ œ l œ",
+          "cold": "ʍ uː p ɔ f",
+          "red": "ʊ β ɔ ɸ o",
+          "long": "ɔ ʊ"
         },
         "gram": {
           "I": "ʎ y",
@@ -1754,7 +1815,8 @@
           "moon",
           "be",
           "small",
-          "young"
+          "young",
+          "speak"
         ],
         "borrowed": [
           "person",
@@ -2069,7 +2131,12 @@
           "small": "ʍ ə v h ø",
           "old": "d a dʒ",
           "young": "v œ p n e b",
-          "new": "kʼ ə v a"
+          "new": "kʼ ə v a",
+          "speak": "iː p",
+          "die": "m è β y b œ",
+          "cold": "ʍ uː p ɔ f",
+          "red": "ʊ β ɔ ɸ ʊ",
+          "long": "w ù k"
         },
         "gram": {
           "I": "ʎ y",
@@ -2106,7 +2173,9 @@
           "go",
           "know",
           "sit",
-          "give"
+          "give",
+          "die",
+          "long"
         ],
         "borrowed": [],
         "irregular": [],
@@ -2398,7 +2467,12 @@
           "small": "iː ɫ ʎ i",
           "old": "r iː r ɲ e",
           "young": "j eː",
-          "new": "ʃ w uː"
+          "new": "ʃ w uː",
+          "speak": "t ʌ ɟ g ʌ k",
+          "die": "ʍ ə d ɾ a ʎ",
+          "cold": "ʃ j ʌ",
+          "red": "ɲ a p",
+          "long": "g ø n oː ʃ g"
         },
         "gram": {
           "I": "g ɛ",
@@ -2434,7 +2508,11 @@
           "wish",
           "give",
           "good",
-          "big"
+          "big",
+          "speak",
+          "die",
+          "cold",
+          "long"
         ],
         "borrowed": [],
         "irregular": [],
@@ -2633,7 +2711,12 @@
           "small": "ì ɲ a",
           "old": "ɔ ɲ ã",
           "young": "ã g ẽ",
-          "new": "ou ʑ o"
+          "new": "ou ʑ o",
+          "speak": "t õ w o",
+          "die": "m ú l ai ɲ t",
+          "cold": "ou ħ è",
+          "red": "t ei w à",
+          "long": "p ai ŋ è"
         },
         "gram": {
           "I": "w au",
@@ -2729,7 +2812,12 @@
           "small": "ʍ e v ʁ e",
           "old": "t a ʑ",
           "young": "v ɛ p n e b",
-          "new": "à n ɔ"
+          "new": "à n ɔ",
+          "speak": "é m ɔ",
+          "die": "m ú l a ɲ t",
+          "cold": "ou ʁ è",
+          "red": "t ei w à",
+          "long": "p a ŋ è"
         },
         "gram": {
           "I": "t ou",
@@ -2767,7 +2855,8 @@
           "eye",
           "see",
           "big",
-          "new"
+          "new",
+          "speak"
         ],
         "borrowed": [
           "child",
@@ -2991,7 +3080,12 @@
           "small": "n o kʼ e ʈ",
           "old": "ʈ ə ð g i",
           "young": "k w ə",
-          "new": "ʈ ʌ ɖ c i k"
+          "new": "ʈ ʌ ɖ c i k",
+          "speak": "d ʊ c v u ɸ ə",
+          "die": "tʼ ə c",
+          "cold": "p ə d",
+          "red": "ɸ a m kʼ e ɲ",
+          "long": "ʈ e k ə"
         },
         "gram": {
           "I": "ɖ i",
@@ -3084,7 +3178,12 @@
           "small": "a ɢ",
           "old": "ʈ ə d ɢ i",
           "young": "h ʌ d w a p",
-          "new": "ʈ ʌ ɖ c i q"
+          "new": "ʈ ʌ ɖ c i q",
+          "speak": "d ʊ c b u p ə",
+          "die": "tʼ ʊ χ e p s a s",
+          "cold": "p ə d",
+          "red": "p a m kʼ e ɲ",
+          "long": "ʈ e kʼ ə"
         },
         "gram": {
           "I": "ɖ i",
@@ -3124,7 +3223,8 @@
           "sit",
           "wish",
           "small",
-          "young"
+          "young",
+          "die"
         ],
         "borrowed": [],
         "irregular": [],
@@ -3526,7 +3626,12 @@
           "small": "a ɢ",
           "old": "ʈ ə d ɢ u",
           "young": "h ʌ d w a",
-          "new": "ʈ ʌ ɖ c u"
+          "new": "ʈ ʌ ɖ c u",
+          "speak": "d ʊ c b u p ə",
+          "die": "tʼ ʊ χ e p s a s",
+          "cold": "p ə d",
+          "red": "p a m kʼ e ɲ",
+          "long": "ʈ e kʼ ə"
         },
         "gram": {
           "I": "ɖ u",
@@ -4529,7 +4634,12 @@
           "small": "iː ɫ ʎ i",
           "old": "r iː l ɲ e",
           "young": "ʕ j e",
-          "new": "k oː ɖ i"
+          "new": "k oː ɖ i",
+          "speak": "r i r l ʊ",
+          "die": "p l iː ɲ",
+          "cold": "tʃ eː",
+          "red": "ɲ aː p",
+          "long": "e t ɾ eː"
         },
         "gram": {
           "I": "r i",
@@ -4565,7 +4675,8 @@
           "go",
           "see",
           "know",
-          "sit"
+          "sit",
+          "long"
         ],
         "borrowed": [],
         "irregular": [],
@@ -4639,7 +4750,12 @@
           "small": "iː ɫ ʎ i",
           "old": "r iː l ɲ è",
           "young": "j eː",
-          "new": "ʃ w uː"
+          "new": "ʃ w uː",
+          "speak": "d ø",
+          "die": "n ə ʃ k ɪ",
+          "cold": "tʃ eː",
+          "red": "ɲ aː p",
+          "long": "e t ɾ eː"
         },
         "gram": {
           "I": "r í",
@@ -4670,7 +4786,9 @@
           "Adopted sounds: ʍ q a ɛ u w"
         ],
         "replaced": [
-          "fire"
+          "fire",
+          "speak",
+          "die"
         ],
         "borrowed": [
           "person",
@@ -4763,7 +4881,12 @@
           "small": "iː ɫ ʎ i",
           "old": "p ʌ t tʃ u",
           "young": "ɫ iː p a ʐ",
-          "new": "y ʃ"
+          "new": "y ʃ",
+          "speak": "t ʌ ɟ g ʌ k",
+          "die": "r ɔ t dʒ e n",
+          "cold": "ʃ j ʌ",
+          "red": "ʃ i b pʼ ə",
+          "long": "g ø n oː ʃ g"
         },
         "gram": {
           "I": "g ɛ",
@@ -4799,7 +4922,9 @@
           "give",
           "old",
           "young",
-          "new"
+          "new",
+          "die",
+          "red"
         ],
         "borrowed": [
           "person",
@@ -4889,7 +5014,12 @@
           "small": "iː ɫ ʎ ə",
           "old": "pʼ ʌ t tʃ u",
           "young": "h ʌ d ʍ a",
-          "new": "ʈ ʌ ɖ ʈ u"
+          "new": "ʈ ʌ ɖ ʈ u",
+          "speak": "d ʌ ɖ",
+          "die": "ʈ ʌ ʔ ʎ ʊ",
+          "cold": "ʃ j ʌ",
+          "red": "ʃ iː b pʼ ə",
+          "long": "g ø n oː ʃ g"
         },
         "gram": {
           "I": "g ɛ",
@@ -4922,7 +5052,9 @@
         ],
         "replaced": [
           "moon",
-          "eye"
+          "eye",
+          "speak",
+          "die"
         ],
         "borrowed": [
           "person",
@@ -5012,7 +5144,12 @@
           "small": "iː ɫ ʎ i",
           "old": "ʐ ə ʐ",
           "young": "ɫ iː f o ʐ",
-          "new": "b r a ʒ eː"
+          "new": "b r a ʒ eː",
+          "speak": "t ʌ ɟ g ʌ k",
+          "die": "r ɔ t dʒ e n",
+          "cold": "ʃ j ʌ",
+          "red": "ʃ i b pʼ ə",
+          "long": "g ø n oː ʃ g"
         },
         "gram": {
           "I": "dʒ ɛ",
@@ -5119,7 +5256,12 @@
           "small": "aː β y",
           "old": "ʐ ə",
           "young": "ɫ iː b o",
-          "new": "b l ɛ ʒ eː"
+          "new": "b l ɛ ʒ eː",
+          "speak": "ʊ β iː ɢ",
+          "die": "z œ",
+          "cold": "ʃ j ʌ",
+          "red": "tʃ u n",
+          "long": "ɟ ø n oː ʃ ɟ"
         },
         "gram": {
           "I": "dʒ ɛ",
@@ -5150,7 +5292,10 @@
           "stone",
           "go",
           "big",
-          "small"
+          "small",
+          "speak",
+          "die",
+          "red"
         ],
         "borrowed": [],
         "irregular": [],
@@ -5222,7 +5367,12 @@
           "small": "tʼ o f l eː s",
           "old": "r iː l ɲ a",
           "young": "o t ɾ iː",
-          "new": "kʼ oː ɖ i"
+          "new": "kʼ oː ɖ i",
+          "speak": "r i r l ʊ",
+          "die": "p iː t ɾ ɪ",
+          "cold": "tʃ eː",
+          "red": "b a ʕ j ə ts i k",
+          "long": "eː t ɾ eː"
         },
         "gram": {
           "I": "r i",
@@ -5257,7 +5407,9 @@
           "see",
           "sit",
           "small",
-          "young"
+          "young",
+          "die",
+          "red"
         ],
         "borrowed": [],
         "irregular": [
@@ -5336,7 +5488,12 @@
           "small": "f e v ʁ e",
           "old": "t a ʑ",
           "young": "v e p n e b",
-          "new": "à n ʌ"
+          "new": "à n ʌ",
+          "speak": "ɕ j ɒ ʂ e",
+          "die": "θ ɪ b j u",
+          "cold": "tʃ eː",
+          "red": "ʑ u ʃ l ú ts e",
+          "long": "á m u pʼ ɾ é"
         },
         "gram": {
           "I": "r á",
@@ -5373,7 +5530,11 @@
           "water",
           "fire",
           "see",
-          "bad"
+          "bad",
+          "speak",
+          "die",
+          "red",
+          "long"
         ],
         "borrowed": [
           "sun",
