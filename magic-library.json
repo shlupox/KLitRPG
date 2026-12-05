@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T16:08:18.731Z",
+  "savedAt": "2026-12-05T16:20:56.215Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -219,7 +219,8 @@
       "latents": [
         "endurance",
         "strength"
-      ]
+      ],
+      "group": "Body"
     },
     {
       "id": "skill-acrobatics",
@@ -228,7 +229,8 @@
       "latents": [
         "dexterity",
         "adaptability"
-      ]
+      ],
+      "group": "Body"
     },
     {
       "id": "skill-fighting",
@@ -237,7 +239,8 @@
       "latents": [
         "strength",
         "dexterity"
-      ]
+      ],
+      "group": "Body"
     },
     {
       "id": "skill-marksmanship",
@@ -246,7 +249,8 @@
       "latents": [
         "focus",
         "strength"
-      ]
+      ],
+      "group": "Body"
     },
     {
       "id": "skill-fingerwork",
@@ -255,7 +259,8 @@
       "latents": [
         "dexterity",
         "focus"
-      ]
+      ],
+      "group": "Finesse"
     },
     {
       "id": "skill-sneakery",
@@ -264,7 +269,8 @@
       "latents": [
         "awareness",
         "dexterity"
-      ]
+      ],
+      "group": "Finesse"
     },
     {
       "id": "skill-perception",
@@ -273,7 +279,8 @@
       "latents": [
         "awareness",
         "endurance"
-      ]
+      ],
+      "group": "Senses"
     },
     {
       "id": "skill-survival",
@@ -282,7 +289,8 @@
       "latents": [
         "fortitude",
         "endurance"
-      ]
+      ],
+      "group": "Senses"
     },
     {
       "id": "skill-hunting",
@@ -291,7 +299,8 @@
       "latents": [
         "endurance",
         "awareness"
-      ]
+      ],
+      "group": "Senses"
     },
     {
       "id": "skill-beastology",
@@ -300,7 +309,8 @@
       "latents": [
         "charisma",
         "fortitude"
-      ]
+      ],
+      "group": "Senses"
     },
     {
       "id": "skill-investigation",
@@ -309,7 +319,8 @@
       "latents": [
         "cognition",
         "focus"
-      ]
+      ],
+      "group": "Mind"
     },
     {
       "id": "skill-lore",
@@ -318,7 +329,8 @@
       "latents": [
         "fortitude",
         "cognition"
-      ]
+      ],
+      "group": "Mind"
     },
     {
       "id": "skill-spellcraft",
@@ -327,7 +339,8 @@
       "latents": [
         "focus",
         "cognition"
-      ]
+      ],
+      "group": "Mind"
     },
     {
       "id": "skill-linguistics",
@@ -336,7 +349,8 @@
       "latents": [
         "adaptability",
         "charisma"
-      ]
+      ],
+      "group": "Mind"
     },
     {
       "id": "skill-empathy",
@@ -345,7 +359,8 @@
       "latents": [
         "adaptability",
         "awareness"
-      ]
+      ],
+      "group": "People"
     },
     {
       "id": "skill-therapeutics",
@@ -354,7 +369,8 @@
       "latents": [
         "cognition",
         "fortitude"
-      ]
+      ],
+      "group": "People"
     },
     {
       "id": "skill-influence",
@@ -363,7 +379,8 @@
       "latents": [
         "charisma",
         "adaptability"
-      ]
+      ],
+      "group": "People"
     },
     {
       "id": "skill-performance",
@@ -372,7 +389,8 @@
       "latents": [
         "charisma",
         "dexterity"
-      ]
+      ],
+      "group": "People"
     },
     {
       "id": "skill-leadership",
@@ -381,7 +399,8 @@
       "latents": [
         "strength",
         "charisma"
-      ]
+      ],
+      "group": "People"
     }
   ],
   "spells": [
@@ -6998,7 +7017,7 @@
         "skill-acrobatics": 0
       },
       "spells": {
-        "spell-mxalp6urp5h": 0
+        "spell-mxalp6urp5h": 2
       },
       "saved": 1796474874775,
       "languages": {
