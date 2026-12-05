@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:44:32.583Z",
+  "savedAt": "2026-12-05T01:45:07.346Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -571,7 +571,7 @@
         null
       ],
       "mix": null,
-      "strength": "moderate",
+      "strength": "heavy",
       "words": [],
       "name": "Moö",
       "autoName": "Moö"
