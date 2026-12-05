@@ -2,7 +2,7 @@
 // magic-library.json. The same generator runs in the app: Library → Languages → Historical Linguistics generator.
 //   node tools/run-simulation.js [seed] [--dry] [--set key=value ...]
 // Settings start from the library's last run (historicalLinguistics), then the seed and any --set overrides,
-// e.g. --set generations=6 --set signed=2 (per-family settings live in historicalLinguistics.lineages). Replaces every language and orthography and empties the roster.
+// e.g. --set generations=6 --set signed=2 (per-family settings live in historicalLinguistics.lineages, species merges in historicalLinguistics.species). Replaces every language and orthography and empties the roster.
 // Needs Playwright with Chromium. Afterwards, click "Load from repo" in the Library tab.
 const fs = require("fs"), path = require("path"), os = require("os");
 const { chromium } = require("playwright");

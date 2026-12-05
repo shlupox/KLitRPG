@@ -406,7 +406,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .hllin td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .hllin input[type=number]{width:64px;padding:3px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink);text-align:right}
 .hllin select{padding:3px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink)}
-.hllin .abs{display:flex;flex-wrap:wrap;gap:2px 10px}.hllin .abs label{display:flex;align-items:center;gap:3px;color:var(--muted)}
+.hllin .mrg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .hlreport{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .hlreport .stats dd{text-align:right;font-weight:500}
 @media (max-width:860px){.lib-layout{grid-template-columns:1fr}}
@@ -3875,7 +3875,7 @@ const sync = {handle:null, name:"", state:"off", savedAt:null, err:"", timer:nul
 // The sounds, words and grammar of each language come from the generator above; the simulation decides the history:
 // who descends from whom, who was in contact, how fast each changed, and how writing spread. Deterministic per seed.
 const HL_DEFAULTS = {seed:26, living:64, generations:5, protoLineage:"", branchMin:6, branchMax:12, signed:0,
-  contact:1, drift:1, lifespanDrift:true, inventions:2, tendency:"", phonetic:1, diversity:1, spread:1, writtenMin:70, writtenMax:95, everyType:true, consolidate:1, lineages:{}};
+  contact:1, drift:1, lifespanDrift:true, inventions:2, tendency:"", phonetic:1, diversity:1, spread:1, writtenMin:70, writtenMax:95, everyType:true, consolidate:1, lineages:{}, species:{}};
 const HL_TYPES = ["ideogram","logography","syllabary","abjad","alphabet"];
 // the lineage the proto-language belongs to (it is unattested and starts no family), and the lineages that do
 const hlProtoLineage = P => lib.lineages.find(ln => ln.id === P.protoLineage) || lib.lineages.find(ln => !(ln.species || []).length) || lib.lineages[0] || null;
@@ -3885,7 +3885,16 @@ function hlLineageSettings(P){
   const fl = hlFamilyLineages(P), w = fl.map(ln => (ln.species || []).length + 1), tot = w.reduce((a,b)=>a+b,0) || 1;
   const out = {};
   fl.forEach((ln, i) => { const s = (P.lineages || {})[ln.id] || {};
-    out[ln.id] = {living: s.living ?? Math.max(1, Math.round((+P.living || 64) * w[i] / tot)), drift: s.drift ?? 1, contact: s.contact ?? 1, fate: s.fate ?? "live", absorbers: s.absorbers || [], merges: s.merges || []}; });
+    out[ln.id] = {living: s.living ?? Math.max(1, Math.round((+P.living || 64) * w[i] / tot)), drift: s.drift ?? 1, contact: s.contact ?? 1, fate: s.fate ?? "live"}; });
+  return out;
+}
+// the peoples of a lineage, for merge tendencies: its species, or the lineage itself when it has none
+function hlPeoplesOf(ln){ return (ln.species || []).length ? ln.species.map(s => ({id:s.id, name:s.name || "Unnamed", lineage:ln})) : [{id:ln.id, name:ln.name || "Unnamed", lineage:ln}]; }
+const hlPeoples = P => hlFamilyLineages(P).flatMap(hlPeoplesOf);
+// species merge tendencies: {peopleId: [peopleIds it tends to merge with]}, only peoples that have a family
+function hlMergeMap(P){
+  const ids = new Set(hlPeoples(P).map(x => x.id)), out = {};
+  ids.forEach(id => { out[id] = [...new Set((((P.species || {})[id] || {}).merges || []))].filter(t => t !== id && ids.has(t)); });
   return out;
 }
 // a language's word for writing; each further script born in it takes a synonym. Saved with its words.
@@ -3921,13 +3930,15 @@ function simulateHistory(P){
     const head = sp.find(x => x.name === ln.name) || sp[0] || {id:ln.id, name:ln.name, life:+ln.lifespan || 80};
     const end = s.fate === "live" ? D : clamp(+s.fate, 1, D - 1); // the last generation its languages reach
     return {id:ln.id, name:ln.name || "Unnamed", head, others: sp.filter(x => x !== head), end, living: end === D ? Math.max(1, Math.round(s.living)) : 0,
-      drift: +s.drift || 1, contact: +s.contact, absorbers: end < D ? s.absorbers.filter(id => id !== ln.id) : [], merges: s.merges.filter(id => id !== ln.id)};
+      drift: +s.drift || 1, contact: +s.contact};
   });
   if (!fams.length) throw new Error("There are no lineages to start families from (other than the proto-language's).");
   if (!fams.some(f => f.end === D)) warnings.push("Every family dies out, so there are no living languages.");
   const famById = new Map(fams.map((f, k) => [f.id, k]));
-  // affinity: peoples set to merge with one another meet more often; 1 if one-sided, 2 if both name the other
-  const aff = (a, b) => a === b ? 0 : (fams[a].merges.includes(fams[b].id) ? 1 : 0) + (fams[b].merges.includes(fams[a].id) ? 1 : 0);
+  // affinity between two languages' peoples (species) set to merge: 1 if one-sided, 2 if both name the other
+  const MM = hlMergeMap(P), merging = Object.values(MM).some(l => l.length);
+  const affSp = (a, b) => a === b ? 0 : ((MM[a] || []).includes(b) ? 1 : 0) + ((MM[b] || []).includes(a) ? 1 : 0);
+  const aff = (n, m) => affSp(n.sp.id, m.sp.id);
   // speakers' lifespan sets the pace of change: languages change between speaker generations, so a people
   // whose generations are long changes less per era. rate 1 = an 80-year (human) lifespan
   const rateOf = life => P.lifespanDrift ? clamp(80 / life, .2, 3) : 1;
@@ -3941,18 +3952,18 @@ function simulateHistory(P){
       add({gen:1, fam:k, sp:f.head, x:50 + rad*Math.cos(a), y:50 + rad*Math.sin(a), origin:f.head.id, move:0}); });
     // homelands of peoples with an affinity sit closer together
     const home = nodes.map(n => [n.x, n.y]);
-    nodes.forEach((n, i) => nodes.forEach((m, j) => { const w = aff(n.fam, m.fam); if (!w) return;
+    nodes.forEach((n, i) => nodes.forEach((m, j) => { const w = aff(n, m); if (!w) return;
       n.x += (home[j][0] - home[i][0]) * .15 * w; n.y += (home[j][1] - home[i][1]) * .15 * w; }));
     // ...and their daughters drift toward each other's lands
     const pull = c => { let tx = 0, ty = 0, tw = 0;
-      nodes.forEach(m => { if (m.gen !== c.gen - 1) return; const w = aff(c.fam, m.fam); if (w){ tx += m.x * w; ty += m.y * w; tw += w; } });
-      if (!tw) return; const k = .07 * Math.max(...fams.map((_, j) => aff(c.fam, j))); // 7% of the way, 14% if mutual
+      let k = 0; nodes.forEach(m => { if (m.gen !== c.gen - 1) return; const w = aff(c, m); if (w){ tx += m.x * w; ty += m.y * w; tw += w; k = Math.max(k, .07 * w); } });
+      if (!tw) return; // 7% of the way, 14% if mutual
       c.x += (tx / tw - c.x) * k; c.y += (ty / tw - c.y) * k; };
     const place = (p, sigma) => { const dx = gauss(r)*sigma, dy = gauss(r)*sigma; return {x:p.x + dx, y:p.y + dy, move:Math.hypot(dx, dy)}; };
     const contactFor = (p, child) => { // contemporaries of the parent, weighted by closeness (a gravity model)
       const cands = nodes.filter(n => n.gen === p.gen && n !== p), mult = P.contact * fams[p.fam].contact;
       if (!cands.length || mult <= 0) return null;
-      const d = cands.map(n => Math.hypot(n.x - child.x, n.y - child.y)), w = cands.map(n => aff(p.fam, n.fam));
+      const d = cands.map(n => Math.hypot(n.x - child.x, n.y - child.y)), w = cands.map(n => aff(child, n));
       const near = Math.max(...d.map((x, i) => Math.exp(-x / 12) * (1 + .75 * w[i]))); // affinity counts as closeness
       if (r() >= Math.min(.95, .55 * mult * near)) return null;
       const k = pickW(r, cands.map((_, i) => i), d.map((x, i) => Math.exp(-x / 8) * (1 + 3 * w[i])));
@@ -4006,13 +4017,13 @@ function simulateHistory(P){
       const opts = nodes.filter(n => n.gen <= D - 2 && !n.branchEnd && fams[n.fam].end === D); if (!opts.length) break;
       const p = pickOne(r, opts); makeChild(p, p.sp, 6, {branchEnd:true});
     }
-    // language shift: when a family dies out, its people move into the societies of the lineages that absorb them;
-    // their last languages live on as substrates, each shaping a daughter language of an absorbing family
-    fams.forEach((f, k) => { if (f.end >= D || !f.absorbers.length) return;
+    // language shift: when a family dies out, its peoples move into the societies of the peoples they tend to merge
+    // with; their last languages live on as substrates, each shaping a next-generation language of those peoples
+    fams.forEach((f, k) => { if (f.end >= D) return;
       const last = nodes.filter(n => n.fam === k && n.gen === f.end);
-      const hosts = nodes.filter(n => n.gen === f.end + 1 && f.absorbers.includes(fams[n.fam].id) && !n.shift);
-      [...hosts].sort(() => r() - .5).slice(0, Math.max(last.length, Math.ceil(hosts.length / 3))).forEach((h, i) => {
-        const s = last[i % last.length]; if (!s) return;
+      const hosts = nodes.filter(n => n.gen === f.end + 1 && n.fam !== k && !n.shift && last.some(s => aff(s, n)));
+      [...hosts].sort(() => r() - .5).slice(0, Math.max(last.length, Math.ceil(hosts.length / 3))).forEach(h => {
+        const src = last.filter(s => aff(s, h)), s = pickW(r, src, src.map(s => aff(s, h)));
         h.contact = s; h.cdist = 8 + r() * 8; h.shift = true; });
     });
     return nodes;
@@ -4210,11 +4221,14 @@ function simulateHistory(P){
   const report = {
     "Languages": `${nodes.length}: ${modernN.length} living, ${nodes.filter(n => n.gen < D && n.kids.length).length} ancestral, ${nodes.filter(n => n.gen < D && !n.kids.length).length} extinct branches`,
     "Families (living of all)": fams.map((f, k) => `${f.name} ${nodes.filter(n => n.fam === k && n.gen === D).length} of ${nodes.filter(n => n.fam === k).length}` +
-      (f.end < D ? ` (died out after ${eraOfGen(f.end, D)}${f.absorbers.length ? `, absorbed by ${f.absorbers.map(id => (fams[famById.get(id)] || {}).name).filter(Boolean).join(" and ")}` : ""})` : "")).join(" · "),
+      (f.end < D ? ` (died out after ${eraOfGen(f.end, D)}${(t => t.length ? `, its peoples merging into ${t.join(", ")}` : "")([...new Set(nodes.filter(n => n.shift && n.contact.fam === k).map(n => n.sp.name))])})` : "")).join(" · "),
     "Signed (living)": String(modernN.filter(n => n.signed).length),
     "Contact languages": `${nodes.filter(n => n.contact).length}` + (nodes.some(n => n.shift) ? ` (${nodes.filter(n => n.shift).length} from language shift)` : "") +
-      (fams.some(f => f.merges.length) ? `, ${nodes.filter(n => n.contact && aff(n.fam, n.contact.fam)).length} between peoples set to merge` : ""),
-    ...(fams.some(f => f.merges.length) ? {"Merging peoples": fams.flatMap((f, a) => fams.map((g, b) => b <= a ? null : aff(a, b) === 2 ? `${f.name} ↔ ${g.name}` : g.merges.includes(f.id) ? `${g.name} → ${f.name}` : f.merges.includes(g.id) ? `${f.name} → ${g.name}` : null)).filter(Boolean).join(" · ")} : {}),
+      (merging ? `, ${nodes.filter(n => n.contact && aff(n, n.contact)).length} between peoples set to merge` : ""),
+    ...(merging ? {"Merging peoples": (() => { const nm = new Map(hlPeoples(P).map(x => [x.id, x.name])), seen = new Set(), out = [];
+      Object.entries(MM).forEach(([a, l]) => l.forEach(b => { const key = [a, b].sort().join("|"); if (seen.has(key)) return; seen.add(key);
+        out.push(affSp(a, b) === 2 ? `${nm.get(a)} ↔ ${nm.get(b)}` : `${nm.get(a)} → ${nm.get(b)}`); }));
+      return out.join(" · "); })()} : {}),
     "Drift": ["light","moderate","heavy"].map(s => `${nodes.filter(n => n.strength === s).length} ${s}`).join(" · "),
     "Orthographies": `${scripts.length}: ` + HL_TYPES.map(t => `${scripts.filter(s => s.type === t).length} ${t}`).join(" · "),
     "Orthographies in use, by generation": eraScripts(hist).map((x, i) => `${eraOfGen(i + 1, D)} ${x}`).join(" · "),
@@ -4255,7 +4269,15 @@ function runHistory(P, clearRoster){
 let vzContacts = store.get("vzContacts", false), hlOpen = store.get("hlOpen", false), hlReport = null;
 // settings from before 2026-12-05 named extinct branches "dead languages" and set families by count
 const hlMigrate = F => { F = {...F}; if (F.deadMin != null && F.branchMin == null) F.branchMin = F.deadMin; if (F.deadMax != null && F.branchMax == null) F.branchMax = F.deadMax;
-  ["deadMin","deadMax","families","extinct"].forEach(k => delete F[k]); if (typeof F.lineages !== "object" || !F.lineages) F.lineages = {}; return F; };
+  ["deadMin","deadMax","families","extinct"].forEach(k => delete F[k]); if (typeof F.lineages !== "object" || !F.lineages) F.lineages = {};
+  // lineage-level "tends to merge with" and "absorbed by" (until 2026-12-05) become merges of every species of
+  // one lineage with every species of the other
+  const sp = {...(F.species || {})}, lins = {...F.lineages}, byId = id => lib.lineages.find(ln => ln.id === id);
+  Object.entries(lins).forEach(([id, s]) => { if (!s || (!s.merges && !s.absorbers)) return;
+    const from = byId(id), targets = [...(s.merges || []), ...(s.fate !== "live" ? s.absorbers || [] : [])].map(byId).filter(Boolean);
+    if (from) hlPeoplesOf(from).forEach(a => { const m = new Set((sp[a.id] || {}).merges || []); targets.forEach(t => hlPeoplesOf(t).forEach(b => m.add(b.id))); sp[a.id] = {...(sp[a.id] || {}), merges:[...m]}; });
+    const { merges, absorbers, ...rest } = s; lins[id] = rest; });
+  F.lineages = lins; F.species = sp; return F; };
 let hlForm = {...HL_DEFAULTS, ...hlMigrate(store.get("histLingForm", null) || lib.histLing || {})};
 const protoLang = () => lib.proto || (lib.proto = {name:"Proto-Primordial", desc:""});
 const polar = (r, a) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
@@ -4405,17 +4427,25 @@ function hlLineageTable(F){
   const total = fl.reduce((s, ln) => s + (LS[ln.id].fate === "live" || +LS[ln.id].fate >= D ? LS[ln.id].living : 0), 0);
   const fateOpts = ln => { const f = LS[ln.id].fate; return `<option value="live">Lives on</option>` + Array.from({length:D - 1}, (_, i) => i + 1)
     .map(g => `<option value="${g}" ${String(f) === String(g) || (g === D - 1 && f !== "live" && +f >= D - 1) ? "selected" : ""}>Dies out after generation ${g} (${eraOfGen(g, D)})</option>`).join(""); };
-  return `<div class="hllin"><table><thead><tr><th>Family (lineage)</th><th data-tip="Living languages in the modern era">Living</th><th data-tip="How fast its languages change, on top of the overall pace">Drift ×</th><th data-tip="How often its languages borrow from neighbours, on top of the overall frequency">Contact ×</th><th>Fate</th><th data-tip="When a family dies out, its people shift to these lineages' languages and leave a substrate in them">Absorbed by</th><th data-tip="These peoples live nearer each other and their languages are in contact more often. Twice as strong when both name each other">Tends to merge with</th></tr></thead><tbody>
+  return `<div class="hllin"><table><thead><tr><th>Family (lineage)</th><th data-tip="Living languages in the modern era">Living</th><th data-tip="How fast its languages change, on top of the overall pace">Drift ×</th><th data-tip="How often its languages borrow from neighbours, on top of the overall frequency">Contact ×</th><th data-tip="A family that dies out leaves its last languages as substrates in the peoples its species tend to merge with">Fate</th></tr></thead><tbody>
     ${fl.map(ln => { const s = LS[ln.id], dies = s.fate !== "live", id = esc(ln.id);
       return `<tr><td>${esc(ln.name || "Unnamed")} <span class="faint">${(ln.species || []).length} species</span></td>
         <td><input type="number" data-hll="${id}:living" min="1" max="300" value="${dies ? "" : esc(s.living)}" ${dies ? "disabled placeholder=\"–\"" : ""}></td>
         <td><input type="number" data-hll="${id}:drift" min=".2" max="3" step=".1" value="${esc(s.drift)}"></td>
         <td><input type="number" data-hll="${id}:contact" min="0" max="3" step=".1" value="${esc(s.contact)}"></td>
-        <td><select data-hll="${id}:fate">${fateOpts(ln)}</select></td>
-        <td>${dies ? `<div class="abs">${fl.filter(o => o !== ln).map(o => `<label><input type="checkbox" data-hlabs="${id}:${esc(o.id)}" ${s.absorbers.includes(o.id) ? "checked" : ""}>${esc(o.name || "Unnamed")}</label>`).join("")}</div>` : `<span class="faint">–</span>`}</td>
-        <td><div class="abs">${fl.filter(o => o !== ln).map(o => { const both = s.merges.includes(o.id) && (LS[o.id].merges || []).includes(ln.id);
-          return `<label${both ? ` data-tip="Both ways: twice as strong"` : ""}><input type="checkbox" data-hlmrg="${id}:${esc(o.id)}" ${s.merges.includes(o.id) ? "checked" : ""}>${esc(o.name || "Unnamed")}${both ? " ↔" : ""}</label>`; }).join("")}</div></td></tr>`; }).join("")}
+        <td><select data-hll="${id}:fate">${fateOpts(ln)}</select></td></tr>`; }).join("")}
     </tbody></table><p class="faint" style="margin:6px 0 0;font-size:12px">${total} living languages in all.</p></div>`;
+}
+// species tendencies: which peoples each species tends to merge with
+function hlSpeciesTable(F){
+  const MM = hlMergeMap(F), fl = hlFamilyLineages(F), name = new Map(hlPeoples(F).map(x => [x.id, x.name]));
+  const addMenu = a => `<select class="selsm" data-hlmrgadd="${esc(a.id)}" aria-label="Add a people ${esc(a.name)} tends to merge with"><option value="">+ add</option>${fl.map(ln =>
+    `<optgroup label="${esc(ln.name || "Unnamed")}">${hlPeoplesOf(ln).filter(b => b.id !== a.id && !MM[a.id].includes(b.id)).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  return `<div class="hllin"><table><thead><tr><th>Species</th><th data-tip="These peoples live nearer each other, migrate toward each other and are in contact more often; a family that dies out shifts into them. Twice as strong when both name each other (↔)">Tends to merge with</th></tr></thead><tbody>
+    ${fl.map(ln => hlPeoplesOf(ln).map((a, i) => `<tr><td>${esc(a.name)}${i ? "" : ` <span class="faint">${esc(ln.name || "Unnamed")} lineage</span>`}</td>
+      <td><div class="mrg">${MM[a.id].map(b => { const both = MM[b].includes(a.id);
+        return `<span class="ochip lang"${both ? ` data-tip="Both ways: twice as strong"` : ""}>${esc(name.get(b))}${both ? " ↔" : ""}<button class="skrow-x" data-hlmrgdel="${esc(a.id)}:${esc(b)}" aria-label="Remove ${esc(name.get(b))}">×</button></span>`; }).join("")}${addMenu(a)}</div></td></tr>`).join("")).join("")}
+    </tbody></table></div>`;
 }
 function hlPanel(){
   const F = hlForm, pl = hlProtoLineage(F);
@@ -4430,6 +4460,8 @@ function hlPanel(){
     <p class="note" style="margin:0 0 10px">Grows every language and orthography by simulation, from ${esc(pl ? "Proto-" + (pl.name || "Unnamed") : protoLang().name)}: one family per lineage. Running it replaces all of them; characters lose their languages and orthographies.</p>
     <div class="hlgrid">${HL_FIELDS.map(([h, fs]) => `<div class="hlgrp"><h4>${esc(h)}</h4>${fs.map(field).join("")}</div>`).join("")}</div>
     ${hlLineageTable(F)}
+    <h4 style="margin:14px 0 0">Species tendencies</h4>
+    ${hlSpeciesTable(F)}
     <div class="hlrun"><label>Seed<input type="number" data-hl="seed" value="${esc(F.seed)}" min="0"></label>
       <button class="btn small" id="hlDice" title="A new random seed">New seed</button>
       <button class="btn small ghost" id="hlReset">Defaults</button>
@@ -4439,6 +4471,11 @@ function hlPanel(){
       <button class="btn primary" id="hlRun">Run the simulation</button></div>
     ${hlReport ? `<div class="hlreport"><dl class="stats">${Object.entries(hlReport.report).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${hlReport.warnings.map(x => `<p class="warn">${esc(x)}</p>`).join("")}</div>` : ""}
   </div>`;
+}
+function hlSetMerge(a, b, on){
+  const sp = {...(hlForm.species || {})}, cur = (sp[a] && sp[a].merges) || [];
+  sp[a] = {...(sp[a] || {}), merges: on ? [...new Set([...cur, b])] : cur.filter(x => x !== b)};
+  hlForm.species = sp; store.set("histLingForm", hlForm); renderLangViz();
 }
 function openLang(id){ libSel.languages = id; renderLibrary(); }
 function openScript(id){ libSel.scripts = id; renderLibrary(); }
@@ -4451,6 +4488,7 @@ $("#tab-lib").addEventListener("click", e => {
   if (t.id === "hlToggle"){ hlOpen = !hlOpen; store.set("hlOpen", hlOpen); renderLangViz(); return; }
   if (t.id === "hlDice"){ hlForm.seed = Math.floor(Math.random() * 1e6); store.set("histLingForm", hlForm); renderLangViz(); return; }
   if (t.id === "hlReset"){ hlForm = {...HL_DEFAULTS, lineages:{}}; store.set("histLingForm", hlForm); renderLangViz(); return; }
+  if (t.dataset.hlmrgdel){ const [a, b] = t.dataset.hlmrgdel.split(":"); hlSetMerge(a, b, false); return; }
   if (t.id === "hlWipe"){
     const clear = $("#hlClear").checked;
     if (!confirm(`Delete all ${lib.languages.length} languages and ${lib.scripts.length} orthographies?${clear ? ` All ${roster.length} characters will be deleted too.` : roster.length ? " Characters keep everything except their languages and orthographies." : ""} This can't be undone (except from GitHub's history).`)) return;
@@ -4472,11 +4510,10 @@ $("#tab-lib").addEventListener("change", e => {
   if (t.id === "vzContacts"){ vzContacts = t.checked; store.set("vzContacts", vzContacts); renderLangViz(); return; }
   if (t.id === "vzFind" && t.value) return openLang(t.value);
   if (t.id === "vzFindScript" && t.value) return openScript(t.value);
-  if (t.dataset.hll || t.dataset.hlabs || t.dataset.hlmrg){ // a family's own settings
-    const [id, key] = (t.dataset.hll || t.dataset.hlabs || t.dataset.hlmrg).split(":"), s = {...hlLineageSettings(hlForm)[id]};
-    if (t.dataset.hlmrg) s.merges = t.checked ? [...new Set([...s.merges, key])] : s.merges.filter(x => x !== key);
-    else if (t.dataset.hlabs) s.absorbers = t.checked ? [...new Set([...s.absorbers, key])] : s.absorbers.filter(x => x !== key);
-    else s[key] = key === "fate" ? (t.value === "live" ? "live" : +t.value) : +t.value;
+  if (t.dataset.hlmrgadd !== undefined){ if (t.value) hlSetMerge(t.dataset.hlmrgadd, t.value, true); return; }
+  if (t.dataset.hll){ // a family's own settings
+    const [id, key] = t.dataset.hll.split(":"), s = {...hlLineageSettings(hlForm)[id]};
+    s[key] = key === "fate" ? (t.value === "live" ? "live" : +t.value) : +t.value;
     hlForm.lineages = {...(hlForm.lineages || {}), [id]: s};
     store.set("histLingForm", hlForm); renderLangViz(); return;
   }

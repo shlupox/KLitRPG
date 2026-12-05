@@ -33,10 +33,17 @@ Each family (lineage) has its own row:
 | Drift × | 1 | Its languages' pace of change, on top of the overall pace. |
 | Contact × | 1 | How often its languages form in contact with neighbours, on top of the overall frequency. |
 | Fate | Lives on | Or **dies out after generation g**: the family keeps branching until generation g and has no languages after it. |
-| Tends to merge with | none | Peoples this one tends to merge with, available whatever its fate. Their homelands start closer (15% of the way per direction), their daughters drift toward each other (7% a generation), and their languages are likelier to be in contact (contact chance as if 75% closer, partner weight ×4). A one-sided link has this effect; when both name each other it is doubled (homelands 30%, drift 14%, contact chance as if 150% closer, partner weight ×7). |
-| Absorbed by | none | For a family that dies out: the lineages its people moved into. Their next-generation languages get the dying family's last languages as substrates (contact, influence about 40%), as when a people shifts to its neighbours' language and leaves words and sounds behind. |
 
-Settings are saved in the library as `historicalLinguistics` (the family rows under `lineages`, keyed by lineage id). Settings saved before 2026-12-05 are read as before: "dead languages, at least/at most" became the extinct-branch range, and the number of families became the lineages.
+**Species tendencies.** Each species (or a lineage without species) has its own **Tends to merge with** list: any other species, in any family. A language's people is its species: a family's root and core line belong to the namesake species, an origin language and its descendants to their own species. For two peoples with a link:
+
+- **Homelands** (family roots, so the namesake species) start closer: 15% of the way per direction.
+- **Migration:** each new language drifts toward its partners' languages of the previous generation, 7% of the way a generation.
+- **Contact** is likelier: the chance counts as if the partner were 75% closer, and the partner is chosen with weight ×4.
+- **Language shift:** when a family dies out, its last languages become substrates (contact, influence about 40%) in next-generation languages of the peoples its species tend to merge with, as when a people shifts to its neighbours' language and leaves words and sounds behind. A dying family with no links leaves no substrate.
+
+A one-sided link has these effects; when both name each other they are doubled (homelands 30%, drift 14%, contact chance as if 150% closer, partner weight ×7).
+
+Settings are saved in the library as `historicalLinguistics` (the family rows under `lineages`, keyed by lineage id; species tendencies under `species`, keyed by species id, as `{merges:[ids]}`). Lineage-level "tends to merge with" and "absorbed by" settings (used briefly on 2026-12-05) are read as links from every species of the one lineage to every species of the other. Settings saved before 2026-12-05 are read as before: "dead languages, at least/at most" became the extinct-branch range, and the number of families became the lineages.
 
 If a target can't be met, the generator keeps the closest result and says so in its report.
 
