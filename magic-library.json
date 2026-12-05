@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:50:31.247Z",
+  "savedAt": "2026-12-05T01:50:57.049Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -655,86 +655,6 @@
       "words": [],
       "name": "Mebwöm",
       "autoName": "Mebwöm"
-    },
-    {
-      "id": "lang-mx9r7k2sywp",
-      "parentId": null,
-      "seed": 499392826,
-      "syntax": null,
-      "morphology": null,
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "moderate",
-      "words": [],
-      "name": "Kâlkahí",
-      "autoName": "Kâlkahí"
-    },
-    {
-      "id": "lang-mx9r8496nw5",
-      "parentId": "lang-mx9r7k2sywp",
-      "seed": 4041416725,
-      "syntax": null,
-      "morphology": null,
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "heavy",
-      "words": [],
-      "name": "Namín",
-      "autoName": "Namín"
-    },
-    {
-      "id": "lang-mx9r8hfq1a9",
-      "parentId": "lang-mx9r7k2sywp",
-      "seed": 2036970607,
-      "syntax": null,
-      "morphology": null,
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "moderate",
-      "words": [],
-      "name": "Múlín",
-      "autoName": "Múlín"
-    },
-    {
-      "id": "lang-mx9r8xepoiu",
-      "parentId": "lang-mx9r7k2sywp",
-      "seed": 2102789842,
-      "syntax": null,
-      "morphology": null,
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "moderate",
-      "words": [],
-      "name": "Hawâ",
-      "autoName": "Hawâ"
-    },
-    {
-      "id": "lang-mx9r94fhx6x",
-      "parentId": "lang-mx9r8hfq1a9",
-      "seed": 2602928209,
-      "syntax": null,
-      "morphology": null,
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "heavy",
-      "words": [],
-      "name": "Heqâ",
-      "autoName": "Heqâ"
     }
   ],
   "roster": []
