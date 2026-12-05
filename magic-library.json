@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T23:28:05.746Z",
+  "savedAt": "2026-12-05T23:28:11.746Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -19428,7 +19428,7 @@
           "script-mxaxbm715mo": 2,
           "script-mxaxbm71sw2": 2,
           "script-mxaxbm7198n": 1,
-          "script-mxaxbm71ci9": 1
+          "script-mxaxbm71ci9": 2
         }
       },
       "scripts": {
