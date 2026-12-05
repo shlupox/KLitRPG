@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:47:01.601Z",
+  "savedAt": "2026-12-05T01:48:19.831Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -639,6 +639,22 @@
       "words": [],
       "name": "Müwàm",
       "autoName": "Müwàm"
+    },
+    {
+      "id": "lang-mx9r6xjog0n",
+      "parentId": "lang-mx9r3ec3uf1",
+      "seed": 1745986029,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Mebwöm",
+      "autoName": "Mebwöm"
     }
   ],
   "roster": []
