@@ -3163,10 +3163,18 @@ function langAction(act, b){
 const LANG_LEVELS = ["Basic","Intermediate","Advanced","Fluent","Native"];
 const NATIVE = 4, FLUENT = 3;
 // the circles: neighbors help a little, across the circle not at all
+// Word order: SOV and SVO differ by one move (the verb), as do SVO and VSO; free order most often leans SOV;
+//   so head-final SOV is opposite verb-initial VSO, and SVO opposite free.
+// Morphology: the typological cycle. Isolating languages grow affixes (agglutinative), agglutination taken
+//   further is polysynthesis, heavy affixing fuses (fusional), fusional endings wear away (analytic, as in
+//   English), and analytic becomes isolating.
+// Sounds: neighbors share sounds (Melodic and Liquid share m n l w y; Liquid and Labial w m; Labial and
+//   Percussive p b; Percussive and Guttural k g; Guttural and Sibilant are fricative-heavy; Sibilant and
+//   Melodic are airy). Opposites: Melodic/Percussive, Liquid/Guttural, Labial/Sibilant.
 const LANG_RINGS = {
-  syntax: ["sov","vso","svo","free"],                                         // N SOV, E VSO, S SVO, W free
-  morphology: MORPH_IDS,                                                      // isolating … polysynthetic, wrapping round
-  sounds: ["melodic","liquid","labial","guttural","percussive","sibilant"],   // opposites: melodic/guttural, liquid/percussive, labial/sibilant
+  syntax: ["sov","svo","vso","free"],
+  morphology: ["isolating","agglutinative","polysynthetic","fusional","analytic"],
+  sounds: ["melodic","liquid","labial","percussive","guttural","sibilant"],
 };
 function ringRel(ring, a, b){
   if (a === b) return "same";
@@ -3174,10 +3182,10 @@ function ringRel(ring, a, b){
   return d === 1 ? "near" : "far";
 }
 // how much one known language cuts a system's difficulty
-const LANG_CUT = {native:{same:1/2, near:1/6}, fluent:{same:1/3, near:1/12}};
+const LANG_CUT = {native:{same:.35, near:.15}, fluent:{same:.20, near:.10}};
 const LANG_MAX = {syntax:100, morphology:100, sounds:40}; // out of 240
 const DIFFICULTY = [ // by difficulty out of 100
-  {id:"easy",        name:"Easy",        max:65,  cls:"d-easy"},
+  {id:"easy",        name:"Easy",        max:72,  cls:"d-easy"},
   {id:"challenging", name:"Challenging", max:85,  cls:"d-mid"},
   {id:"difficult",   name:"Difficult",   max:101, cls:"d-hard"},
 ];
