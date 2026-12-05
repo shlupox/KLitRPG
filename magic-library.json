@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:10:22.608Z",
+  "savedAt": "2026-12-05T05:11:16.181Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2756,6 +2756,95 @@
       "origins": [
         "goblin"
       ]
+    },
+    {
+      "id": "lang-mx9yfwveprv",
+      "v": 2,
+      "parentId": null,
+      "seed": 1623536396,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "agglutinative",
+        "realms": [
+          "percussive",
+          "labial"
+        ],
+        "mix": 76,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 0,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "agglutinative",
+          "realms": [
+            "percussive",
+            "labial"
+          ],
+          "mix": 76
+        },
+        "C": "p m v w ɸ ʍ ð t d n s l tʼ ʑ ʈ ɖ c ɟ ɲ k g kʼ ʁ ʕ",
+        "V": "i e ə a ʌ o u ʊ",
+        "words": {
+          "person": "k ə c",
+          "child": "kʼ ə ɟ w ʊ",
+          "water": "w ə n m a m",
+          "fire": "m e t ɖ e s",
+          "sun": "t a v u v",
+          "moon": "s o ɟ ə ʈ",
+          "stone": "ɲ e k ɖ",
+          "tree": "t ʌ k l i ɸ",
+          "hand": "ɟ o c w u d",
+          "eye": "kʼ l u w a m a",
+          "be": "c w ʊ p",
+          "go": "p e s g ʌ k",
+          "see": "c a d l ʌ p",
+          "eat": "tʼ u ɸ w o v",
+          "know": "t u ʁ t a d",
+          "sit": "k o c o n",
+          "wish": "l ə k ɖ e l",
+          "give": "p e n",
+          "good": "p o g",
+          "bad": "t e ɖ e c",
+          "big": "n e c k i d",
+          "small": "n o kʼ e ʈ",
+          "old": "ʈ ə ð g i",
+          "young": "k w ə",
+          "new": "ʈ ʌ ɖ c i k"
+        },
+        "gram": {
+          "I": "ɖ i",
+          "NEG": "g e",
+          "PST": "ʕ a",
+          "1SG": "tʼ ə",
+          "PST.1SG": "o p",
+          "PRS.1SG": "ð a",
+          "be.PST": "ə",
+          "once": "kʼ ə",
+          "anymore": "k i",
+          "but": "ʊ",
+          "sometimes": "w u",
+          "and": "ʍ ʊ",
+          "again": "w ʊ"
+        },
+        "changes": [],
+        "contactNotes": [],
+        "replaced": [],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Gizhtagy",
+      "autoName": "Gizhtagy"
     }
   ],
   "roster": []
