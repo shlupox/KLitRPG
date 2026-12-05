@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:13:00.795Z",
+  "savedAt": "2026-12-05T05:13:12.426Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4158,6 +4158,116 @@
       },
       "name": "Ketag",
       "autoName": "Ketag"
+    },
+    {
+      "id": "lang-mx9yi94q64d",
+      "v": 2,
+      "parentId": "lang-mx9yi5lfb0e",
+      "seed": 661518857,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "polysynthetic",
+        "realms": [
+          "labial",
+          "guttural"
+        ],
+        "mix": 55,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "polysynthetic",
+          "realms": [
+            "labial",
+            "guttural"
+          ],
+          "mix": 55,
+          "influence": 57
+        },
+        "C": "p b m f v w ɸ β t d n s z l ɫ ɾ ɲ ʎ x ɣ q ɢ χ ʁ ħ ʔ",
+        "V": "i iː ɪ y e eː ø ei ə ɑ o ɔ u uː ʊ",
+        "words": {
+          "person": "y v o",
+          "child": "ɫ uː ħ χ uː ɫ",
+          "water": "x eː q ɑ f o d",
+          "fire": "ħ o q ɸ o ɾ ʊ ħ",
+          "sun": "o l ɑ χ ɪ b ø",
+          "moon": "l ʊ ɸ ø χ v ɑ",
+          "stone": "ħ ɪ q",
+          "tree": "i d iː b ɢ ɔ ɾ",
+          "hand": "ɾ ɪ v ɪ b",
+          "eye": "y v y w",
+          "be": "ʁ ɪ ʊ p d ø f ʊ",
+          "go": "ɢ ʊ m ei",
+          "see": "χ u χ ɪ b",
+          "eat": "ɸ uː ʎ o m",
+          "know": "l y l eː b",
+          "sit": "v ʊ χ q ɔ χ ɪ",
+          "wish": "o b eː",
+          "give": "q o",
+          "good": "ʎ y",
+          "bad": "w ʊ ɸ ø ɫ",
+          "big": "ɾ ʊ ɾ ɔ ʎ",
+          "small": "o ʎ uː ʎ",
+          "old": "ʎ ʊ l ɪ",
+          "young": "l o ħ",
+          "new": "l u v y"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "ħ ʊ",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "ħ uː",
+          "anymore": "ʊ",
+          "but": "l ei",
+          "sometimes": "ʔ o",
+          "and": "m ɪ",
+          "again": "ɲ ei"
+        },
+        "changes": [
+          "Final devoicing",
+          "Apocope: final vowels drop off long words",
+          "Vowels round next to lip sounds",
+          "s and f wear down to h at word edges",
+          "Backing: sounds move deeper into the throat",
+          "Vowel shift: a → ə",
+          "Stressed e breaks into ei"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "water",
+          "sun",
+          "moon",
+          "tree",
+          "be",
+          "go",
+          "see",
+          "sit"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "I'gukh",
+      "autoName": "I'gukh",
+      "origins": [
+        "theerkin"
+      ]
     }
   ],
   "roster": []
