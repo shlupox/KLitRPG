@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:48:19.831Z",
+  "savedAt": "2026-12-05T01:48:49.031Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -655,6 +655,22 @@
       "words": [],
       "name": "Mebwöm",
       "autoName": "Mebwöm"
+    },
+    {
+      "id": "lang-mx9r7k2sywp",
+      "parentId": null,
+      "seed": 2580783148,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "name": "Kumk'a",
+      "autoName": "Kumk'a"
     }
   ],
   "roster": []
