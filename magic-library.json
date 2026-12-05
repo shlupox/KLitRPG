@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:49:32.265Z",
+  "savedAt": "2026-12-05T01:49:48.681Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -691,7 +691,7 @@
     {
       "id": "lang-mx9r8hfq1a9",
       "parentId": "lang-mx9r7k2sywp",
-      "seed": 4287774502,
+      "seed": 2036970607,
       "syntax": null,
       "morphology": null,
       "realms": [
@@ -701,8 +701,8 @@
       "mix": null,
       "strength": "moderate",
       "words": [],
-      "name": "Mómwi",
-      "autoName": "Mómwi"
+      "name": "Múlín",
+      "autoName": "Múlín"
     }
   ],
   "roster": []
