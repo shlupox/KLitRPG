@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:00:13.939Z",
+  "savedAt": "2026-12-05T05:00:19.732Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -587,6 +587,113 @@
       "origins": [
         "human"
       ]
+    },
+    {
+      "id": "lang-mx9y1ucqrbf",
+      "v": 2,
+      "parentId": "lang-mx9t8l7c76k",
+      "seed": 4119754221,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "isolating",
+        "realms": [
+          "percussive",
+          "liquid"
+        ],
+        "mix": 51,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 1,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "isolating",
+          "realms": [
+            "percussive",
+            "liquid"
+          ],
+          "mix": 51,
+          "influence": 40
+        },
+        "C": "p b m v w ʍ pʼ t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ ɖ j ɲ ʎ k ŋ x kʼ ʕ",
+        "V": "i iː e eː ə a aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "r u ɫ m uː",
+          "child": "m a r ə ɫ uː",
+          "water": "ʍ e m j iː",
+          "fire": "m aː ʎ m ʊ",
+          "sun": "ʃ e",
+          "moon": "eː d a",
+          "stone": "w iː p uː",
+          "tree": "v uː w i",
+          "hand": "l aː",
+          "eye": "e ɫ ə n aː",
+          "be": "j eː ɲ r ʊ r",
+          "go": "w e ʎ o",
+          "see": "ɾ ɒ p i",
+          "eat": "ɾ ʊ ɫ v iː",
+          "know": "k u",
+          "sit": "v a r aː ŋ ɒ",
+          "wish": "ɖ e p i ɲ a",
+          "give": "n iː",
+          "good": "n u k o",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "pʼ ʊ l ə v e",
+          "small": "iː ɫ ə ʎ i",
+          "old": "r iː l ɲ e",
+          "young": "ʕ j e k",
+          "new": "k oː ɖ a d"
+        },
+        "gram": {
+          "I": "r i",
+          "NEG": "ʊ",
+          "PST": "ʕ aː",
+          "1SG": "n u",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "ʕ u",
+          "once": "ʎ e",
+          "anymore": "r ʊ",
+          "but": "m e",
+          "sometimes": "iː",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Vowel reduction: weak middle vowels become ə",
+          "th becomes f and v",
+          "Final consonants are lost",
+          "Initial stops become ejectives",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost",
+          "Rhotacism: s, z, d become r between vowels"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "sun",
+          "moon",
+          "be",
+          "know",
+          "wish",
+          "give",
+          "young",
+          "new"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Pōmbō",
+      "autoName": "Pōmbō"
     }
   ],
   "roster": []
