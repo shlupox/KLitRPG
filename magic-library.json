@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T21:27:42.277Z",
+  "savedAt": "2026-12-05T21:32:42.975Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -18906,5 +18906,78 @@
       }
     }
   },
-  "roster": []
+  "roster": [
+    {
+      "id": "char-mxaxi27x0vw",
+      "name": "Evil Wizard",
+      "species": "human",
+      "age": "Elder",
+      "latents": [
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 3
+        },
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
+          "cur": 9
+        },
+        {
+          "v": 144,
+          "label": "Superhuman",
+          "tier": 2,
+          "cur": 1
+        },
+        {
+          "v": 233,
+          "label": "Mythological",
+          "tier": 2,
+          "cur": 20
+        },
+        {
+          "v": 233,
+          "label": "Mythological",
+          "tier": 2,
+          "cur": 118
+        },
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 1
+        }
+      ],
+      "exps": [
+        "wrath",
+        "greed",
+        "lust"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796506358973,
+      "languages": {}
+    }
+  ]
 }
