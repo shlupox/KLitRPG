@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T02:23:59.672Z",
+  "savedAt": "2026-12-05T02:24:14.431Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -496,145 +496,10 @@
   ],
   "languages": [
     {
-      "id": "lang-mx9qzqqnswq",
-      "parentId": null,
-      "seed": 1257019867,
-      "syntax": null,
-      "morphology": null,
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "light",
-      "words": [
-        {
-          "en": "name",
-          "roman": "töwomavü",
-          "ipa": "/tøwomavy/",
-          "kind": "word"
-        },
-        {
-          "en": "king",
-          "roman": "büpayuvo",
-          "ipa": "/bypajuvo/",
-          "kind": "word"
-        },
-        {
-          "en": "hot",
-          "roman": "fubumo",
-          "ipa": "/fubumo/",
-          "kind": "word"
-        },
-        {
-          "en": "door",
-          "roman": "amowa",
-          "ipa": "/amowa/",
-          "kind": "word"
-        },
-        {
-          "en": "slow",
-          "roman": "híbavimano",
-          "ipa": "/híbavimano/",
-          "kind": "word"
-        },
-        {
-          "en": "Big-Moon",
-          "roman": "Oöotukà",
-          "ipa": "/oøotukà/",
-          "kind": "name"
-        },
-        {
-          "en": "Person-Water",
-          "roman": "Tüyüui",
-          "ipa": "/tyjyui/",
-          "kind": "name"
-        },
-        {
-          "en": "Hand-New",
-          "roman": "Möoi",
-          "ipa": "/møoi/",
-          "kind": "name"
-        }
-      ],
-      "name": "Uí",
-      "autoName": "Uí",
+      "id": "lang-mx9sh41k6gx",
       "v": 2,
-      "baked": {
-        "syntax": "free",
-        "morphology": "polysynthetic",
-        "realms": [
-          "labial",
-          "melodic"
-        ],
-        "mix": 70,
-        "freeOrder": "SOV",
-        "tonal": true,
-        "depth": 0,
-        "influence": null,
-        "auto": {
-          "syntax": "free",
-          "morphology": "polysynthetic",
-          "realms": [
-            "labial",
-            "melodic"
-          ],
-          "mix": 70
-        },
-        "C": "p b m f w ɸ β ʍ t n s l k ŋ h",
-        "V": "i e ø œ ei a ai au o õ ou ɔ u ʊ",
-        "words": {
-          "person": "ó w í p a β u n ou",
-          "child": "f a h ɔ h ai",
-          "water": "ʍ u k ʊ t u β",
-          "fire": "ʍ ai p a s õ ŋ œ",
-          "sun": "ai t u",
-          "moon": "ŋ ú f ø ɸ a ʍ ou",
-          "stone": "β ú m á p e h a ʍ u",
-          "tree": "ɸ ó k á ɸ u w á",
-          "hand": "ɸ ʊ p á ɸ ʊ ʍ ɔ ŋ i",
-          "eye": "p i ŋ á w ɔ ai",
-          "be": "f í f o m o f ò",
-          "go": "ʍ ei w ʊ ɸ ʊ",
-          "see": "ʊ k",
-          "eat": "f é p á l u l à ʍ ʊ",
-          "know": "œ t ei k í",
-          "sit": "β ou b a β œ w ø f à ɸ ei",
-          "wish": "f ù ou t a",
-          "give": "ou p ai",
-          "good": "ʍ ɔ",
-          "bad": "m ei ʍ ou p ʊ b",
-          "big": "m œ ʍ o m a ɸ i p à l ì",
-          "small": "i β ou b ɔ a p",
-          "old": "ø p œ β a ɸ õ n",
-          "young": "i β ú f",
-          "new": "ø f u o ɸ ó"
-        },
-        "gram": {
-          "I": "n ou",
-          "NEG": "h ò",
-          "PST": "h ù",
-          "1SG": "k o",
-          "PST.1SG": "ʍ œ ŋ",
-          "PRS.1SG": "l ʊ",
-          "be.PST": "ɸ ø n",
-          "once": "u",
-          "anymore": "f ei",
-          "but": "ɸ ai",
-          "sometimes": "β o",
-          "and": "p ʊ",
-          "again": "m ʊ"
-        },
-        "changes": [],
-        "contactNotes": [],
-        "replaced": [],
-        "borrowed": []
-      }
-    },
-    {
-      "id": "lang-mx9r2278n7h",
-      "parentId": "lang-mx9qzqqnswq",
-      "seed": 4214696969,
+      "parentId": null,
+      "seed": 722650053,
       "syntax": null,
       "morphology": null,
       "realms": [
@@ -644,98 +509,78 @@
       "mix": null,
       "strength": "moderate",
       "words": [],
-      "name": "Moö",
-      "autoName": "Moö",
-      "v": 2,
       "baked": {
-        "syntax": "free",
-        "morphology": "polysynthetic",
+        "syntax": "svo",
+        "morphology": "fusional",
         "realms": [
-          "labial",
-          "melodic"
+          "liquid",
+          "percussive"
         ],
-        "mix": 95,
-        "freeOrder": "SOV",
-        "tonal": true,
-        "depth": 1,
+        "mix": 73,
+        "freeOrder": "VOS",
+        "tonal": false,
+        "depth": 0,
         "influence": null,
         "auto": {
-          "syntax": "free",
-          "morphology": "polysynthetic",
+          "syntax": "svo",
+          "morphology": "fusional",
           "realms": [
-            "labial",
-            "melodic"
+            "liquid",
+            "percussive"
           ],
-          "mix": 95,
-          "influence": 33
+          "mix": 73
         },
-        "C": "p b m f v w ɸ β ʍ t d n s z l k g ŋ h",
-        "V": "i y e ø œ ei a ai au o õ ou ɔ u ʊ",
+        "C": "p m f w ð t d n s l ɫ r ɾ ʒ ʑ ɟ j ɲ ʎ k ŋ kʼ ʁ",
+        "V": "i iː ɪ e eː ə a aː ʌ o u uː ʊ",
         "words": {
-          "person": "ó w í b à β u",
-          "child": "v u õ m ø β y",
-          "water": "ʍ ù b ʊ d u",
-          "fire": "ʍ ai b á z õ",
-          "sun": "p ai ŋ o s í w u",
-          "moon": "ŋ ú v ø ɸ á",
-          "stone": "ʍ ò b í f ɔ d i w y k œ",
-          "tree": "ɸ ó g á ɸ ú",
-          "hand": "β ei w ɔ",
-          "eye": "p ì ŋ á w ɔ ai",
-          "be": "ʍ œ β ɔ β",
-          "go": "f œ f ei",
-          "see": "ʊ k",
-          "eat": "h é b á l ú l à",
-          "know": "œ d ei",
-          "sit": "ʍ ei p é h o p",
-          "wish": "h ù ou",
-          "give": "ou b ai",
-          "good": "ʍ ɔ",
-          "bad": "m ei ʍ ou b ʊ",
-          "big": "m œ ʍ ó m o ɸ y b à",
-          "small": "β ò β u β u k",
-          "old": "m ø β i v o v i t ø p e b",
-          "young": "í β ú",
-          "new": "ø v ú o"
+          "person": "l ʌ r ɾ ʊ",
+          "child": "d eː l ɟ a ʁ ʊ kʼ r i",
+          "water": "ɲ a m ʊ ɲ a kʼ j e ɲ",
+          "fire": "aː ʎ aː ɾ ɫ aː ʎ t a ð iː",
+          "sun": "t ʊ ɲ k a",
+          "moon": "ʊ",
+          "stone": "ɲ u ɾ p a n ə ŋ ɾ e ɲ",
+          "tree": "ɫ ʊ n ɫ e",
+          "hand": "iː ŋ ɪ",
+          "eye": "ʁ a m",
+          "be": "n aː r e ʎ k a r o m ɪ m k",
+          "go": "k e i",
+          "see": "p l aː ɲ ɾ a ʑ w a l",
+          "eat": "s ɾ iː ʎ ɲ ʌ j ɪ ʎ ʊ m ɟ",
+          "know": "ʁ l ɪ ɾ a t r o ɾ l a ʎ ʑ ɪ",
+          "sit": "m uː t u f eː l",
+          "wish": "t j i ɾ ɫ o ʎ d",
+          "give": "r ʊ ɾ aː n a m ð u",
+          "good": "ŋ e ŋ t a f l eː",
+          "bad": "n i",
+          "big": "t j uː",
+          "small": "u k ɪ n t a l uː p aː",
+          "old": "t a ʎ i ɲ",
+          "young": "j ə",
+          "new": "k l aː n u iː"
         },
         "gram": {
-          "I": "β ø ɸ",
-          "NEG": "h ò",
-          "PST": "z ɔ",
-          "1SG": "p ó",
-          "PST.1SG": "ʍ œ",
-          "PRS.1SG": "l ʊ",
-          "be.PST": "ɸ ø",
-          "once": "v u",
-          "anymore": "h ei",
-          "but": "ɸ ai",
-          "sometimes": "β ó",
-          "and": "p ʊ",
-          "again": "m ʊ"
+          "I": "ɫ o ɾ",
+          "NEG": "n o ŋ",
+          "PST": "ʒ ɾ iː",
+          "1SG": "ɟ e",
+          "PST.1SG": "ʒ ə r",
+          "PRS.1SG": "ɫ eː",
+          "be.PST": "ɫ aː",
+          "once": "ʁ w ʌ",
+          "anymore": "ʎ iː",
+          "but": "l a r",
+          "sometimes": "d ɪ ʎ",
+          "and": "k o ŋ t",
+          "again": "kʼ uː n"
         },
-        "changes": [
-          "Back stops shift to the lips before round vowels",
-          "s and f wear down to h at word edges",
-          "Tonogenesis: vowels gain high and low tones",
-          "Apocope: final vowels drop off long words",
-          "Vowels round next to lip sounds",
-          "Voicing: sounds become voiced between vowels",
-          "Final consonants are lost"
-        ],
+        "changes": [],
         "contactNotes": [],
-        "replaced": [
-          "child",
-          "sun",
-          "stone",
-          "hand",
-          "be",
-          "go",
-          "sit",
-          "small",
-          "old"
-        ],
+        "replaced": [],
         "borrowed": []
-      }
+      },
+      "name": "Rhyunlyaam",
+      "autoName": "Rhyunlyaam"
     }
   ],
   "roster": []
