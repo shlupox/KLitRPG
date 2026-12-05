@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T02:29:49.210Z",
+  "savedAt": "2026-12-05T02:45:28.414Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -494,94 +494,6 @@
       "size": "Huge"
     }
   ],
-  "languages": [
-    {
-      "id": "lang-mx9sh41k6gx",
-      "v": 2,
-      "parentId": null,
-      "seed": 3841053836,
-      "syntax": null,
-      "morphology": "fusional",
-      "realms": [
-        null,
-        null
-      ],
-      "mix": null,
-      "strength": "moderate",
-      "words": [],
-      "name": "Niṣum",
-      "autoName": "Niṣum",
-      "baked": {
-        "syntax": "svo",
-        "morphology": "fusional",
-        "realms": [
-          "sibilant",
-          "melodic"
-        ],
-        "mix": 61,
-        "freeOrder": "OSV",
-        "tonal": false,
-        "depth": 0,
-        "influence": null,
-        "auto": {
-          "syntax": "svo",
-          "morphology": "isolating",
-          "realms": [
-            "sibilant",
-            "melodic"
-          ],
-          "mix": 61
-        },
-        "C": "p m ɸ t n s dz l ʃ ʒ ɕ ʑ ʂ ʐ ɖ j ɲ k ŋ",
-        "V": "i iː ɪ e ɛ ei a ai au o ou ɔ u",
-        "words": {
-          "person": "ʑ j a s j iː k ɛ l",
-          "child": "l ɪ p au ʂ",
-          "water": "ʃ iː ŋ ei ŋ",
-          "fire": "ʃ e m ai",
-          "sun": "s iː dz iː s ai",
-          "moon": "j ɔ n ɛ ŋ a ʑ l u",
-          "stone": "ŋ a ʒ u ɸ ɕ iː",
-          "tree": "l ai dz m i ʂ p ɛ",
-          "hand": "ʑ i ɸ i ɖ ei t",
-          "eye": "ʃ l ɛ ʂ iː k",
-          "be": "ʃ ɪ s au ʃ u",
-          "go": "s l ɛ ʒ ei ʒ a t",
-          "see": "i ʐ l u ʃ ei ɖ",
-          "eat": "dz a ʃ e ɲ o m l ai",
-          "know": "ʒ i m iː",
-          "sit": "i",
-          "wish": "ʐ j o iː s e",
-          "give": "s i ʒ l ei",
-          "good": "s e ʃ ɛ ʐ ɔ",
-          "bad": "s ɪ ʂ s u",
-          "big": "au ʒ e k iː",
-          "small": "ɕ ɔ m o ʂ",
-          "old": "dz ɛ k l ou ʂ au",
-          "young": "o l i",
-          "new": "ɕ ei ʑ ʃ au m i ʑ"
-        },
-        "gram": {
-          "I": "ʒ i",
-          "NEG": "ɖ j i",
-          "PST": "ʃ a ʂ",
-          "1SG": "ʐ ɪ",
-          "PST.1SG": "n u",
-          "PRS.1SG": "ʃ i",
-          "be.PST": "iː",
-          "once": "ʂ ɛ",
-          "anymore": "ŋ i ʑ",
-          "but": "ʃ l e",
-          "sometimes": "ɲ ou",
-          "and": "ʑ ai ɲ",
-          "again": "ei"
-        },
-        "changes": [],
-        "contactNotes": [],
-        "replaced": [],
-        "borrowed": []
-      }
-    }
-  ],
+  "languages": [],
   "roster": []
 }
