@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:02:41.078Z",
+  "savedAt": "2026-12-05T05:03:37.344Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1260,6 +1260,135 @@
       },
       "name": "Nime",
       "autoName": "Nime"
+    },
+    {
+      "id": "lang-mx9y62u1xcg",
+      "v": 2,
+      "parentId": "lang-mx9y4vf3kaq",
+      "seed": 3799351707,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9y3et3mul",
+      "influence": null,
+      "baked": {
+        "syntax": "svo",
+        "morphology": "isolating",
+        "realms": [
+          "liquid",
+          "percussive"
+        ],
+        "mix": 89,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 3,
+        "influence": 46,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "isolating",
+          "realms": [
+            "liquid",
+            "percussive"
+          ],
+          "mix": 89,
+          "influence": 46
+        },
+        "C": "p m f v w ʍ ð t d n s ts l ɫ r ɾ tʼ ʃ tʃ dʒ j ɲ ʎ k ŋ x q χ",
+        "V": "i iː y e eː ɛ ə a aː ʌ ɒ o oː ou ɔ uː ʊ",
+        "words": {
+          "person": "dʒ iː ɫ ɾ ə",
+          "child": "m o r ɫ uː",
+          "water": "ʍ e m j iː",
+          "fire": "m aː ʎ m ʊ",
+          "sun": "ʃ e",
+          "moon": "eː d a",
+          "stone": "d l iː",
+          "tree": "w uː t j i",
+          "hand": "l aː",
+          "eye": "ʍ a f ʊ",
+          "be": "d l ɛ n",
+          "go": "t j i ɫ a",
+          "see": "o ʎ o",
+          "eat": "n iː ð ɛ w a",
+          "know": "k uː",
+          "sit": "v o r ŋ ɒ",
+          "wish": "d e p ɲ a",
+          "give": "ʃ ɛ",
+          "good": "n uː k o",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "p ʊ l v e",
+          "small": "iː ɫ ʎ ə",
+          "old": "r iː l ɲ e",
+          "young": "ʎ y ɲ eː",
+          "new": "t ou n iː n i"
+        },
+        "gram": {
+          "I": "r ə",
+          "NEG": "ʊ",
+          "PST": "ŋ aː",
+          "1SG": "n ə",
+          "PST.1SG": "r ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "ə",
+          "once": "k e",
+          "anymore": "r ʊ",
+          "but": "m o",
+          "sometimes": "iː",
+          "and": "q uː",
+          "again": "m uː"
+        },
+        "changes": [
+          "k and g move back before back vowels",
+          "Lenition: stops soften to fricatives between vowels",
+          "Vowel shift: u → ə",
+          "l becomes r",
+          "Syncope: middle vowels drop out, making clusters",
+          "Final consonants are lost",
+          "Initial s shifts to sh"
+        ],
+        "contactNotes": [
+          "Borrowed 17 of the 25 sample words and the small words “once”, “again”",
+          "Adopted sounds: v tʼ ɛ ʌ",
+          "Loanwords fitted to its sounds: ø → e, ɖ → d, u → uː, kʼ → k, pʼ → p"
+        ],
+        "replaced": [
+          "go",
+          "see",
+          "eat",
+          "new"
+        ],
+        "borrowed": [
+          "child",
+          "water",
+          "fire",
+          "sun",
+          "moon",
+          "stone",
+          "tree",
+          "hand",
+          "be",
+          "know",
+          "sit",
+          "wish",
+          "give",
+          "good",
+          "bad",
+          "big",
+          "old",
+          "once",
+          "again"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Tame",
+      "autoName": "Tame"
     }
   ],
   "roster": []
