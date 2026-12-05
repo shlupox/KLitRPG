@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T13:02:24.391Z",
+  "savedAt": "2026-12-05T13:03:19.424Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5200,6 +5200,225 @@
       },
       "name": "Īda",
       "autoName": "Īda"
+    },
+    {
+      "id": "lang-mxafaxexovq",
+      "v": 2,
+      "parentId": "lang-mx9yi94q64d",
+      "seed": 444674389,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "svo",
+        "morphology": "fusional",
+        "realms": [
+          "guttural",
+          "labial"
+        ],
+        "mix": 70,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 3,
+        "influence": null,
+        "auto": {
+          "syntax": "svo",
+          "morphology": "fusional",
+          "realms": [
+            "guttural",
+            "labial"
+          ],
+          "mix": 70,
+          "influence": 28
+        },
+        "C": "p b m f v ɸ β t d n s z ts l ɫ ɾ ʃ dʒ ɲ ʎ x ɣ q ɢ χ ʁ ħ h ʔ",
+        "V": "i iː ɪ y e eː ø ə ɑ o ɔ u uː ʊ",
+        "words": {
+          "person": "y v o",
+          "child": "ɫ uː ħ χ uː ɫ",
+          "water": "v ʊ ɣ",
+          "fire": "q uː ɸ u p",
+          "sun": "o l χ ɪ b ø",
+          "moon": "ʁ ɔ ʎ m o q ɑ",
+          "stone": "ħ ɪ q",
+          "tree": "ɣ ə ɢ u x ʔ",
+          "hand": "ʊ ɫ ʁ y ɢ ɔ",
+          "eye": "y v y f",
+          "be": "ɪ v ħ o ɢ",
+          "go": "x ø m",
+          "see": "χ u χ ɪ p",
+          "eat": "y l ʊ m",
+          "know": "ʎ y ʎ eː p",
+          "sit": "ɲ eː m ts o",
+          "wish": "o l ø ħ p ɔ",
+          "give": "p o",
+          "good": "ʎ y",
+          "bad": "ʔ o β x u v iː",
+          "big": "s y h ɑ q o ɢ",
+          "small": "ħ u",
+          "old": "ʎ ʊ ʎ ɪ",
+          "young": "β ʊ",
+          "new": "l u v y"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "ħ ʊ",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "ɪ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "ħ uː",
+          "anymore": "ʊ",
+          "but": "l o",
+          "sometimes": "ʔ o",
+          "and": "ɢ o",
+          "again": "ɲ o"
+        },
+        "changes": [
+          "s and f wear down to h at word edges",
+          "w becomes v",
+          "Final devoicing",
+          "Vowel shift: ei → o",
+          "Back stops shift to the lips before round vowels",
+          "Palatalization: sounds shift before front vowels (k → ch, n → ny)",
+          "Syncope: middle vowels drop out, making clusters"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "water",
+          "fire",
+          "moon",
+          "tree",
+          "hand",
+          "be",
+          "go",
+          "eat",
+          "sit",
+          "wish",
+          "bad",
+          "big",
+          "small",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Gihvu",
+      "autoName": "Gihvu"
+    },
+    {
+      "id": "lang-mxafaz87bsx",
+      "v": 2,
+      "parentId": "lang-mx9yi94q64d",
+      "seed": 2257907643,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "sov",
+        "morphology": "polysynthetic",
+        "realms": [
+          "sibilant",
+          "labial"
+        ],
+        "mix": 53,
+        "freeOrder": "VSO",
+        "tonal": false,
+        "depth": 3,
+        "influence": null,
+        "auto": {
+          "syntax": "sov",
+          "morphology": "polysynthetic",
+          "realms": [
+            "sibilant",
+            "labial"
+          ],
+          "mix": 53,
+          "influence": 36
+        },
+        "C": "p b m f v t d n s l ɫ ɾ ɲ ʎ q ɢ χ ʁ ħ ʔ",
+        "V": "i iː ɪ y e eː ø œ ei ə ɑ o ɔ u uː ʊ",
+        "words": {
+          "person": "y v o",
+          "child": "ɫ uː ħ χ uː ɫ",
+          "water": "χ eː q ɑ f o t",
+          "fire": "m ɔ t i",
+          "sun": "o l ɑ χ ɪ v ø",
+          "moon": "b iː ɾ uː",
+          "stone": "ħ ɪ q",
+          "tree": "i v iː b ɢ ɔ ɾ",
+          "hand": "ɾ ɪ v ɪ p",
+          "eye": "y v y p",
+          "be": "ʁ ɪ ʊ p d ø f ʊ",
+          "go": "ɢ ʊ m ei",
+          "see": "χ u χ ɪ p",
+          "eat": "ʁ iː ɲ e v ʁ œ q",
+          "know": "l y l eː p",
+          "sit": "b ʊ χ q ɔ χ ɪ",
+          "wish": "o v eː",
+          "give": "q o",
+          "good": "u χ ɪ l ɑ b",
+          "bad": "i s œ l",
+          "big": "s i m d ei",
+          "small": "ɾ iː ħ u m",
+          "old": "ʎ ʊ l ɪ",
+          "young": "l o ħ",
+          "new": "l u v y"
+        },
+        "gram": {
+          "I": "b ø",
+          "NEG": "ħ ʊ",
+          "PST": "ɾ eː",
+          "1SG": "m ʊ",
+          "PST.1SG": "v ʊ",
+          "PRS.1SG": "b ʊ",
+          "be.PST": "n uː",
+          "once": "ħ uː",
+          "anymore": "ʊ",
+          "but": "l ei",
+          "sometimes": "ʔ o",
+          "and": "m ɪ",
+          "again": "n œ"
+        },
+        "changes": [
+          "w becomes v",
+          "Backing: sounds move deeper into the throat",
+          "Final devoicing",
+          "t and d become th between vowels",
+          "Fortition: fricatives harden into stops",
+          "Lenition: stops soften to fricatives between vowels",
+          "th becomes f and v"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "fire",
+          "moon",
+          "eat",
+          "good",
+          "bad",
+          "big",
+          "small"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Gømrâ",
+      "autoName": "Gømrâ"
     }
   ],
   "roster": [
