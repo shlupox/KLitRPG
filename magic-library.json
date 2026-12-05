@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:49:15.180Z",
+  "savedAt": "2026-12-05T01:49:25.614Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -675,7 +675,7 @@
     {
       "id": "lang-mx9r8496nw5",
       "parentId": "lang-mx9r7k2sywp",
-      "seed": 658357814,
+      "seed": 4041416725,
       "syntax": null,
       "morphology": null,
       "realms": [
@@ -685,8 +685,8 @@
       "mix": null,
       "strength": "moderate",
       "words": [],
-      "name": "Íó",
-      "autoName": "Íó"
+      "name": "Namín",
+      "autoName": "Namín"
     }
   ],
   "roster": []
