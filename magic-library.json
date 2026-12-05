@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T12:47:58.777Z",
+  "savedAt": "2026-12-05T12:48:06.913Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4515,7 +4515,7 @@
   "roster": [
     {
       "id": "char-mxaer8uv0yu",
-      "name": "",
+      "name": "Hektr Cu",
       "species": "",
       "age": "Adult",
       "latents": [
