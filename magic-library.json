@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:49:32.772Z",
+  "savedAt": "2026-12-05T15:51:08.919Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6960,7 +6960,9 @@
       "skills": {},
       "spells": {},
       "saved": 1796474874775,
-      "languages": {}
+      "languages": {
+        "lang-mx9t8l7c76k": 4
+      }
     }
   ]
 }
