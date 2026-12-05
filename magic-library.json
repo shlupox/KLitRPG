@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:01:02.927Z",
+  "savedAt": "2026-12-05T05:01:21.078Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -802,6 +802,117 @@
       },
       "name": "Worlyô",
       "autoName": "Worlyô"
+    },
+    {
+      "id": "lang-mx9y35ov933",
+      "v": 2,
+      "parentId": "lang-mx9y1ucqrbf",
+      "seed": 2177445258,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "baked": {
+        "syntax": "free",
+        "morphology": "analytic",
+        "realms": [
+          "percussive",
+          "labial"
+        ],
+        "mix": 70,
+        "freeOrder": "OSV",
+        "tonal": false,
+        "depth": 2,
+        "influence": null,
+        "auto": {
+          "syntax": "free",
+          "morphology": "analytic",
+          "realms": [
+            "percussive",
+            "labial"
+          ],
+          "mix": 70,
+          "influence": 46
+        },
+        "C": "p b m f v pʼ t d n s ts ɫ r ɾ tʼ ʃ tʃ dʒ ɖ j ɲ ʎ k g ŋ kʼ ʕ",
+        "V": "i iː y e eː ə a aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "m i t ɾ a g",
+          "child": "m a r ɫ uː",
+          "water": "t e",
+          "fire": "pʼ a ʕ e",
+          "sun": "k iː",
+          "moon": "eː d a",
+          "stone": "kʼ r iː ɖ",
+          "tree": "b uː v i",
+          "hand": "r aː",
+          "eye": "e ɫ n aː",
+          "be": "j eː ɲ r ʊ r",
+          "go": "t a g r a r",
+          "see": "ɾ ɒ p i",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "kʼ ʌ t",
+          "sit": "b a r ŋ ɒ",
+          "wish": "ɖ e p ɲ a",
+          "give": "ʎ uː d u s b ʊ",
+          "good": "e g iː",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "pʼ ʊ r b e",
+          "small": "p ə k",
+          "old": "ɖ a dʒ",
+          "young": "kʼ ʊ g g",
+          "new": "kʼ oː ɖ aː"
+        },
+        "gram": {
+          "I": "r i",
+          "NEG": "d oː",
+          "PST": "b o",
+          "1SG": "n u",
+          "PST.1SG": "g oː",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "ʕ u",
+          "once": "ʎ e",
+          "anymore": "r ʊ",
+          "but": "m e",
+          "sometimes": "u",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "Fortition: fricatives harden into stops",
+          "l becomes r",
+          "w becomes v",
+          "Vowel reduction: weak middle vowels become ə",
+          "Syncope: middle vowels drop out, making clusters",
+          "Initial stops become ejectives",
+          "Compensatory lengthening: a vowel grows long as the consonant after it is lost"
+        ],
+        "contactNotes": [],
+        "replaced": [
+          "person",
+          "water",
+          "fire",
+          "sun",
+          "stone",
+          "go",
+          "know",
+          "give",
+          "good",
+          "small",
+          "old",
+          "young"
+        ],
+        "borrowed": [],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Tëfyåv",
+      "autoName": "Tëfyåv"
     }
   ],
   "roster": []
