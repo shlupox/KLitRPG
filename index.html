@@ -405,6 +405,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .lscript .diffb{margin-left:0}
 .lcap{font-size:11.5px;color:var(--gold-ink);background:var(--gold-soft);padding:1px 8px;border-radius:10px}
 .linkbtn.subtle{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.linkbtn.namelink{font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.linkbtn.namelink:hover{text-decoration-color:currentColor;color:var(--accent)}
 .lvv{display:inline-block;width:9.6em;text-align:center;white-space:nowrap}
 #sheet .ladder{grid-template-columns:max-content minmax(0,1fr)}
 #sheet .lname{min-width:210px}
@@ -1196,7 +1198,7 @@ function stageRow(o){
   const rungs = o.stages.map(x => { const tag = x.act ? "button" : "div";
     return `<${tag} class="rung ${x.cls || ""}" style="--g:${x.g || 0}%;${x.style || ""}" data-tip="${esc(x.tip || "")}" ${x.act || ""}>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ""}</${tag}>`; }).join("");
   return `<div class="lname ${o.child ? "child" : ""}" ${o.tip ? `data-tip="${esc(o.tip)}"` : ""}>
-      <div class="sn">${o.fold || ""}${esc(o.name)}${o.badge || ""}${o.remove || ""}</div>
+      <div class="sn">${o.fold || ""}${o.link ? `<button class="linkbtn namelink" data-open-lib="${esc(o.link)}" title="Open in the Library">${esc(o.name)}</button>` : esc(o.name)}${o.badge || ""}${o.remove || ""}</div>
       ${o.sub ? `<div class="ss">${o.sub}</div>` : ""}${o.ticks || ""}
     </div><div class="rungs" style="grid-template-columns:repeat(${o.stages.length},minmax(0,1fr))">${rungs}</div>`;
 }
@@ -1225,7 +1227,7 @@ function spellRow(c, sp){
   const stages = TIERS.map((T, i) => i < sp.tier ? {label:"", cls:"off", tip:`${T}: below its base tier`}
     : {label:T, cls: i <= k ? "nat" : "", g: i <= k ? 100 : i === k + 1 ? pr * 100 / STEPS : 0, act: act(i),
        tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
-  return stageRow({child:true, name: sp.name || "Untitled spell", stages,
+  return stageRow({child:true, name: sp.name || "Untitled spell", link: "spells|" + sp.id, stages,
     tip: eff ? `At ${TIERS[ek]}: ${eff}` : (sp.desc || "No effect written yet"),
     remove: `<button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button>`,
     ticks: levelTicks("spell", sp.id, `rank ${TIERS[k]}`, k, pr, sp.tier, 7, TIERS[k + 1])});
@@ -1315,6 +1317,14 @@ $("#sheet").addEventListener("click", e => {
   const c = sheetChar(); if (!c) return;
   const f = e.target.closest("[data-sfold]");
   if (f){ const k = f.dataset.sfold; if (sheetFold.has(k)) sheetFold.delete(k); else sheetFold.add(k); store.set("sheetFold", [...sheetFold]); renderSheet(c); return; }
+  const ol = e.target.closest("[data-open-lib]");
+  if (ol){ // a spell, language or orthography name opens its library page
+    const [view, id] = ol.dataset.openLib.split("|");
+    libView = view; store.set("libView", view); libSel[view] = id;
+    if (view === "spells"){ libFilter.q = ""; libFilter.school = ""; libFilter.tier = ""; }
+    if (view === "languages"){ langContactPick = false; revealLang(id); }
+    document.querySelector('nav.tabs button[data-tab="lib"]').click(); window.scrollTo(0, 0); return;
+  }
   const rm = e.target.closest("[data-ks-rm]");
   if (rm){ delete c.spells[rm.dataset.ksRm]; setProg(c, "spell", rm.dataset.ksRm, 0); sheetChanged(c); return; }
   const nat = e.target.closest("[data-lv-native]");
@@ -1324,7 +1334,7 @@ $("#sheet").addEventListener("click", e => {
   // level, its bounds, and how to store it
   let L, min, max, put;
   if (kind === "spell"){ const sp = lib.spells.find(x => x.id === id); if (!sp) return; L = c.spells[id]; min = sp.tier; max = 7; put = v => c.spells[id] = v; }
-  else if (kind === "lang"){ if (c.languages[id] >= NATIVE) return; L = c.languages[id]; min = 0; max = FLUENT; put = v => c.languages[id] = v; }
+  else if (kind === "lang"){ if (c.languages[id] >= NATIVE && set == null) return; L = c.languages[id]; min = 0; max = FLUENT; put = v => c.languages[id] = v; }
   else if (kind === "script"){ c.scripts = c.scripts || {}; L = scriptLevel(c, id); min = -1; max = SCRIPT_LEVELS.length - 1; put = v => { if (v < 0) delete c.scripts[id]; else c.scripts[id] = v; }; }
   else return;
   let p = progOf(c, kind, id);
@@ -3426,13 +3436,13 @@ function langRow(c, l){
   const stages = LANG_LEVELS.map((n, k) => {
     if (k === NATIVE) return {label:n, cls: native ? "nat" : "off", g: native ? 100 : 0, act: native ? "" : `data-lv-native="${esc(id)}" data-v="1"`, tip: native ? "Native speaker" : "Native isn't learned. Click if they were raised speaking it"};
     const got = native || k <= lv, m = d ? levelMult(d.score, k) : 1, h = got || !d ? {cls: got ? "nat" : "", style:""} : heat(m);
-    return {label:n, cls:h.cls, style:h.style, g: got ? 100 : k === lv + 1 ? pr * 100 / STEPS : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: native ? "" : act(k),
-      tip: `${n}: ${got ? "reached" : d ? `${fmtMult(m)} the effort of Basic` : "set a native language to see the effort"}${k === FLUENT ? ". Fluent languages help with learning others" : ""}`};
+    return {label:n, cls:h.cls, style:h.style, g: got ? 100 : k === lv + 1 ? pr * 100 / STEPS : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: act(k),
+      tip: native ? `${n}: click to make this a learned language at ${n} instead of native` : `${n}: ${got ? "reached" : d ? `${fmtMult(m)} the effort of Basic` : "set a native language to see the effort"}${k === FLUENT ? ". Fluent languages help with learning others" : ""}`};
   });
-  const row = stageRow({name: l.name || "Unnamed", fold: scripts.length ? foldBtn(key, (l.name || "language") + " orthographies") : "",
+  const row = stageRow({name: l.name || "Unnamed", link: "languages|" + id, fold: scripts.length ? foldBtn(key, (l.name || "language") + " orthographies") : "",
     badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name}</span>` : "",
     remove: `<button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button>`,
-    ticks: native ? `<div class="att"><span class="attv"><b>Native</b></span><button class="linkbtn subtle" data-lv-native="${esc(id)}" data-v="0">not native</button></div>`
+    ticks: native ? `<div class="att"><span class="attv lvv"><b>Native</b></span></div>`
       : levelTicks("lang", id, LANG_LEVELS[lv], lv, pr, 0, FLUENT, LANG_LEVELS[lv + 1]),
     stages});
   return row + (sheetFold.has(key) ? "" : scripts.map(s => scriptRow(c, l, s)).join(""));
@@ -3564,7 +3574,7 @@ function scriptRow(c, l, s){
       tip: `${n}: ${capped ? `reached, but capped here by their ${LANG_LEVELS[c.languages[l.id]]} ${l.name || "speech"}` : got ? "reached" : `${fmtMult(m)} the effort of Basic`}`};
   });
   const others = scriptLangs(s.id).filter(x => x.id !== l.id).map(x => x.name || "Unnamed");
-  return stageRow({child:true, name: s.name || "Unnamed", stages,
+  return stageRow({child:true, name: s.name || "Unnamed", link: "scripts|" + s.id, stages,
     tip: `${scriptType(s).name}: ${scriptType(s).desc}${others.length ? `. Also used by ${others.join(", ")}: one skill, capped by their level in each language` : ""}`,
     badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(scriptTip(d))}">${d.level.name}</span>` : "",
     sub: sl >= 0 && eff < sl ? `<span class="lcap">reads ${SCRIPT_LEVELS[eff]} here</span>` : "",

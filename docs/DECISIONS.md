@@ -260,7 +260,8 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 - **Rank** (2026-12-05): on the sheet, a school's or skill's attained level and a spell's known level are called **rank** ("rank C 2/4").
 - **Less text on the sheet** (2026-12-05): no line under a school, spell, language or orthography (an orthography shows only "reads X here" when capped); a skill keeps only its latents; the rungs carry the rest. No "big number = current value" note under the latents.
 - **Identity** (2026-12-05): a species' size shows under the Species menu and its lifespan under the Age menu, on the generator and the sheet. "Rank" and its tier are gold everywhere. The orthography tooltip lists only the difficulty and any Linguistics or aptitude cut.
-- **Native** (2026-12-05) is set by clicking a language's Native box ("not native" undoes it); the first language added is native. There is no "mark native" link.
+- **Native** (2026-12-05) is set by clicking a language's Native box; clicking a lower box of a native language makes it a learned language at that level. The first language added is native. There are no "mark native" or "not native" links.
+- **Names link to the Library** (2026-12-05): on the sheet, a spell, language or orthography name opens its library page.
 - **Collapsible** (2026-12-05): the Magic, Skills and Languages panels, each school's spells, each skill group, and each language's orthographies fold; folds are remembered.
 - **No roster information on library pages** (2026-12-05): spell, skill, lineage, language and orthography pages no longer list who knows them, and library lists no longer show "known by" counts.
 
