@@ -168,22 +168,26 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 
 ## Languages
 
-- **Language generator in the Library** (2026-12-05). Languages are naming languages, not full languages: a sound inventory (IPA with a spelling), syllable shapes, 25 sample words, one sample sentence, and a word/name generator. Saved in `magic-library.json` as `languages`; each stores only its parameters (seed, overrides, drift strength, parent) plus the words generated for it, and everything else is regenerated from those, so a change to a parent carries down to its descendants.
+- **Language generator in the Library** (2026-12-05). Languages are naming languages, not full languages: a sound inventory (IPA with a spelling), syllable shapes, 25 sample words, one sample sentence, and a word/name generator.
+- **Languages are baked** (2026-12-05). A language is generated once from its seed and settings, and its sounds, sample words and grammar are saved with it in `magic-library.json` (`languages[].baked`, sounds as space-separated IPA). Later changes to the generator never rewrite an existing language. A language is regenerated only when it is rerolled, one of its settings changes, or a language it is built from (its parent or contact language) is regenerated; then everything built from it regenerates too. Generated words are kept as text and never change.
 - **Syntax (4):** Head-final (SOV), Head-initial (SVO), Verb-initial (VSO), Non-configurational (free order; shown in a seeded most-common order).
-- **Morphology (5, a scale from fewest pieces per word to most):** Isolating, Analytic (English-like), Agglutinative, Fusional, Polysynthetic.
-- **Phonology realms (6); each language blends two, a primary and a secondary, 50–95% primary:**
+- **Morphology (5, a scale from fewest pieces per word to most):** Isolating, Analytic (English-like), Agglutinative, Fusional, Polysynthetic. It sets word length: 1 to 4 syllables, longer toward polysynthetic.
+- **Phonology realms (6); each language blends two, a primary and a secondary, 50–95% primary.** Widened 2026-12-05 to a broad IPA set, including th (θ ð):
 
 | Realm | Feel | Consonants | Vowels | Syllables |
 | --- | --- | --- | --- | --- |
-| Labial | soft, round, murmuring | p b m f v w | o u y ø | CV, CVC, V |
-| Sibilant | sharp, whispering, crisp | s z ʃ ʒ ts tʃ dʒ | i e | CV, CVC, CCV |
-| Guttural | deep, rough, ancient | k g q x ɣ χ ħ ʔ h | a ɑ o | CVC, CV, CVCC |
-| Percussive | clipped, martial, rhythmic | t d k g p b tʼ kʼ pʼ | a e ə | CCVC, CVC, CVCC, CV |
-| Liquid | smooth, lilting, elegant | l r j w m n ŋ | long vowels | open CV, V, CVC |
-| Melodic | sung, airy, hypnotic | m n l h w j | many vowels, high/low tones | V, CV |
+| Labial | soft, round, murmuring | p b m f v w ɸ β ʍ | o u y ø ɔ œ ʊ | CV, CVC, V, VC |
+| Sibilant | sharp, whispering, crisp | s z ʃ ʒ ts dz tʃ dʒ θ ð ɕ ʑ ʂ ʐ | i e ɪ ɛ iː | CV, CVC, CCV, VC |
+| Guttural | deep, rough, ancient | k g q ɢ x ɣ χ ʁ ħ ʕ ʔ h | a ɑ o ɒ ʌ | CVC, CV, CVCC, VC |
+| Percussive | clipped, martial, rhythmic | t d k g p b tʼ kʼ pʼ ʈ ɖ c ɟ | a e ə ʌ | CCVC, CVC, CVCC, CV, CCV |
+| Liquid | smooth, lilting, elegant | l r ɾ ʎ ɫ j w m n ŋ ɲ ð | long vowels, ɪ ʊ | open CV, V, CVC |
+| Melodic | sung, airy, hypnotic | m n ɲ ŋ l h w j | many vowels, nasal vowels, diphthongs | V, CV |
 
-  Every language also has m n t k and a i u.
-- **Family trees:** a family's root gets a random syntax, morphology, two realms and blend, each overridable. Child and sibling languages start from the parent's words and grammar and drift by Light, Moderate or Heavy: sound changes chosen to suit the child's realms (lenition, palatalization, tonogenesis, final consonant loss and so on), some words replaced by new roots, and sometimes a shift in word order (to a neighboring order or free), morphology (one step on the scale) or sound blend. The detail page lists the changes from the parent and shows the parent's form of each sample word that changed. Every drift can be overridden too.
+  Every language also has m n t k p s l and a i u (usually e o). A root takes most of its primary realm, some of its secondary, and a few sounds from other realms, for about 23–42 sounds (average about 33). Tones are a feature of a language, not separate vowels: Melodic-leaning languages are often tonal, and a tonal language marks high (á) and low (à) tones on its words.
+- **Family trees:** a family's root gets a random syntax, morphology, two realms and blend, each overridable. Child and sibling languages start from the parent's words and grammar and drift: sound changes chosen to suit the child's realms (about 30 kinds: lenition, palatalization, th-fronting, tonogenesis, final consonant loss, nasal vowels and so on), some words replaced by new roots, and sometimes a shift in word order, morphology or sound blend. Every drift can be overridden. Trees fold in the side panel, per family and per branch.
+- **Drift strength** (rescaled 2026-12-05): Light (the old Moderate: 4 sound changes, 15% new roots), Moderate (the old Heavy: 7 changes, 35% new roots), Heavy (new: 12 changes, 60% new roots, both realms can change, morphology can move two steps). Existing languages were moved onto the new scale. New languages default to Moderate.
+- **Sample words** show the parent's word struck through wherever it changed; a new root or loanword is purple. No "new" labels.
+- **Contact languages** (2026-12-05): a child of one language shaped by contact with another existing language (often from another family), with an Influence setting (random 25–60%, overridable 10–80%). It borrows sample words and small words (once, but, and…), never endings; loanwords are fitted to the nearest sounds the language has; it adopts some of the other language's sounds (and possibly its tones); its grammar only simplifies: word order moves toward SVO or a shared order, free order becomes fixed, morphology moves to the simpler of the two and sometimes a step simpler. The page lists what was borrowed, adopted and fitted.
 - **Sample words (same 25 for every language):** nouns person, child, water, fire, sun, moon, stone, tree, hand, eye; verbs be, go, see, eat, know, sit, wish, give; adjectives good, bad, big, small, old, young, new.
 - **Sample sentence:** "Once I was young, I'm not a kid anymore, but sometimes I sit and wish I was a kid again." Rendered in the language's word order and morphology with a word-by-word gloss and IPA.
 - **Word generator:** one word at a time from the language's sounds, for a typed English word or a random common one; **Generate name** compounds two sample words (e.g. "Stone-Hand"). Generated words are saved with the language.
