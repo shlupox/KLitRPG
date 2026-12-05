@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:10:16.697Z",
+  "savedAt": "2026-12-05T05:10:22.608Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2752,7 +2752,10 @@
         "gv": 3
       },
       "name": "Renghan",
-      "autoName": "Renghan"
+      "autoName": "Renghan",
+      "origins": [
+        "goblin"
+      ]
     }
   ],
   "roster": []
