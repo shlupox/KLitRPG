@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:44:04.900Z",
+  "savedAt": "2026-12-05T01:44:11.333Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -542,6 +542,18 @@
           "en": "Big-Moon",
           "roman": "Oöotukà",
           "ipa": "/oøotukà/",
+          "kind": "name"
+        },
+        {
+          "en": "Person-Water",
+          "roman": "Tüyüui",
+          "ipa": "/tyjyui/",
+          "kind": "name"
+        },
+        {
+          "en": "Hand-New",
+          "roman": "Möoi",
+          "ipa": "/møoi/",
           "kind": "name"
         }
       ],
