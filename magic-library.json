@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T05:15:56.745Z",
+  "savedAt": "2026-12-05T05:16:15.477Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4376,6 +4376,130 @@
       },
       "name": "Ukyï",
       "autoName": "Ukyï"
+    },
+    {
+      "id": "lang-mx9ymbtan3q",
+      "v": 2,
+      "parentId": "lang-mx9ylxcx20s",
+      "seed": 754358865,
+      "syntax": null,
+      "morphology": null,
+      "realms": [
+        null,
+        null
+      ],
+      "mix": null,
+      "strength": "moderate",
+      "words": [],
+      "contactId": "lang-mx9ybeb3ta5",
+      "influence": null,
+      "baked": {
+        "syntax": "vso",
+        "morphology": "isolating",
+        "realms": [
+          "labial",
+          "percussive"
+        ],
+        "mix": 95,
+        "freeOrder": "OSV",
+        "tonal": true,
+        "depth": 3,
+        "influence": 58,
+        "auto": {
+          "syntax": "vso",
+          "morphology": "isolating",
+          "realms": [
+            "labial",
+            "percussive"
+          ],
+          "mix": 95,
+          "influence": 58
+        },
+        "C": "p b m f v w ʍ pʼ ð t d n s z ts l ɫ r ɾ tʼ ʃ tʃ dʒ ʑ ʐ ɖ j ɲ ʎ k g ŋ x ɣ kʼ q ʕ",
+        "V": "i iː ɪ y e eː ɛ ø ə a aː ʌ ɒ o oː u uː ʊ",
+        "words": {
+          "person": "r e b r aː",
+          "child": "kʼ ɾ i dʒ",
+          "water": "pʼ ø m j iː",
+          "fire": "k a r",
+          "sun": "ʃ e",
+          "moon": "eː dʒ ì",
+          "stone": "ɖ r iː",
+          "tree": "w u t j i",
+          "hand": "kʼ j e k eː",
+          "eye": "pʼ a ts k",
+          "be": "ɖ r ɛ n",
+          "go": "dʒ ɪ",
+          "see": "ɾ ɒ b y",
+          "eat": "ɾ ʊ ɫ b iː",
+          "know": "tʃ ì v ø ɫ kʼ ʊ",
+          "sit": "b o r ŋ ɒ",
+          "wish": "ɖ ə dʒ",
+          "give": "ɲ iː",
+          "good": "n í v o",
+          "bad": "r o r ə r ŋ ʊ",
+          "big": "pʼ ʊ l b ø",
+          "small": "iː ɫ ʎ i",
+          "old": "r iː l ɲ è",
+          "young": "j eː",
+          "new": "ʃ w uː"
+        },
+        "gram": {
+          "I": "r í",
+          "NEG": "dʒ ú",
+          "PST": "ʕ aː",
+          "1SG": "n í",
+          "PST.1SG": "l ɒ",
+          "PRS.1SG": "ʊ n",
+          "be.PST": "a",
+          "once": "kʼ ø",
+          "anymore": "r ʊ",
+          "but": "m ø",
+          "sometimes": "iː",
+          "and": "tʃ u",
+          "again": "m uː"
+        },
+        "changes": [
+          "Vowels round next to lip sounds",
+          "Voicing: sounds become voiced between vowels",
+          "Vowel shift: u → i",
+          "Tonogenesis: vowels gain high and low tones",
+          "Initial stops become ejectives",
+          "Back stops shift to the lips before round vowels",
+          "Lenition: stops soften to fricatives between vowels"
+        ],
+        "contactNotes": [
+          "Borrowed 15 of the 25 sample words and the small words “once”, “sometimes”, “and”",
+          "Adopted sounds: ʍ q a ɛ u w"
+        ],
+        "replaced": [
+          "fire"
+        ],
+        "borrowed": [
+          "person",
+          "child",
+          "sun",
+          "stone",
+          "tree",
+          "hand",
+          "eye",
+          "be",
+          "see",
+          "sit",
+          "wish",
+          "bad",
+          "small",
+          "young",
+          "new",
+          "once",
+          "sometimes",
+          "and"
+        ],
+        "irregular": [],
+        "gv": 3
+      },
+      "name": "Üjû",
+      "autoName": "Üjû"
     }
   ],
   "roster": []
