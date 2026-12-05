@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T23:58:43.809Z",
+  "savedAt": "2026-12-05T23:59:09.374Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -19399,15 +19399,15 @@
       "attained": {
         "adjuration": {
           "enchantment": 11,
-          "neuromancy": 4
+          "neuromancy": 9
         }
       },
       "skills": {
         "skill-linguistics": 22,
         "skill-influence": 16,
-        "skill-beastology": 17,
+        "skill-beastology": 15,
         "skill-lore": 0,
-        "skill-leadership": 10
+        "skill-leadership": 13
       },
       "spells": {},
       "saved": 1796506358973,
