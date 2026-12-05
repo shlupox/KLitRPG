@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T01:46:53.398Z",
+  "savedAt": "2026-12-05T01:47:01.601Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -627,7 +627,7 @@
     {
       "id": "lang-mx9r52urajh",
       "parentId": "lang-mx9r4mtxi8x",
-      "seed": 625281035,
+      "seed": 3037285521,
       "syntax": null,
       "morphology": null,
       "realms": [
@@ -635,10 +635,10 @@
         null
       ],
       "mix": null,
-      "strength": "moderate",
+      "strength": "heavy",
       "words": [],
-      "name": "Efo",
-      "autoName": "Efo"
+      "name": "Müwàm",
+      "autoName": "Müwàm"
     }
   ],
   "roster": []
