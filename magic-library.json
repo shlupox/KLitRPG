@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-05T15:21:42.667Z",
+  "savedAt": "2026-12-05T15:21:53.202Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -6593,10 +6593,7 @@
       },
       "name": "Ûnygaig",
       "autoName": "Ûnygaig",
-      "scripts": [
-        "script-mxak8vzybno",
-        "script-mxak8y20cea"
-      ]
+      "scripts": []
     }
   ],
   "scripts": [
