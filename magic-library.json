@@ -244,6 +244,37 @@
       ]
     },
     {
+      "id": "skill-labor",
+      "name": "Labor",
+      "desc": "Hard physical work: hauling, digging, building, forging and farming.",
+      "latents": [
+        "strength"
+      ],
+      "group": "Body",
+      "variants": [
+        {
+          "latent": "endurance",
+          "name": "Workhorse",
+          "desc": "Long days of hauling, digging and field work"
+        },
+        {
+          "latent": "dexterity",
+          "name": "Artisan",
+          "desc": "Skilled trades: masonry, carpentry and smithing"
+        },
+        {
+          "latent": "cognition",
+          "name": "Engineer",
+          "desc": "Levers, pulleys, rigging and scaffolds; works smarter, not harder"
+        },
+        {
+          "latent": "charisma",
+          "name": "Foreman",
+          "desc": "Sets the pace for a crew and keeps it working together"
+        }
+      ]
+    },
+    {
       "id": "skill-acrobatics",
       "name": "Acrobatics",
       "desc": "Balance, tumbling, landing a fall and moving through tight or unstable spaces.",
@@ -19442,5 +19473,6 @@
         "skill-leadership": "charisma"
       }
     }
-  ]
+  ],
+  "skillLabor": true
 }

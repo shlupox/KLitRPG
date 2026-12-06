@@ -414,6 +414,31 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .stree .sedge.borrowed{stroke-dasharray:7 4}
 .stree .sedge.inspired{stroke-dasharray:2 3}
 .stree .sarrowh{fill:var(--muted)}
+.skywrap{max-width:960px;margin:0 auto}
+.sky{display:block;width:100%;height:auto}
+.sky .night{fill:#0e0f1f}
+.sky .bgstars circle{fill:#dfe3ff}
+.sky .lk{stroke:#b9b4e0;stroke-linecap:round;fill:none}
+.sky .lk.core{stroke-width:2.2;opacity:.5;stroke-dasharray:2 5}
+.sky .lk.hub{stroke-width:1.6;opacity:.55}
+.sky .lk.var{stroke-width:1;opacity:.35}
+.sky .dim{opacity:.12 !important}
+.sky .hb path{fill:#ffd36e}
+.sky .hb .halo{fill:#ffd36e;opacity:.14}
+.sky .hb text{fill:#ffd36e;font-size:13px;font-weight:700;letter-spacing:.14em}
+.sky .ss,.sky .vs,.sky .lt{cursor:pointer}
+.sky .ss .glow{opacity:.18}
+.sky .ss text{fill:#f2f0fb;font-family:ui-serif,Georgia,serif;font-size:14.5px;font-weight:600;paint-order:stroke;stroke:#0e0f1f;stroke-width:3px}
+.sky .ss:hover .glow,.sky .ss.hot .glow{opacity:.45}
+.sky .ss.on .ring{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:3 3}
+.sky .vs text{fill:#b9b6cc;font-size:10.5px;paint-order:stroke;stroke:#0e0f1f;stroke-width:3px}
+.sky .vs:hover text,.sky .vs.hot text{fill:#fff}
+.sky .vs:hover circle{stroke:#fff;stroke-width:1.2}
+.sky .corebg{fill:#17182d;stroke:#3a3a5c}
+.sky .lt rect{fill:#1d1e36;stroke-width:1.2}
+.sky .lt text{fill:#d9d6ea;font-size:10.5px;font-weight:700;pointer-events:none}
+.sky .lt:hover rect{fill:#2a2b4a}
+.sky .lt.on rect{fill:#3b3c66;stroke-width:2.5}
 .hlpanel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);margin-bottom:14px}
 .hlgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
 @media (max-width:860px){.hlgrid{grid-template-columns:1fr}}
@@ -897,6 +922,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="panel vizpanel" id="langViz" hidden></div>
     <div class="panel vizpanel" id="scriptViz" hidden></div>
+    <div class="panel vizpanel" id="skillViz" hidden></div>
     <div class="lib-layout">
       <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
       <div class="panel" id="libEditor"></div>
@@ -1908,7 +1934,7 @@ if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
 // Spells: drop the old requirement model; each spell has a base tier and per-tier effect text.
 // skill groups, in sheet order; a skill without one is listed under Other
 const SKILL_GROUPS = ["Body","Finesse","Senses","Mind","People"];
-const SKILL_GROUP_OF = {"skill-athletics":"Body","skill-acrobatics":"Body","skill-fighting":"Body","skill-marksmanship":"Body",
+const SKILL_GROUP_OF = {"skill-athletics":"Body","skill-labor":"Body","skill-acrobatics":"Body","skill-fighting":"Body","skill-marksmanship":"Body",
   "skill-fingerwork":"Finesse","skill-sneakery":"Finesse",
   "skill-perception":"Senses","skill-survival":"Senses","skill-hunting":"Senses","skill-beastology":"Senses",
   "skill-investigation":"Mind","skill-lore":"Mind","skill-spellcraft":"Mind","skill-linguistics":"Mind",
@@ -1917,6 +1943,7 @@ const skillGroup = sk => SKILL_GROUPS.includes(sk.group) ? sk.group : "Other";
 // the built-in skills' primaries and named variations (2026-12-05): [primary, [secondary, name, description] ×4], one per related latent
 const SKILL_VARIANTS = {
   "skill-athletics":    ["endurance", [["strength","Powerhouse","Lifting, hauling, climbing and swimming on raw power"], ["focus","Pacer","Breath and pace held for the longest runs, marches and swims"], ["fortitude","Unbroken","Keeps going through pain, cold and exhaustion"], ["dexterity","Sprinter","Bursts of speed, quick feet and sure footing"]]],
+  "skill-labor":        ["strength", [["endurance","Workhorse","Long days of hauling, digging and field work"], ["dexterity","Artisan","Skilled trades: masonry, carpentry and smithing"], ["cognition","Engineer","Levers, pulleys, rigging and scaffolds; works smarter, not harder"], ["charisma","Foreman","Sets the pace for a crew and keeps it working together"]]],
   "skill-acrobatics":   ["dexterity", [["strength","Vaulter","Explosive leaps, swings and holds"], ["awareness","Wire-walker","Balance and a sense of space at height"], ["adaptability","Scrambler","Lands on anything, recovers from any fall"], ["endurance","Contortionist","Flexibility; holds hard positions as long as it takes"]]],
   "skill-fighting":     ["strength", [["dexterity","Duelist","Footwork and precise strikes"], ["endurance","Brawler","Takes the hits and outlasts the other fighter"], ["cognition","Technician","Schooled technique; reads openings and counters"], ["charisma","Champion","A presence that cows opponents and lifts allies"]]],
   "skill-marksmanship": ["focus", [["awareness","Hawkeye","Spots the target and reads wind and distance"], ["cognition","Reckoner","Works out angles, drop and lead"], ["endurance","Steady Arm","Heavy draws and a long, still aim"], ["fortitude","Cold Blood","Keeps the aim true under fire and fear"]]],
@@ -1938,6 +1965,8 @@ const SKILL_VARIANTS = {
 };
 // primaries moved for balance (2026-12-05): skill id → the old primary
 const SKILL_MOVED = {"skill-lore":"fortitude", "skill-investigation":"cognition", "skill-leadership":"strength", "skill-empathy":"adaptability"};
+// Labor (2026-12-06), a second Strength skill; a library with the built-in skills gains it once, after Athletics
+const LABOR = {id:"skill-labor", name:"Labor", desc:"Hard physical work: hauling, digging, building, forging and farming.", group:"Body"};
 const builtInVariants = id => { const d = SKILL_VARIANTS[id]; return d && {primary:d[0], variants:d[1].map(([latent, name, desc]) => ({latent, name, desc}))}; };
 // skills grouped in sheet order: [[group, [skills in library order]]]
 const groupSkills = list => [...SKILL_GROUPS, "Other"].map(g => [g, list.filter(sk => skillGroup(sk) === g)]).filter(([, l]) => l.length);
@@ -1982,6 +2011,11 @@ function cleanLib(){
     }
   });
   lib.skillVariants4 = true; lib.skillPrimaries2 = true;
+  if (!lib.skillLabor && lib.skills.some(sk => sk.id === "skill-fighting") && !lib.skills.some(sk => sk.id === LABOR.id)){
+    const b = builtInVariants(LABOR.id), at = lib.skills.findIndex(sk => sk.id === "skill-athletics");
+    lib.skills.splice(at + 1, 0, {...LABOR, latents:[b.primary], variants:b.variants});
+  }
+  lib.skillLabor = true;
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
@@ -2459,11 +2493,11 @@ function renderLibrary(){
     b.classList.toggle("on", b.dataset.libview===libView);
     b.querySelector(".n").textContent = lib[b.dataset.libview].length;
   });
-  // languages and orthographies are shown as charts, with the selected one's page below instead of a list
-  const solo = libView === "languages" || libView === "scripts";
+  // languages, orthographies and skills are shown as charts, with the selected one's page below instead of a list
+  const solo = libView === "languages" || libView === "scripts" || libView === "skills";
   document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
   if (!solo){ renderLibHead(); renderLibItems(); }
-  renderLibEditor(); renderLinMap(); renderLangViz(); renderScriptViz();
+  renderLibEditor(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz();
 }
 // Gain / decay map: every lineage and sub-species against the nine latents, as a diverging heatmap.
 // Green = gain (+), red = decay (−), shade = size relative to the largest value anywhere. Numbers always shown.
@@ -2709,9 +2743,7 @@ $("#libListHead").addEventListener("click", e => {
     const [fs, fc] = libFilter.school.split("|"), inFilter = fs === sys.id && sys.schools.some(s => s.id === fc);
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId: inFilter ? fc : (sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
     if (inFilter && libFilter.college && libFilter.college !== "none" && (collegeById(libFilter.college) || {}).schoolId === fc) item.collegeId = libFilter.college;
-  } else {
-    item = {id:uid("skill"), name:"New skill", desc:"", latents:[""], variants:[], group:""};
-  }
+  } else item = newSkillItem();
   lib[libView].push(item); libSel[libView] = item.id; saveLib(); renderLibrary();
   const title = $("#libEditor .ed-title"); if (title){ title.focus(); title.select(); }
 });
@@ -4587,6 +4619,75 @@ function renderScriptViz(){
     <defs><marker id="sarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sarrowh"/></marker></defs>${heads}${edges}${boxes}</svg></div>
     <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>size and number: languages using it</span></div>`;
 }
+
+// ---------------- the skill constellations (2026-12-06) ----------------
+// A skill-tree map: the nine latents sit at the core; each skill group is a constellation around it, its hub star
+// joined to the core; each skill is a star joined to its hub, with its variations as small stars fanned outward.
+// A star's colour is its latent's band (Physical, Mental, Emotional). Clicking a latent at the core lights every
+// skill and variation that draws on it. Clicking a star opens that skill's page below.
+const BAND_COLORS = ["#ff9e86", "#86b6ff", "#93dd99"], BAND_NAMES = ["Physical", "Mental", "Emotional"];
+const latentBand = id => Math.floor(ATTRS.findIndex(a => a[0] === id) / 3);
+let skHi = store.get("skHi", null);
+const newSkillItem = () => ({id:uid("skill"), name:"New skill", desc:"", latents:[""], variants:[], group:""});
+function renderSkillViz(){
+  const el = $("#skillViz"); el.hidden = libView !== "skills"; if (el.hidden) return;
+  const hi = ATTRS.some(a => a[0] === skHi) ? skHi : null;
+  const bar = `<div class="vizbar"><h2>Skills</h2><span class="spacer"></span>
+    ${lib.skills.length ? `<select id="vzFindSkill" class="selsm" aria-label="Find a skill"><option value="">Find a skill…</option>${[...lib.skills].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(s => `<option value="${esc(s.id)}">${esc(s.name || "Untitled skill")}</option>`).join("")}</select>
+    <select id="vzSkillLatent" class="selsm" aria-label="Highlight a latent"><option value="">Highlight a latent…</option>${ATTRS.map(a => `<option value="${a[0]}" ${hi === a[0] ? "selected" : ""}>${esc(a[1])}</option>`).join("")}</select>` : ""}
+    <button class="btn small primary" id="vzNewSkill">+ New skill</button></div>`;
+  if (!lib.skills.length){ el.innerHTML = bar + `<div class="empty">No skills yet. Create one here.</div>`; return; }
+  // every skill gets an equal slot on the outer ring, in group order with a gap between groups; a group's hub sits
+  // on the inner ring at the middle of its skills; variations fan outward, their names along the radius
+  const groups = groupSkills(lib.skills), n = groups.length, total = lib.skills.length + n * .8;
+  const RH = 175, RS = 318, RV = 372, W = 1000, H = 1000, slot = 2 * Math.PI / total;
+  const f = x => x.toFixed(1), col = id => BAND_COLORS[latentBand(id)] || "#c9c4d8", deg = a => a * 180 / Math.PI;
+  const P = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+  // text along a radius, kept upright: on the left half it is turned round and anchored the other way
+  const radial = (r, a, txt, outward, cls) => { const [x, y] = P(r, a), left = Math.cos(a) < 0, rot = deg(a) + (left ? 180 : 0);
+    return `<text class="${cls}" x="${f(x)}" y="${f(y)}" transform="rotate(${f(rot)} ${f(x)} ${f(y)})" text-anchor="${outward !== left ? "start" : "end"}" dominant-baseline="central">${esc(txt)}</text>`; };
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let sky = ""; for (let i = 0; i < 190; i++) sky += `<circle cx="${f((rnd() - .5) * W)}" cy="${f((rnd() - .5) * H)}" r="${f(rnd() * 1.1 + .3)}" opacity="${f(rnd() * .45 + .15)}"/>`;
+  let lines = "", vstars = "", sstars = "", hubs = "", pos = -Math.PI / 2 - (groups[0][1].length - 1) * slot / 2; // the first group centred at the top
+  groups.forEach(([g, list], gi) => {
+    if (gi) pos += .8 * slot + slot;
+    const a0 = pos, a1 = pos + (list.length - 1) * slot, th = (a0 + a1) / 2, [hx, hy] = P(RH, th);
+    const glit = !hi || list.some(sk => sk.latents[0] === hi || skillVariants(sk).some(v => v.latent === hi));
+    lines += `<line class="lk core${glit ? "" : " dim"}" x1="0" y1="0" x2="${f(hx)}" y2="${f(hy)}"/>`;
+    list.forEach((sk, j) => {
+      const a = a0 + j * slot, [sx, sy] = P(RS, a);
+      const p = sk.latents[0], vs = skillVariants(sk), on = libSel.skills === sk.id, nm = sk.name || "Untitled skill";
+      const sLit = !hi || p === hi || vs.some(v => v.latent === hi), sHot = hi && p === hi;
+      lines += `<path class="lk hub${sLit ? "" : " dim"}" d="M${f(hx)} ${f(hy)} Q${f(P(RS * .78, a)[0])} ${f(P(RS * .78, a)[1])} ${f(sx)} ${f(sy)}"/>`;
+      const vstep = Math.min(slot * .8 / Math.max(1, vs.length - 1), .085);
+      vs.forEach((v, m) => {
+        const b = a + (m - (vs.length - 1) / 2) * vstep, [vx, vy] = P(RV, b);
+        const lit = !hi || p === hi || v.latent === hi, hot = hi && v.latent === hi;
+        lines += `<line class="lk var${lit ? "" : " dim"}" x1="${f(sx)}" y1="${f(sy)}" x2="${f(vx)}" y2="${f(vy)}"/>`;
+        vstars += `<g class="vs${lit ? "" : " dim"}${hot ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(`${nm}: ${variantName(v)} · ${latentName(p)} + ${latentName(v.latent)}${v.desc ? ". " + v.desc : ""}`)}">
+          <circle cx="${f(vx)}" cy="${f(vy)}" r="${hot ? 6 : 4.5}" style="fill:${col(v.latent)}"/>${radial(RV + 10, b, variantName(v), true, "")}</g>`;
+      });
+      sstars += `<g class="ss${on ? " on" : ""}${sLit ? "" : " dim"}${sHot ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(`${nm}: ${p ? latentName(p) + " primary" : "no primary set"}${sk.desc ? ". " + sk.desc : ""}`)}">
+        ${on ? `<circle class="ring" cx="${f(sx)}" cy="${f(sy)}" r="16"/>` : ""}<circle class="glow" cx="${f(sx)}" cy="${f(sy)}" r="13" style="fill:${p ? col(p) : "#c9c4d8"}"/>
+        <path d="${starPath(sx, sy, 10, 4.2)}" style="fill:${p ? col(p) : "#c9c4d8"}"/>${radial(RS - 17, a, nm, false, "")}</g>`;
+    });
+    pos = a1;
+    const [lx, ly] = P(RH - 30, th); // the group's name on the core side of its hub
+    hubs += `<g class="hb${glit ? "" : " dim"}"><circle cx="${f(hx)}" cy="${f(hy)}" r="18" class="halo"/><path d="${starPath(hx, hy, 14, 5.5)}"/>
+      <text x="${f(lx)}" y="${f(ly + (Math.sin(th) > .3 ? 0 : Math.sin(th) < -.3 ? 9 : 4))}" text-anchor="${Math.cos(th) > .3 ? "end" : Math.cos(th) < -.3 ? "start" : "middle"}">${esc(g.toUpperCase())}</text></g>`;
+  });
+  // the core: the 3×3 latent grid (rows Physical, Mental, Emotional; columns Offense, Pliability, Defense)
+  const TW = 34, TH = 22;
+  const core = `<rect class="corebg" x="${-1.5 * TW - 8}" y="${-1.5 * TH - 8}" width="${3 * TW + 16}" height="${3 * TH + 16}" rx="10"/>` + ATTRS.map((a, i) => {
+    const x = (i % 3 - 1.5) * TW, y = (Math.floor(i / 3) - 1.5) * TH, used = lib.skills.filter(sk => sk.latents[0] === a[0]).length;
+    return `<g class="lt${hi === a[0] ? " on" : ""}" data-skhi="${a[0]}" data-tip="${esc(`${a[1]} (${BAND_NAMES[Math.floor(i / 3)]}): primary of ${used} skill${used === 1 ? "" : "s"}. Click to light every skill and variation that draws on it`)}">
+      <rect x="${x + 1.5}" y="${y + 1.5}" width="${TW - 3}" height="${TH - 3}" rx="4" style="stroke:${BAND_COLORS[Math.floor(i / 3)]}"/><text x="${x + TW / 2}" y="${y + TH / 2 + 3.5}" text-anchor="middle">${esc(a[1].slice(0, 3))}</text></g>`; }).join("");
+  el.innerHTML = bar + `<div class="skywrap"><svg class="sky" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="Skill constellations">
+    <rect class="night" x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="14"/><g class="bgstars">${sky}</g>${lines}${hubs}${vstars}${sstars}${core}</svg></div>
+    <div class="legend" style="justify-content:center">${BAND_NAMES.map((b, i) => `<span><i class="lg" style="background:${BAND_COLORS[i]}"></i>${b} latent</span>`).join("")}<span>★ skill (its primary) · • variation (its secondary)</span><span>centre: click a latent to light what draws on it${hi ? ` <button class="linkbtn" id="vzSkillClear">clear</button>` : ""}</span></div>`;
+}
+function starPath(x, y, ro, ri){ let d = ""; for (let i = 0; i < 10; i++){ const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + " " + (y + r * Math.sin(a)).toFixed(1); } return d + "Z"; }
+function openSkill(id){ libSel.skills = id; renderLibrary(); }
 // ---------------- the generator's settings ----------------
 const HL_FIELDS = [
   ["Tree", [
@@ -4674,9 +4775,13 @@ function openScript(id){ libSel.scripts = id; renderLibrary(); }
 $("#tab-lib").addEventListener("click", e => {
   const lp = e.target.closest("[data-lpick]"); if (lp){ openLang(lp.dataset.lpick); return; }
   const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick); return; }
+  const kp = e.target.closest("[data-skpick]"); if (kp){ openSkill(kp.dataset.skpick); return; }
+  const kh = e.target.closest("[data-skhi]"); if (kh){ skHi = skHi === kh.dataset.skhi ? null : kh.dataset.skhi; store.set("skHi", skHi); renderSkillViz(); return; }
   const t = e.target.closest("button"); if (!t) return;
   if (t.id === "vzNewLang") return newLanguage(null);
   if (t.id === "vzClearScript"){ vzScript = null; renderLangViz(); return; }
+  if (t.id === "vzSkillClear"){ skHi = null; store.set("skHi", null); renderSkillViz(); return; }
+  if (t.id === "vzNewSkill"){ const sk = newSkillItem(); lib.skills.push(sk); saveLib(); openSkill(sk.id); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
   if (t.id === "vzNewScript"){ const sc = newScript("alphabet"); saveLib(); openScript(sc.id); return; }
   if (t.id === "hlToggle"){ hlOpen = !hlOpen; store.set("hlOpen", hlOpen); renderLangViz(); return; }
   if (t.id === "hlDice"){ hlForm.seed = Math.floor(Math.random() * 1e6); store.set("histLingForm", hlForm); renderLangViz(); return; }
@@ -4703,6 +4808,8 @@ $("#tab-lib").addEventListener("change", e => {
   if (t.id === "vzShowScript"){ vzScript = t.value || null; renderLangViz(); return; }
   if (t.id === "vzFind" && t.value) return openLang(t.value);
   if (t.id === "vzFindScript" && t.value) return openScript(t.value);
+  if (t.id === "vzFindSkill" && t.value) return openSkill(t.value);
+  if (t.id === "vzSkillLatent"){ skHi = t.value || null; store.set("skHi", skHi); renderSkillViz(); return; }
   if (t.dataset.hlmrgadd !== undefined){ if (t.value) hlSetMerge(t.dataset.hlmrgadd, t.value, true); return; }
   if (t.dataset.hll){ // a family's own settings
     const [id, key] = t.dataset.hll.split(":"), s = {...hlLineageSettings(hlForm)[id]};
