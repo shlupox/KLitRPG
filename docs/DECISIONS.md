@@ -394,3 +394,9 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - Placeholder spells now come with placeholder colleges (0–3 per school). "Delete all spells" also removes placeholder colleges; your own are kept. The library's existing placeholder spells were sorted into such colleges.
   - Round three (2026-12-06): circles and lines only, no squares; no legend under the chart; no spell count beside a school; no tier letters. Tiers read by shade instead: each ring is deeper than the one inside it, with F light but visibly coloured. Marks are a little smaller.
   - Spells in no college get no band outside the rings (2026-12-06), so that slice ends the same way as a school with no colleges at all.
+- **One school on its own (2026-12-06):** clicking a school (its name or anywhere in its slice) opens a linear chart of just that school.
+  - Tiers run left to right as columns, F to SSS, shaded deeper as they rise like the rings; the tier letters label the columns.
+  - One row per spell, named on the left, grouped by college (spells in no college last). A spell is a circle at each tier it is described at, joined by a line.
+  - Clicking a spell opens its page below, as on the circle; clicking it again closes it.
+  - "← All schools" returns to the circle, and a menu switches to another school.
+

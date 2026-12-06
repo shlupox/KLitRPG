@@ -386,6 +386,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .spv-tier{font-size:15px;font-weight:700;fill:var(--muted)}
 .spv-school{font-size:20px;font-weight:600;fill:var(--ink);text-anchor:middle}.spv-n{fill:var(--muted);font-weight:400;font-size:15px}
 .spv-col{font-size:11.5px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.spv-sch{cursor:pointer}.spv-sch:hover .spv-school{fill:var(--accent)}
+.spl-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px}
+.spl-tier{font-size:13px;font-weight:700;fill:var(--muted)}
+.spl-col{font-size:13px;font-weight:700;fill:var(--ink)}.spl-n{fill:var(--muted);font-weight:400}
+.spl-rule{stroke:var(--line2)}
+.spl-row{fill:transparent}.spv-spell:hover .spl-row{fill:var(--line2);fill-opacity:.35}
+.spl-name{font-size:13px;fill:var(--ink)}.spv-spell.on .spl-name{font-weight:700}
+.spl-none{font-size:12px;fill:var(--muted);font-style:italic}
 .spv-c1{font-size:26px;font-weight:700;fill:var(--ink)}.spv-c2{font-size:14px;fill:var(--muted)}
 .spv-spell{cursor:pointer}.spv-dot{fill:var(--c);stroke:var(--panel);stroke-width:2}
 .spv-line{stroke:var(--c);stroke-width:2.5;stroke-linecap:round}
@@ -4760,6 +4768,7 @@ function renderSpellViz(){
     });
     sc.units = Math.max(sc.units, 3);
   });
+  if (spSchool){ const i = schools.findIndex(sc => (sc.none ? "__none" : sc.id) === spSchool); if (i >= 0) return renderSpellSchool(el, bar, schools, i); spSchool = null; }
   if (kmin === TIERS.length) kmin = 0;
   const units = schools.reduce((s, sc) => s + sc.units, 0), RW = SPV.ring;
   // the hole is just big enough that one lane at the innermost used ring is SPV.lane wide (the tier-label gap included)
@@ -4777,7 +4786,9 @@ function renderSpellViz(){
   let wedges = "", labels = "", marks = "", a = GAP / 2;
   schools.forEach((sc, i) => {
     const col = sc.none ? "var(--muted)" : pal[i % pal.length], s0 = a, s1 = a + sc.units * step, gap = 1.5 / R1;
-    labels += rimText(R1 + BAND + 26, (s0 + s1) / 2, "spv-school", esc(sc.name));
+    const sid = esc(sc.none ? "__none" : sc.id);
+    labels += `<g data-spschool="${sid}" class="spv-sch" data-tip="${esc("Open " + sc.name + " on its own")}">${rimText(R1 + BAND + 26, (s0 + s1) / 2, "spv-school", esc(sc.name))}</g>`;
+    wedges += `<g data-spschool="${sid}" class="spv-sch">`;
     let b = s0 + EDGE * step + (sc.units - 2 * EDGE - sc.subs.reduce((t, s, j) => t + s.L + (j ? SUBPAD : 0), 0)) * step / 2;
     sc.subs.forEach((s, j) => {
       if (j) b += SUBPAD * step;
@@ -4800,6 +4811,7 @@ function renderSpellViz(){
       });
       b = c1raw;
     });
+    wedges += `</g>`;
     a = s1;
   });
   const rings = TIERS.map((t, k) => `<circle cx="${C}" cy="${C}" r="${R0 + RW * (k + 1)}" class="spv-ring"/>`).join("");
@@ -4809,6 +4821,36 @@ function renderSpellViz(){
       <text x="${C}" y="${C + 14}" class="spv-c2" text-anchor="middle">spells by school and tier</text>${marks}</svg></div>
     ${n ? "" : `<div class="empty">No spells yet. Create one, or add placeholders to see the chart.</div>`}`;
   const sv = el.querySelector(".spv"); sv.scrollLeft = (sv.scrollWidth - sv.clientWidth) / 2; // a chart wider than the panel starts centred
+}
+// One school on its own, as a linear chart: tiers run left to right (shaded deeper as they rise), one row per spell,
+// grouped by college. A spell is a circle at each tier it is described at, joined by a line, as on the circle.
+let spSchool = null;
+function renderSpellSchool(el, bar, schools, i){
+  const sc = schools[i], pal = isDark() ? SCHOOL_COLORS_DARK : SCHOOL_COLORS, col = sc.none ? "var(--muted)" : pal[i % pal.length];
+  const W = Math.max(640, el.clientWidth - 36), NAME = Math.min(220, Math.round(W * .24)), TOP = 30, ROW = 22, HEAD = 26, r = SPV.dot;
+  const cw = (W - NAME) / TIERS.length, cx = k => NAME + cw * (k + .5), f = v => v.toFixed(1);
+  let y = TOP, rows = "", heads = "";
+  sc.subs.forEach(s => {
+    if (sc.subs.length > 1){ heads += `<text x="0" y="${y + HEAD - 8}" class="spl-col">${esc(s.col ? s.col.name || "Unnamed college" : "No college")} <tspan class="spl-n">${s.list.length}</tspan></text><line x1="0" x2="${W}" y1="${y + HEAD - 2}" y2="${y + HEAD - 2}" class="spl-rule"/>`; y += HEAD; }
+    if (!s.items.length){ rows += `<text x="${NAME}" y="${y + ROW / 2}" class="spl-none" dominant-baseline="middle">No spells yet</text>`; y += ROW; }
+    s.items.forEach(it => {
+      const cy = y + ROW / 2, k0 = it.t[0], k1 = it.t[it.t.length - 1], sel = libSel.spells === it.sp.id, nm = it.sp.name || "Untitled spell";
+      rows += `<g class="spv-spell${sel ? " on" : ""}" data-sppick="${esc(it.sp.id)}" data-tip="${esc(nm)}" style="--c:${col}">
+        <rect x="0" y="${y}" width="${W}" height="${ROW}" class="spl-row"/>
+        <text x="8" y="${cy}" class="spl-name" dominant-baseline="middle">${esc(nm)}</text>
+        ${it.t.length > 1 ? `<line x1="${f(cx(k0))}" y1="${cy}" x2="${f(cx(k1))}" y2="${cy}" class="spv-line"/>` : ""}
+        ${it.t.map(k => `<circle cx="${f(cx(k))}" cy="${cy}" r="${r}" class="spv-dot"/>`).join("")}</g>`;
+      y += ROW;
+    });
+  });
+  const H = y + 6;
+  const cols = TIERS.map((t, k) => `<rect x="${f(NAME + cw * k + 1)}" y="${TOP - 4}" width="${f(cw - 2)}" height="${H - TOP + 4}" fill="${col}" fill-opacity="${(.07 + k * .035).toFixed(3)}" rx="3"/>
+    <text x="${f(cx(k))}" y="16" class="spl-tier" text-anchor="middle">${t}</text>`).join("");
+  const opts = schools.map((x, j) => `<option value="${esc(x.none ? "__none" : x.id)}" ${j === i ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+  el.innerHTML = bar + `<div class="spl-bar"><button class="btn small" id="vzSpellsBack">← All schools</button>
+      <select id="vzSpellSchool" class="selsm" aria-label="Show another school">${opts}</select>
+      <span class="faint">${sc.list.length} spell${sc.list.length === 1 ? "" : "s"}${sc.subs.some(s => s.col) ? ` in ${sc.subs.filter(s => s.col).length} college${sc.subs.filter(s => s.col).length === 1 ? "" : "s"}` : ""}</span></div>
+    <div class="spv"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.name)} spells by tier">${cols}${heads}${rows}</svg></div>`;
 }
 // clicking the open spell (or the chart's background) closes it
 function openSpell(id, toggle){
@@ -4926,6 +4968,8 @@ $("#tab-lib").addEventListener("click", e => {
   const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick, true); return; }
   const kp = e.target.closest("[data-skpick]"); if (kp){ openSkill(kp.dataset.skpick, true); return; }
   const pp = e.target.closest("[data-sppick]"); if (pp){ openSpell(pp.dataset.sppick, true); return; }
+  const ss = e.target.closest("[data-spschool]"); if (ss){ spSchool = ss.dataset.spschool; renderSpellViz(); return; }
+  if (e.target.closest("#vzSpellsBack")){ spSchool = null; renderSpellViz(); return; }
   if (e.target.closest(".spv svg") && libSel.spells){ libSel.spells = null; renderLibrary(); return; }
   const kc = e.target.closest("#skillViz") && !e.target.closest("button,select,input,a"); if (kc && libSel.skills){ libSel.skills = null; renderLibrary(); return; }
   const kh = e.target.closest("[data-skhi]"); if (kh){ skHi = skHi === kh.dataset.skhi ? null : kh.dataset.skhi; store.set("skHi", skHi); renderSkillViz(); return; }
@@ -4973,6 +5017,7 @@ $("#tab-lib").addEventListener("change", e => {
   if (t.id === "vzFindScript" && t.value) return openScript(t.value);
   if (t.id === "vzFindSkill" && t.value) return openSkill(t.value);
   if (t.id === "vzFindSpell" && t.value) return openSpell(t.value);
+  if (t.id === "vzSpellSchool"){ spSchool = t.value; renderSpellViz(); return; }
   if (t.dataset.hlmrgadd !== undefined){ if (t.value) hlSetMerge(t.dataset.hlmrgadd, t.value, true); return; }
   if (t.dataset.hll){ // a family's own settings
     const [id, key] = t.dataset.hll.split(":"), s = {...hlLineageSettings(hlForm)[id]};
