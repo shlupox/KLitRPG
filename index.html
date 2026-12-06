@@ -385,7 +385,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .spv-hole{fill:var(--panel)}
 .spv-tier{font-size:15px;font-weight:700;fill:var(--muted)}
 .spv-school{font-size:20px;font-weight:600;fill:var(--ink);text-anchor:middle}.spv-n{fill:var(--muted);font-weight:400;font-size:15px}
-.spv-col{font-size:11.5px;font-weight:600;fill:var(--ink);text-anchor:middle}.spv-col.none{fill:var(--muted);font-weight:400;font-style:italic}
+.spv-col{font-size:11.5px;font-weight:600;fill:var(--ink);text-anchor:middle}
 .spv-c1{font-size:26px;font-weight:700;fill:var(--ink)}.spv-c2{font-size:14px;fill:var(--muted)}
 .spv-spell{cursor:pointer}.spv-dot{fill:var(--c);stroke:var(--panel);stroke-width:2}
 .spv-line{stroke:var(--c);stroke-width:2.5;stroke-linecap:round}
@@ -4784,11 +4784,11 @@ function renderSpellViz(){
       const c0 = j ? b - SUBPAD * step / 2 : s0, c1raw = b + s.L * step, c1 = j === sc.subs.length - 1 ? s1 : c1raw + SUBPAD * step / 2;
       const many = sc.subs.length > 1;
       // each tier ring is shaded deeper than the one inside it (F is light but visible); alternate colleges a touch deeper still
-      wedges += TIERS.map((t, k) => `<path d="${arc(R0 + RW * k, R0 + RW * (k + 1) + (k === TIERS.length - 1 && !many ? 6 : 0), c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${(.07 + k * .035 + (many && j % 2 ? .04 : 0)).toFixed(3)}"/>`).join("");
-      if (many){ // the college band, just outside the outer ring
-        const nm = s.col ? (s.col.name || "Unnamed college") : "No college", len = (c1 - c0) * (R1 + BAND / 2), fit = Math.floor(len / 6.6);
-        wedges += `<path d="${arc(R1 + 3, R1 + BAND, c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${s.col ? ".28" : ".1"}" data-tip="${esc(nm + " · " + s.list.length + " spell" + (s.list.length === 1 ? "" : "s"))}"/>`;
-        if (fit >= 3) labels += rimText(R1 + 3 + (BAND - 3) / 2, (c0 + c1) / 2, "spv-col" + (s.col ? "" : " none"), esc(nm.length > fit ? nm.slice(0, fit - 1) + "…" : nm), nm);
+      wedges += TIERS.map((t, k) => `<path d="${arc(R0 + RW * k, R0 + RW * (k + 1) + (k === TIERS.length - 1 && !s.col ? 6 : 0), c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${(.07 + k * .035 + (many && j % 2 ? .04 : 0)).toFixed(3)}"/>`).join("");
+      if (s.col){ // the college band, just outside the outer ring; spells in no college get none, like a school without colleges
+        const nm = s.col.name || "Unnamed college", len = (c1 - c0) * (R1 + BAND / 2), fit = Math.floor(len / 6.6);
+        wedges += `<path d="${arc(R1 + 3, R1 + BAND, c0 + gap, c1 - gap)}" fill="${col}" fill-opacity=".28" data-tip="${esc(nm + " · " + s.list.length + " spell" + (s.list.length === 1 ? "" : "s"))}"/>`;
+        if (fit >= 3) labels += rimText(R1 + 3 + (BAND - 3) / 2, (c0 + c1) / 2, "spv-col", esc(nm.length > fit ? nm.slice(0, fit - 1) + "…" : nm), nm);
       }
       s.items.forEach(it => {
         const an = b + step * (it.l + .5), sel = libSel.spells === it.sp.id, r = SPV.dot;
