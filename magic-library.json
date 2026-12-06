@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T23:51:19.018Z",
+  "savedAt": "2026-12-06T23:51:35.110Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4439,7 +4439,7 @@
       "name": "Plague",
       "systemId": "adjuration",
       "schoolId": "necromancy",
-      "tier": 2,
+      "tier": 3,
       "desc": "Sows a sickness through a district that lingers for days.",
       "scaling": {
         "7": "Alter biochemistry, C magnitude, a district, in sight, days."
