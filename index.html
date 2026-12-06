@@ -601,6 +601,19 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
 .usedby{font-size:12.5px;color:var(--muted)}
 .scal{display:flex;flex-direction:column;gap:6px}
+.spview .spv-name{flex:1;margin:0;font-family:ui-serif,Georgia,serif;font-size:21px;font-weight:600}
+.spv-meta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:2px 0 8px}
+.spv-desc{white-space:pre-wrap;margin:0 0 10px;line-height:1.5}
+.spv-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;margin:0 0 10px}
+.spv-facts dt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.spv-facts dd{margin:0;font-size:13px}
+.spv-tiers{display:flex;flex-direction:column;gap:4px}
+.spv-tier{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;white-space:pre-wrap}
+.spv-tier.base{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.spv-tier{font-weight:400}
+.spv-tier .lv{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;font-weight:400}
+.spv-tier .rg{font-weight:400}
+.spv-tier .rg{font-size:11.5px;color:var(--muted)}
 .craft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:6px}
 @media (max-width:900px){.craft{grid-template-columns:1fr}}
 .craft-grid{display:flex;flex-direction:column;gap:6px}
@@ -2713,6 +2726,7 @@ $("#skillRulesBody").addEventListener("change", e => {
 let libView = store.get("libView", "map");
 if (!["map","spells","skills","schools","lineages","languages","scripts"].includes(libView)) libView = "map";
 const libSel = {spells:null, skills:null, lineages:null, languages:null, scripts:null};
+let spellEditId = null; // the spell open for editing; every other spell opens as a read-only page
 const libFilter = {q:"", school:"", tier:"", college:""};
 const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family", scripts:"orthography"};
 const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
@@ -3068,6 +3082,34 @@ function craftHTML(sp){
       <div><button class="btn small" data-craft-draft>Fill empty tier effects with these drafts</button></div>
     </div></div>`;
 }
+// a finished spell's page: what it does, read-only; Edit opens the editor
+function spellViewHTML(sp){
+  const {sc} = spellSchool(sp), col = spellCollege(sp), fact = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
+  let facts = fact("Language", esc(LANG_BY_TIER[sp.tier])) + fact("Base strain", `${Math.pow(2, sp.tier)} <span class="faint">×2 per tier cast above the level it's known at</span>`)
+    + fact("Reagent", `<span class="faint">only to cast it unknown or above the level it's known at: one of the tier cast</span>`);
+  let craft = "";
+  if (sp.craft){
+    const c = craftOf(sp), P = craftPoints(c), ef = craftEffect(c.effect), cf = [];
+    cf.push(fact("Effect", esc(ef[1])), fact(craftMagLabel(c), esc(craftMagText(c))));
+    if (c.precision) cf.push(fact("Where", esc(CRAFT_PRECISION[c.precision][0])));
+    cf.push(fact("Targets", esc(CRAFT_TARGETS[c.targets][0])), fact("Range", esc(CRAFT_RANGE[c.range][0])), fact("Duration", esc(CRAFT_DUR[c.dur][0])), fact("Certainty", esc(CRAFT_CERT[c.cert][0])));
+    if (c.bind) cf.push(fact("Binding", esc(CRAFT_BIND[c.bind][0])));
+    if (c.cast) cf.push(fact("Casting time", esc(CRAFT_CAST[c.cast][0])));
+    if (c.focus) cf.push(fact("Focus", "Needs sustained focus"));
+    craft = `<h4>Features <span class="sub">${P.total} point${P.total === 1 ? "" : "s"}, which estimates ${TIERS[P.tier]}${P.tier !== sp.tier ? `; its base tier is ${TIERS[sp.tier]}` : ""}</span></h4><dl class="spv-facts">${cf.join("")}</dl>`;
+  }
+  let last = "";
+  const tiers = TIERS.map((t, k) => k).filter(k => k >= sp.tier).map(k => { const txt = scaleText(sp, k); if (txt) last = TIERS[k];
+    return `<div class="spv-tier ${k === sp.tier ? "base" : ""}"><div class="lv"><span class="tierb">${TIERS[k]}</span><span class="rg">${reagentName(k)}</span></div><div>${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</div></div>`; }).join("");
+  return `<div class="ed spview">
+    <div class="edhead"><h3 class="spv-name">${esc(sp.name || "Untitled spell")}</h3><button class="btn small" data-spell-edit>Edit</button></div>
+    <div class="spv-meta"><span class="tierb">${TIERS[sp.tier]}</span> <span>${esc(sc ? sc.name || "Unnamed school" : "No school")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
+    ${sp.desc ? `<p class="spv-desc">${esc(sp.desc)}</p>` : `<p class="faint">No description yet.</p>`}
+    <dl class="spv-facts">${facts}</dl>
+    ${craft}
+    <h4>Power by tier</h4><div class="spv-tiers">${tiers}</div>
+  </div>`;
+}
 function renderLibEditor(){ renderLibEditorView(); addMapLinksToEditor(); }
 function renderLibEditorView(){
   const el = $("#libEditor");
@@ -3101,13 +3143,14 @@ function renderLibEditorView(){
   if (libView === "spells"){
     const sp = curSpell();
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
+    if (spellEditId !== sp.id){ el.innerHTML = spellViewHTML(sp); return; }
     const sys1 = curSystem(), schoolOpts = sys1.schools.map(sc=>`<option value="${esc(sys1.id)}|${esc(sc.id)}" ${sp.systemId===sys1.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("");
     const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""}">
         <div class="lv"><span><span class="tierb">${TIERS[k]}</span>${k===sp.tier ? ` <span class="rg">base</span>` : ""}</span><span class="rg">${reagentName(k)}</span></div>
         <textarea data-scal="${k}" placeholder="${k===sp.tier ? "Effect at its base tier" : "How the effect grows at " + TIERS[k]}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea>
       </div>`).join("");
     el.innerHTML = `<div class="ed">
-      <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name"><button class="btn small ghost" data-del-spell>Delete</button></div>
+      <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name"><button class="btn small ghost" data-del-spell>Delete</button><button class="btn small primary" data-spell-done>Done</button></div>
       <div class="ed-row">
         <label class="f">School<select data-sp="school"><option value="">Choose a school</option>${schoolOpts}</select></label>
         <label class="f" data-tip="Colleges only organize spells within a school; they play no part in mastery">College<select data-sp="college" ${sp.schoolId ? "" : "disabled"}><option value="">No college</option>${collegesOf(sp.systemId, sp.schoolId).map(c => `<option value="${esc(c.id)}" ${sp.collegeId === c.id ? "selected" : ""}>${esc(c.name || "Unnamed college")}</option>`).join("")}${sp.schoolId ? `<option value="__new">+ New college…</option>` : ""}</select></label>
@@ -3177,6 +3220,7 @@ $("#libListHead").addEventListener("click", e => {
     item = {id:uid("spell"), name:"New spell", systemId:sys.id, schoolId: inFilter ? fc : (sys.schools[0]||{}).id||"", tier:0, desc:"", scaling:{}};
     if (inFilter && libFilter.college && libFilter.college !== "none" && (collegeById(libFilter.college) || {}).schoolId === fc) item.collegeId = libFilter.college;
   } else item = newSkillItem();
+  if (libView === "spells") spellEditId = item.id;
   lib[libView].push(item); libSel[libView] = item.id; saveLib(); renderLibrary();
   const title = $("#libEditor .ed-title"); if (title){ title.focus(); title.select(); }
 });
@@ -3285,6 +3329,9 @@ $("#libEditor").addEventListener("click", e => {
       lib.colleges = lib.colleges.filter(x => x !== c);
     }
     renderRosterView();
+  } else if (d.spellEdit != null || d.spellDone != null){
+    const sp = curSpell(); if (!sp) return;
+    spellEditId = d.spellEdit != null ? sp.id : null; renderLibEditor(); return;
   } else if (d.craftUngrow != null){
     const sp = curSpell(); if (!sp) return;
     const [k, i] = d.craftUngrow.split(":").map(Number), c = craftOf(sp);
@@ -5363,7 +5410,7 @@ $("#tab-lib").addEventListener("click", e => {
   }
   if (t.id === "vzNewSpell"){ const sc = curSystem().schools[0];
     const sp = {id:uid("spell"), name:"New spell", systemId:curSystem().id, schoolId:sc ? sc.id : "", tier:0, desc:"", scaling:{}};
-    lib.spells.push(sp); saveLib(); libSel.spells = sp.id; renderLibrary(); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
+    lib.spells.push(sp); saveLib(); libSel.spells = sp.id; spellEditId = sp.id; renderLibrary(); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
   if (t.id === "vzNewSkill"){ const sk = newSkillItem(); lib.skills.push(sk); saveLib(); openSkill(sk.id); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
   if (t.id === "vzNewScript"){ const sc = newScript("alphabet"); saveLib(); openScript(sc.id); return; }
   if (t.id === "hlToggle"){ hlOpen = !hlOpen; store.set("hlOpen", hlOpen); renderLangViz(); return; }
