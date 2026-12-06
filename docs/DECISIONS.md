@@ -319,6 +319,7 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 
 - **Each level costs more than the one before** (2026-12-05), like tiers beyond aptitude in magic. The difficulty score (0–100, after every cut) sets how much more: growth = 1 + 2 × score/100 per level. A score of 100 grows ×3 a level, like magic (Basic ×1, then ×3, ×9, ×27); an easy 50 grows ×2. Native isn't learned. The sheet shows each level's cost on its rung, compared with Basic.
 - The difficulty tag (until 2026-12-06) keeps its Easy / Challenging / Difficult label; its tooltip is short: each system as familiar, close or new, any Linguistics or aptitude cut, and the growth per level.
+- **Languages stay in the order learned** (2026-12-06), like schools and skills: the sheet no longer sorts them by level, which moved a row while it was being edited.
 - **Difficulty is shaded into the bar** (2026-12-06), replacing the tag: a language's or orthography's unreached levels take the colour of its difficulty, Easy a mauve between purple and red, Challenging red, Difficult dark red, each level a little deeper than the one before (the × still gives the cost). Reached levels stay purple with gold, the level in progress fills with gold, and with no difficulty to show (no native language yet) unreached levels are plain grey. In the dark theme Difficult is a saturated crimson, since dark red disappears on a dark panel. The difficulty breakdown moved to the name's tooltip; the sheet's legend shows the three shades.
 
 ## Character sheet

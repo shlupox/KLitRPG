@@ -3851,7 +3851,7 @@ function renderSheetLanguages(c){
           return fam.length ? `<optgroup label="${esc(r.name || "Unnamed")} family${langShowOld ? "" : " · modern"}">${fam.map(opt).join("")}</optgroup>` : ""; }).join("")
       + (older.length ? `<option value="__old">${langShowOld ? "Hide older languages" : `Show older languages (Ancient, Old, Middle): ${older.length}`}…</option>` : "");
   sel.disabled = !unknown.length;
-  const order = known.slice().sort((a, b) => c.languages[b] - c.languages[a] || (langById(a).name || "").localeCompare(langById(b).name || ""));
+  const order = known; // in the order learned, like schools and skills (2026-12-06: no longer sorted by level, which moved rows as they changed)
   const warn = known.length && !natives.length ? `<div class="lwarn">Every character needs at least one native language. Click the Native box of the language they were raised in.</div>` : "";
   const hint = !natives.length && origin.length ? `<div class="lnote">Origin language${origin.length > 1 ? "s" : ""} of ${esc(speciesLabel(c.species))}: ${origin.map(l => `<button class="linkbtn" data-kl-native="${esc(l.id)}">${esc(l.name || "Unnamed")}</button>`).join(", ")} <span class="faint">(click to add as native)</span></div>` : "";
   $("#shLangs").innerHTML = warn + hint + (known.length ? `<div class="ladder">${order.map(id => langRow(c, langById(id))).join("")}</div>`
