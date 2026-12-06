@@ -403,4 +403,5 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - Rules keeps the system's name, how latents combine, tier thresholds and Notes (and "Restore Adjuration defaults").
   - The tab shows a card per school (name, description, latent weights) with + School at the top right.
   - Each card lists the school's colleges: rename in place, × to delete (its spells stay in the school, in no college), + College to add one.
+  - Colleges have an optional description (2026-12-06), written under the college's name on its school's card. It shows in the spell chart's college-band tooltip and on the page of each spell in the college.
 

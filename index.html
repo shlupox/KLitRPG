@@ -345,6 +345,7 @@ details.editor[open] summary{margin-bottom:14px}
 .egrid input.on{border-color:var(--accent);background:var(--accent-soft)}
 .scard .row{display:flex;justify-content:flex-end}
 .colls{display:flex;flex-direction:column;gap:6px}
+.colldesc{min-height:30px!important;margin:-2px 0 4px;font-size:12px!important}
 .collrow{display:flex;align-items:center;gap:8px;font-size:12px}.collrow input{flex:1;min-width:0}
 @media (max-width:640px){
   .ladder{grid-template-columns:1fr;gap:4px}
@@ -2459,7 +2460,8 @@ function renderSchoolViz(){
         </div>
         <h4>Colleges <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:400">${nSp} spell${nSp === 1 ? "" : "s"} in the school</span></h4>
         <div class="colls">${cols.map(c => { const k = lib.spells.filter(sp => sp.collegeId === c.id).length;
-          return `<div class="collrow"><input data-colname="${esc(c.id)}" value="${esc(c.name || "")}" placeholder="Unnamed college" aria-label="College name"><span class="faint">${k} spell${k === 1 ? "" : "s"}</span><button class="skrow-x" data-coldel="${esc(c.id)}" aria-label="Delete the ${esc(c.name || "unnamed")} college">×</button></div>`; }).join("") || `<span class="faint" style="font-size:12.5px">None yet; spells sit in the school directly.</span>`}
+          return `<div class="collrow"><input data-colname="${esc(c.id)}" value="${esc(c.name || "")}" placeholder="Unnamed college" aria-label="College name"><span class="faint">${k} spell${k === 1 ? "" : "s"}</span><button class="skrow-x" data-coldel="${esc(c.id)}" aria-label="Delete the ${esc(c.name || "unnamed")} college">×</button></div>
+            <textarea class="colldesc" data-coldesc="${esc(c.id)}" placeholder="What this college covers" aria-label="${esc(c.name || "College")} description">${esc(c.desc || "")}</textarea>`; }).join("") || `<span class="faint" style="font-size:12.5px">None yet; spells sit in the school directly.</span>`}
           <div><button class="btn small" data-coladd="${i}">+ College</button></div></div>
         <div class="row"><button class="btn small ghost" data-rmsch="${i}">Remove school</button></div>
       </div>`; }).join("")}
@@ -2468,6 +2470,7 @@ function renderSchoolViz(){
 $("#schoolViz").addEventListener("change", e => {
   const t = e.target, d = t.dataset, sys = curSystem();
   if (d.colname != null){ const c = collegeById(d.colname); if (!c) return; c.name = t.value.trim(); saveLib(); renderRosterView(); return; }
+  if (d.coldesc != null){ const c = collegeById(d.coldesc); if (!c) return; const v = t.value.trim(); if (v) c.desc = v; else delete c.desc; saveLib(); return; }
   if (d.sch == null) return;
   const s = sys.schools[+d.sch];
   if (d.f) s[d.f] = t.value;
@@ -2802,7 +2805,7 @@ function renderLibEditor(){
         <label class="f">School<select data-sp="school"><option value="">Choose a school</option>${schoolOpts}</select></label>
         <label class="f" data-tip="Colleges only organize spells within a school; they play no part in mastery">College<select data-sp="college" ${sp.schoolId ? "" : "disabled"}><option value="">No college</option>${collegesOf(sp.systemId, sp.schoolId).map(c => `<option value="${esc(c.id)}" ${sp.collegeId === c.id ? "selected" : ""}>${esc(c.name || "Unnamed college")}</option>`).join("")}${sp.schoolId ? `<option value="__new">+ New college…</option>` : ""}</select></label>
       </div>
-      ${spellCollege(sp) ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
+      ${spellCollege(sp) ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}${spellCollege(sp).desc ? ". " + esc(spellCollege(sp).desc) : ""}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
       <div class="ed-row">
         <label class="f">Base tier: the lowest level it can be cast at<select data-sp="tier">${TIERS.map((t,k)=>`<option value="${k}" ${sp.tier===k?"selected":""}>${t} · ${REAGENTS[k]}</option>`).join("")}</select></label>
       </div>
@@ -4838,7 +4841,7 @@ function renderSpellViz(){
       wedges += TIERS.map((t, k) => `<path d="${arc(R0 + RW * k, R0 + RW * (k + 1) + (k === TIERS.length - 1 && !s.col ? 6 : 0), c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${(.07 + k * .035 + (many && j % 2 ? .04 : 0)).toFixed(3)}"/>`).join("");
       if (s.col){ // the college band, just outside the outer ring; spells in no college get none, like a school without colleges
         const nm = s.col.name || "Unnamed college", len = (c1 - c0) * (R1 + BAND / 2), fit = Math.floor(len / 6.6);
-        wedges += `<path d="${arc(R1 + 3, R1 + BAND, c0 + gap, c1 - gap)}" fill="${col}" fill-opacity=".28" data-tip="${esc(nm + " · " + s.list.length + " spell" + (s.list.length === 1 ? "" : "s"))}"/>`;
+        wedges += `<path d="${arc(R1 + 3, R1 + BAND, c0 + gap, c1 - gap)}" fill="${col}" fill-opacity=".28" data-tip="${esc(nm + " · " + s.list.length + " spell" + (s.list.length === 1 ? "" : "s") + (s.col.desc ? ": " + s.col.desc : ""))}"/>`;
         if (fit >= 3) labels += rimText(R1 + 3 + (BAND - 3) / 2, (c0 + c1) / 2, "spv-col", esc(nm.length > fit ? nm.slice(0, fit - 1) + "…" : nm), nm);
       }
       s.items.forEach(it => {
