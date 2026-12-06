@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T21:26:33.165Z",
+  "savedAt": "2026-12-06T21:27:07.697Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -904,7 +904,20 @@
       "tier": 0,
       "desc": "",
       "scaling": {},
-      "collegeId": "college-mxccpzjawxp"
+      "collegeId": "college-mxccpzjawxp",
+      "craft": {
+        "effect": "harm",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "grow": {}
+      }
     }
   ],
   "colleges": [
