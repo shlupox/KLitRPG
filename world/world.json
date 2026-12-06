@@ -50,6 +50,11 @@
       "elohin": {
         "temper": 0.1,
         "sea": 1,
+        "hardy": 1.5
+      },
+      "guenir": {
+        "temper": 0.1,
+        "sea": 1,
         "hardy": 1
       }
     },
