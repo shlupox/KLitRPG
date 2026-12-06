@@ -488,6 +488,15 @@ How step 2 works:
 - The tree that comes out is handed to the language engine for sounds, words, grammar and writing, as before. **A run replaces every language and orthography**, and every roster character gets the language of their home hex at Native.
 - Results are saved in `world/history.json` (version 2: the present-day communities of each hex, the language tree and the events) and the settlements in `world/world.json` under `sim`.
 
+**Map layout, round two (owner, 2026-12-06):**
+- **The site uses the screen's width** (up to 1,760px, was 1,180px) on every page.
+- The line under "Map" describing the planet is gone. The **History generator** button sits in line with the Flat map | Globe toggle, at the right.
+- **Route is a window over the map** (top left), modelled on Google Maps directions: tabs for on foot, mounted and straight line with each one's total, lettered stops joined by a dotted line, a row to add the next stop, reverse and clear, the chosen way's time, distance and notes, and Pace folded away. It collapses to its title and total, and × closes it. When closed, a **Route** button opens it.
+- **The sidebar** is a collapsible window of layer toggles over the map (top right), kept short because it covers the map: satellite, trade routes, rivers, places, hex grid, fade the poles. The zoom buttons moved to the bottom right.
+- **The peoples' colours are listed in a bar under the map**, replacing the hint text. Only peoples who lead a settlement are listed, most settlements first.
+- The Languages tab no longer has a History generator button.
+- **Settlements form only where the peoples' run left people.** Before this, the settlement model's farming reached land no people had settled, and those places showed as white dots with no people.
+
 Next steps: writing (invented in early cities, spreading along trade and conquest), then the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
