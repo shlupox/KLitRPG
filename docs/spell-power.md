@@ -58,11 +58,17 @@ A spell's power is a sum of points, and **one point is roughly one tier**.
 
 | Points | Effects |
 | --- | --- |
-| 0 | Sense or learn; light, sound and other minor workings; harm or mend a body (damage, healing); ward or protect; create simple matter |
-| 1 | Hinder or weaken (blind, slow, sap strength); call or animate a helper; shape matter on a large scale |
-| 2 | Hold or move a body against its will; touch a mind (read, calm, frighten, charm); alter biochemistry (poison, sleep, cure disease); carry yourself somewhere else |
-| 3 | Command another's will (dominate, compel); transform a body; carry others, or carry anyone far; return the recently dead |
+| 0 | Sense or learn (detect, find your way, read the land); light, sound and other minor workings; send a message or signal; manifest an element, energy or simple matter; harm or mend a body (damage, healing); ward or shield; move objects (telekinesis) |
+| 1 | Hinder or weaken a body (blind, slow, sap strength); stimulate the senses or nerves; create an illusion others perceive; dispel or suppress magic, purify; animate an object or construct; raise a corpse as a servant; shape matter, or change its state, on a large scale; change the weather; store or channel magic (charges, batteries); speak with the dead; read intent |
+| 2 | Hold or move a body against its will; read or sway a mind (thoughts, calm, fear, charm); alter biochemistry (poison, sleep, cure disease); age or decay a body; foresee what is coming; restore a thing or place to an earlier state; carry yourself somewhere else |
+| 3 | Command another's will (dominate, compel); write to a mind (implant or erase memories); transform a body; carry others, or carry anyone far; return the recently dead |
 | 6 | Absolute: end a life outright, stop or turn time, unmake, rewrite what is real |
+
+The effects were matched against the schools' stated realms on 2026-12-06 (see "Effects by school" below).
+
+### Binding
+
+Enchantment binds spells to objects, places or people. Binding a spell so it is used or triggered later costs **+1** (an object or a place) or **+2** (a person). Its duration still says how long the binding holds. (Proposed, 2026-12-06.)
 
 ### Magnitude: how much
 
@@ -297,3 +303,22 @@ Organs are fragile, but most are covered or hard to reach. A sword to the heart 
 | C | a sword or axe |
 | B | a heavy weapon, or a crossbow at close range |
 
+
+## Effects by school
+
+Which schools commonly use each effect. This is a guide for crafting, never a restriction: any school can craft any effect. In the crafter, ★ marks the effects common in the spell's school, and an uncommon pick names the schools where it is common. (Proposed, 2026-12-06; the lists live in `CRAFT_EFFECTS` and `CRAFT_SCHOOL_LEANS` in `index.html`.)
+
+| School | Its realm | Common effects | Leans toward |
+| --- | --- | --- | --- |
+| Palladium | Dispelling, wards, shields, anti-magic purification | Ward or shield; dispel or suppress magic, purify | Lasting effects, bound to a place or person; certainty against strong magic |
+| Animation | Shaping, manipulating objects, telekinesis, automation | Move objects; animate an object or construct; shape matter; hold or move a body | Growing by targets or magnitude; constructs that last hours or days |
+| Panosophy | Knowledge, revealing truths, historical state restoration, foresight | Sense or learn; foresee; restore to an earlier state | Long range, long rites; rarely touches a body |
+| Enchantment | Binding spells to objects, places or people; charges and batteries | Store or channel magic | Binding, long or permanent durations |
+| Adjuration | Manifesting raw elements, states of matter, arcane energy | Manifest an element or energy; minor workings; harm a body; shape matter | Instant; grows by magnitude or targets |
+| Neuromancy | The senses and nervous system, illusions, reading and writing to the mind | Stimulate senses or nerves; illusion; hinder; read intent; read or sway a mind; command a will; write to a mind; hold a body; minor workings; messages | Minds and senses, so range and area cost twice; sustained focus |
+| Necromancy | Body magic, healing, decay, aging, speaking with or raising the dead | Mend; harm; hinder; alter biochemistry; age or decay; transform a body; speak with the dead; raise a servant; return the recently dead | Precise (a limb, an organ), often at touch |
+| Primordials | Rendering intent, system clarity, telegraphing, terrestrial magic, dead reckoning, weather | Sense or learn (dead reckoning, reading the land); send a message or signal (telegraphing); read intent (rendering intent); shape matter (terrestrial); change the weather | Long range, large areas, hours or days |
+
+**Not yet in any school:** carrying yourself or others elsewhere (teleportation), and the absolute effects. They stay available to every school, with no ★ anywhere.
+
+**Read loosely, so worth confirming:** Primordials' "rendering intent" (read as reading intent), "system clarity" (read as sense or learn) and "telegraphing" (read as sending a message or signal).
