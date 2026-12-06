@@ -405,3 +405,15 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - Each card lists the school's colleges: rename in place, × to delete (its spells stay in the school, in no college), + College to add one.
   - Colleges have an optional description (2026-12-06), written under the college's name on its school's card. It shows in the spell chart's college-band tooltip and on the page of each spell in the college.
 
+## World map (proposed, not live)
+
+- **Decided by the owner (2026-12-06):** the hex grid sits on the globe (geodesic hexes over the 2:1 equirectangular maps, about equal-area cells, 12 pentagons), and map images are kept in the repo. The owner later said only the land-mass map needs to stay on the site; other layers are read once into per-cell values.
+- **The map and planet work now belongs to another session** (2026-12-06), not this one.
+- **An untested first draft exists, but was removed:** a World tab, in commit `aa948bd` on branch `main-dzk0we`, never merged to `main`. It was removed from that branch in the commit after it. To reuse it, run `git show aa948bd -- index.html`, or cherry-pick the commit and drop the stray-file deletions. It contains:
+  - a geodesic grid builder, `buildGrid(f)`, with 10f²+2 cells and a slider from f = 3 to 64;
+  - image layers read as categories (detected colour palette, named, merge by shared name, ignore) or numbers (colour stops with values, no-data colours);
+  - 13 samples per cell, with values stored compactly in `lib.world.data`;
+  - images shrunk to at most 4096×2048 PNG and committed to `maps/`;
+  - places stored by latitude and longitude;
+  - hover inspection, zoom, and a background-layer choice.
+

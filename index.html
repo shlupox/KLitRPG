@@ -383,23 +383,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .vizpanel{margin-bottom:16px}
 .vizbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
 .vizbar h2{margin:0}.vizbar .spacer{flex:1}
-.wbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px;font-size:13px}.wbar label{display:inline-flex;align-items:center;gap:6px}
-.seg.sm button{padding:4px 10px;font-size:12.5px}
-.wmapwrap{overflow:auto;max-height:80vh;border:1px solid var(--line2);border-radius:8px}
-.wmap{position:relative}.wmap canvas{position:absolute;inset:0;display:block}#wOver.aim{cursor:crosshair}
-.winfo{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:8px;min-height:20px}.winfo .wi{color:var(--ink)}
-.wgrid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-top:16px}
-@media (max-width:900px){.wgrid2{grid-template-columns:1fr}}
-.wltabs{margin-bottom:10px;flex-wrap:wrap}
-.wlayer{display:flex;flex-direction:column;gap:8px}
-.wl-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wl-head .spacer{flex:1}.wl-name{font-weight:600;font-size:15px;min-width:200px}
-.wl-file{font-size:12.5px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}.warn-t{color:var(--danger)}
-.wl-rows{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}
-.wl-row{display:flex;align-items:center;gap:8px;font-size:12.5px}.wl-row input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--line2);border-radius:4px;background:none}
-.wl-row input:not([type]){flex:1;min-width:0}.wl-row.ign input:not([type]){opacity:.5}.wl-row.on{outline:1px solid var(--accent);border-radius:6px}
-.wl-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.wl-nodata{font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wl-nodata .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;border:1px solid var(--line2)}
-.wplaces{display:flex;flex-direction:column;gap:4px}
 .spv{overflow-x:auto;text-align:center}.spv svg{display:inline-block;max-width:none;overflow:visible}
 .spv-ring{fill:none;stroke:var(--line2);stroke-width:1}
 .spv-hole{fill:var(--panel)}
@@ -733,7 +716,6 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <button data-tab="rules">Rules</button>
       <button data-tab="lib">Library</button>
       <button data-tab="roster">Characters</button>
-      <button data-tab="world">World</button>
     </nav>
   </header>
   <div id="saveBanner" class="banner" hidden></div>
@@ -977,9 +959,6 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <div class="panel" id="libEditor"></div>
     </div>
   </section>
-
-  <!-- WORLD -->
-  <section id="tab-world" hidden></section>
 
   <!-- RULES -->
   <section id="tab-rules" hidden>
@@ -5123,7 +5102,6 @@ function snapshot(){
     languages:lib.languages,
     scripts:lib.scripts,
     proto:protoLang(), historicalLinguistics:lib.histLing || null,
-    world:lib.world || null,
     roster,
   };
 }
@@ -5144,7 +5122,6 @@ function applySnapshot(d){
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || ""), ...(d.proto.lineage ? {lineage:String(d.proto.lineage)} : {})};
     if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
-    if (d.world && typeof d.world === "object"){ lib.world = d.world; worldGrid = null; worldImgs.clear(); }
     langCache.clear();
     cleanLib();
     store.set("library", lib);
@@ -5153,7 +5130,7 @@ function applySnapshot(d){
   FLAT = table(); magicPopDirty = true;
   ["spells","skills","lineages","languages","scripts"].forEach(k => { if (!lib[k].some(x=>x.id===libSel[k])) libSel[k] = null; });
   runPop();
-  renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary(); renderWorld();
+  renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary();
 }
 function scheduleSave(){
   if (sync.applying || sync.state !== "linked") return;
@@ -5429,389 +5406,11 @@ async function initSync(){
   }catch(e){ sync.state = "reconnect"; renderSyncUI(); }
 }
 
-// ---------------- world map: a hex grid on the globe, read from 2:1 map images ----------------
-// The grid is a geodesic one (a subdivided icosahedron's dual): 10f²+2 cells of about equal area, 12 of them pentagons.
-// Each layer is an equirectangular (2:1) image plus a legend that says what its colours mean. Reading a layer samples
-// the image inside every cell and stores one value per cell in the library (a category, or a number). Images live in
-// the repo's maps/ folder (and this browser's storage); only the values per cell go into magic-library.json.
-const WORLD_DEFAULT = {freq:20, radius:6371, layers:[], places:[], data:{}};
-const PLACE_TYPES = [["city","City","#c0392b"],["town","Town","#e67e22"],["resource","Resource","#16a085"],["landmark","Landmark","#8e44ad"],["other","Other","#7f8c8d"]];
-const B64A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-function worldOf(){
-  if (!lib.world || typeof lib.world !== "object") lib.world = clone(WORLD_DEFAULT);
-  const w = lib.world;
-  w.freq = Math.max(3, Math.min(64, Math.round(+w.freq || 20))); w.radius = +w.radius > 0 ? +w.radius : 6371;
-  if (!Array.isArray(w.layers)) w.layers = []; if (!Array.isArray(w.places)) w.places = []; if (!w.data || typeof w.data !== "object") w.data = {};
-  return w;
-}
-const wv = Object.assign({show:"", bg:"", opacity:.6, lines:true, zoom:1, mode:"inspect", edit:null}, store.get("worldView", {}));
-function saveWV(){ store.set("worldView", {show:wv.show, bg:wv.bg, opacity:wv.opacity, lines:wv.lines, zoom:wv.zoom, edit:wv.edit}); }
-
-// --- geometry ---
-const v3n = v => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
-const v3ll = v => [Math.asin(Math.max(-1, Math.min(1, v[2]))) * 180 / Math.PI, Math.atan2(v[1], v[0]) * 180 / Math.PI];
-const llv3 = (lat, lon) => { const a = lat * Math.PI / 180, o = lon * Math.PI / 180; return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)]; };
-let worldGrid = null;
-function buildGrid(f){
-  if (worldGrid && worldGrid.f === f) return worldGrid;
-  // icosahedron with a vertex at each pole, so the polar cells are pentagons centred on the poles
-  const t = Math.atan(.5) * 180 / Math.PI, U = [], L = [];
-  for (let k = 0; k < 5; k++){ U.push(llv3(t, -180 + k * 72)); L.push(llv3(-t, -144 + k * 72)); }
-  const N = [0, 0, 1], S = [0, 0, -1], faces = [];
-  for (let k = 0; k < 5; k++){ const k1 = (k + 1) % 5; faces.push([N, U[k], U[k1]], [U[k], L[k], U[k1]], [U[k1], L[k], L[k1]], [S, L[k1], L[k]]); }
-  const pts = [], key = new Map(), tris = [];
-  const idx = p => { const k = Math.round(p[0] * 1e5) + "," + Math.round(p[1] * 1e5) + "," + Math.round(p[2] * 1e5); let i = key.get(k); if (i == null){ i = pts.length; pts.push(p); key.set(k, i); } return i; };
-  faces.forEach(([A, B, C]) => {
-    const g = [];
-    for (let i = 0; i <= f; i++){ g.push([]); for (let j = 0; j <= f - i; j++){ const a = (f - i - j) / f, b = i / f, c = j / f;
-      g[i].push(idx(v3n([A[0] * a + B[0] * b + C[0] * c, A[1] * a + B[1] * b + C[1] * c, A[2] * a + B[2] * b + C[2] * c]))); } }
-    for (let i = 0; i < f; i++) for (let j = 0; j < f - i; j++){ tris.push([g[i][j], g[i + 1][j], g[i][j + 1]]); if (j < f - i - 1) tris.push([g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]]); }
-  });
-  const n = pts.length, around = Array.from({length:n}, () => []), nb = Array.from({length:n}, () => new Set());
-  const cen = tris.map(([a, b, c]) => v3n([pts[a][0] + pts[b][0] + pts[c][0], pts[a][1] + pts[b][1] + pts[c][1], pts[a][2] + pts[b][2] + pts[c][2]]));
-  tris.forEach(([a, b, c], ti) => { around[a].push(ti); around[b].push(ti); around[c].push(ti); nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); });
-  const cells = pts.map((p, i) => {
-    const ref = Math.abs(p[2]) > .9 ? [1, 0, 0] : [0, 0, 1];
-    const e1 = v3n([ref[1] * p[2] - ref[2] * p[1], ref[2] * p[0] - ref[0] * p[2], ref[0] * p[1] - ref[1] * p[0]]), e2 = [p[1] * e1[2] - p[2] * e1[1], p[2] * e1[0] - p[0] * e1[2], p[0] * e1[1] - p[1] * e1[0]];
-    const corners = around[i].map(ti => cen[ti]).sort((u, w) => Math.atan2(u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2], u[0] * e1[0] + u[1] * e1[1] + u[2] * e1[2]) - Math.atan2(w[0] * e2[0] + w[1] * e2[1] + w[2] * e2[2], w[0] * e1[0] + w[1] * e1[1] + w[2] * e1[2]));
-    const [lat, lon] = v3ll(p);
-    return {p, lat, lon, corners, poly:corners.map(v3ll), nb:[...nb[i]]};
-  });
-  worldGrid = {f, cells};
-  return worldGrid;
-}
-const cellCount = f => 10 * f * f + 2;
-function nearestCell(G, lat, lon){ const v = llv3(lat, lon); let best = -2, bi = 0;
-  for (let i = 0; i < G.cells.length; i++){ const p = G.cells[i].p, d = p[0] * v[0] + p[1] * v[1] + p[2] * v[2]; if (d > best){ best = d; bi = i; } } return bi; }
-// points inside a cell to sample: the centre, and two rings toward its corners
-function cellSamples(c){ const out = [[c.lat, c.lon]];
-  c.corners.forEach(q => { [.4, .8].forEach(t => out.push(v3ll(v3n([c.p[0] * (1 - t) + q[0] * t, c.p[1] * (1 - t) + q[1] * t, c.p[2] * (1 - t) + q[2] * t])))); }); return out; }
-
-// --- colours ---
-const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); const n = m ? parseInt(m[1], 16) : 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-const rgbHex = (r, g, b) => "#" + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, "0")).join("");
-const cdist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-// the colours that cover the most of an image, merged when close, for a categorical legend
-function detectPalette(img){
-  const d = img.data, n = d.length / 4, stride = Math.max(1, Math.floor(n / 250000)), buckets = new Map();
-  let total = 0;
-  for (let i = 0; i < n; i += stride){ const o = i * 4; if (d[o + 3] < 128) continue; const k = (d[o] >> 3) << 10 | (d[o + 1] >> 3) << 5 | d[o + 2] >> 3;
-    let b = buckets.get(k); if (!b){ b = [0, 0, 0, 0]; buckets.set(k, b); } b[0] += d[o]; b[1] += d[o + 1]; b[2] += d[o + 2]; b[3]++; total++; }
-  const list = [...buckets.values()].sort((a, b) => b[3] - a[3]), out = [];
-  for (const b of list){ if (b[3] < total * .001 || out.length >= 40) break; const c = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
-    const near = out.find(o => cdist(o.rgb, c) < 30); if (near) near.n += b[3]; else out.push({rgb:c, n:b[3]}); }
-  return out.map(o => ({color:rgbHex(...o.rgb), label:"", share:o.n / total}));
-}
-// a pixel to a value: categorical = index of the nearest legend colour; continuous = position along the stops' colours
-function prepLayer(layer){
-  return {kind:layer.kind, leg:(layer.legend || []).map(e => ({rgb:hexRgb(e.color), ignore:!!e.ignore})),
-    stops:(layer.stops || []).map(x => ({rgb:hexRgb(x.color), value:+x.value || 0})), nodata:(layer.nodata || []).map(hexRgb)};
-}
-function pixelValue(P, rgb){
-  if (P.kind === "cat"){
-    let best = 1e9, bi = -1; P.leg.forEach((e, i) => { const d = cdist(rgb, e.rgb); if (d < best){ best = d; bi = i; } });
-    return bi < 0 || best > 70 || P.leg[bi].ignore ? null : bi;
-  }
-  if (P.nodata.some(h => cdist(rgb, h) < 30)) return null;
-  const st = P.stops; let best = 1e9, val = null;
-  for (let i = 0; i + 1 < st.length; i++){
-    const a = st[i].rgb, b = st[i + 1].rgb, ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1;
-    const t = Math.max(0, Math.min(1, ((rgb[0] - a[0]) * ab[0] + (rgb[1] - a[1]) * ab[1] + (rgb[2] - a[2]) * ab[2]) / L2));
-    const d = cdist(rgb, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]);
-    if (d < best){ best = d; val = st[i].value + (st[i + 1].value - st[i].value) * t; }
-  }
-  return best > 80 ? null : val;
-}
-// --- per-cell values, stored compactly: one character per cell for a category, two for a number ---
-function encodeLayer(layer, vals, f){
-  if (layer.kind === "cat") return {f, s:vals.map(v => v == null ? "." : String.fromCharCode(48 + v)).join("")};
-  const nums = vals.filter(v => v != null), lo = nums.length ? Math.min(...nums) : 0, hi = nums.length ? Math.max(...nums) : 1, span = hi - lo || 1;
-  return {f, lo, hi, s:vals.map(v => { if (v == null) return "~~"; const q = Math.round((v - lo) / span * 4095); return B64A[q >> 6] + B64A[q & 63]; }).join("")};
-}
-const decCache = new WeakMap();
-function decodeLayer(layer){
-  const w = worldOf(), d = w.data[layer.id]; if (!d || d.f !== w.freq || typeof d.s !== "string") return null;
-  if (decCache.has(d)) return decCache.get(d);
-  let v;
-  if (layer.kind === "cat") v = [...d.s].map(ch => ch === "." ? null : ch.charCodeAt(0) - 48);
-  else { v = []; for (let i = 0; i < d.s.length; i += 2){ if (d.s[i] === "~"){ v.push(null); continue; } const q = B64A.indexOf(d.s[i]) * 64 + B64A.indexOf(d.s[i + 1]); v.push(d.lo + q / 4095 * (d.hi - d.lo)); } }
-  decCache.set(d, v); return v;
-}
-function cellValueText(layer, v){
-  if (v == null) return "–";
-  if (layer.kind === "cat"){ const e = (layer.legend || [])[v]; return e ? (e.label || e.color) : "?"; }
-  return (Math.abs(v) >= 100 ? Math.round(v) : +v.toFixed(1)) + (layer.unit ? " " + layer.unit : "");
-}
-
-// --- images: this browser's storage first, then the site or the repo ---
-const worldImgs = new Map(); // layer id → {img, url, data (ImageData ≤2048 wide, kept only while needed)}
-async function blobToImage(blob){ const url = URL.createObjectURL(blob); const img = new Image(); img.src = url; await img.decode(); return {img, url}; }
-async function layerImage(layer){
-  if (worldImgs.has(layer.id)) return worldImgs.get(layer.id);
-  let blob = await idbGet("map:" + layer.id);
-  if (!blob && layer.file && HOSTED){ try{ const r = await fetch(layer.file, {cache:"no-store"}); if (r.ok) blob = await r.blob(); }catch(e){} }
-  if (!blob && layer.file && gh.token){ try{ const r = await fetch(`https://api.github.com/repos/${GH.repo}/contents/${layer.file}?ref=${GH.branch}`, {cache:"no-store", headers:{"Authorization":"Bearer " + gh.token, "Accept":"application/vnd.github.raw+json"}}); if (r.ok) blob = await r.blob(); }catch(e){} }
-  if (!blob) return null;
-  idbSet("map:" + layer.id, blob);
-  const o = await blobToImage(blob); worldImgs.set(layer.id, o); return o;
-}
-function imageData(o){
-  if (o.data) return o.data;
-  const W = Math.min(2048, o.img.naturalWidth), H = Math.round(W / 2), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const cx = cv.getContext("2d", {willReadFrequently:true}); cx.imageSmoothingEnabled = false; cx.drawImage(o.img, 0, 0, W, H);
-  o.data = cx.getImageData(0, 0, W, H); return o.data;
-}
-function pixelAt(data, lat, lon){ const x = Math.min(data.width - 1, Math.max(0, Math.floor((lon + 180) / 360 * data.width))), y = Math.min(data.height - 1, Math.max(0, Math.floor((90 - lat) / 180 * data.height))), o = (y * data.width + x) * 4;
-  return [data.data[o], data.data[o + 1], data.data[o + 2], data.data[o + 3]]; }
-// shrink to at most 4096×2048 without smoothing (so a categorical map keeps its exact colours), saved as PNG
-async function prepareImage(file){
-  const {img, url} = await blobToImage(file); URL.revokeObjectURL(url);
-  const W = Math.min(4096, img.naturalWidth), H = Math.round(W / 2), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const cx = cv.getContext("2d"); cx.imageSmoothingEnabled = false; cx.drawImage(img, 0, 0, W, H);
-  const blob = await new Promise(res => cv.toBlob(res, "image/png"));
-  return {blob, ratio:img.naturalWidth / img.naturalHeight, w:img.naturalWidth, h:img.naturalHeight};
-}
-async function ghPutBinary(path, blob, message){
-  const buf = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-  let sha; try{ sha = (await ghApi("GET", `/contents/${path}?ref=${GH.branch}`)).sha; }catch(e){ if (e.status !== 404) throw e; }
-  await ghApi("PUT", `/contents/${path}`, {message, branch:GH.branch, sha, content:btoa(s), committer:GH.committer, author:GH.committer});
-}
-async function saveLayerImageToRepo(layer){
-  const blob = await idbGet("map:" + layer.id); if (!blob || !gh.token) return false;
-  try{ await ghPutBinary(layer.file, blob, `Add map layer "${layer.name}" from the web app`); layer.inRepo = true; saveLib(); return true; }
-  catch(e){ alert("Could not save the image to the repo: " + (e.message || e)); return false; }
-}
-
-// --- reading a layer into the grid ---
-async function extractLayer(layer){
-  const o = await layerImage(layer); if (!o) return false;
-  const w = worldOf(), G = buildGrid(w.freq), data = imageData(o);
-  const P = prepLayer(layer);
-  const vals = G.cells.map(c => {
-    const s = cellSamples(c).map(([la, lo]) => { const px = pixelAt(data, la, lo); return px[3] < 128 ? null : pixelValue(P, px); }).filter(v => v != null);
-    if (!s.length) return null;
-    if (layer.kind === "cat"){ const cnt = new Map(); s.forEach(v => cnt.set(v, (cnt.get(v) || 0) + 1)); return [...cnt].sort((a, b) => b[1] - a[1])[0][0]; }
-    return s.reduce((a, b) => a + b, 0) / s.length;
-  });
-  w.data[layer.id] = encodeLayer(layer, vals, w.freq);
-  return true;
-}
-async function extractAll(){
-  const w = worldOf(); let missing = 0;
-  wv.busy = true; renderWorld();
-  for (const ly of w.layers) if (!(await extractLayer(ly))) missing++;
-  wv.busy = false; saveLib(); renderWorld();
-  if (missing) wv.msg = `${missing} layer${missing > 1 ? "s have" : " has"} no image in this browser, so ${missing > 1 ? "they weren't" : "it wasn't"} re-read.`;
-}
-
-// --- drawing ---
-const wx = (lon, W) => (lon + 180) / 360 * W, wy = (lat, H) => (90 - lat) / 180 * H;
-function cellPath(cx, c, W, H, dx){
-  if (Math.abs(c.lat) > 89.9){ const edge = c.lat > 0 ? Math.min(...c.poly.map(q => q[0])) : Math.max(...c.poly.map(q => q[0])); cx.rect(0, c.lat > 0 ? 0 : wy(edge, H), W, Math.abs(wy(edge, H) - (c.lat > 0 ? 0 : H))); return; }
-  let lons = c.poly.map(q => q[1]); const wrap = Math.max(...lons) - Math.min(...lons) > 180; if (wrap) lons = lons.map(l => l < 0 ? l + 360 : l);
-  c.poly.forEach((q, i) => { const x = wx(lons[i], W) + dx, y = wy(q[0], H); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.closePath();
-  return wrap;
-}
-function layerColor(layer, v){
-  if (v == null) return null;
-  if (layer.kind === "cat"){ const e = (layer.legend || [])[v]; return e ? e.color : null; }
-  const st = [...(layer.stops || [])].sort((a, b) => a.value - b.value); if (!st.length) return null;
-  if (v <= st[0].value) return st[0].color; if (v >= st[st.length - 1].value) return st[st.length - 1].color;
-  for (let i = 0; i + 1 < st.length; i++) if (v <= st[i + 1].value){ const t = (v - st[i].value) / ((st[i + 1].value - st[i].value) || 1), a = hexRgb(st[i].color), b = hexRgb(st[i + 1].color); return rgbHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); }
-  return null;
-}
-async function drawWorld(){
-  const cv = $("#wMap"); if (!cv) return;
-  const w = worldOf(), G = buildGrid(w.freq), W = cv.width, H = cv.height, cx = cv.getContext("2d");
-  cx.clearRect(0, 0, W, H);
-  const bg = w.layers.find(l => l.id === wv.bg);
-  if (bg){ const o = await layerImage(bg); if (o){ cx.imageSmoothingEnabled = true; cx.drawImage(o.img, 0, 0, W, H); } }
-  else { cx.fillStyle = getComputedStyle(document.body).getPropertyValue("--bg") || "#eee"; cx.fillRect(0, 0, W, H); }
-  const sh = w.layers.find(l => l.id === wv.show), vals = sh ? decodeLayer(sh) : null;
-  if (vals){ cx.globalAlpha = wv.opacity;
-    G.cells.forEach((c, i) => { const col = layerColor(sh, vals[i]); if (!col) return; cx.fillStyle = col; cx.beginPath(); const wrap = cellPath(cx, c, W, H, 0); cx.fill(); if (wrap){ cx.beginPath(); cellPath(cx, c, W, H, -W); cx.fill(); } });
-    cx.globalAlpha = 1; }
-  if (wv.lines){ cx.strokeStyle = "rgba(0,0,0,.28)"; cx.lineWidth = .6; cx.beginPath(); G.cells.forEach(c => { const wrap = cellPath(cx, c, W, H, 0); if (wrap) cellPath(cx, c, W, H, -W); }); cx.stroke(); }
-  drawWorldOverlay();
-}
-function drawWorldOverlay(){
-  const cv = $("#wOver"); if (!cv) return;
-  const w = worldOf(), G = buildGrid(w.freq), W = cv.width, H = cv.height, cx = cv.getContext("2d");
-  cx.clearRect(0, 0, W, H);
-  if (wv.hover != null && G.cells[wv.hover]){ const c = G.cells[wv.hover]; cx.strokeStyle = "#111"; cx.lineWidth = 2; cx.beginPath(); const wrap = cellPath(cx, c, W, H, 0); if (wrap) cellPath(cx, c, W, H, -W); cx.stroke();
-    cx.strokeStyle = "#fff"; cx.lineWidth = 1; cx.stroke(); }
-  w.places.forEach(p => { const x = wx(p.lon, W), y = wy(p.lat, H), t = PLACE_TYPES.find(q => q[0] === p.type) || PLACE_TYPES[4], sel = wv.place === p.id;
-    cx.fillStyle = t[2]; cx.strokeStyle = "#fff"; cx.lineWidth = 2; cx.beginPath();
-    if (p.type === "city" || p.type === "town"){ const r = p.type === "city" ? 6 : 4.5; cx.rect(x - r, y - r, 2 * r, 2 * r); } else { cx.moveTo(x, y - 6); cx.lineTo(x + 6, y + 5); cx.lineTo(x - 6, y + 5); cx.closePath(); }
-    cx.fill(); cx.stroke(); if (sel){ cx.strokeStyle = "#111"; cx.lineWidth = 1.5; cx.stroke(); }
-    cx.font = "600 12px system-ui, sans-serif"; cx.lineWidth = 3; cx.strokeStyle = "rgba(255,255,255,.85)"; cx.strokeText(p.name || "", x + 9, y + 4); cx.fillStyle = "#111"; cx.fillText(p.name || "", x + 9, y + 4); });
-}
-
-// --- the page ---
-function worldLayerEditor(ly){
-  const w = worldOf(), vals = decodeLayer(ly), counts = new Map(); if (vals) vals.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));
-  const id = esc(ly.id), stale = !vals;
-  const head = `<div class="wl-head"><input class="wl-name" data-wl="${id}:name" value="${esc(ly.name || "")}" placeholder="Layer name" aria-label="Layer name">
-      <select data-wl="${id}:kind" class="selsm" aria-label="How to read it"><option value="cat" ${ly.kind === "cat" ? "selected" : ""}>Categories (each colour is a kind)</option><option value="num" ${ly.kind === "num" ? "selected" : ""}>Numbers (a colour scale)</option></select>
-      <span class="spacer"></span><button class="linkbtn" data-wlact="del:${id}">Delete layer</button></div>
-    <div class="wl-file faint">${ly.file ? esc(ly.file) : "No image yet"}${ly.srcRatio && Math.abs(ly.srcRatio - 2) > .02 ? ` · <span class="warn-t">the image was ${esc(ly.srcSize || "")}, not 2:1; it was stretched to fit</span>` : ""}
-      ${ly.file ? (ly.inRepo ? " · saved in the repo" : gh.token ? ` · only in this browser <button class="linkbtn" data-wlact="push:${id}">Save image to repo</button>` : " · only in this browser (connect GitHub to keep it in the repo)") : ""}
-      <label class="btn small" style="margin-left:6px">${ly.file ? "Replace image…" : "Choose image…"}<input type="file" accept="image/*" data-wlfile="${id}" hidden></label></div>`;
-  let body;
-  if (ly.kind === "cat"){
-    const rows = (ly.legend || []).map((e, i) => `<div class="wl-row${e.ignore ? " ign" : ""}"><input type="color" data-wle="${id}:${i}:color" value="${esc(e.color)}" aria-label="Colour"><input data-wle="${id}:${i}:label" value="${esc(e.label || "")}" placeholder="Name this colour" aria-label="Label">
-      <span class="faint">${vals ? (counts.get(i) || 0) + " cells" : e.share != null ? Math.round(e.share * 100) + "% of image" : ""}</span>
-      <label class="faint"><input type="checkbox" data-wle="${id}:${i}:ignore" ${e.ignore ? "checked" : ""}> ignore</label><button class="skrow-x" data-wlact="rme:${id}:${i}" aria-label="Remove">×</button></div>`).join("");
-    body = `<p class="note">Each colour in the image stands for one kind (a climate zone, a rock type…). Name the ones that matter; give two colours the same name to treat them as one; tick ignore for borders, labels and anything that isn't data. Pixels far from every colour are skipped.</p>
-      <div class="wl-rows">${rows || `<span class="faint">No colours yet.</span>`}</div>
-      <div class="wl-acts"><button class="btn small" data-wlact="detect:${id}" ${ly.file ? "" : "disabled"}>Detect colours</button><button class="btn small" data-wlact="pick:${id}" ${ly.file ? "" : "disabled"}>${wv.mode === "pick" && wv.pickFor === ly.id ? "Click the map…" : "+ Pick a colour from the map"}</button></div>`;
-  } else {
-    const rows = (ly.stops || []).map((s, i) => `<div class="wl-row"><input type="color" data-wls="${id}:${i}:color" value="${esc(s.color)}" aria-label="Colour"><input type="number" step="any" data-wls="${id}:${i}:value" value="${esc(s.value)}" aria-label="Value"><button class="skrow-x" data-wlact="rms:${id}:${i}" aria-label="Remove">×</button></div>`).join("");
-    body = `<p class="note">The image is a colour scale (temperature, rainfall, elevation…). Give the colours along the scale in order, with the value each stands for; a pixel between two colours gets a value between theirs. Colours listed as no data (sea, labels) are skipped.</p>
-      <div class="wl-row"><label class="faint">Unit <input data-wl="${id}:unit" value="${esc(ly.unit || "")}" placeholder="°C, mm, m…" style="width:90px"></label></div>
-      <div class="wl-rows">${rows}</div>
-      <div class="wl-acts"><button class="btn small" data-wlact="adds:${id}">+ Colour stop</button><button class="btn small" data-wlact="pick:${id}" ${ly.file ? "" : "disabled"}>${wv.mode === "pick" && wv.pickFor === ly.id ? "Click the map…" : "+ Pick a stop from the map"}</button></div>
-      <div class="wl-nodata faint">No data: ${(ly.nodata || []).map((h, i) => `<span class="ochip"><i class="sw" style="background:${esc(h)}"></i>${esc(h)}<button class="skrow-x" data-wlact="rmn:${id}:${i}" aria-label="Remove">×</button></span>`).join("") || "none"} <button class="linkbtn" data-wlact="pickn:${id}" ${ly.file ? "" : "disabled"}>${wv.mode === "pickn" && wv.pickFor === ly.id ? "click the map…" : "+ pick from the map"}</button></div>`;
-  }
-  return `<div class="wlayer">${head}${body}
-    <div class="wl-acts"><button class="btn small primary" data-wlact="read:${id}" ${ly.file ? "" : "disabled"}>${stale ? "Read into the grid" : "Read again"}</button><span class="faint">${stale ? (w.data[ly.id] ? "out of date: the cell count changed" : "not read yet") : `read into ${cellCount(w.freq).toLocaleString()} cells`}</span></div></div>`;
-}
-function renderWorld(){
-  const el = $("#tab-world"); if (!el || el.hidden) return;
-  const w = worldOf(), G = buildGrid(w.freq), n = G.cells.length, km = Math.sqrt(4 * Math.PI * w.radius ** 2 / n);
-  if (!w.layers.some(l => l.id === wv.edit)) wv.edit = w.layers[0] ? w.layers[0].id : null;
-  const opt = (sel, none) => `<option value="">${none}</option>` + w.layers.map(l => `<option value="${esc(l.id)}" ${sel === l.id ? "selected" : ""}>${esc(l.name || "Unnamed layer")}</option>`).join("");
-  const ed = w.layers.find(l => l.id === wv.edit);
-  const panelW = Math.max(600, ($("#tab-world").clientWidth || 1100) - 34), MW = Math.round(panelW * wv.zoom), MH = Math.round(MW / 2);
-  el.innerHTML = `<div class="panel">
-    <div class="vizbar"><h2>World map</h2><span class="faint" style="font-size:13px">${n.toLocaleString()} cells, each about ${Math.round(km).toLocaleString()} km across</span><span class="spacer"></span>
-      <button class="btn small primary" id="wAddLayer">+ Layer</button></div>
-    <div class="wbar">
-      <label>Cells <input type="range" id="wFreq" min="3" max="64" value="${w.freq}"> <b id="wFreqN">${n.toLocaleString()}</b></label>
-      <label>Planet radius <input type="number" id="wRadius" min="100" step="1" value="${w.radius}" style="width:80px"> km</label>
-      <label>Background <select id="wBg" class="selsm">${opt(wv.bg, "None")}</select></label>
-      <label>Colour cells by <select id="wShow" class="selsm">${opt(wv.show, "Nothing")}</select></label>
-      <label>Opacity <input type="range" id="wOpacity" min="0" max="1" step=".05" value="${wv.opacity}"></label>
-      <label><input type="checkbox" id="wLines" ${wv.lines ? "checked" : ""}> grid lines</label>
-      <label>Zoom <select id="wZoom" class="selsm">${[1, 1.5, 2, 3, 4].map(z => `<option value="${z}" ${wv.zoom === z ? "selected" : ""}>${z}×</option>`).join("")}</select></label>
-      <span class="seg sm" id="wMode">${[["inspect", "Inspect"], ["place", "Add place"]].map(([k, t]) => `<button data-wmode="${k}" class="${wv.mode === k ? "on" : ""}">${t}</button>`).join("")}</span>
-    </div>
-    ${wv.busy ? `<div class="note">Reading layers into the grid…</div>` : ""}${wv.msg ? `<div class="warn">${esc(wv.msg)}</div>` : ""}
-    <div class="wmapwrap"><div class="wmap" style="width:${MW}px;height:${MH}px"><canvas id="wMap" width="${MW}" height="${MH}"></canvas><canvas id="wOver" width="${MW}" height="${MH}" class="${wv.mode !== "inspect" ? "aim" : ""}"></canvas></div></div>
-    <div id="wInfo" class="winfo faint">Hover a cell to see what every layer says about it.</div>
-  </div>
-  <div class="wgrid2">
-    <div class="panel"><div class="vizbar"><h2>Layers</h2><span class="faint" style="font-size:13px">${w.layers.length ? "" : "Add a 2:1 map image for each kind of data"}</span></div>
-      ${w.layers.length ? `<div class="seg sm wltabs">${w.layers.map(l => `<button data-wledit="${esc(l.id)}" class="${l.id === wv.edit ? "on" : ""}">${esc(l.name || "Unnamed layer")}${decodeLayer(l) ? "" : " ·"}</button>`).join("")}</div>` : ""}
-      ${ed ? worldLayerEditor(ed) : `<div class="empty">No layers yet. A layer is one map image (climate, geology, temperature, food, terrain…) and what its colours mean.</div>`}
-    </div>
-    <div class="panel"><div class="vizbar"><h2>Places</h2><span class="faint" style="font-size:13px">${w.places.length ? "" : "Choose Add place, then click the map"}</span></div>
-      <div class="wplaces">${w.places.map(p => { const ci = nearestCell(G, p.lat, p.lon);
-        return `<div class="wl-row${wv.place === p.id ? " on" : ""}"><select data-wp="${esc(p.id)}:type" class="selsm" aria-label="Type">${PLACE_TYPES.map(t => `<option value="${t[0]}" ${p.type === t[0] ? "selected" : ""}>${t[1]}</option>`).join("")}</select>
-          <input data-wp="${esc(p.id)}:name" value="${esc(p.name || "")}" placeholder="Name" aria-label="Name"><span class="faint" data-tip="${esc(w.layers.map(l => (l.name || "Layer") + ": " + cellValueText(l, (decodeLayer(l) || [])[ci])).join(" · ") || "No layers read yet")}">${p.lat.toFixed(1)}°, ${p.lon.toFixed(1)}°</span>
-          <button class="skrow-x" data-wpdel="${esc(p.id)}" aria-label="Delete">×</button></div>`; }).join("")}</div>
-    </div>
-  </div>`;
-  drawWorld();
-}
-function worldPoint(e){ const cv = $("#wOver"), r = cv.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  return [90 - y * 180, x * 360 - 180]; }
-function worldInfo(i){
-  const w = worldOf(), G = buildGrid(w.freq), c = G.cells[i], el = $("#wInfo"); if (!el || !c) return;
-  const here = w.places.filter(p => nearestCell(G, p.lat, p.lon) === i);
-  el.innerHTML = `<b>Cell ${i + 1}</b> · ${c.lat.toFixed(1)}°, ${c.lon.toFixed(1)}° · ${c.nb.length} neighbours${here.length ? " · " + here.map(p => esc(p.name || "Unnamed")).join(", ") : ""}
-    ${w.layers.map(l => `<span class="wi"><span class="faint">${esc(l.name || "Layer")}</span> ${esc(cellValueText(l, (decodeLayer(l) || [])[i]))}</span>`).join("")}`;
-}
-function newLayer(){
-  const w = worldOf(), id = uid("layer"), ly = {id, name:"New layer", kind:"cat", legend:[], stops:[{color:"#000000", value:0}, {color:"#ffffff", value:1}], nodata:[], unit:"", file:""};
-  w.layers.push(ly); wv.edit = id; saveLib(); saveWV(); renderWorld();
-  const t = document.querySelector(".wl-name"); if (t){ t.focus(); t.select(); }
-}
-function layerById(id){ return worldOf().layers.find(l => l.id === id); }
-function initWorld(){
-  const el = $("#tab-world");
-  el.addEventListener("click", async e => {
-    const b = e.target.closest("button"); if (!b) return;
-    const w = worldOf();
-    if (b.id === "wAddLayer") return newLayer();
-    if (b.dataset.wmode){ wv.mode = b.dataset.wmode; renderWorld(); return; }
-    if (b.dataset.wledit){ wv.edit = b.dataset.wledit; wv.mode = "inspect"; saveWV(); renderWorld(); return; }
-    if (b.dataset.wpdel){ w.places = w.places.filter(p => p.id !== b.dataset.wpdel); saveLib(); renderWorld(); return; }
-    if (!b.dataset.wlact) return;
-    const [act, id, k] = b.dataset.wlact.split(":"), ly = layerById(id); if (!ly) return;
-    if (act === "del"){ if (!confirm(`Delete the layer "${ly.name}" and the values read from it?${ly.inRepo ? " Its image stays in the repo's maps folder." : ""}`)) return;
-      w.layers = w.layers.filter(l => l !== ly); delete w.data[ly.id]; idbDel("map:" + ly.id); worldImgs.delete(ly.id); if (wv.show === ly.id) wv.show = ""; if (wv.bg === ly.id) wv.bg = ""; }
-    else if (act === "push"){ b.disabled = true; b.textContent = "Saving…"; await saveLayerImageToRepo(ly); }
-    else if (act === "detect"){ const o = await layerImage(ly); if (!o) return;
-      const found = detectPalette(imageData(o)), have = ly.legend || [];
-      ly.legend = [...have, ...found.filter(f => !have.some(h => cdist(hexRgb(h.color), hexRgb(f.color)) < 30))]; }
-    else if (act === "pick" || act === "pickn"){ wv.mode = wv.mode === act && wv.pickFor === id ? "inspect" : act; wv.pickFor = id; renderWorld(); return; }
-    else if (act === "rme") ly.legend.splice(+k, 1);
-    else if (act === "rms"){ ly.stops.splice(+k, 1); }
-    else if (act === "rmn") ly.nodata.splice(+k, 1);
-    else if (act === "adds"){ const last = ly.stops[ly.stops.length - 1]; ly.stops.push({color:"#808080", value:last ? +last.value + 1 : 0}); }
-    else if (act === "read"){ wv.busy = true; renderWorld(); await extractLayer(ly); wv.busy = false; if (!wv.show) wv.show = ly.id; saveWV(); }
-    saveLib(); renderWorld();
-  });
-  el.addEventListener("change", async e => {
-    const t = e.target, w = worldOf();
-    if (t.id === "wFreq"){ w.freq = +t.value; wv.msg = ""; saveLib(); await extractAll(); return; }
-    if (t.id === "wRadius"){ w.radius = Math.max(100, +t.value || 6371); saveLib(); renderWorld(); return; }
-    if (t.id === "wBg"){ wv.bg = t.value; saveWV(); drawWorld(); return; }
-    if (t.id === "wShow"){ wv.show = t.value; saveWV(); drawWorld(); return; }
-    if (t.id === "wLines"){ wv.lines = t.checked; saveWV(); drawWorld(); return; }
-    if (t.id === "wZoom"){ wv.zoom = +t.value; saveWV(); renderWorld(); return; }
-    if (t.dataset.wlfile){ const ly = layerById(t.dataset.wlfile), f = t.files[0]; if (!ly || !f) return;
-      wv.busy = true; renderWorld();
-      try{ const p = await prepareImage(f);
-        await idbSet("map:" + ly.id, p.blob); worldImgs.delete(ly.id);
-        ly.file = `maps/${ly.id}.png`; ly.srcRatio = p.ratio; ly.srcSize = `${p.w}×${p.h}`; ly.inRepo = false; delete w.data[ly.id];
-        if (!wv.bg) wv.bg = ly.id;
-        saveLib(); saveWV();
-        if (gh.token) await saveLayerImageToRepo(ly);
-      }catch(err){ alert("Could not read that image: " + (err.message || err)); }
-      wv.busy = false; renderWorld(); return; }
-    if (t.dataset.wl){ const [id, k] = t.dataset.wl.split(":"), ly = layerById(id); if (!ly) return;
-      ly[k] = t.value; if (k === "kind") delete w.data[ly.id]; saveLib(); renderWorld(); return; }
-    if (t.dataset.wle){ const [id, i, k] = t.dataset.wle.split(":"), ly = layerById(id); if (!ly) return; const e2 = ly.legend[+i];
-      if (k === "ignore") e2.ignore = t.checked; else e2[k] = t.value; saveLib(); if (k !== "label") renderWorld(); return; }
-    if (t.dataset.wls){ const [id, i, k] = t.dataset.wls.split(":"), ly = layerById(id); if (!ly) return; ly.stops[+i][k] = k === "value" ? +t.value : t.value; saveLib(); return; }
-    if (t.dataset.wp){ const [id, k] = t.dataset.wp.split(":"), p = w.places.find(x => x.id === id); if (!p) return; p[k] = t.value; saveLib(); drawWorldOverlay(); return; }
-  });
-  el.addEventListener("input", e => {
-    const t = e.target;
-    if (t.id === "wOpacity"){ wv.opacity = +t.value; saveWV(); drawWorld(); }
-    if (t.id === "wFreq"){ const n = $("#wFreqN"); if (n) n.textContent = cellCount(+t.value).toLocaleString(); }
-  });
-  el.addEventListener("mousemove", e => {
-    if (e.target.id !== "wOver") return;
-    const w = worldOf(), G = buildGrid(w.freq), [lat, lon] = worldPoint(e), i = nearestCell(G, lat, lon);
-    if (i !== wv.hover){ wv.hover = i; drawWorldOverlay(); worldInfo(i); }
-  });
-  el.addEventListener("mouseleave", e => { if (wv.hover != null){ wv.hover = null; drawWorldOverlay(); } }, true);
-  el.addEventListener("mousedown", async e => {
-    if (e.target.id !== "wOver") return;
-    const w = worldOf(), [lat, lon] = worldPoint(e);
-    if (wv.mode === "place"){ const p = {id:uid("place"), type:"city", name:"New place", lat:+lat.toFixed(3), lon:+lon.toFixed(3)}; w.places.push(p); wv.place = p.id; saveLib(); renderWorld();
-      const inp = document.querySelector(`[data-wp="${CSS.escape(p.id)}:name"]`); if (inp){ inp.focus(); inp.select(); } return; }
-    if (wv.mode === "pick" || wv.mode === "pickn"){ const ly = layerById(wv.pickFor), o = ly && await layerImage(ly); if (!o) return;
-      const px = pixelAt(imageData(o), lat, lon), hex = rgbHex(px[0], px[1], px[2]);
-      if (wv.mode === "pickn") (ly.nodata = ly.nodata || []).push(hex);
-      else if (ly.kind === "cat") ly.legend.push({color:hex, label:""});
-      else ly.stops.push({color:hex, value:ly.stops.length ? +ly.stops[ly.stops.length - 1].value + 1 : 0});
-      wv.mode = "inspect"; saveLib(); renderWorld(); return; }
-    const near = w.places.find(p => { const cv = $("#wOver"), r = cv.getBoundingClientRect(); return Math.hypot(wx(p.lon, r.width) - (e.clientX - r.left), wy(p.lat, r.height) - (e.clientY - r.top)) < 9; });
-    wv.place = near && wv.place !== near.id ? near.id : null; renderWorld();
-  });
-}
-initWorld();
-
 // ---------------- tabs ----------------
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on", x===b));
   if (b.dataset.tab==="roster" && !$("#tab-roster").hidden && openId != null){ setOpen(null); } // Roster again = back to the list
-  ["char","rules","lib","roster","world"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
-  if (b.dataset.tab==="world") renderWorld();
+  ["char","rules","lib","roster"].forEach(t => $("#tab-"+t).hidden = t !== b.dataset.tab);
   if (b.dataset.tab==="char" && genStale){ genStale = false; renderChar(); }
   if (b.dataset.tab==="roster"){ renderRosterView(); window.scrollTo(0,0); }
   store.set("tab", b.dataset.tab);
