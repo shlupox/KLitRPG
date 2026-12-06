@@ -256,6 +256,15 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .rung.nat{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
 .rung.hard{background:color-mix(in srgb,var(--danger) var(--h),var(--panel));color:color-mix(in srgb,var(--danger) 80%,var(--ink))}
 .rung.hard.deep{color:#fff}
+.rung.dl{background:color-mix(in srgb,var(--dl) var(--h),var(--panel));color:color-mix(in srgb,var(--dl) 75%,var(--ink))}
+.rung.dl.deep{color:#fff}
+.dl-easy{--dl:color-mix(in srgb,var(--accent) 50%,var(--danger))}
+.dl-challenging{--dl:var(--danger)}
+.dl-difficult{--dl:color-mix(in srgb,var(--danger) 72%,#000)}
+.lg.dl{background:color-mix(in srgb,var(--dl) 45%,var(--panel))}
+/* dark theme: a light coral and a dark red look alike on a dark panel, so Difficult is a saturated crimson there and labels go light */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dl-difficult{--dl:#d0283c} :root:not([data-theme="light"]) .rung.dl{color:#f2e8e8}}
+:root[data-theme="dark"] .dl-difficult{--dl:#d0283c} :root[data-theme="dark"] .rung.dl{color:#f2e8e8}
 .rung::before{content:"";position:absolute;left:0;bottom:0;height:7px;width:var(--g,0%);background:var(--gold);border-radius:0 0 0 5px;pointer-events:none}
 .rung[style*="--g:100%"]::before{border-radius:0 0 5px 5px}
 .rung.cost small{color:var(--danger);opacity:1}
@@ -653,7 +662,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <button data-tab="char" class="on">Generator</button>
       <button data-tab="rules">Rules</button>
       <button data-tab="lib">Library</button>
-      <button data-tab="roster">Roster</button>
+      <button data-tab="roster">Characters</button>
     </nav>
   </header>
   <div id="saveBanner" class="banner" hidden></div>
@@ -682,7 +691,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <button class="btn" id="unlockAll">Unlock all</button>
       <span class="spacer"></span>
       <span class="muted" id="savedNote" style="font-size:13px"></span>
-      <button class="btn" id="save">Save to roster</button>
+      <button class="btn" id="save">Save character</button>
     </div>
     <div class="char-layout">
       <div class="panel">
@@ -783,7 +792,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     <div id="rosterList">
       <div class="panel roster">
         <div class="roster-head">
-          <h2>Roster</h2><span class="faint" id="rosterCount"></span>
+          <h2>Characters</h2><span class="faint" id="rosterCount"></span>
           <span style="flex:1"></span>
           <button class="btn small ghost" id="clearRoster">Clear</button>
         </div>
@@ -793,7 +802,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     </div>
     <div id="sheet" hidden>
       <div class="toolbar">
-        <button class="btn" id="shBack">← Roster</button>
+        <button class="btn" id="shBack">← Characters</button>
         <span class="spacer"></span>
         <span class="faint" id="shSaved" style="font-size:12.5px"></span>
         <button class="btn small danger" id="shDel">Delete character</button>
@@ -865,8 +874,10 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
         </div>
         <div class="legend" style="margin:0 0 12px">
           <span><i class="lg gold"></i>Reached</span>
-          <span><i class="lg nat"></i>Normal effort</span>
-          <span><i class="lg hard"></i>More effort (×: compared with the first level)</span>
+          <span><i class="lg dl dl-easy"></i>Easy</span>
+          <span><i class="lg dl dl-challenging"></i>Challenging</span>
+          <span><i class="lg dl dl-difficult"></i>Difficult</span>
+          <span class="faint">deeper for later levels; ×: the effort compared with the first level</span>
         </div>
         <div id="shLangs"></div>
       </div>
@@ -1245,7 +1256,7 @@ function renderRosterView(){
 function renderRoster(){
   $("#rosterCount").textContent = roster.length ? `${roster.length} saved` : "";
   $("#clearRoster").hidden = !roster.length;
-  if (!roster.length){ $("#roster").innerHTML = `<div class="empty">No saved characters yet. Roll someone interesting in the Generator and save them to the roster.</div>`; return; }
+  if (!roster.length){ $("#roster").innerHTML = `<div class="empty">No saved characters yet. Roll someone interesting in the Generator and save them here.</div>`; return; }
   const sys = curSystem();
   $("#roster").innerHTML = roster.map((r,ri)=>{
     const ex = (r.exps||[]).map(id=>(EXPS.find(x=>x.id===id)||{name:id}).name);
@@ -1255,7 +1266,7 @@ function renderRoster(){
     const known = nSch + nSk + nSp ? `Knows ${[nSch && plural(nSch,"school"), nSk && plural(nSk,"skill"), nSp && plural(nSp,"spell")].filter(Boolean).join(" · ")}` : "Knows no magic, skills or spells yet";
     const nm = charName(r);
     return `<div class="rcard" data-open="${esc(rid(r))}" role="button" tabindex="0" aria-label="Open ${esc(nm || "unnamed character")}">
-      <button class="del" data-del="${ri}" title="Remove from roster" aria-label="Remove ${esc(nm || "unnamed character")} from roster">×</button>
+      <button class="del" data-del="${ri}" title="Remove from Characters" aria-label="Remove ${esc(nm || "unnamed character")} from Characters">×</button>
       <div class="rname ${nm ? "" : "unnamed"}">${nm ? esc(nm) : "Unnamed"}</div>
       <div class="rid">${identityLine(r)}</div>
       <div class="mini">${r.latents.map(l=>`<span class="${tierClass(l.tier)}" title="${esc(l.label)}">${pair(l.cur, l.v)}</span>`).join("")}</div>
@@ -1279,7 +1290,7 @@ function openCard(e){
   const d = e.target.closest("[data-del]");
   if (d){
     const r = roster[+d.dataset.del];
-    if (!confirm(`Remove ${charName(r) || "this unnamed character"} from the roster?`)) return;
+    if (!confirm(`Remove ${charName(r) || "this unnamed character"} from Characters?`)) return;
     roster.splice(+d.dataset.del,1); saveRoster(); renderRosterView(); return;
   }
   const c = e.target.closest("[data-open]"); if (!c) return;
@@ -1340,6 +1351,11 @@ function levelTicks(kind, id, name, L, p, min, max, nextName){
 }
 // effort shading for a rung, like magic: normal effort is pale purple, more effort a deeper red
 const heat = m => m <= 1.0001 ? {cls:"nat", style:""} : {cls: "hard" + (m >= 27 ? " deep" : ""), style:`--h:${Math.min(85, Math.round(14 + Math.log(m) / Math.log(3) * 11))}%`};
+// an unreached language or orthography level, shaded by its difficulty (2026-12-06): Easy is a purple-red mauve,
+// Challenging red, Difficult dark red, each a little deeper for every later level
+const DIFF_SHADE = {easy:[24, 7], challenging:[34, 8], difficult:[50, 9]};
+const diffShade = (d, k) => { const [b, st] = DIFF_SHADE[d.level.id], h = Math.min(90, b + k * st);
+  return {cls:`dl dl-${d.level.id}${h >= 62 ? " deep" : ""}`, style:`--h:${h}%`}; };
 const groupHead = (key, label, n) => `<div class="lgrp">${foldBtn(key, label)}<span>${esc(label)}</span><span class="faint">${n}</span></div>`;
 
 function spellRow(c, sp){
@@ -1426,7 +1442,7 @@ $("#shAge").onchange = e => {
 };
 $("#shSpecies").onchange = e => { const c = sheetChar(); if (c){ c.species = e.target.value; saveRoster(); renderSheet(c); } };
 $("#shDel").onclick = () => {
-  const c = sheetChar(); if (!c || !confirm(`Remove ${charName(c) || "this unnamed character"} from the roster? Everything on their sheet will be lost.`)) return;
+  const c = sheetChar(); if (!c || !confirm(`Remove ${charName(c) || "this unnamed character"} from Characters? Everything on their sheet will be lost.`)) return;
   roster = roster.filter(x => x !== c); setOpen(null); saveRoster(); renderRosterView();
 };
 $("#shLatents").addEventListener("change", e => {
@@ -3804,12 +3820,12 @@ function langRow(c, l){
   const act = k => `data-lv-kind="lang" data-lv-id="${esc(id)}" data-lv-set="${k}"`;
   const stages = LANG_LEVELS.map((n, k) => {
     if (k === NATIVE) return {label:n, cls: native ? "nat" : "off", g: native ? 100 : 0, act: native ? "" : `data-lv-native="${esc(id)}" data-v="1"`, tip: native ? "Native speaker" : "Native isn't learned. Click if they were raised speaking it"};
-    const got = native || k <= lv, m = d ? levelMult(d.score, k) : 1, h = got || !d ? {cls: got ? "nat" : "", style:""} : heat(m);
+    const got = native || k <= lv, m = d ? levelMult(d.score, k) : 1, h = got || !d ? {cls: got ? "nat" : "", style:""} : diffShade(d, k);
     return {label:n, cls:h.cls, style:h.style, g: got ? 100 : k === lv + 1 ? pr * 100 / STEPS : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: act(k),
-      tip: native ? `${n}: click to make this a learned language at ${n} instead of native` : `${n}: ${got ? "reached" : d ? `${fmtMult(m)} the effort of Basic` : "set a native language to see the effort"}${k === FLUENT ? ". Fluent languages help with learning others" : ""}`};
+      tip: native ? `${n}: click to make this a learned language at ${n} instead of native` : `${n}: ${got ? "reached" : d ? `${d.level.name}, ${fmtMult(m)} the effort of Basic` : "set a native language to see the effort"}${k === FLUENT ? ". Fluent languages help with learning others" : ""}`};
   });
   const row = stageRow({name: l.name || "Unnamed", link: "languages|" + id, fold: scripts.length ? foldBtn(key, (l.name || "language") + " orthographies") : "",
-    badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(difficultyTip(d))}">${d.level.name}</span>` : "",
+    tip: d ? difficultyTip(d) : "",
     remove: `<button class="skrow-x" data-kl-rm="${esc(id)}" title="Remove from this character's languages" aria-label="Forget ${esc(l.name)}">×</button>`,
     ticks: native ? `<div class="ticks" aria-hidden="true"></div>`
       : levelTicks("lang", id, LANG_LEVELS[lv], lv, pr, 0, FLUENT, LANG_LEVELS[lv + 1]),
@@ -3942,14 +3958,13 @@ function scriptRow(c, l, s){
   const d = sl < SCRIPT_LEVELS.length - 1 ? scriptDifficulty(c, s.id) : null;
   const act = k => `data-lv-kind="script" data-lv-id="${esc(s.id)}" data-lv-set="${k}"`;
   const stages = SCRIPT_LEVELS.map((n, k) => {
-    const got = k <= sl, capped = got && k > cap, m = d ? levelMult(d.score, k) : 1, h = got ? {cls:"nat", style:""} : heat(m);
+    const got = k <= sl, capped = got && k > cap, m = d ? levelMult(d.score, k) : 1, h = got || !d ? {cls: got ? "nat" : "", style:""} : diffShade(d, k);
     return {label:n, cls: h.cls + (capped ? " capd" : ""), style:h.style, g: got ? 100 : k === sl + 1 ? pr * 100 / STEPS : 0, small: !got && m > 1.05 ? fmtMult(m) : "", act: act(k),
-      tip: `${n}: ${capped ? `reached, but capped here by their ${LANG_LEVELS[c.languages[l.id]]} ${l.name || "speech"}` : got ? "reached" : `${fmtMult(m)} the effort of Basic`}`};
+      tip: `${n}: ${capped ? `reached, but capped here by their ${LANG_LEVELS[c.languages[l.id]]} ${l.name || "speech"}` : got ? "reached" : d ? `${d.level.name}, ${fmtMult(m)} the effort of Basic` : "not reached"}`};
   });
   const others = scriptLangs(s.id).filter(x => x.id !== l.id).map(x => x.name || "Unnamed");
   return stageRow({child:true, name: s.name || "Unnamed", link: "scripts|" + s.id, stages,
-    tip: `${scriptType(s).name}: ${scriptType(s).desc}${others.length ? `. Also used by ${others.join(", ")}: one skill, capped by their level in each language` : ""}`,
-    badge: d ? `<span class="diffb ${d.level.cls}" data-tip="${esc(scriptTip(d))}">${d.level.name}</span>` : "",
+    tip: `${scriptType(s).name}: ${scriptType(s).desc}${others.length ? `. Also used by ${others.join(", ")}: one skill, capped by their level in each language` : ""}${d ? ". " + scriptTip(d) : ""}`,
     sub: sl >= 0 && eff < sl ? `<span class="lcap">reads ${SCRIPT_LEVELS[eff]} here</span>` : "",
     ticks: levelTicks("script", s.id, sl < 0 ? "Can't read" : SCRIPT_LEVELS[sl], sl, pr, -1, SCRIPT_LEVELS.length - 1, SCRIPT_LEVELS[sl + 1])});
 }
@@ -4814,7 +4829,7 @@ async function syncAction(action){
       sync.handle = null; sync.name = ""; sync.state = "off"; await idbDel("libHandle");
     } else if (action === "site"){
       if (gh.token){ if (!confirm("Replace this device's library with the version in the repo?")) return; await ghPull(); }
-      else { if (!confirm("Replace this browser's rules, systems, skills, spells and roster with the library published on this site?")) return; await loadFromSite(); }
+      else { if (!confirm("Replace this browser's rules, systems, skills, spells and characters with the library published on this site?")) return; await loadFromSite(); }
     } else if (action === "gh-connect"){
       ghOpenDialog(); return;
     } else if (action === "gh-disconnect"){
@@ -4851,7 +4866,7 @@ async function importLibrary(input){
   const f = input.files[0]; input.value = ""; if (!f) return;
   try{
     const d = JSON.parse(await f.text());
-    if (!confirm(`Replace your current rules, magic systems, skills, spells and roster with the contents of ${f.name}?`)) return;
+    if (!confirm(`Replace your current rules, magic systems, skills, spells and characters with the contents of ${f.name}?`)) return;
     applySnapshot(d);
     if (sync.state === "linked") writeLibFile();
   }catch(e){ alert("Could not import: " + (e.message || e)); }
