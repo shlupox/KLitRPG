@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T23:51:06.103Z",
+  "savedAt": "2026-12-06T23:51:19.018Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4446,10 +4446,10 @@
       },
       "craft": {
         "effect": "bio",
-        "mag": 2,
+        "mag": 1,
         "precision": 0,
-        "targets": 3,
-        "range": 2,
+        "targets": 1,
+        "range": 0,
         "dur": 0,
         "cert": 0,
         "bind": 0,
