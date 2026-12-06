@@ -24,7 +24,8 @@
     "species": {},
     "origins": {
       "lin-human": 166856,
-      "lin-ogre": 320631
+      "lin-ogre": 320631,
+      "lin-dwarf": 296054
     }
   },
   "sim": {
