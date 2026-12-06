@@ -25,6 +25,11 @@
       "human": {
         "temper": 0.35,
         "sea": 2,
+        "hardy": 1.5
+      },
+      "teufel": {
+        "temper": 0.35,
+        "sea": 0.5,
         "hardy": 1
       }
     },
