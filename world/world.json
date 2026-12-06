@@ -36,6 +36,11 @@
         "temper": 0.1,
         "sea": 1,
         "hardy": 2
+      },
+      "varnal": {
+        "temper": 0.9,
+        "sea": 0,
+        "hardy": 1
       }
     },
     "origins": {
