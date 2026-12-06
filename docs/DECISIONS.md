@@ -481,4 +481,9 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **People heal naturally**, at a natural rate. Obliterated limbs don't grow back (except, perhaps, for goblins).
   - **The aim:** be as physically accurate as possible while simplifying into game mechanics. Death should be scarily realistic, so characters take their skills and self-protection seriously; this keeps storylines from becoming overpowered.
 - **Proposed (2026-12-06):** a wound model and a precision step for spells. See "Wounds and precision" in `docs/spell-power.md`.
+- **Decided (2026-12-06, replacing the numbers above):**
+  - **No health points to track for characters.** The 100-total and 20-per-limb numbers are dropped as bookkeeping; the wound model replaces them.
+  - **Dying is a clock, not a switch.**
+  - **Protection subtracts per hit and scales with tier.** Items will have tiers too, once they exist.
+- **Proposed (2026-12-06, from the owner's idea):** damage, protection and each body part's fail point are all graded F–SSS, and a hit's result is damage minus protection, compared with the part's fail point. See "Wounds in tiers" in `docs/spell-power.md`.
 

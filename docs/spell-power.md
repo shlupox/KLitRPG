@@ -234,3 +234,66 @@ The goal is death that feels real. Characters take skills and protection serious
 - A Moderate blow to the eyes is blindness.
 - A Moderate blow to the heart, unresisted, is the absolute effect by another route, and costs about as much.
 
+## Wounds in tiers (proposed, 2026-12-06; supersedes the numbers above)
+
+There is no health to track. Damage, protection and how fragile each body part is are all graded F–SSS, like everything else.
+
+**1. Each tier is twice the one below.** Underneath, F = 1, D = 2, C = 4, B = 8, A = 16, S = 32, SS = 64 and SSS = 128, the same as base strain. So:
+- **Protection against damage:**
+  - Protection at the damage's tier or higher stops it.
+  - Protection one tier below halves it, which drops it one tier.
+  - Protection two or more tiers below barely matters.
+- **Two wounds of the same tier on the same part make one wound a tier worse.** Two C cuts to an arm make a B wound.
+
+**2. A hit lands on a part.** The result on that part:
+
+| Damage after protection, against the part's fail point | Result |
+| --- | --- |
+| two or more tiers below | nothing worth noting |
+| one tier below | wounded: impaired, and it bleeds |
+| at or above | failed: the part's condition (below), or destroyed |
+
+**3. Fail points, and natural cover.** Fail is how fragile a part is once reached. Cover is built-in protection (skull, ribs) that counts like armour.
+
+| Part | Fails at | Cover | When it fails |
+| --- | --- | --- | --- |
+| Eyes | F | – | blind |
+| Ears, nose | D | – | deaf; no smell |
+| Tongue | D | +1 (the mouth) | can't speak: no spoken casting; signing still works |
+| Throat | D | – | can't speak or breathe: dying |
+| Brain | D | +1 (skull) | dying now |
+| Heart | D | +1 (ribs) | dying now |
+| Lungs | D | +1 (ribs) | suffocating: dying |
+| Liver, stomach, intestines, bladder | D | – | dying slowly (hours) unless treated |
+| A limb | C wounded, B destroyed | – | destroyed limbs never return (goblins perhaps excepted) |
+| Head, generally | C | +1 (skull) | dying |
+| Torso, generally | B | – | dying |
+
+Organs are fragile, but most are covered or hard to reach. A sword to the heart stays deadly for anyone, as you wanted: a sword blow is about C, the heart fails at D, and the ribs make it C. General blows spread out, so the torso as a whole takes a B wound to fail.
+
+**4. Dying is a clock.**
+- **Starting it:** any "dying" result starts a countdown.
+- **Length:** minutes for the brain, heart, throat or lungs; hours for the abdominal organs.
+- **Saving someone:** healing of a high enough tier stops the clock.
+- **Getting worse:** further wounds shorten it.
+
+**5. Bleeding.** A wounded part (one tier below its fail point) gets a tier worse if it's left untreated for a long time, so an untreated fight can still kill hours later.
+
+**6. Protection is tiered.**
+- **Sources:** armour (by item tier), wards (by spell tier) and Endurance (by the character's tier in it).
+- **Stacking:** the best source counts in full. Two sources of the same tier make one a tier higher, by the doubling rule.
+
+**7. Spells in these terms.**
+- **Damage:** a spell's damage is a tier, and its magnitude points are that tier's index (F 0 … SSS 7).
+- **Precision:** a spell aimed at a part pays its precision points (limb 1, sense organ or voice 2, vital organ 3).
+- **Healing:** works the same way. A healing tier at or above a wound's tier closes it, or stops a dying clock.
+
+**Mundane benchmarks** (to set when items exist):
+
+| Tier | Source |
+| --- | --- |
+| F | a punch |
+| D | a knife |
+| C | a sword or axe |
+| B | a heavy weapon, or a crossbow at close range |
+
