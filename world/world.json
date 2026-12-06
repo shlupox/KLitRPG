@@ -44,6 +44,11 @@
       },
       "elf": {
         "temper": 0.6,
+        "sea": 2,
+        "hardy": 0.5
+      },
+      "elohin": {
+        "temper": 0.1,
         "sea": 1,
         "hardy": 1
       }
