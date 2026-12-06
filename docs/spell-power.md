@@ -82,6 +82,26 @@ In the reference, damage keeps pace with health pools that grow by level. In Adj
 - **Death at Devastating sits next to the absolute "end a life" effect** (6 points), and should. A Devastating blow can still be resisted, dodged or blocked, where the absolute one can't, so certainty is what separates them.
 - **Healing:** mending an obliterated limb counts as Serious (20).
 
+### Precision: where on the body (proposed)
+
+Precision is how specific a target is, on the body or in the world.
+
+| Points | Aim |
+| --- | --- |
+| 0 | The body generally, or the head or torso |
+| 1 | One limb |
+| 2 | A sense organ or the voice: eyes, ears, nose, tongue, throat |
+| 3 | A vital organ: heart, lungs, brain, liver, stomach, intestines, bladder |
+
+**Why precision costs more, not less:**
+- In the reference, power follows the consequence of what an effect disables:
+  - taking a sense (blinding, deafening) is level 1–2, C;
+  - regrowing lost limbs is level 7, S;
+  - wiping a mind is level 8, SS;
+  - killing outright is level 9, SSS.
+- Hitting the body generally spreads damage, and armour, wards and endurance blunt it. A precise strike goes around all of that to the part that matters, so it does more with less.
+- In Adjuration a tongue or throat is worth extra: losing either stops spoken casting. Signing still works.
+
 ### Targets: how many
 
 | Points | Targets |
@@ -192,3 +212,25 @@ Our spells have an effect at every tier from their base up. The reference's patt
   - **Base strain** doubles with each tier: F 1, D 2, C 4, B 8, A 16, S 32, SS 64, SSS 128. The same proportion as the reference's growing costs at the top.
   - **×2 for each tier cast above the level the spell is known at.** An unknown spell counts as known at nothing, so every tier from its base up counts.
   - Other factors to settle as we go, for example casting while still recovering from logorrhea.
+
+## Wounds and precision (proposed)
+
+The goal is death that feels real. Characters take skills and protection seriously because a few well-placed points of damage can end anyone. A bare health total can't do that on its own, so this is a wound model built around your rules:
+
+- **Where a hit lands matters as much as how hard.** General damage is spread over the head and torso, and every point counts toward the 100 total. A limb fails at 20.
+- **Organs fail far below 100.** Each organ has a small threshold. Proposed: about 10 for the eyes, ears, nose and tongue; about 20 for the throat and the abdominal organs; about 15 for the heart, lungs and brain. A failed organ gives a condition rather than more damage:
+  - eyes: blind; ears: deaf; nose: no smell;
+  - tongue or throat: can't speak, so no spoken casting (signing still works); the throat also stops breathing;
+  - lungs: suffocating;
+  - heart or brain: dying now;
+  - liver, stomach, intestines, bladder: dying slowly, over hours, from infection or internal bleeding, unless healed.
+- **Dying is a clock, not a switch.** Reaching 100 (or a fatal organ failing) starts a short countdown, in minutes, during which healing can still save someone. Death is imminent, not instant, as you put it.
+- **Serious wounds bleed.** A wound of Serious or worse adds a little damage every few minutes until it is treated. An untreated fight can still kill hours later.
+- **Protection subtracts per hit.** Armour, wards and endurance take a fixed amount off each hit. Slight hits often do nothing to an armoured fighter. Precise strikes to an unarmoured spot, such as the eyes or throat, are how the weak beat the strong, and how the strong die anyway.
+- **Natural healing:** a steady rate per day for ordinary wounds. Failed organs need magic or surgery. Obliterated limbs never return (goblins perhaps excepted).
+
+**How a spell's power reads in this model:** magnitude (how much), precision (where), and certainty (whether it can be resisted, dodged or blocked) together say how lethal a spell is.
+- A Moderate blow (about 10) to the torso is a bad day.
+- A Moderate blow to the eyes is blindness.
+- A Moderate blow to the heart, unresisted, is the absolute effect by another route, and costs about as much.
+

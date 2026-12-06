@@ -462,4 +462,17 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **Limbs:** each limb has a maximum of 20. Taking 20 damage obliterates a limb, and it can only be healed by magic.
 - **More than 100 damage in total kills, however it is spread out.**
 - This sets how spell damage and healing are graded: amounts are measured against these fixed numbers, not against a pool that grows. The spell-power proposal is updated to match.
+- **Details (2026-12-06):**
+  - **Vitals:** the head and the torso. Advanced spells can target single organs.
+    - In the torso: heart, lungs, liver, stomach, bladder, intestines.
+    - In the head: tongue, eyes, nose, ears, throat, brain.
+    - Or a single limb.
+
+    This gives a nuanced system for protecting or damaging specific targets.
+  - **Limb damage counts toward the 100 total.** Losing all four limbs (80) doesn't kill, but is devastating.
+  - **Death is always the 100 total.** It isn't instantaneous, but it is imminent.
+  - **Armour, wards and endurance reduce damage taken.**
+  - **People heal naturally**, at a natural rate. Obliterated limbs don't grow back (except, perhaps, for goblins).
+  - **The aim:** be as physically accurate as possible while simplifying into game mechanics. Death should be scarily realistic, so characters take their skills and self-protection seriously; this keeps storylines from becoming overpowered.
+- **Proposed (2026-12-06):** a wound model and a precision step for spells. See "Wounds and precision" in `docs/spell-power.md`.
 
