@@ -452,6 +452,14 @@ Decided:
 - **As the crow flies:** the great-circle distance, with the time it would take on open ground.
 These terrain costs are the starting point for the History generator's movement and trade.
 
+**Settlements (first version, built 2026-12-06; the numbers are starting points for the owner to judge):** the Map's Settlements tool runs a Bronze Age settlement model. It is the engine the History generator will drive: its species origins will replace the farming hearths chosen here, and per-species settings will change the rates.
+- **Food:** each land hex feeds a tenth of the Orogen's pre-industrial density (plus fishing on coasts). Foragers live everywhere thinly.
+- **Spread:** farming (herding where crops fail) spreads from a few hearths (default 5, the best farmland near rivers, one per large landmass first) at about 1.5 km a year, slowed by terrain. Settings: years since farming began (default 6,000), number of hearths, seed.
+- **Growth:** population grows toward what the land feeds (logistic, 0.3% a year), so old farmland is full and the frontier thin.
+- **Towns and cities:** where many people live within two hexes, more where a river, coast or ore is at hand; at least 3 hexes apart, cities (10,000+) at least 8 apart. Your own City and Town places join the run as fixed settlements. The default run gives about 180 million people, 170 cities and 1,600 towns, the largest about 26,000.
+- **Trade:** routes join neighbouring settlements over land (paths from the route tool). Each settlement lacking copper, tin, salt, timber, tool stone, gold, silver or gems gets it from the nearest source along the network; the flow ranks routes as track, trade route or major trade route, and trade hubs grow.
+- **Saving:** results are saved in `world/world.json` under `sim` (hearths, settlements, routes with compact paths); per-hex population is recomputed from them. Simulated settlements are not places: "Keep as a place" turns one into a place you can name, which every later run keeps.
+
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
 
 ## Spell power (proposed)

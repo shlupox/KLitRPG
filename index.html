@@ -778,7 +778,10 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mlegs b{color:var(--ink);font-weight:600}
 .mspeeds{margin-top:8px}
 .mspeed{display:flex;align-items:center;gap:6px;margin:4px 0 0 12px;font-size:12.5px}
-.mspeed input{width:56px}
+.mspeed input{width:64px}
+.mtop li{gap:8px}
+.mtop .faint{font-variant-numeric:tabular-nums}
+.mkv-wide{grid-template-columns:auto 1fr}
 .map-head .mseg + .mseg{margin-left:6px}
 @media (max-width:820px){ .map-wrap{grid-template-columns:1fr} .map-side{max-height:none;min-height:0} }
 </style>
@@ -5640,10 +5643,10 @@ function mapWorkerMain(){
 // ---------- state ----------
 const MAP_DATA_URL = "world/cells-f180.bin", MAP_SAT_URL = "maps/satellite-4096.jpg", WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true},
   store.get("mapView", {}));
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade});
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -5657,6 +5660,13 @@ const blankWorld = () => ({format: "klitrpg-world", version: 1, places: []});
 function normWorld(w){ w = w && typeof w === "object" ? w : blankWorld(); if (!Array.isArray(w.places)) w.places = []; w.places.forEach(p => { if (!Array.isArray(p.links)) p.links = []; }); return w; }
 world = world ? normWorld(world) : null;
 const ghw = {sha: store.get("ghWorldSha", ""), dirty: store.get("ghWorldDirty", false), timer: null, busy: false};
+function worldJSON(){ // two-space JSON, but each simulated settlement and route on one line
+  const {sim, ...rest} = world, txt = JSON.stringify(rest, null, 2);
+  if (!sim) return txt + "\n";
+  const {hearths, settlements, routes, ...meta} = sim, lines = a => a.length ? "[\n" + a.map(x => "      " + JSON.stringify(x)).join(",\n") + "\n    ]" : "[]";
+  const body = Object.entries(meta).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`).concat([`    "hearths": ${lines(hearths)}`, `    "settlements": ${lines(settlements)}`, `    "routes": ${lines(routes)}`]).join(",\n");
+  return txt.replace(/\n}$/, `,\n  "sim": {\n${body}\n  }\n}`) + "\n";
+}
 function saveWorld(){
   store.set("world", world);
   if (gh.token){ ghw.dirty = true; store.set("ghWorldDirty", true); clearTimeout(ghw.timer); ghw.timer = setTimeout(worldPush, 3000); }
@@ -5675,7 +5685,7 @@ async function worldPush(){
   if (ghw.busy){ ghw.timer = setTimeout(worldPush, 1000); return; }
   ghw.busy = true;
   const put = () => ghApi("PUT", "/contents/world/world.json", {message: "Update world from the web app", branch: GH.branch, sha: ghw.sha || undefined,
-    content: b64encode(JSON.stringify(world, null, 2) + "\n"), committer: GH.committer, author: GH.committer});
+    content: b64encode(worldJSON()), committer: GH.committer, author: GH.committer});
   try {
     let r;
     try { r = await put(); }
@@ -5755,6 +5765,7 @@ function fmtUnit(m, x){
     case "m/s": return `${f1(x * 2.23694)} mph (${f1(x)} m/s)`;
     case "m/day": return `${f1(x * 3.28084)} ft (${f1(x)} m) a day`;
     case "months": return `${f1(x)} months`;
+    case "years": return `${Math.round(x).toLocaleString()} years`;
     case "hPa": return `${f1(x)} hPa`;
     case "×": return `×${f1(x)}`;
     default: return m.kind === "res" || m.hi === 1 ? `${Math.round(x * 100)}%` : f1(x);
@@ -5800,6 +5811,7 @@ function layerColor(m, v){ // [r,g,b,a] 0–255
   const q = m.data[v];
   if (isCat(m)){ const pal = CAT_COL[m.id]; if (!q || !pal) return [0, 0, 0, 0]; return [...hex2rgb(pal[q] || "#888888"), 255]; }
   if (m.kind === "res"){ if (!q) return [0, 0, 0, 0]; const c = hex2rgb(RES_COL[m.group.replace("Resources: ", "")] || "#e8743b"); return [c[0], c[1], c[2], 70 + 185 * q / m.top]; }
+  if (m.id === "simAge" && !q) return [0, 0, 0, 0]; // never farmed
   const x = realValue(m, v);
   if (m.id === "elev") return [...elevColor(x), 255];
   let t = (x - m.lo) / (m.hi - m.lo);
@@ -5992,6 +6004,7 @@ function mapRenderOverlay(cellPx){
       ctx.stroke();
     }
   }
+  settleDraw(ctx, pj, cellPx);
   // places
   if (mapSt.places && world){
     const labels = cellPx >= 6;
@@ -6048,10 +6061,11 @@ function mapLayerGroups(){
 }
 function renderMapSide(){
   const el = $("#mapSide"); if (!el || !M) return;
+  simReady();
   const groups = mapLayerGroups(), cur = mapSt.layer;
   const chk = (k, label, extra = "") => `<label class="mchk"><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}> ${label}</label>${extra}`;
-  let h = (mapSt.tool === "route" ? routeSideHTML() : "") + `<div class="mside-sec"><div class="mside-h">Show</div>
-    ${chk("sat", "Satellite view")}${chk("grid", "Hex grid")}${chk("rivers", "Rivers")}${chk("places", "Places")}
+  let h = (mapSt.tool === "route" ? routeSideHTML() : mapSt.tool === "settle" ? settleSideHTML() : "") + `<div class="mside-sec"><div class="mside-h">Show</div>
+    ${chk("sat", "Satellite view")}${chk("grid", "Hex grid")}${chk("rivers", "Rivers")}${chk("places", "Places")}${world && world.sim ? chk("showSettle", "Towns and cities (simulated)") + chk("showTrade", "Trade routes (simulated)") : ""}
     ${mapSt.mode === "flat" ? chk("fade", "Fade stretched hexes", `<div class="mfade" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>`) : ""}
   </div>
   <div class="mside-sec"><div class="mside-h">Colour hexes by</div>
@@ -6090,7 +6104,7 @@ function renderMapViz(){
     el.innerHTML = `<div class="map-head">
         <div><h2>Map</h2><div class="sub" id="mapSub">The World Orogen planet (seed 69) on 324,002 hexes, each about 26 mi (43 km) across.</div></div>
         <span class="spacer"></span>
-        <div class="seg mseg" id="mapTool"><button data-mtool="explore">Explore</button><button data-mtool="route">Route</button></div>
+        <div class="seg mseg" id="mapTool"><button data-mtool="explore">Explore</button><button data-mtool="route">Route</button><button data-mtool="settle">Settlements</button></div>
         <div class="seg mseg" id="mapMode"><button data-mmode="flat">Flat map</button><button data-mmode="globe">Globe</button></div>
       </div>
       <div class="map-wrap">
@@ -6108,7 +6122,7 @@ function renderMapViz(){
   }
   document.querySelectorAll("#mapMode button").forEach(b => b.classList.toggle("on", b.dataset.mmode === mapSt.mode));
   document.querySelectorAll("#mapTool button").forEach(b => b.classList.toggle("on", b.dataset.mtool === mapSt.tool));
-  $("#mapViz .map-hint").textContent = mapSt.tool === "route" ? "Click hexes to add stops along a route · drag to pan · scroll or +/− to zoom · Explore to go back to hex pages." : "Drag to pan (on the globe, to turn it) · scroll or +/− to zoom · click a hex to open its page below.";
+  $("#mapViz .map-hint").textContent = mapSt.tool === "settle" ? "Set how long ago farming began and run it · click a hex to open its page below · drag to pan · scroll or +/− to zoom." : mapSt.tool === "route" ? "Click hexes to add stops along a route · drag to pan · scroll or +/− to zoom · Explore to go back to hex pages." : "Drag to pan (on the globe, to turn it) · scroll or +/− to zoom · click a hex to open its page below.";
   renderMapStatus();
   if (!M){ mapLoad(); return; }
   renderMapSide(); mapResize();
@@ -6116,12 +6130,13 @@ function renderMapViz(){
 function mapBindEvents(){
   const stage = $("#mapStage"), ov = $("#mapOv");
   $("#mapTool").onclick = e => { const t = e.target.dataset.mtool; if (!t || t === mapSt.tool) return; mapSt.tool = t; saveMapSt(); renderMapViz(); mapDraw(); };
-  $("#mapSide").addEventListener("click", e => { if (mapSt.tool === "route") routeSideClick(e); });
+  $("#mapSide").addEventListener("click", e => { if (mapSt.tool === "route") routeSideClick(e); else if (mapSt.tool === "settle") settleSideClick(e); });
   $("#mapMode").onclick = e => { const m = e.target.dataset.mmode; if (!m || m === mapSt.mode) return; mapSt.mode = m; saveMapSt(); renderMapViz(); };
   stage.querySelector(".mzoom").onclick = e => { const z = e.target.dataset.mz; if (!z || !M) return; if (z === "reset"){ if (mapSt.mode === "flat") mapResetFlat(); else { mvG.R = Math.min(mapW, mapH) * 0.44; } mapDraw(); } else mapZoomAt(z === "in" ? 1.6 : 1 / 1.6); };
   $("#mapSide").addEventListener("change", e => {
     const t = e.target;
     if (mapSt.tool === "route" && routeSideChange(e)) return;
+    if (mapSt.tool === "settle" && settleSideChange(e)) return;
     if (t.name === "mlay"){ mapSt.layer = t.value; saveMapSt(); renderMapSide(); mapDraw(); return; }
     const k = t.dataset.mopt; if (!k) return;
     if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); mapDraw(); }
@@ -6146,9 +6161,9 @@ function mapBindEvents(){
     if (v !== mapHover){ mapHover = v; mapDraw(); }
     const tip = $("#mapTip");
     if (v >= 0){
-      const m = mapLayer(mapSt.layer), here = placesIn(v);
+      const m = mapLayer(mapSt.layer), here = placesIn(v), ssim = simReady(), si = ssim ? SS.at.get(v) : null, sset = si != null && !placeAlive(ssim.settlements[si]) ? ssim.settlements[si] : null;
       tip.hidden = false; tip.style.left = mx + "px"; tip.style.top = my + "px";
-      tip.textContent = `${here.length ? here.map(p => p.name || p.type).join(", ") + " · " : ""}${latS(M.clat[v])} ${lonS(M.clon[v])} · ${M.land[v] ? (M.layerById.lake.data[v] >= 50 ? "lake" : "land") : "sea"}${m ? " · " + fmtValue(m, v) : ""}`;
+      tip.textContent = `${here.length ? here.map(p => p.name || p.type).join(", ") + " · " : ""}${sset ? `${sset.kind} of ${fmtPop(sset.pop)} · ` : ""}${latS(M.clat[v])} ${lonS(M.clon[v])} · ${M.land[v] ? (M.layerById.lake.data[v] >= 50 ? "lake" : "land") : "sea"}${m ? " · " + fmtValue(m, v) : ""}`;
     } else tip.hidden = true;
   });
   const end = e => {
@@ -6211,7 +6226,7 @@ function renderMapCell(el){
   let sea = "";
   if (!land){ const cu = realValue(L("curu"), v), cvv = realValue(L("curv"), v), sp = Math.hypot(cu, cvv); sea = row("Water against its latitude", val("sst")) + row("Current", sp > 0.02 ? `${fmtUnit({unit: "m/s"}, sp)}, toward the ${dir(cu, cvv) || "—"}` : "Slack") + row("Upwelling", val("upwelling")) + row("Sea ice", L("seaice").data[v] ? val("seaice") : ""); }
   let food = "";
-  if (land) food = row("Way of life", val("life")) + row("Staple food", val("staple")) + row("People (pre-industrial)", val("people")) + row("Farmland, watered", val("farmWatered")) + row("Farmland, rain alone", val("farmRain")) + row("Soil fertility", val("soil")) + row("Crop season, watered", val("seasonWatered")) + row("Crop season, rain alone", val("seasonRain"));
+  if (land) food = row("Way of life", val("life")) + row("Staple food", val("staple")) + row("People (pre-industrial)", val("people")) + settleRowsHTML(v, row) + row("Farmland, watered", val("farmWatered")) + row("Farmland, rain alone", val("farmRain")) + row("Soil fertility", val("soil")) + row("Crop season, watered", val("seasonWatered")) + row("Crop season, rain alone", val("seasonRain"));
   const res = M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x);
   const byGroup = new Map(); res.forEach(r => { const g = r.m.group.replace("Resources: ", ""); if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(r); });
   const resHTML = res.length ? [...byGroup].map(([g, list]) => `<div class="mres-g"><span class="mres-gn">${esc(g)}</span>${list.map(r => `<button class="mres" data-mres="${esc(r.m.id)}" title="${esc(gradeWord(r.x))}: show it on the map"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></button>`).join("")}</div>`).join("") : `<p class="muted" style="margin:0">None found here.</p>`;
@@ -6231,6 +6246,7 @@ function renderMapCell(el){
       <div class="mcard"><h4>Terrain</h4><dl class="mkv">${terrain}</dl></div>
       <div class="mcard"><h4>Climate</h4><dl class="mkv">${climate}</dl></div>
       ${land ? `<div class="mcard"><h4>Food and people</h4><dl class="mkv">${food}</dl></div>` : `<div class="mcard"><h4>Sea</h4><dl class="mkv">${sea}</dl></div>`}
+      ${settleCardHTML(v)}
       ${land ? `<div class="mcard mcard-wide"><h4>Resources <span class="sub">●○○ poor · ●●○ moderate · ●●● rich; Bronze and Iron Age entries are what those ages could reach</span></h4>${resHTML}</div>` : ""}
     </div>
     <h4>Places <span class="sub">${here.length ? "in this hex" : "none here yet"}; places you add here are kept through every History run</span></h4>
@@ -6245,6 +6261,7 @@ $("#libEditor").addEventListener("click", e => {
   if (t.closest("[data-mroute]")){ const st = routeSt(); if (mapSt.tool !== "route") st.stops = []; if (st.stops[st.stops.length - 1] !== mapSel) st.stops.push(mapSel); mapSt.tool = "route"; saveMapSt(); renderMapViz(); mapDraw(); $("#mapViz").scrollIntoView({block: "start", behavior: "smooth"}); return; }
   if (t.closest("[data-mcopy]")){ const url = location.origin + location.pathname + "#map/" + mapSel; navigator.clipboard && navigator.clipboard.writeText(url); t.textContent = "Copied"; setTimeout(() => { t.textContent = "Copy link"; }, 1200); return; }
   const mr = t.closest("[data-mres]"); if (mr){ mapSt.layer = mr.dataset.mres; saveMapSt(); renderMapSide(); mapDraw(); return; }
+  if (settleEditorClick(t)) return;
   const card = t.closest("[data-place]"); if (!card) return;
   const p = world.places.find(x => x.id === card.dataset.place); if (!p) return;
   if (t.closest("[data-prm]")){ if (!confirm(`Remove ${p.name || "this " + p.type.toLowerCase()} from the map?`)) return; world.places = world.places.filter(x => x !== p); saveWorld(); renderLibEditor(); mapDraw(); renderLibraryCountsOnly(); return; }
@@ -6259,6 +6276,7 @@ $("#libEditor").addEventListener("change", e => {
   const f = e.target.dataset.pf; if (!f) return;
   p[f] = e.target.value; saveWorld(); mapDraw();
   if (f === "type") renderLibEditor();
+  if (mapSt.tool === "settle") renderMapSide();
 });
 $("#libEditor").addEventListener("input", e => {
   if (libView !== "map" || !M) return;
@@ -6471,6 +6489,275 @@ function routeDraw(ctx, pj){
     ctx.beginPath(); ctx.arc(s[0], s[1], 9 * d, 0, 2 * Math.PI); ctx.fillStyle = "#f0c95c"; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = "#1b1407"; ctx.stroke();
     ctx.fillStyle = "#1b1407"; ctx.fillText(stopLetter(i), s[0], s[1] + 0.5 * d); } });
   ctx.textAlign = "start";
+}
+
+// ---------- settlements: where people live in the Bronze Age, and how they trade ----------
+// A first run of the engine the History generator will drive (its species origins will take the place of the farming
+// hearths chosen here). Every land hex can feed some number of people (the Orogen's pre-industrial density, a tenth of it
+// for the Bronze Age, plus fishing on coasts). Foragers live everywhere thinly. Farming (and herding where crops fail)
+// spreads out from a few hearths at about 1.5 km a year, slowed by the terrain, and population grows toward what
+// the land can feed: old farmland is full, the frontier thin. Towns and cities form where many people live within a
+// day or two, more where a river, coast or ore is at hand. Trade routes join neighbouring settlements over land; each
+// settlement lacking a Bronze Age need (copper, tin, salt, wood, stone for tools) or a luxury (gold, silver, gems)
+// gets it from the nearest that has it, and the goods' flow ranks the routes.
+const SET_DEFAULT = {seed: 1, years: 6000, hearths: 5};
+const KIND_OF = pop => pop >= 10000 ? "City" : "Town";
+const TRADE_GOODS = [
+  {id: "copper", name: "Copper", layers: ["bzCopper"], w: 3},
+  {id: "tin", name: "Tin", layers: ["bzTin"], w: 3},
+  {id: "salt", name: "Salt", layers: ["salt"], w: 2},
+  {id: "wood", name: "Timber", layers: ["wood"], w: 1},
+  {id: "stone", name: "Flint and obsidian", layers: ["flint", "obsidian"], w: 0.5},
+  {id: "gold", name: "Gold", layers: ["bzGold"], w: 1},
+  {id: "silver", name: "Silver and lead", layers: ["bzLeadSilver"], w: 1},
+  {id: "gems", name: "Gems", layers: ["lapis", "turquoise", "jade", "rubySapphire", "emerald", "amethyst", "garnet", "agate", "opal", "diamonds"], w: 1},
+];
+const GOOD = Object.fromEntries(TRADE_GOODS.map(g => [g.id, g]));
+const ROUTE_CLS = ["Track", "Trade route", "Major trade route"];
+const SS = {sim: null, P: null, age: null, adopt: null, at: null, run: null};
+const fmtPop = n => n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} million` : (n >= 1000 ? Math.round(n / (n >= 10000 ? 1000 : 100)) * (n >= 10000 ? 1000 : 100) : Math.round(n)).toLocaleString();
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+class MinHeap {
+  constructor(){ this.k = new Float64Array(1024); this.v = new Int32Array(1024); this.n = 0; }
+  push(k, v){ if (this.n === this.k.length){ const k2 = new Float64Array(this.n * 2), v2 = new Int32Array(this.n * 2); k2.set(this.k); v2.set(this.v); this.k = k2; this.v = v2; }
+    const K = this.k, V = this.v; let i = this.n++; while (i > 0){ const p = (i - 1) >> 1; if (K[p] <= k) break; K[i] = K[p]; V[i] = V[p]; i = p; } K[i] = k; V[i] = v; }
+  pop(){ const K = this.k, V = this.v, top = V[0], k = K[--this.n], x = V[this.n]; let i = 0;
+    for (;;){ let c = 2 * i + 1; if (c >= this.n) break; if (c + 1 < this.n && K[c + 1] < K[c]) c++; if (K[c] >= k) break; K[i] = K[c]; V[i] = V[c]; i = c; }
+    K[i] = k; V[i] = x; return top; }
+  topKey(){ return this.k[0]; }
+}
+const isCoast = v => { for (let k = 0; k < M.cnt[v]; k++) if (!M.land[M.nb[v * 6 + k]]) return true; return false; };
+function ringCells(v, r, stamp, gen){ // cells within r steps of v
+  const out = [v]; stamp[v] = gen; let a = 0;
+  for (let d = 0; d < r; d++){ const b = out.length; for (let i = a; i < b; i++){ const u = out[i]; for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (stamp[w] !== gen){ stamp[w] = gen; out.push(w); } } } a = b; }
+  return out;
+}
+// per-hex people, from the hearths and the years since farming began (recomputed from the saved run, never stored)
+function settleFields(hearths, years){
+  const N = M.N, F = routeFactors(), area = 510064472 / N, L = id => M.layerById[id];
+  const people = L("people"), life = L("life").data, fw = L("farmWatered"), fr = L("farmRain");
+  const K = new Float32Array(N), Kf = new Float32Array(N), adopt = new Uint8Array(N);
+  for (let v = 0; v < N; v++){
+    if (!F.foot[v]) continue; const coast = isCoast(v);
+    K[v] = (realValue(people, v) * 0.1 + (coast ? 0.5 : 0)) * area;
+    Kf[v] = Math.min(Math.max(K[v], 0.02 * area), (0.06 + (coast ? 0.25 : 0)) * area);
+    adopt[v] = life[v] === 1 || realValue(fw, v) + realValue(fr, v) > 0.03 ? 1 : life[v] === 2 ? 2 : 0;
+  }
+  const T = new Float64Array(N).fill(Infinity), h = new MinHeap();
+  for (const x of hearths){ if (F.foot[x.cell]){ T[x.cell] = x.start; h.push(x.start, x.cell); } }
+  while (h.n){ const t = h.topKey(), u = h.pop(); if (t > T[u]) continue;
+    for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (!F.foot[w]) continue;
+      const speed = (adopt[w] === 1 ? 1.5 : adopt[w] === 2 ? 2.5 : 0.4) * Math.sqrt(F.foot[w]), nt = t + arcKm(u, w) / speed; // km a year
+      if (nt < T[w]){ T[w] = nt; h.push(nt, w); } } }
+  const P = new Float32Array(N), age = new Float32Array(N), r = 0.003;
+  for (let v = 0; v < N; v++){
+    if (!F.foot[v]) continue; const a = years - T[v];
+    if (adopt[v] && a > 0){ age[v] = a; const p0 = Math.max(1, Kf[v]), k = Math.max(K[v], p0); P[v] = k / (1 + (k / p0 - 1) * Math.exp(-r * a)); }
+    else P[v] = Kf[v];
+  }
+  return {K, P, age, adopt};
+}
+const tick = () => new Promise(r => setTimeout(r, 0));
+async function settleRun(){
+  if (SS.run) return; const set = Object.assign({}, SET_DEFAULT, mapSt.settleSet || {});
+  const status = t => { SS.run = t; const el = $("#settleStatus"); if (el) el.textContent = t; };
+  try {
+    status("Spreading farming…"); await tick();
+    const N = M.N, F = routeFactors(), rnd = mulberry(set.seed * 9301 + 49297), area = 510064472 / N;
+    // hearths: the richest farmland near rivers, far apart
+    const base = settleFields([], 0), cand = [];
+    for (let v = 0; v < N; v++) if (base.adopt[v] === 1 && base.K[v] > 0) cand.push([base.K[v] / area * (M.riverAt[v] >= 0 ? 1.5 : 1) * (0.6 + 0.4 * rnd()), v]);
+    cand.sort((a, b) => b[0] - a[0]);
+    const hearths = [];
+    // first the best spot on each large landmass (largest first), then the best of the rest, far from the others
+    const compSize = new Map(); for (let v = 0; v < N; v++) if (F.foot[v]) compSize.set(F.comp[v], (compSize.get(F.comp[v]) || 0) + 1);
+    const addH = v => hearths.push({cell: v, start: hearths.length ? Math.round(rnd() * 0.35 * set.years) : 0});
+    for (const [c] of [...compSize].filter(([, n]) => n >= 3000).sort((a, b) => b[1] - a[1])){ if (hearths.length >= set.hearths) break; const best = cand.find(([, v]) => F.comp[v] === c); if (best) addH(best[1]); }
+    for (const [, v] of cand){ if (hearths.length >= set.hearths) break; if (hearths.some(x => arcKm(x.cell, v) < 2500)) continue; addH(v); }
+    const fl = settleFields(hearths, set.years), P = fl.P;
+    status("Founding towns and cities…"); await tick();
+    // catchment: everyone within two hexes (a day or two away)
+    const stamp = new Uint32Array(N); let gen = 0;
+    const score = [];
+    for (let v = 0; v < N; v++){
+      if (!fl.age[v]) continue; const ring = ringCells(v, 2, stamp, ++gen); let c = 0; for (const w of ring) c += P[w];
+      const ri = M.riverAt[v], rsz = ri >= 0 ? M.rivers.size[ri] : 0;
+      let bonus = 1 + (rsz >= 90 ? 0.35 : rsz > 0 ? 0.15 : 0) + (rsz >= 170 ? 0.25 : 0) + (isCoast(v) ? 0.25 : 0);
+      for (const g of ["bzCopper", "bzTin", "salt", "bzGold"]) if (realValue(M.layerById[g], v) >= 0.34){ bonus += 0.15; break; }
+      const u = 0.025 + 0.025 * Math.min(1, fl.age[v] / 4000), pop = Math.min(40000, c * u * bonus * (0.85 + 0.3 * rnd()));
+      if (pop >= 2000) score.push([pop, v]);
+    }
+    score.sort((a, b) => b[0] - a[0]);
+    const near = new Uint8Array(N), cityNear = new Uint8Array(N), setts = [];
+    const accept = (v, pop, manual) => {
+      const kind = manual ? manual.type : KIND_OF(pop); setts.push({cell: v, pop: Math.round(pop), kind, ...(manual ? {place: manual.id} : {})});
+      for (const w of ringCells(v, 3, stamp, ++gen)) near[w] = 1;
+      if (kind === "City") for (const w of ringCells(v, 8, stamp, ++gen)) cityNear[w] = 1;
+    };
+    const popAt = new Map(score.map(([p, v]) => [v, p]));
+    for (const p of world.places) if ((p.type === "City" || p.type === "Town") && F.foot[p.cell] && !near[p.cell]) accept(p.cell, popAt.get(p.cell) || (p.type === "City" ? 10000 : 2000), p);
+    for (let [pop, v] of score){ if (near[v]) continue; if (pop >= 10000 && cityNear[v]) pop = Math.min(pop, 9000 + rnd() * 900); accept(v, pop, null); }
+    // trade network: each settlement to its near neighbours over land, pruned to a relative neighbourhood graph
+    status(`Laying trade routes between ${setts.length.toLocaleString()} settlements…`); await tick();
+    const n = setts.length, nbrs = [];
+    for (let i = 0; i < n; i++){ const a = setts[i].cell, list = [];
+      for (let j = 0; j < n; j++){ if (i === j) continue; const b = setts[j].cell; if (F.comp[a] !== F.comp[b]) continue; const d = arcKm(a, b); if (d < 700) list.push([d, j]); }
+      list.sort((x, y) => x[0] - y[0]); nbrs.push(list.slice(0, 6)); }
+    const dOf = (i, j) => arcKm(setts[i].cell, setts[j].cell), pairs = new Set(), edges = [];
+    for (let i = 0; i < n; i++) for (const [d, j] of nbrs[i]){
+      const key = i < j ? i * n + j : j * n + i; if (pairs.has(key)) continue;
+      if (nbrs[i].some(([dc, c]) => c !== j && dc < d && dOf(c, j) < d)) continue; pairs.add(key); edges.push([Math.min(i, j), Math.max(i, j)]); }
+    const routes = []; let t0 = performance.now();
+    for (let e = 0; e < edges.length; e++){
+      const [i, j] = edges[e], leg = routeLeg(setts[i].cell, setts[j].cell, "foot");
+      if (!leg.fail) routes.push({a: i, b: j, days: Math.round(leg.days * 10) / 10, cells: leg.cells});
+      if (performance.now() - t0 > 40){ status(`Laying trade routes… ${Math.round(e / edges.length * 100)}%`); await tick(); t0 = performance.now(); }
+    }
+    for (const k in RT.cache) if (k.startsWith("foot:")) delete RT.cache[k]; // the network's legs needn't stay in memory
+    // goods: who has what within a day or two, and the nearest source for everyone who lacks it
+    status("Trading goods…"); await tick();
+    const supply = setts.map(s => { const ring = ringCells(s.cell, 2, stamp, ++gen), o = {};
+      for (const g of TRADE_GOODS){ let m = 0; for (const id of g.layers){ const L = M.layerById[id]; for (const w of ring) if (M.land[w]) m = Math.max(m, realValue(L, w)); } o[g.id] = m; } return o; });
+    const adj = setts.map(() => []); routes.forEach((r, e) => { adj[r.a].push([r.b, e]); adj[r.b].push([r.a, e]); });
+    const flow = new Float64Array(routes.length), eg = routes.map(() => ({}));
+    setts.forEach(s => { s.exp = []; s.imp = []; });
+    for (const g of TRADE_GOODS){
+      const dist = new Float64Array(n).fill(Infinity), pe = new Int32Array(n).fill(-1), src = new Int32Array(n).fill(-1), h = new MinHeap();
+      for (let i = 0; i < n; i++) if (supply[i][g.id] >= 0.34){ dist[i] = 0; src[i] = i; h.push(0, i); }
+      while (h.n){ const dd = h.topKey(), u = h.pop(); if (dd > dist[u]) continue; for (const [w, e] of adj[u]){ const nd = dd + routes[e].days; if (nd < dist[w]){ dist[w] = nd; pe[w] = e; src[w] = src[u]; h.push(nd, w); } } }
+      const exporters = new Set();
+      for (let i = 0; i < n; i++){
+        if (src[i] < 0 || src[i] === i) continue; const amt = setts[i].pop * g.w * Math.exp(-dist[i] / 150);
+        setts[i].imp.push(g.id); exporters.add(src[i]);
+        for (let u = i; pe[u] >= 0;){ const e = pe[u]; flow[e] += amt; eg[e][g.id] = (eg[e][g.id] || 0) + amt; u = routes[e].a === u ? routes[e].b : routes[e].a; }
+      }
+      for (const i of exporters) setts[i].exp.push(g.id);
+    }
+    const sorted = [...flow].sort((a, b) => b - a), q15 = sorted[Math.floor(sorted.length * 0.15)] || 0, q50 = sorted[Math.floor(sorted.length * 0.5)] || 0;
+    const outRoutes = routes.map((r, e) => ({a: r.a, b: r.b, cls: flow[e] > 0 && flow[e] >= q15 ? 2 : flow[e] > 0 && flow[e] >= q50 ? 1 : 0, days: r.days,
+      goods: Object.entries(eg[e]).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]), path: encodePath(r.cells)}));
+    // trade makes hubs grow
+    setts.forEach((s, i) => { const deg = adj[i].reduce((t, [, e]) => t + outRoutes[e].cls, 0); s.pop = Math.round(s.pop * (1 + 0.04 * deg)); if (!s.place) s.kind = KIND_OF(s.pop); });
+    let total = 0; for (let v = 0; v < N; v++) total += P[v];
+    world.sim = {kind: "settlements", version: 1, made: new Date().toISOString().slice(0, 10), settings: set, population: Math.round(total), hearths, settlements: setts, routes: outRoutes};
+    saveWorld(); SS.sim = null;
+  } catch (e){ console.error(e); alert("The settlement run failed: " + (e.message || e)); }
+  finally { SS.run = null; renderMapSide(); mapDraw(); renderLibEditor(); renderLibraryCountsOnly(); }
+}
+// a path is its first cell (base 36), a colon, then one character per step: 0-5 to a neighbour, 6-b to a diagonal
+function encodePath(cells){
+  const F = routeFactors(); let out = cells[0].toString(36) + ":";
+  for (let i = 1; i < cells.length; i++){ const u = cells[i - 1], w = cells[i]; let c = -1;
+    for (let k = 0; k < M.cnt[u] && c < 0; k++){ if (M.nb[u * 6 + k] === w) c = k; else if (F.diag[u * 6 + k] === w) c = 6 + k; }
+    out += c.toString(16); }
+  return out;
+}
+function decodePath(s){
+  if (!s.includes(":")) return s.split(".").map(x => parseInt(x, 36)); // the first runs' format
+  const F = routeFactors(), [a, steps] = s.split(":"), cells = [parseInt(a, 36)];
+  for (const ch of steps){ const u = cells[cells.length - 1], c = parseInt(ch, 16); cells.push(c < 6 ? M.nb[u * 6 + c] : F.diag[u * 6 + c - 6]); }
+  return cells;
+}
+// the saved run, ready to draw: per-hex people, settlements by hex, route paths
+function simReady(){
+  const sim = world && world.sim; if (!sim || !M) return null;
+  if (SS.sim === sim) return sim;
+  const fl = settleFields(sim.hearths, sim.settings.years);
+  SS.P = fl.P; SS.age = fl.age; SS.adopt = fl.adopt; SS.at = new Map(sim.settlements.map((s, i) => [s.cell, i]));
+  SS.paths = sim.routes.map(r => decodePath(r.path));
+  SS.sim = sim;
+  // map layers from the run
+  M.layerMeta = M.layerMeta.filter(m => !m.sim); delete M.layerById.simPop; delete M.layerById.simAge;
+  const area = 510064472 / M.N, pd = new Uint16Array(M.N), ag = new Uint16Array(M.N);
+  for (let v = 0; v < M.N; v++){ pd[v] = Math.min(65535, Math.round(fl.P[v] / area * 10)); ag[v] = Math.min(65535, Math.round(fl.age[v] / sim.settings.years * 65535)); }
+  const mk = (id, name, data, hi, unit) => { const m = {id, name, group: "Settlements (simulated)", domain: "land", kind: "num", lo: 0, hi, top: 65535, unit, data, sim: true}; M.layerMeta.push(m); M.layerById[id] = m; };
+  mk("simPop", "People per km² (simulated)", pd, 6553.5, "/km²"); mk("simAge", "Years since farming came", ag, sim.settings.years, "years");
+  RAMP_OF.simPop = "heat"; SQRT_OF.add("simPop"); RAMP_OF.simAge = "green";
+  if (MGL) MGL.colLayer = null;
+  return sim;
+}
+const placeAlive = s => !!(s.place && world.places.some(x => x.id === s.place));
+function settleName(i){ const s = world.sim.settlements[i], p = s.place && world.places.find(x => x.id === s.place); return p ? (p.name || p.type) : `${s.kind} at ${latS(M.clat[s.cell])} ${lonS(M.clon[s.cell])}`; }
+function settleDraw(ctx, pj, cellPx){
+  const sim = simReady(); if (!sim) return;
+  const d = mapDpr, W = ctx.canvas.width, H = ctx.canvas.height;
+  if (mapSt.showTrade){
+    const cls = cellPx >= 4 ? [0, 1, 2] : cellPx >= 1.5 ? [1, 2] : [2];
+    for (const c of cls){
+      ctx.lineWidth = [1, 1.8, 3][c] * d; ctx.strokeStyle = ["rgba(232,170,105,.55)", "rgba(232,160,90,.85)", "rgba(240,150,70,.95)"][c]; ctx.setLineDash(c === 0 ? [3 * d, 4 * d] : []);
+      ctx.lineJoin = "round"; ctx.beginPath();
+      sim.routes.forEach((r, e) => { if (r.cls !== c) return; const cells = SS.paths[e];
+        if (pj.globe){ let pen = false; for (const v of cells){ const p = pj.xyz(M.CP[v * 3], M.CP[v * 3 + 1], M.CP[v * 3 + 2]); if (!p){ pen = false; continue; } pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; } }
+        else for (const off of pj.copies){ let prev = 0; cells.forEach((v, i) => { let x = M.clon[v] + 180; if (i){ while (x - prev > 180) x -= 360; while (x - prev < -180) x += 360; } prev = x; const p = pj.map(x, 90 - M.clat[v], off); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); }
+      });
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  if (mapSt.showSettle){
+    const showTowns = cellPx >= 1.2, labels = cellPx >= 9;
+    ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif`; ctx.textBaseline = "middle";
+    sim.settlements.forEach((s, i) => {
+      if (placeAlive(s)) return; // drawn as the place it is
+      const city = s.kind === "City"; if (!city && !showTowns) return;
+      for (const p of cellCentreScreen(pj, s.cell)){ if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue;
+        const r = (city ? (cellPx >= 3 ? 4.5 : 2.8) : 2.6) * d; ctx.beginPath(); city ? ctx.rect(p[0] - r, p[1] - r, 2 * r, 2 * r) : ctx.arc(p[0], p[1], r, 0, 2 * Math.PI);
+        ctx.fillStyle = "#fbf3e2"; ctx.fill(); ctx.lineWidth = 1.3 * d; ctx.strokeStyle = "#3a2410"; ctx.stroke();
+        if (labels || (city && cellPx >= 4)){ const t = `${s.kind} · ${fmtPop(s.pop)}`; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.75)"; ctx.strokeText(t, p[0] + r + 4 * d, p[1]); ctx.fillStyle = "#efe6d4"; ctx.fillText(t, p[0] + r + 4 * d, p[1]); }
+      }
+    });
+  }
+}
+function settleSideHTML(){
+  const set = Object.assign({}, SET_DEFAULT, mapSt.settleSet || {}), sim = simReady();
+  let h = `<div class="mside-sec mroute"><div class="mside-h">Settlements</div>
+    <p class="mleg-note" style="margin-top:0">Farming spreads from a few hearths over the years, people grow toward what the land can feed, and towns, cities and trade follow. Places you added stay; your cities and towns join the run as they are.</p>
+    <label class="mspeed">Farming began <input type="number" min="500" max="20000" step="500" value="${set.years}" data-sset="years" aria-label="Years since farming began"> years ago</label>
+    <label class="mspeed">Hearths <input type="number" min="1" max="12" step="1" value="${set.hearths}" data-sset="hearths" aria-label="Number of farming hearths"></label>
+    <label class="mspeed">Seed <input type="number" min="1" step="1" value="${set.seed}" data-sset="seed" aria-label="Random seed"><button class="linkbtn" data-sdice title="A new seed">New seed</button></label>
+    <div class="mroute-btns" style="margin-top:8px"><button class="btn small primary" data-srun ${SS.run ? "disabled" : ""}>${sim ? "Run again" : "Settle the world"}</button>${sim ? `<button class="btn small ghost" data-sclear>Clear</button>` : ""}</div>
+    <div class="mleg-note" id="settleStatus">${esc(SS.run || "")}</div>`;
+  if (sim){
+    const S = sim.settlements, cities = S.filter(s => s.kind === "City").length, top = S.map((s, i) => [s.pop, i]).sort((a, b) => b[0] - a[0]).slice(0, 12);
+    h += `<p class="mleg-note">${esc(fmtPop(sim.population))} people · ${cities} cities · ${S.length - cities} towns · ${sim.routes.filter(r => r.cls).length} trade routes${sim.settings.seed !== set.seed || sim.settings.years !== set.years || sim.settings.hearths !== set.hearths ? " · settings changed since this run" : ""}</p>
+      <div class="mside-h" style="margin-top:8px">Largest</div><ol class="mstops mtop">${top.map(([p, i]) => `<li><button class="linkbtn" data-sgo="${S[i].cell}">${esc(settleName(i))}</button><span class="faint">${fmtPop(p)}</span></li>`).join("")}</ol>
+      <div class="mside-h" style="margin-top:8px">Hearths</div><ol class="mstops">${sim.hearths.map((x, i) => `<li><b>${i + 1}</b><button class="linkbtn" data-sgo="${x.cell}">${latS(M.clat[x.cell])} ${lonS(M.clon[x.cell])}</button><span class="faint">${x.start ? `${(sim.settings.years - x.start).toLocaleString()} y` : `${sim.settings.years.toLocaleString()} y`}</span></li>`).join("")}</ol>`;
+  }
+  return h + `</div>`;
+}
+function settleSideClick(e){
+  const t = e.target;
+  if (t.closest("[data-srun]")){ if (world.sim && !confirm("Replace the simulated towns, cities and trade routes? Places you added stay.")) return; settleRun(); renderMapSide(); return; }
+  if (t.closest("[data-sclear]")){ if (!confirm("Remove the simulated towns, cities and trade routes? Places you added stay.")) return; world.sim = null; SS.sim = null; M.layerMeta = M.layerMeta.filter(m => !m.sim); if (mapLayer(mapSt.layer) == null) mapSt.layer = ""; saveWorld(); renderMapSide(); mapDraw(); renderLibEditor(); return; }
+  if (t.closest("[data-sdice]")){ mapSt.settleSet = Object.assign({}, SET_DEFAULT, mapSt.settleSet, {seed: 1 + Math.floor(Math.random() * 99999)}); saveMapSt(); renderMapSide(); return; }
+  const go = t.closest("[data-sgo]"); if (go){ const v = +go.dataset.sgo; mapCentreOn(v); mapSel = v; mapDraw(); renderLibEditor(); }
+}
+function settleSideChange(e){
+  const k = e.target.dataset.sset; if (!k) return false;
+  mapSt.settleSet = Object.assign({}, SET_DEFAULT, mapSt.settleSet, {[k]: Math.max(1, Math.round(+e.target.value || SET_DEFAULT[k]))}); saveMapSt(); renderMapSide(); return true;
+}
+// on the hex page
+function settleRowsHTML(v, row){
+  const sim = simReady(); if (!sim || !M.land[v]) return "";
+  const area = 510064472 / M.N, p = SS.P[v];
+  return row("Country people (simulated)", `${fmtPop(p)} (${f1(p / area * KM_MI * KM_MI)} per mi²)`) + row("Farming", SS.age[v] ? `${SS.adopt[v] === 2 ? "Herding" : "Farming"} for ${fmtPop(SS.age[v])} years` : "Not yet: foragers");
+}
+function settleCardHTML(v){
+  const sim = simReady(); if (!sim) return ""; const i = SS.at.get(v); if (i == null) return "";
+  const s = sim.settlements[i], mine = placeAlive(s), gl = ids => ids.map(g => GOOD[g].name).join(", ");
+  const rs = sim.routes.map((r, e) => [r, e]).filter(([r]) => r.a === i || r.b === i).sort((x, y) => y[0].cls - x[0].cls);
+  return `<div class="mcard mcard-wide"><h4>${esc(s.kind)} <span class="sub">simulated · about ${fmtPop(s.pop)} people${mine ? " · your place" : ""}</span></h4>
+    <dl class="mkv mkv-wide">${s.exp.length ? `<dt>Sends out</dt><dd>${esc(gl(s.exp))}</dd>` : ""}${s.imp.length ? `<dt>Brings in</dt><dd>${esc(gl(s.imp))}</dd>` : ""}
+    ${rs.length ? `<dt>Routes</dt><dd>${rs.map(([r]) => { const o = r.a === i ? r.b : r.a; return `<button class="linkbtn" data-sgo="${sim.settlements[o].cell}">${esc(settleName(o))}</button> <span class="faint">${esc(ROUTE_CLS[r.cls].toLowerCase())}, ${esc(fmtDays(r.days))}${r.goods.length ? "; " + esc(gl(r.goods)) : ""}</span>`; }).join("<br>")}</dd>` : ""}</dl>
+    ${mine ? "" : `<div style="margin-top:8px"><button class="btn small" data-skeep="${i}">Keep as a place</button> <span class="faint">to name it; a kept place stays through every run</span></div>`}</div>`;
+}
+function settleEditorClick(t){
+  const go = t.closest("[data-sgo]"); if (go){ const v = +go.dataset.sgo; mapCentreOn(v); mapSel = v; history.replaceState(null, "", "#map/" + v); mapDraw(); renderLibEditor(); return true; }
+  const keep = t.closest("[data-skeep]"); if (keep){ const s = world.sim.settlements[+keep.dataset.skeep];
+    const p = {id: uid("place"), name: "", type: s.kind, cell: s.cell, notes: `About ${fmtPop(s.pop)} people (settlement run of ${world.sim.made}).`, links: [], manual: true};
+    world.places.push(p); s.place = p.id; saveWorld(); renderLibEditor(); mapDraw(); renderLibraryCountsOnly();
+    const ins = $("#libEditor").querySelectorAll('[data-pf="name"]'); if (ins.length) ins[ins.length - 1].focus(); return true; }
+  return false;
 }
 
 async function initSync(){
