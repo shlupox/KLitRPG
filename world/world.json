@@ -55,6 +55,11 @@
       "guenir": {
         "temper": 0.1,
         "sea": 1,
+        "hardy": 0.5
+      },
+      "mapokante": {
+        "temper": 0.6,
+        "sea": 1,
         "hardy": 1
       }
     },
