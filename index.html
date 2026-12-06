@@ -617,8 +617,23 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .spv-tier .lv{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;font-weight:400}
 .spv-tier .rg{font-weight:400}
 .spv-tier .rg{font-size:11.5px;color:var(--muted)}
-.craft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:6px}
-@media (max-width:900px){.craft{grid-template-columns:1fr}}
+.craft{display:flex;flex-direction:column;gap:14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:6px}
+.craft-top{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.craft-shapebox{display:flex;flex-direction:column;align-items:center}
+.craft-cap{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600}
+.craft-shape{width:260px;height:auto}
+.craft-legend{font-size:11px;display:flex;gap:6px;align-items:center}
+.craft-legend .sw{display:inline-block;width:16px;height:0;border-top:2px solid var(--accent)}
+.craft-legend .sw.dash{border-top-style:dashed}
+.craft-bar{width:100%;max-width:860px;height:auto;display:block;margin:4px 0}
+.craft-why .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.craft-details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:4px}
+.craft-cols{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.craft-cols h4{margin-top:0}
+.craft-ladder tr.below td{opacity:.75}
+.craft-ladder tr.below .tierb{opacity:.45}
+@media (max-width:1250px){.craft-cols{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr)}.craft-power{grid-column:1 / -1}}
+@media (max-width:800px){.craft-cols,.craft-top{grid-template-columns:1fr}.craft-shapebox{justify-self:center}}
 .craft-grid{display:flex;flex-direction:column;gap:6px}
 .craft-grid select{width:100%}
 .ed .craft-chk{display:flex;flex-direction:row;gap:6px;align-items:center;font-size:13px;margin-top:4px}
@@ -3100,7 +3115,41 @@ function craftStepName(key, c){
   const list = {precision:CRAFT_PRECISION, targets:CRAFT_TARGETS, range:CRAFT_RANGE, dur:CRAFT_DUR, cert:CRAFT_CERT}[key];
   return `${CRAFT_GROW.find(g => g[0] === key)[1]} to ${craftShort(list[v][0])}`;
 }
-function craftHTML(sp){
+// the shape of a spell: one spoke per feature, how far along its options it reaches; dashed, the shape it grows into at SSS
+const SHAPE_AXES = [["Effect", c => craftEffect(c.effect)[2] / 6], ["Magnitude", c => c.mag / 7], ["Precision", c => c.precision / (CRAFT_PRECISION.length - 1)],
+  ["Targets", c => c.targets / (CRAFT_TARGETS.length - 1)], ["Range", c => c.range / (CRAFT_RANGE.length - 1)], ["Duration", c => c.dur / (CRAFT_DUR.length - 1)], ["Certainty", c => c.cert / (CRAFT_CERT.length - 1)]];
+function craftShapeSVG(c, top){
+  const W = 260, H = 210, cx = W / 2, cy = H / 2 + 4, R = 72, n = SHAPE_AXES.length;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, r = R * (.08 + .92 * Math.sqrt(Math.max(0, Math.min(1, v)))); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const poly = cc => SHAPE_AXES.map(([, f], i) => pt(i, f(cc)).map(x => x.toFixed(1)).join(",")).join(" ");
+  const rings = [.0625, .25, .5625, 1].map(v => `<polygon points="${SHAPE_AXES.map((a, i) => pt(i, v).map(x => x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join("");
+  const spokes = SHAPE_AXES.map(([name], i) => { const [x, y] = pt(i, 1), [lx, ly] = pt(i, 1.22), anchor = Math.abs(lx - cx) < 8 ? "middle" : lx > cx ? "start" : "end";
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" fill="var(--muted)">${name}</text>`; }).join("");
+  const grows = top && poly(top) !== poly(c);
+  return `<svg class="craft-shape" viewBox="0 0 ${W} ${H}" role="img" aria-label="The shape of the spell">${rings}${spokes}
+    ${grows ? `<polygon points="${poly(top)}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>` : ""}
+    <polygon points="${poly(c)}" fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="2"/></svg>`;
+}
+// the points, stacked against the tier bands; costs and simpler languages cut back from the end
+const CRAFT_PART_COLORS = {Effect:"#7c6cd6", Magnitude:"#d9604a", Size:"#d9604a", Volume:"#d9604a", Precision:"#c4893b", Targets:"#3f9a6b", Range:"#3b82c4", Duration:"#9a5fb0", Certainty:"#b04f7a", Binding:"#5f8f9a", Languages:"#8a7a4a"};
+function craftBarSVG(P){
+  const pos = P.parts.filter(p => p.pts > 0), neg = P.parts.filter(p => p.pts < 0), sumPos = pos.reduce((s, p) => s + p.pts, 0);
+  const max = Math.max(14, sumPos + 1), W = 640, x = v => 4 + v / max * (W - 8), y0 = 8, h = 26;
+  const bands = CRAFT_TIER_MIN.map((m, k) => { const end = k + 1 < CRAFT_TIER_MIN.length ? CRAFT_TIER_MIN[k + 1] : max, on = P.tier === k;
+    return `<rect x="${x(m).toFixed(1)}" y="${y0 - 4}" width="${(x(end) - x(m)).toFixed(1)}" height="${h + 8}" fill="${on ? "var(--accent)" : k % 2 ? "var(--line)" : "transparent"}" opacity="${on ? .16 : .45}"/>
+      <text x="${((x(m) + x(end)) / 2).toFixed(1)}" y="${y0 + h + 18}" text-anchor="middle" font-size="11" font-weight="${on ? 700 : 500}" fill="${on ? "var(--ink)" : "var(--faint)"}">${TIERS[k]}</text>`; }).join("");
+  let at = 0;
+  const segs = pos.map(p => { const x1 = x(at), x2 = x(at + p.pts); at += p.pts; const w = x2 - x1, col = CRAFT_PART_COLORS[p.label] || "#888";
+    return `<g><title>${esc(p.label)} ${craftSigned(p.pts)}: ${esc(p.note)}</title><rect x="${x1.toFixed(1)}" y="${y0}" width="${Math.max(0, w - 1.5).toFixed(1)}" height="${h}" rx="3" fill="${col}"/>${w > (esc(p.label).length + 2) * 6.2 + 8 ? `<text x="${(x1 + w / 2).toFixed(1)}" y="${y0 + 17}" text-anchor="middle" font-size="10.5" fill="#fff">${esc(p.label)} ${p.pts}</text>` : ""}</g>`; }).join("");
+  let back = sumPos;
+  const cuts = neg.map(p => { const x2 = x(back), x1 = x(back + p.pts); back += p.pts;
+    return `<g><title>${esc(p.label)} ${craftSigned(p.pts)}: ${esc(p.note)}</title><rect x="${x1.toFixed(1)}" y="${y0}" width="${(x2 - x1).toFixed(1)}" height="${h}" fill="url(#craftHatch)" stroke="var(--danger)" stroke-width="1"/></g>`; }).join("");
+  const tx = x(Math.max(0, P.total));
+  return `<svg class="craft-bar" viewBox="0 0 ${W} ${y0 + h + 24}" role="img" aria-label="${P.total} points, tier ${TIERS[P.tier]}">
+    <defs><pattern id="craftHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--panel)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--danger)" stroke-width="2"/></pattern></defs>
+    ${bands}${segs}${cuts}<line x1="${tx.toFixed(1)}" y1="${y0 - 6}" x2="${tx.toFixed(1)}" y2="${y0 + h + 6}" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+}
+function craftHTML(sp, powerRows){
   const c = craftOf(sp), P = craftPoints(c), est = P.tier, sc = spellSchool(sp).sc, scName = sc ? sc.name || "this school" : "";
   const common = sc ? craftCommon(sc.id) : [], isCommon = id => common.some(e => e[0] === id);
   const sel = (k, opts, lab) => `<label class="f">${lab}<select data-craft="${k}">${opts.map((o, i) => `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(o[0])} (${craftSigned(o[1])})</option>`).join("")}</select></label>`;
@@ -3108,8 +3157,9 @@ function craftHTML(sp){
   const ef = craftEffect(c.effect), usedBy = ef[4].map(id => { const s = (spellSchool(sp).sys || {schools:[]}).schools.find(x => x.id === id); return s ? s.name : id; });
   const effNote = !sc ? "" : isCommon(c.effect) ? `common in ${esc(scName)}` : `uncommon in ${esc(scName)}${usedBy.length ? "; most common in " + esc(usedBy.join(", ")) : ""}`;
   const magHint = c.effect === "harm" ? "the damage's tier (a sword blow is about C)" : c.effect === "mend" ? "closes wounds of this tier or below" : c.effect === "ward" ? "stops hits of this tier; halves those one tier above" : c.effect === "void" ? "how much space it opens; duration says how long it stays open" : c.effect === "unmake" ? "how much matter it unmakes" : "how strong the effect is";
-  // the growth path: each tier above the base picks its own improvements, and is checked against that tier's budget
-  const ladder = TIERS.map((t, k) => k).filter(k => k >= sp.tier).map(k => {
+  // the growth path, every tier from F: below the base, a button makes that tier the base; above it, each tier picks its improvements
+  const ladder = TIERS.map((t, k) => k).map(k => {
+    if (k < sp.tier) return `<tr class="below"><td><span class="tierb">${TIERS[k]}</span></td><td colspan="3"><button class="linkbtn" data-craft-settier="${k}">Make ${TIERS[k]} its base tier</button></td></tr>`;
     const ck = craftAtTier(c, sp.tier, k), pts = craftPoints(ck).total, max = craftTierMax(k), prev = craftAtTier(c, sp.tier, k - 1);
     const fit = pts > max ? `<span class="craft-over">too strong: reads as ${TIERS[craftPoints(ck).tier]}</span>` : pts < CRAFT_TIER_MIN[k] ? `<span class="craft-under">needs ${CRAFT_TIER_MIN[k] - pts} more for ${TIERS[k]}</span>` : max - pts > 0 && max !== Infinity ? `<span class="faint">fits ${TIERS[k]}; room for ${max - pts} more</span>` : `<span class="faint">fits ${TIERS[k]}</span>`;
     let picks = "";
@@ -3124,32 +3174,45 @@ function craftHTML(sp){
         && (growField(g) !== "lang" || craftPoints(Object.assign({}, walk, {lang:walk.lang + g[3]})).total !== craftPoints(walk).total)).map(g => { const t = Object.assign({}, walk, {[growField(g)]:walk[growField(g)] + g[3]});
         return `<option value="${g[0]}">${esc(craftStepName(g[0], walk))} (${craftSigned(craftPoints(t).total - craftPoints(walk).total)})</option>`; }).join("");
       picks = `<div class="craft-picks">${chips || `<span class="faint">no change from ${TIERS[k - 1]}</span>`}${opts ? `<select class="selsm" data-craft-grow="${k}"><option value="">+ improve…</option>${opts}</select>` : ""}</div>`;
-    } else picks = `<div class="craft-picks"><span class="faint">base spell</span></div>`;
+    } else picks = `<div class="craft-picks"><b>Base tier</b></div>`;
     return `<tr class="${k === sp.tier ? "base" : ""}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div><div class="craft-sum faint">${esc(craftLangAt(ck, k))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
   return `<div class="craft">
-    <div class="craft-grid">
-      <label class="f">Effect ${effNote ? `<span class="faint">${effNote}</span>` : ""}<select data-craft="effect">${effOpts}</select></label>
-      ${sc ? `<div class="craft-school"><b>${esc(scName)}</b> <span class="faint">★ marks effects common in this school; any effect is allowed.</span>${CRAFT_SCHOOL_LEANS[sc.id] ? `<div class="faint">${esc(CRAFT_SCHOOL_LEANS[sc.id])}</div>` : ""}</div>` : ""}
-      <label class="f">${craftMagLabel(c)} <span class="faint">${esc(magHint)}</span><select data-craft="mag">${TIERS.map((t, i) => `<option value="${i}" ${c.mag === i ? "selected" : ""}>${esc(craftMagText(c, i))} (+${i})</option>`).join("")}</select></label>
-      ${sel("precision", CRAFT_PRECISION, "Where on the body")}
-      ${sel("targets", CRAFT_TARGETS, "Targets")}
-      ${sel("range", CRAFT_RANGE, "Range")}
-      ${sel("dur", CRAFT_DUR, "Duration")}
-      ${sel("cert", CRAFT_CERT, "Certainty")}
-      ${sel("bind", CRAFT_BIND, "Binding")}
-      ${sel("cast", CRAFT_CAST, "Casting time")}
-      <label class="f">Languages <span class="faint">more languages make it easier to cast, fewer make it harder</span><select data-craft="lang">${CRAFT_LANG.map(([v, n]) => `<option value="${v}" ${c.lang === v ? "selected" : ""}>${esc(n)} (${craftSigned(-v)})</option>`).join("")}</select></label>
-      <label class="craft-chk"><input type="checkbox" data-craft="focus" ${c.focus ? "checked" : ""}> Needs sustained focus (−1)</label>
+    <div class="craft-top">
+      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(c, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at its base tier <span class="sw dash"></span>at SSS</div></div>
+      <div class="craft-summary">
+        <div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
+          ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>
+        ${craftBarSVG(P)}
+        <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(c, sp.tier))} <span class="faint">at its base tier, ${TIERS[sp.tier]}. A signed language counts like a spoken one; speaking and signing at once halves the casting time.</span></div>
+          <div><b>Base strain</b> ${Math.pow(2, sp.tier)} <span class="faint">×2 for each tier cast above the level it's known at.</span></div></div>
+        <details class="craft-details"><summary>Breakdown</summary><table class="craft-why">${P.parts.map(p => `<tr><td><span class="sw" style="background:${CRAFT_PART_COLORS[p.label] || "#888"}"></span>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${P.total}</td><td class="faint">F 0–1 · D 2 · C 3 · B 4–5 · A 6–7 · S 8–9 · SS 10–11 · SSS 12+</td></tr></table></details>
+      </div>
     </div>
-    <div class="craft-out">
-      <div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
-        ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>
-      <table class="craft-why">${P.parts.map(p => `<tr><td>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${P.total}</td><td class="faint">F 0–1 · D 2 · C 3 · B 4–5 · A 6–7 · S 8–9 · SS 10–11 · SSS 12+</td></tr></table>
-      <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(c, sp.tier))} <span class="faint">(at its base tier, ${TIERS[sp.tier]}; a signed language counts like a spoken one, and speaking and signing at once halves the casting time)</span></div>
-        <div><b>Base strain</b> ${Math.pow(2, sp.tier)} <span class="faint">(×2 for each tier cast above the level it's known at)</span></div></div>
-      <h4 style="margin-top:10px">How it grows <span class="sub">choose what each tier above its base improves; each tier should land in its band</span></h4>
-      <table class="craft-ladder">${ladder}</table>
-      <div><button class="btn small" data-craft-draft>Fill empty tier effects with these drafts</button></div>
+    <div class="craft-cols">
+      <div class="craft-grid">
+        <h4>What it does</h4>
+        <label class="f">Effect ${effNote ? `<span class="faint">${effNote}</span>` : ""}<select data-craft="effect">${effOpts}</select></label>
+        ${sc ? `<div class="craft-school"><b>${esc(scName)}</b> <span class="faint">★ marks effects common in this school; any effect is allowed.</span>${CRAFT_SCHOOL_LEANS[sc.id] ? `<div class="faint">${esc(CRAFT_SCHOOL_LEANS[sc.id])}</div>` : ""}</div>` : ""}
+        <label class="f">${craftMagLabel(c)} <span class="faint">${esc(magHint)}</span><select data-craft="mag">${TIERS.map((t, i) => `<option value="${i}" ${c.mag === i ? "selected" : ""}>${esc(craftMagText(c, i))} (+${i})</option>`).join("")}</select></label>
+        ${sel("precision", CRAFT_PRECISION, "Where on the body")}
+        ${sel("targets", CRAFT_TARGETS, "Targets")}
+        ${sel("range", CRAFT_RANGE, "Range")}
+        ${sel("dur", CRAFT_DUR, "Duration")}
+        ${sel("cert", CRAFT_CERT, "Certainty")}
+        ${sel("bind", CRAFT_BIND, "Binding")}
+        ${sel("cast", CRAFT_CAST, "Casting time")}
+        <label class="f">Languages <span class="faint">more languages make it easier to cast, fewer make it harder</span><select data-craft="lang">${CRAFT_LANG.map(([v, n]) => `<option value="${v}" ${c.lang === v ? "selected" : ""}>${esc(n)} (${craftSigned(-v)})</option>`).join("")}</select></label>
+        <label class="craft-chk"><input type="checkbox" data-craft="focus" ${c.focus ? "checked" : ""}> Needs sustained focus (−1)</label>
+      </div>
+      <div class="craft-grow">
+        <h4>How it grows <span class="sub">pick its base tier, then what each tier above it improves</span></h4>
+        <table class="craft-ladder">${ladder}</table>
+      </div>
+      <div class="craft-power">
+        <h4>Power by tier <span class="sub">a reagent of the tier cast, only above the level it's known at</span></h4>
+        <div style="margin-bottom:8px"><button class="btn small primary" data-craft-draft data-tip="Writes the crafted effect into each tier's text">Craft Spell</button></div>
+        <div class="scal">${powerRows}</div>
+      </div>
     </div></div>`;
 }
 // a finished spell's page: what it does, read-only; click a tier to see the spell as cast at it; Edit opens the editor
@@ -3233,14 +3296,9 @@ function renderLibEditorView(){
         <label class="f" data-tip="Colleges only organize spells within a school; they play no part in mastery">College<select data-sp="college" ${sp.schoolId ? "" : "disabled"}><option value="">No college</option>${collegesOf(sp.systemId, sp.schoolId).map(c => `<option value="${esc(c.id)}" ${sp.collegeId === c.id ? "selected" : ""}>${esc(c.name || "Unnamed college")}</option>`).join("")}${sp.schoolId ? `<option value="__new">+ New college…</option>` : ""}</select></label>
       </div>
       ${spellCollege(sp) ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}${spellCollege(sp).desc ? ". " + esc(spellCollege(sp).desc) : ""}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
-      <div class="ed-row">
-        <label class="f">Base tier: the lowest level it can be cast at<select data-sp="tier">${TIERS.map((t,k)=>`<option value="${k}" ${sp.tier===k?"selected":""}>${t} · ${REAGENTS[k]}</option>`).join("")}</select></label>
-      </div>
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
       <h4>Spell crafter <span class="sub">estimates its power from what it does; see docs/spell-power.md</span></h4>
-      ${craftHTML(sp)}
-      <h4>Power by tier <span class="sub">casting it unknown, or above the level it's known at, takes a reagent of the tier cast</span></h4>
-      <div class="scal">${rows}</div>
+      ${craftHTML(sp, rows)}
     </div>`;
   } else {
     const sk = curSkill();
@@ -3423,7 +3481,10 @@ $("#libEditor").addEventListener("click", e => {
     else {
       const c = craftOf(sp); sp.scaling = sp.scaling || {}; let n = 0;
       for (let k = sp.tier; k < TIERS.length; k++) if (!scaleText(sp, k)){ sp.scaling[k] = craftSummary(craftAtTier(c, sp.tier, k)) + "."; n++; }
-      if (!n){ alert("Every tier already has an effect written. Clear one to draft it again."); return; }
+      if (!n){
+        if (!confirm("Every tier already has an effect written. Replace them all with the crafted effects?")) return;
+        for (let k = sp.tier; k < TIERS.length; k++) sp.scaling[k] = craftSummary(craftAtTier(c, sp.tier, k)) + ".";
+      }
     }
     renderRosterView(); renderSpellViz();
   } else if (d.delSpell != null){
