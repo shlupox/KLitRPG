@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T22:10:49.414Z",
+  "savedAt": "2026-12-06T22:18:20.124Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -934,6 +934,4129 @@
           ]
         }
       }
+    },
+    {
+      "id": "spell-gen003f98",
+      "name": "Hold Fast",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 1,
+      "desc": "A palm-sized ward that hangs before the caster and takes a blow meant for them.",
+      "scaling": {
+        "1": "Ward or shield, D protection, one, self or touch, minutes.",
+        "2": "Ward or shield, C protection, one, self or touch, minutes.",
+        "3": "Ward or shield, B protection, one, self or touch, minutes.",
+        "4": "Ward or shield, A protection, one, self or touch, minutes."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "mag"
+          ],
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-mxazdftacn5"
+    },
+    {
+      "id": "spell-gen004kjd",
+      "name": "Turning Hand",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 1,
+      "desc": "A snap of the wrist and a single word turn one incoming strike aside.",
+      "scaling": {
+        "1": "Ward or shield, C protection, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-mxazdftacn5"
+    },
+    {
+      "id": "spell-gen005sa2",
+      "name": "Bulwark of Many",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 3,
+      "desc": "A shimmering wall that shelters the caster's companions.",
+      "scaling": {
+        "3": "Ward or shield, C protection, a few, near, minutes.",
+        "4": "Ward or shield, C protection, a crowd, near, minutes.",
+        "6": "Ward or shield, B protection, a crowd, near, minutes."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 2,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "targets"
+          ],
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-mxazdftacn5"
+    },
+    {
+      "id": "spell-gen006vxv",
+      "name": "Sheltering Dome",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 4,
+      "desc": "A dome of hardened air over a whole company, held for as long as the caster can keep their focus.",
+      "scaling": {
+        "4": "Ward or shield, A protection, a crowd, self or touch, minutes.",
+        "5": "Ward or shield, S protection, a crowd, self or touch, minutes.",
+        "7": "Ward or shield, SS protection, a crowd, self or touch, hours."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 4,
+        "precision": 0,
+        "targets": 2,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ],
+          "7": [
+            "mag",
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-mxazdftacn5"
+    },
+    {
+      "id": "spell-gen007aio",
+      "name": "Mirror Ward",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 3,
+      "desc": "A ward that holds even against a spell that would slip past an ordinary shield.",
+      "scaling": {
+        "3": "Ward or shield, C protection, one, near, instant, works partly when resisted.",
+        "5": "Ward or shield, C protection, one, near, instant, can't be resisted."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "cert"
+          ]
+        }
+      },
+      "collegeId": "college-mxazdftacn5"
+    },
+    {
+      "id": "spell-gen008ub9",
+      "name": "Unknot",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 2,
+      "desc": "The caster names the threads of a spell and pulls them loose.",
+      "scaling": {
+        "2": "Dispel or suppress magic, purify, D magnitude, one, near, instant.",
+        "3": "Dispel or suppress magic, purify, C magnitude, one, near, instant.",
+        "4": "Dispel or suppress magic, purify, B magnitude, one, near, instant.",
+        "5": "Dispel or suppress magic, purify, A magnitude, one, near, instant.",
+        "6": "Dispel or suppress magic, purify, S magnitude, one, near, instant."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ],
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen00160t"
+    },
+    {
+      "id": "spell-gen009co6",
+      "name": "Clean Hands",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "Washes lingering magic from whatever the caster touches.",
+      "scaling": {
+        "0": "Dispel or suppress magic, purify, F magnitude, one, self or touch, instant.",
+        "1": "Dispel or suppress magic, purify, D magnitude, one, self or touch, instant.",
+        "3": "Dispel or suppress magic, purify, C magnitude, one, self or touch, instant.",
+        "5": "Dispel or suppress magic, purify, B magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ],
+          "3": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen00160t"
+    },
+    {
+      "id": "spell-gen00axh6",
+      "name": "Purge the Taint",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 3,
+      "desc": "Draws a curse or a magical sickness out of a person, even one who fights it.",
+      "scaling": {
+        "3": "Dispel or suppress magic, purify, C magnitude, one, self or touch, instant, works partly when resisted.",
+        "5": "Dispel or suppress magic, purify, B magnitude, one, self or touch, instant, works partly when resisted."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen00160t"
+    },
+    {
+      "id": "spell-gen00b2ax",
+      "name": "Quiet the Weave",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 5,
+      "desc": "Smothers every working in a wide area while the caster holds the words.",
+      "scaling": {
+        "5": "Dispel or suppress magic, purify, B magnitude, a crowd, in sight, minutes.",
+        "7": "Dispel or suppress magic, purify, B magnitude, a crowd, far, minutes."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 3,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen00160t"
+    },
+    {
+      "id": "spell-gen00cs6l",
+      "name": "Breaking Word",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 6,
+      "desc": "One spoken word that shatters a spell in sight, however it resists.",
+      "scaling": {
+        "6": "Dispel or suppress magic, purify, S magnitude, one, in sight, instant, can't be resisted."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 5,
+        "precision": 0,
+        "targets": 0,
+        "range": 2,
+        "dur": 0,
+        "cert": 2,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen00160t"
+    },
+    {
+      "id": "spell-gen00docb",
+      "name": "Severance",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 7,
+      "desc": "A rite that cuts a district off from magic entirely.",
+      "scaling": {
+        "7": "Dispel or suppress magic, purify, S magnitude, a district, in sight, instant, can't be resisted."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 5,
+        "precision": 0,
+        "targets": 3,
+        "range": 2,
+        "dur": 0,
+        "cert": 2,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen00160t"
+    },
+    {
+      "id": "spell-gen00enib",
+      "name": "Threshold Seal",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 4,
+      "desc": "Bars a doorway against anything that would cross it uninvited.",
+      "scaling": {
+        "4": "Ward or shield, C protection, one, self or touch, days, bound to a place.",
+        "5": "Ward or shield, C protection, one, self or touch, permanent, bound to a place.",
+        "7": "Ward or shield, B protection, one, self or touch, permanent, bound to a place."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 2,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "dur"
+          ],
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen002rl3"
+    },
+    {
+      "id": "spell-gen00ftna",
+      "name": "Salt Circle",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 2,
+      "desc": "A circle traced in salt and words that keeps a small camp safe through the night.",
+      "scaling": {
+        "2": "Ward or shield, D protection, a few, self or touch, hours."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen002rl3"
+    },
+    {
+      "id": "spell-gen00g4yd",
+      "name": "Ward of Witness",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 2,
+      "desc": "A small charm left on a door or chest that rings in the caster's ear when it is touched.",
+      "scaling": {
+        "2": "Sense or learn, F magnitude, one, self or touch, hours, bound into an object.",
+        "4": "Sense or learn, F magnitude, one, self or touch, days, bound into an object.",
+        "6": "Sense or learn, F magnitude, one, near, days, bound into an object."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "dur"
+          ],
+          "6": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen002rl3"
+    },
+    {
+      "id": "spell-gen00hgdn",
+      "name": "Aegis Bound",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 3,
+      "desc": "A lifelong ward sealed into a shield or a ring over a full day's rite.",
+      "scaling": {
+        "3": "Ward or shield, B protection, one, self or touch, permanent, bound into an object.",
+        "4": "Ward or shield, A protection, one, self or touch, permanent, bound into an object."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 3,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen002rl3"
+    },
+    {
+      "id": "spell-gen00ihbv",
+      "name": "Null Ground",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 6,
+      "desc": "Consecrates a hall so that no other spell can be cast within it.",
+      "scaling": {
+        "6": "Dispel or suppress magic, purify, A magnitude, a crowd, self or touch, hours, can't be resisted, bound to a place."
+      },
+      "craft": {
+        "effect": "dispel",
+        "mag": 4,
+        "precision": 0,
+        "targets": 2,
+        "range": 0,
+        "dur": 2,
+        "cert": 2,
+        "bind": 2,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen002rl3"
+    },
+    {
+      "id": "spell-gen00m0yu",
+      "name": "Fetch",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Calls a small object across the room to the caster's hand.",
+      "scaling": {
+        "0": "Move objects, F magnitude, one, near, instant.",
+        "1": "Move objects, F magnitude, one, in sight, instant.",
+        "2": "Move objects, D magnitude, one, in sight, instant."
+      },
+      "craft": {
+        "effect": "move",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "range"
+          ],
+          "2": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen00j2pa"
+    },
+    {
+      "id": "spell-gen00nkzi",
+      "name": "Unseen Porter",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 1,
+      "desc": "Carries a load beside the caster for as long as they keep it in mind.",
+      "scaling": {
+        "1": "Move objects, D magnitude, one, near, minutes.",
+        "2": "Move objects, C magnitude, one, near, minutes.",
+        "3": "Move objects, C magnitude, one, near, hours."
+      },
+      "craft": {
+        "effect": "move",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "mag"
+          ],
+          "3": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen00j2pa"
+    },
+    {
+      "id": "spell-gen00oref",
+      "name": "Hurl",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 3,
+      "desc": "Flings a stone, a cart or a beam at whatever the caster points at.",
+      "scaling": {
+        "3": "Move objects, C magnitude, one, in sight, instant.",
+        "4": "Move objects, B magnitude, one, in sight, instant.",
+        "5": "Move objects, A magnitude, one, in sight, instant.",
+        "6": "Move objects, A magnitude, a few, in sight, instant."
+      },
+      "craft": {
+        "effect": "move",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 2,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ],
+          "6": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen00j2pa"
+    },
+    {
+      "id": "spell-gen00pjzy",
+      "name": "Dancing Blades",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 3,
+      "desc": "Sets several weapons fighting on their own.",
+      "scaling": {
+        "3": "Move objects, C magnitude, a few, near, minutes.",
+        "4": "Move objects, C magnitude, a crowd, near, minutes.",
+        "5": "Move objects, B magnitude, a crowd, near, minutes.",
+        "6": "Move objects, A magnitude, a crowd, near, minutes."
+      },
+      "craft": {
+        "effect": "move",
+        "mag": 2,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "targets"
+          ],
+          "5": [
+            "mag"
+          ],
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen00j2pa"
+    },
+    {
+      "id": "spell-gen00qisl",
+      "name": "Featherfall",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 2,
+      "desc": "Slows a falling crate or a tumbling companion to a gentle landing.",
+      "scaling": {
+        "2": "Move objects, D magnitude, a few, near, instant."
+      },
+      "craft": {
+        "effect": "move",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen00j2pa"
+    },
+    {
+      "id": "spell-gen00rvj8",
+      "name": "Lantern Moth",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 1,
+      "desc": "A paper moth that wakes and flies ahead, carrying a light.",
+      "scaling": {
+        "1": "Animate an object or construct, F magnitude, one, self or touch, minutes."
+      },
+      "craft": {
+        "effect": "helper",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen00k6c8"
+    },
+    {
+      "id": "spell-gen00skzt",
+      "name": "Clay Servant",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 2,
+      "desc": "A clay figure that does simple work for the day.",
+      "scaling": {
+        "2": "Animate an object or construct, D magnitude, one, self or touch, hours.",
+        "3": "Animate an object or construct, C magnitude, one, self or touch, hours.",
+        "4": "Animate an object or construct, C magnitude, one, self or touch, days.",
+        "5": "Animate an object or construct, C magnitude, a few, self or touch, days."
+      },
+      "craft": {
+        "effect": "helper",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "dur"
+          ],
+          "5": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen00k6c8"
+    },
+    {
+      "id": "spell-gen00ti5e",
+      "name": "Iron Sentinel",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 3,
+      "desc": "An iron guardian that keeps watch for days.",
+      "scaling": {
+        "3": "Animate an object or construct, B magnitude, one, self or touch, days.",
+        "5": "Animate an object or construct, A magnitude, one, self or touch, days.",
+        "7": "Animate an object or construct, S magnitude, one, self or touch, days."
+      },
+      "craft": {
+        "effect": "helper",
+        "mag": 3,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ],
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen00k6c8"
+    },
+    {
+      "id": "spell-gen00ul26",
+      "name": "Clockwork Legion",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 4,
+      "desc": "A rite that wakes a company of constructs.",
+      "scaling": {
+        "4": "Animate an object or construct, B magnitude, a crowd, self or touch, days."
+      },
+      "craft": {
+        "effect": "helper",
+        "mag": 3,
+        "precision": 0,
+        "targets": 2,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen00k6c8"
+    },
+    {
+      "id": "spell-gen00vssc",
+      "name": "Soften Stone",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 2,
+      "desc": "Turns stone to wet clay under the caster's hands.",
+      "scaling": {
+        "2": "Shape matter, or change its state, on a large scale, D magnitude, one, self or touch, minutes.",
+        "3": "Shape matter, or change its state, on a large scale, C magnitude, one, self or touch, minutes.",
+        "4": "Shape matter, or change its state, on a large scale, C magnitude, a few, self or touch, minutes."
+      },
+      "craft": {
+        "effect": "shape",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen00l8rj"
+    },
+    {
+      "id": "spell-gen00w1ty",
+      "name": "Raise the Wall",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 4,
+      "desc": "Pulls a wall of earth up from the ground.",
+      "scaling": {
+        "4": "Shape matter, or change its state, on a large scale, C magnitude, a few, near, hours.",
+        "6": "Shape matter, or change its state, on a large scale, C magnitude, a crowd, near, hours."
+      },
+      "craft": {
+        "effect": "shape",
+        "mag": 2,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen00l8rj"
+    },
+    {
+      "id": "spell-gen00xhq5",
+      "name": "Mending Weave",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 3,
+      "desc": "Rejoins a broken blade or a cracked bowl for good.",
+      "scaling": {
+        "3": "Shape matter, or change its state, on a large scale, D magnitude, one, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "shape",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen00l8rj"
+    },
+    {
+      "id": "spell-gen00ynae",
+      "name": "Rivermove",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 6,
+      "desc": "A rite that turns a river from its course.",
+      "scaling": {
+        "6": "Shape matter, or change its state, on a large scale, A magnitude, a district, in sight, hours.",
+        "7": "Shape matter, or change its state, on a large scale, A magnitude, a region, in sight, hours."
+      },
+      "craft": {
+        "effect": "shape",
+        "mag": 4,
+        "precision": 0,
+        "targets": 3,
+        "range": 2,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen00l8rj"
+    },
+    {
+      "id": "spell-gen00zfzw",
+      "name": "Bind Limb",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 3,
+      "desc": "Locks one of an enemy's limbs in place.",
+      "scaling": {
+        "3": "Hold or move a body against its will, D magnitude, a limb, one, self or touch, minutes.",
+        "4": "Hold or move a body against its will, C magnitude, a limb, one, self or touch, minutes.",
+        "5": "Hold or move a body against its will, C magnitude, a limb, one, near, minutes."
+      },
+      "craft": {
+        "effect": "hold",
+        "mag": 1,
+        "precision": 1,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "range"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spell-gen0101xp",
+      "name": "Pin",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 4,
+      "desc": "Holds a body against a wall a few paces away.",
+      "scaling": {
+        "4": "Hold or move a body against its will, C magnitude, one, near, minutes.",
+        "6": "Hold or move a body against its will, B magnitude, one, near, minutes."
+      },
+      "craft": {
+        "effect": "hold",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spell-gen011bp2",
+      "name": "Stillhand",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 7,
+      "desc": "Freezes a group of bodies in sight, even those who strain against it.",
+      "scaling": {
+        "7": "Hold or move a body against its will, B magnitude, a few, in sight, minutes, works partly when resisted."
+      },
+      "craft": {
+        "effect": "hold",
+        "mag": 3,
+        "precision": 0,
+        "targets": 1,
+        "range": 2,
+        "dur": 1,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      }
+    },
+    {
+      "id": "spell-gen015cv5",
+      "name": "Read the Grain",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Tells the caster what an object is made of and where it came from.",
+      "scaling": {
+        "0": "Sense or learn, F magnitude, one, self or touch, instant.",
+        "1": "Sense or learn, D magnitude, one, self or touch, instant.",
+        "3": "Sense or learn, D magnitude, one, near, instant."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ],
+          "3": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen016azh",
+      "name": "Name the Thing",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Reveals an object's name and purpose, magical or not.",
+      "scaling": {
+        "0": "Sense or learn, D magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen017rtl",
+      "name": "Trace",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 4,
+      "desc": "Follows a person's trail for hours across the country.",
+      "scaling": {
+        "4": "Sense or learn, D magnitude, one, far, hours.",
+        "6": "Sense or learn, D magnitude, one, beyond sight, hours."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 3,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen018zoe",
+      "name": "True Words",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 2,
+      "desc": "The caster hears the falseness in every lie spoken near them.",
+      "scaling": {
+        "2": "Sense or learn, C magnitude, one, near, minutes.",
+        "3": "Sense or learn, C magnitude, one, near, minutes, works partly when resisted."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "cert"
+          ]
+        }
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen019j0c",
+      "name": "Echo of the Room",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 1,
+      "desc": "Lets the caster see what happened in a room in the past hour.",
+      "scaling": {
+        "1": "Sense or learn, C magnitude, a few, self or touch, minutes.",
+        "3": "Sense or learn, B magnitude, a few, self or touch, minutes."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 2,
+        "precision": 0,
+        "targets": 1,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen01agm0",
+      "name": "Farsight",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 4,
+      "desc": "Sees a distant place as if standing there.",
+      "scaling": {
+        "4": "Sense or learn, D magnitude, one, beyond sight, minutes.",
+        "5": "Sense or learn, D magnitude, one, anywhere, minutes."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 4,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen01b2bz",
+      "name": "Lay Bare",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 5,
+      "desc": "Every hidden door, invisible thing and disguise within sight shows itself.",
+      "scaling": {
+        "5": "Sense or learn, B magnitude, a crowd, in sight, instant, works partly when resisted.",
+        "6": "Sense or learn, B magnitude, a district, in sight, instant, works partly when resisted."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 3,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen01cge2",
+      "name": "Recall the Lost Word",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Brings back a forgotten word, name or memory of the caster's own.",
+      "scaling": {
+        "0": "Sense or learn, C magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen01dbph",
+      "name": "All-Seeing",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 7,
+      "desc": "A rite in which the caster may look on anything in the world.",
+      "scaling": {
+        "7": "Sense or learn, S magnitude, one, anywhere, hours, can't be resisted."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 5,
+        "precision": 0,
+        "targets": 0,
+        "range": 5,
+        "dur": 2,
+        "cert": 2,
+        "bind": 0,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen01eyof",
+      "name": "Glimpse Ahead",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 1,
+      "desc": "A heartbeat's warning of what is about to happen.",
+      "scaling": {
+        "1": "Foresee what is coming, F magnitude, one, self or touch, instant.",
+        "2": "Foresee what is coming, D magnitude, one, self or touch, instant.",
+        "3": "Foresee what is coming, C magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "foresee",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "mag"
+          ],
+          "3": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen014u5d"
+    },
+    {
+      "id": "spell-gen01fwb8",
+      "name": "Omen Reading",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 1,
+      "desc": "Hours of reading entrails and stars to see the shape of the coming days.",
+      "scaling": {
+        "1": "Foresee what is coming, C magnitude, one, self or touch, instant.",
+        "3": "Foresee what is coming, B magnitude, one, self or touch, instant.",
+        "5": "Foresee what is coming, A magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "foresee",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen014u5d"
+    },
+    {
+      "id": "spell-gen01ggin",
+      "name": "Seer's Rite",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 6,
+      "desc": "A day-long rite that sees what is coming for anyone, anywhere.",
+      "scaling": {
+        "6": "Foresee what is coming, A magnitude, one, anywhere, instant."
+      },
+      "craft": {
+        "effect": "foresee",
+        "mag": 4,
+        "precision": 0,
+        "targets": 0,
+        "range": 5,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen014u5d"
+    },
+    {
+      "id": "spell-gen01hlk7",
+      "name": "Unbreak",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 4,
+      "desc": "Returns a broken object to the way it was before it broke.",
+      "scaling": {
+        "4": "Restore a thing or place to an earlier state, D magnitude, one, self or touch, permanent.",
+        "5": "Restore a thing or place to an earlier state, C magnitude, one, self or touch, permanent.",
+        "6": "Restore a thing or place to an earlier state, B magnitude, one, self or touch, permanent.",
+        "7": "Restore a thing or place to an earlier state, A magnitude, one, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "restore",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ],
+          "6": [
+            "mag"
+          ],
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen013q7g"
+    },
+    {
+      "id": "spell-gen01ibxo",
+      "name": "Know the Path",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 3,
+      "desc": "Shows the way back to anywhere the caster has been.",
+      "scaling": {
+        "3": "Sense or learn, F magnitude, one, far, instant."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 3,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen0125hj"
+    },
+    {
+      "id": "spell-gen01jcwp",
+      "name": "Turn Back the Hour",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 5,
+      "desc": "Restores a room to how it stood before the damage.",
+      "scaling": {
+        "5": "Restore a thing or place to an earlier state, B magnitude, a few, self or touch, permanent.",
+        "7": "Restore a thing or place to an earlier state, B magnitude, a crowd, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "restore",
+        "mag": 3,
+        "precision": 0,
+        "targets": 1,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen013q7g"
+    },
+    {
+      "id": "spell-gen01k2je",
+      "name": "Restoration of Ruin",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 6,
+      "desc": "A great rite that raises a ruined district back to what it was.",
+      "scaling": {
+        "6": "Restore a thing or place to an earlier state, A magnitude, a district, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "restore",
+        "mag": 4,
+        "precision": 0,
+        "targets": 3,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen013q7g"
+    },
+    {
+      "id": "spell-gen01o63m",
+      "name": "Spark Cell",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 3,
+      "desc": "Stores a little magic in a pebble, to be drawn on within hours.",
+      "scaling": {
+        "3": "Store or channel magic, F magnitude, one, self or touch, hours, bound into an object.",
+        "4": "Store or channel magic, D magnitude, one, self or touch, hours, bound into an object.",
+        "5": "Store or channel magic, C magnitude, one, self or touch, hours, bound into an object.",
+        "6": "Store or channel magic, B magnitude, one, self or touch, hours, bound into an object.",
+        "7": "Store or channel magic, A magnitude, one, self or touch, hours, bound into an object."
+      },
+      "craft": {
+        "effect": "store",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ],
+          "6": [
+            "mag"
+          ],
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01m1px"
+    },
+    {
+      "id": "spell-gen01pw8z",
+      "name": "Brimming Vessel",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 4,
+      "desc": "A flask that holds magic for good.",
+      "scaling": {
+        "4": "Store or channel magic, C magnitude, one, self or touch, permanent, bound into an object.",
+        "6": "Store or channel magic, B magnitude, one, self or touch, permanent, bound into an object."
+      },
+      "craft": {
+        "effect": "store",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01m1px"
+    },
+    {
+      "id": "spell-gen01qebe",
+      "name": "Living Charge",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 4,
+      "desc": "Charges a person with magic they can spend later.",
+      "scaling": {
+        "4": "Store or channel magic, D magnitude, one, self or touch, hours, bound to a person.",
+        "5": "Store or channel magic, D magnitude, one, self or touch, days, bound to a person."
+      },
+      "craft": {
+        "effect": "store",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 3,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen01m1px"
+    },
+    {
+      "id": "spell-gen01rvwq",
+      "name": "Wellspring",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 5,
+      "desc": "Turns a spring or a standing stone into a lasting well of magic.",
+      "scaling": {
+        "5": "Store or channel magic, A magnitude, one, self or touch, permanent, bound to a place.",
+        "6": "Store or channel magic, S magnitude, one, self or touch, permanent, bound to a place."
+      },
+      "craft": {
+        "effect": "store",
+        "mag": 4,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 2,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01m1px"
+    },
+    {
+      "id": "spell-gen01sdq1",
+      "name": "Battery of the Deep",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 6,
+      "desc": "A vast store of magic sunk into the foundations of a tower.",
+      "scaling": {
+        "6": "Store or channel magic, SSS magnitude, one, self or touch, permanent, bound to a place."
+      },
+      "craft": {
+        "effect": "store",
+        "mag": 7,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 2,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01m1px"
+    },
+    {
+      "id": "spell-gen01tl2x",
+      "name": "Glyph of Light",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 3,
+      "desc": "A mark that glows whenever someone comes near.",
+      "scaling": {
+        "3": "Light, sound or another minor working, F magnitude, one, self or touch, days, bound to a place."
+      },
+      "craft": {
+        "effect": "minor",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 2,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01nlbp"
+    },
+    {
+      "id": "spell-gen01upzt",
+      "name": "Trigger Glyph",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 3,
+      "desc": "A mark that bursts into flame when crossed.",
+      "scaling": {
+        "3": "Harm a body, D damage, one, self or touch, days, bound to a place.",
+        "4": "Harm a body, C damage, one, self or touch, days, bound to a place.",
+        "5": "Harm a body, B damage, one, self or touch, days, bound to a place."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 2,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01nlbp"
+    },
+    {
+      "id": "spell-gen01v2ad",
+      "name": "Siege Glyph",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 5,
+      "desc": "A mark laid on a wall that tears through a crowd attacking it.",
+      "scaling": {
+        "5": "Harm a body, A damage, a crowd, self or touch, days, bound to a place."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 4,
+        "precision": 0,
+        "targets": 2,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 2,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01nlbp"
+    },
+    {
+      "id": "spell-gen01wu54",
+      "name": "Echo Stone",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 2,
+      "desc": "A stone that speaks a recorded message to whoever picks it up in the next few minutes.",
+      "scaling": {
+        "2": "Send a message or signal, D magnitude, one, self or touch, minutes, bound into an object.",
+        "3": "Send a message or signal, D magnitude, one, self or touch, hours, bound into an object."
+      },
+      "craft": {
+        "effect": "message",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen01nlbp"
+    },
+    {
+      "id": "spell-gen01xoff",
+      "name": "Keen Edge",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 2,
+      "desc": "Binds a cutting hunger into a blade for a few minutes.",
+      "scaling": {
+        "2": "Harm a body, D damage, one, self or touch, minutes, bound into an object.",
+        "3": "Harm a body, C damage, one, self or touch, minutes, bound into an object.",
+        "5": "Harm a body, B damage, one, self or touch, minutes, bound into an object.",
+        "7": "Harm a body, A damage, one, self or touch, minutes, bound into an object."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ],
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen01yzno",
+      "name": "Bound Ward",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 3,
+      "desc": "A ward bound into an amulet that lasts for days.",
+      "scaling": {
+        "3": "Ward or shield, D protection, one, self or touch, days, bound into an object.",
+        "5": "Ward or shield, C protection, one, self or touch, days, bound into an object."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen01z3f0",
+      "name": "Mark of Kinship",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 4,
+      "desc": "A mark on two people that lets each sense the other's wellbeing.",
+      "scaling": {
+        "4": "Send a message or signal, F magnitude, one, self or touch, permanent, bound to a person."
+      },
+      "craft": {
+        "effect": "message",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 3,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen020tq9",
+      "name": "Lodestone",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 5,
+      "desc": "A stone that always points toward a chosen place.",
+      "scaling": {
+        "5": "Sense or learn, F magnitude, one, far, days, bound into an object.",
+        "7": "Sense or learn, F magnitude, one, beyond sight, days, bound into an object."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 3,
+        "dur": 3,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen021r8y",
+      "name": "Oathmark",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 5,
+      "desc": "Binds an oath into the oath-taker's skin; breaking it brings pain.",
+      "scaling": {
+        "5": "Hinder or weaken a body, D magnitude, one, self or touch, permanent, works partly when resisted, bound to a person.",
+        "7": "Hinder or weaken a body, C magnitude, one, self or touch, permanent, works partly when resisted, bound to a person."
+      },
+      "craft": {
+        "effect": "hinder",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 1,
+        "bind": 3,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen0228cz",
+      "name": "Heirloom",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 3,
+      "desc": "A ward sealed into a family heirloom for generations.",
+      "scaling": {
+        "3": "Ward or shield, B protection, one, self or touch, permanent, bound into an object."
+      },
+      "craft": {
+        "effect": "ward",
+        "mag": 3,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen0237gk",
+      "name": "Tally Mark",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 1,
+      "desc": "A mark that counts everyone who passes it for a few minutes.",
+      "scaling": {
+        "1": "Light, sound or another minor working, F magnitude, one, self or touch, minutes, bound into an object."
+      },
+      "craft": {
+        "effect": "minor",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01nlbp"
+    },
+    {
+      "id": "spell-gen024fmj",
+      "name": "Warm Stone",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 2,
+      "desc": "A stone that holds a gentle heat through the night.",
+      "scaling": {
+        "2": "Manifest an element, energy or simple matter, F magnitude, one, self or touch, hours, bound into an object.",
+        "4": "Manifest an element, energy or simple matter, D magnitude, one, self or touch, hours, bound into an object."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen025xoa",
+      "name": "Ever-Burning",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 3,
+      "desc": "A flame bound to a lamp that never goes out.",
+      "scaling": {
+        "3": "Manifest an element, energy or simple matter, D magnitude, one, self or touch, permanent, bound into an object."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 1,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen01lf8r"
+    },
+    {
+      "id": "spell-gen029h27",
+      "name": "Kindle",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "A flame in the palm of the hand.",
+      "scaling": {
+        "0": "Manifest an element, energy or simple matter, F magnitude, one, self or touch, instant.",
+        "1": "Manifest an element, energy or simple matter, D magnitude, one, self or touch, instant.",
+        "2": "Manifest an element, energy or simple matter, D magnitude, one, near, instant."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ],
+          "2": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen026hv4"
+    },
+    {
+      "id": "spell-gen02aimg",
+      "name": "Firebolt",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 2,
+      "desc": "A bolt of flame hurled at one target.",
+      "scaling": {
+        "2": "Harm a body, D damage, one, near, instant.",
+        "3": "Harm a body, C damage, one, near, instant.",
+        "4": "Harm a body, B damage, one, near, instant.",
+        "5": "Harm a body, B damage, one, in sight, instant.",
+        "6": "Harm a body, A damage, one, in sight, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "range"
+          ],
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen026hv4"
+    },
+    {
+      "id": "spell-gen02bq18",
+      "name": "Fireball",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 5,
+      "desc": "A ball of flame that bursts over a crowd in sight. The words take an ancient tongue.",
+      "scaling": {
+        "5": "Harm a body, C damage, a crowd, in sight, instant.",
+        "7": "Harm a body, B damage, a crowd, in sight, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 2,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 1,
+        "grow": {
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen026hv4"
+    },
+    {
+      "id": "spell-gen02cp00",
+      "name": "Arc Lash",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "A crack of lightning that finds its target even through cover.",
+      "scaling": {
+        "3": "Harm a body, C damage, one, near, instant, works partly when resisted.",
+        "4": "Harm a body, B damage, one, near, instant, works partly when resisted.",
+        "5": "Harm a body, A damage, one, near, instant, works partly when resisted."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "langHard",
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen026hv4"
+    },
+    {
+      "id": "spell-gen02dnk3",
+      "name": "Forge Heat",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 2,
+      "desc": "Brings a forge to working heat for hours.",
+      "scaling": {
+        "2": "Manifest an element, energy or simple matter, D magnitude, one, self or touch, hours."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen026hv4"
+    },
+    {
+      "id": "spell-gen02enuy",
+      "name": "Molten Ground",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 6,
+      "desc": "Turns the ground under a crowd to burning slag.",
+      "scaling": {
+        "6": "Harm a body, B damage, a crowd, in sight, minutes."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 3,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen026hv4"
+    },
+    {
+      "id": "spell-gen02fujf",
+      "name": "Frost Breath",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "A cone of freezing air.",
+      "scaling": {
+        "3": "Harm a body, D damage, a few, near, instant.",
+        "4": "Harm a body, C damage, a few, near, instant.",
+        "5": "Harm a body, C damage, a crowd, near, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen027oth"
+    },
+    {
+      "id": "spell-gen02gp13",
+      "name": "Freeze Water",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "Freezes a pond hard enough to walk on.",
+      "scaling": {
+        "3": "Shape matter, or change its state, on a large scale, D magnitude, a few, near, minutes.",
+        "4": "Shape matter, or change its state, on a large scale, C magnitude, a few, near, minutes.",
+        "6": "Shape matter, or change its state, on a large scale, C magnitude, a crowd, near, minutes."
+      },
+      "craft": {
+        "effect": "shape",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "6": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen027oth"
+    },
+    {
+      "id": "spell-gen02h6fw",
+      "name": "Draw Water",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "Draws clean water out of the air.",
+      "scaling": {
+        "0": "Manifest an element, energy or simple matter, F magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": -1,
+        "grow": {}
+      },
+      "collegeId": "college-gen027oth"
+    },
+    {
+      "id": "spell-gen02i868",
+      "name": "Mist Veil",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "A thick mist that hides a small group.",
+      "scaling": {
+        "3": "Manifest an element, energy or simple matter, D magnitude, a few, near, minutes.",
+        "5": "Manifest an element, energy or simple matter, D magnitude, a crowd, near, minutes."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen027oth"
+    },
+    {
+      "id": "spell-gen02jfh8",
+      "name": "Boil",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "Brings water, or anything wet, to a boil.",
+      "scaling": {
+        "3": "Shape matter, or change its state, on a large scale, C magnitude, a few, near, instant."
+      },
+      "craft": {
+        "effect": "shape",
+        "mag": 2,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen027oth"
+    },
+    {
+      "id": "spell-gen02kwhk",
+      "name": "Iron Air",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 2,
+      "desc": "A wall of pure force for a few minutes.",
+      "scaling": {
+        "2": "Manifest an element, energy or simple matter, C magnitude, one, self or touch, minutes.",
+        "3": "Manifest an element, energy or simple matter, B magnitude, one, self or touch, minutes."
+      },
+      "craft": {
+        "effect": "element",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen028zam"
+    },
+    {
+      "id": "spell-gen02lroe",
+      "name": "Arcane Dart",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "A dart of raw energy that cannot be dodged.",
+      "scaling": {
+        "3": "Harm a body, F damage, one, near, instant, can't be resisted.",
+        "4": "Harm a body, D damage, one, near, instant, can't be resisted.",
+        "5": "Harm a body, C damage, one, near, instant, can't be resisted.",
+        "6": "Harm a body, B damage, one, near, instant, can't be resisted."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 2,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "mag"
+          ],
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen028zam"
+    },
+    {
+      "id": "spell-gen02m3ot",
+      "name": "Unmake",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 4,
+      "desc": "Erases a pocket's worth of matter from existence.",
+      "scaling": {
+        "4": "Absolute: unmake matter or what is real, a pocket's worth of matter, one, self or touch, instant.",
+        "6": "Absolute: unmake matter or what is real, a backpack's worth of matter, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "unmake",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen028zam"
+    },
+    {
+      "id": "spell-gen02nvhq",
+      "name": "Shatter",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 5,
+      "desc": "Unmakes a trunk's worth of matter, even warded.",
+      "scaling": {
+        "5": "Absolute: unmake matter or what is real, a trunk's worth of matter, one, self or touch, instant, works partly when resisted."
+      },
+      "craft": {
+        "effect": "unmake",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen028zam"
+    },
+    {
+      "id": "spell-gen02omoi",
+      "name": "Starfall",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 7,
+      "desc": "A day-long rite that calls fire down on a district in sight.",
+      "scaling": {
+        "7": "Harm a body, S damage, a district, in sight, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 5,
+        "precision": 0,
+        "targets": 3,
+        "range": 2,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen028zam"
+    },
+    {
+      "id": "spell-gen02si1p",
+      "name": "Itch",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 0,
+      "desc": "An unbearable itch on whoever the caster touches.",
+      "scaling": {
+        "0": "Stimulate the senses or nerves, F magnitude, one, self or touch, instant.",
+        "1": "Stimulate the senses or nerves, D magnitude, one, self or touch, instant.",
+        "3": "Stimulate the senses or nerves, D magnitude, one, near, instant."
+      },
+      "craft": {
+        "effect": "senses",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ],
+          "3": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen02p6br"
+    },
+    {
+      "id": "spell-gen02tg5f",
+      "name": "Numb",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 3,
+      "desc": "Deadens a limb's feeling, for good or ill.",
+      "scaling": {
+        "3": "Stimulate the senses or nerves, D magnitude, a limb, one, self or touch, minutes.",
+        "4": "Stimulate the senses or nerves, C magnitude, a limb, one, self or touch, minutes."
+      },
+      "craft": {
+        "effect": "senses",
+        "mag": 1,
+        "precision": 1,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen02p6br"
+    },
+    {
+      "id": "spell-gen02uc2e",
+      "name": "Agony",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 4,
+      "desc": "Floods a body a few paces away with pain, even one braced for it.",
+      "scaling": {
+        "4": "Stimulate the senses or nerves, C magnitude, one, near, instant, works partly when resisted.",
+        "5": "Stimulate the senses or nerves, B magnitude, one, near, instant, works partly when resisted."
+      },
+      "craft": {
+        "effect": "senses",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen02p6br"
+    },
+    {
+      "id": "spell-gen02vc9m",
+      "name": "Blind",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 3,
+      "desc": "Darkens the eyes of someone the caster touches.",
+      "scaling": {
+        "3": "Hinder or weaken a body, D magnitude, a sense organ or the voice, one, self or touch, minutes.",
+        "5": "Hinder or weaken a body, D magnitude, a sense organ or the voice, one, near, minutes."
+      },
+      "craft": {
+        "effect": "hinder",
+        "mag": 1,
+        "precision": 2,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen02p6br"
+    },
+    {
+      "id": "spell-gen02wygc",
+      "name": "Phantom Sound",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 2,
+      "desc": "A voice, footsteps or a crash nearby.",
+      "scaling": {
+        "2": "Create an illusion others perceive, F magnitude, one, near, minutes."
+      },
+      "craft": {
+        "effect": "illusion",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen02qqe2"
+    },
+    {
+      "id": "spell-gen02xbeu",
+      "name": "Mirage",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 3,
+      "desc": "A convincing illusion that several people see at once.",
+      "scaling": {
+        "3": "Create an illusion others perceive, D magnitude, a few, in sight, minutes.",
+        "4": "Create an illusion others perceive, C magnitude, a few, in sight, minutes.",
+        "5": "Create an illusion others perceive, C magnitude, a crowd, in sight, minutes.",
+        "6": "Create an illusion others perceive, C magnitude, a crowd, in sight, hours."
+      },
+      "craft": {
+        "effect": "illusion",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 2,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "5": [
+            "targets"
+          ],
+          "6": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen02qqe2"
+    },
+    {
+      "id": "spell-gen02yx5g",
+      "name": "Grand Phantasm",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 6,
+      "desc": "An illusion of an army, a city or a storm, seen by a crowd for hours.",
+      "scaling": {
+        "6": "Create an illusion others perceive, A magnitude, a crowd, in sight, hours."
+      },
+      "craft": {
+        "effect": "illusion",
+        "mag": 4,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen02qqe2"
+    },
+    {
+      "id": "spell-gen02zqq3",
+      "name": "Whisper Mind",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 1,
+      "desc": "Speaks a few words straight into someone's mind.",
+      "scaling": {
+        "1": "Send a message or signal, F magnitude, one, in sight, instant.",
+        "3": "Send a message or signal, F magnitude, one, far, instant."
+      },
+      "craft": {
+        "effect": "message",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 2,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen030zyr",
+      "name": "Calm",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 1,
+      "desc": "Soothes the fear or anger of someone the caster touches.",
+      "scaling": {
+        "1": "Read or sway a mind, F magnitude, one, self or touch, minutes.",
+        "2": "Read or sway a mind, D magnitude, one, self or touch, minutes.",
+        "4": "Read or sway a mind, D magnitude, one, near, minutes."
+      },
+      "craft": {
+        "effect": "mind",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "mag"
+          ],
+          "4": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen03152c",
+      "name": "Read Surface Thoughts",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 3,
+      "desc": "Hears what someone near is thinking right now.",
+      "scaling": {
+        "3": "Read or sway a mind, D magnitude, one, near, minutes.",
+        "5": "Read or sway a mind, C magnitude, one, near, minutes."
+      },
+      "craft": {
+        "effect": "mind",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen0328s7",
+      "name": "Fear",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 4,
+      "desc": "Fills a few people nearby with terror.",
+      "scaling": {
+        "4": "Read or sway a mind, D magnitude, a few, near, instant."
+      },
+      "craft": {
+        "effect": "mind",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen03330w",
+      "name": "Command",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 3,
+      "desc": "One word that must be obeyed.",
+      "scaling": {
+        "3": "Command another's will, F magnitude, one, near, instant.",
+        "4": "Command another's will, F magnitude, one, near, minutes.",
+        "6": "Command another's will, F magnitude, one, near, minutes, works partly when resisted."
+      },
+      "craft": {
+        "effect": "command",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "dur"
+          ],
+          "6": [
+            "cert"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen034qzf",
+      "name": "Puppet Strings",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 4,
+      "desc": "Moves a person like a puppet while the caster concentrates.",
+      "scaling": {
+        "4": "Command another's will, C magnitude, one, near, minutes.",
+        "6": "Command another's will, C magnitude, one, in sight, minutes."
+      },
+      "craft": {
+        "effect": "command",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen035d07",
+      "name": "Implant Memory",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 4,
+      "desc": "Writes a false memory into someone's mind over hours of work.",
+      "scaling": {
+        "4": "Write to a mind, D magnitude, one, self or touch, permanent.",
+        "6": "Write to a mind, C magnitude, one, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "write",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen036khl",
+      "name": "Mind Wipe",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 5,
+      "desc": "Erases memories, even from a mind that resists.",
+      "scaling": {
+        "5": "Write to a mind, B magnitude, one, self or touch, permanent, works partly when resisted.",
+        "6": "Write to a mind, A magnitude, one, self or touch, permanent, works partly when resisted."
+      },
+      "craft": {
+        "effect": "write",
+        "mag": 3,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen0374fu",
+      "name": "Dream Walk",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 7,
+      "desc": "Enters the dreams of someone far beyond sight.",
+      "scaling": {
+        "7": "Read or sway a mind, C magnitude, one, beyond sight, hours."
+      },
+      "craft": {
+        "effect": "mind",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 4,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen02rnjv"
+    },
+    {
+      "id": "spell-gen03bsyw",
+      "name": "Close Wound",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "Seals a fresh wound under the caster's hand.",
+      "scaling": {
+        "0": "Mend a body, F healing, one, self or touch, instant.",
+        "1": "Mend a body, D healing, one, self or touch, instant.",
+        "2": "Mend a body, C healing, one, self or touch, instant.",
+        "3": "Mend a body, B healing, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "mend",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ],
+          "2": [
+            "mag"
+          ],
+          "3": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03c7pc",
+      "name": "Knit Bone",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "Sets and knits a broken limb over a few minutes.",
+      "scaling": {
+        "0": "Mend a body, D healing, a limb, one, self or touch, instant.",
+        "1": "Mend a body, C healing, a limb, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "mend",
+        "mag": 1,
+        "precision": 1,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03dwy6",
+      "name": "Mend Many",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 2,
+      "desc": "Heals the wounds of a few people nearby.",
+      "scaling": {
+        "2": "Mend a body, D healing, a few, near, instant.",
+        "3": "Mend a body, C healing, a few, near, instant.",
+        "4": "Mend a body, C healing, a crowd, near, instant."
+      },
+      "craft": {
+        "effect": "mend",
+        "mag": 1,
+        "precision": 0,
+        "targets": 1,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03ex1s",
+      "name": "Purge Poison",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 2,
+      "desc": "Draws poison out of the body.",
+      "scaling": {
+        "2": "Alter biochemistry, D magnitude, one, self or touch, instant.",
+        "4": "Alter biochemistry, C magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "bio",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03flvd",
+      "name": "Sleep",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 3,
+      "desc": "Puts someone the caster touches into a deep sleep.",
+      "scaling": {
+        "3": "Alter biochemistry, F magnitude, one, self or touch, hours.",
+        "5": "Alter biochemistry, F magnitude, one, near, hours."
+      },
+      "craft": {
+        "effect": "bio",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03gzol",
+      "name": "Regrow",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 4,
+      "desc": "Regrows a lost limb over hours of work.",
+      "scaling": {
+        "4": "Mend a body, B healing, a limb, one, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "mend",
+        "mag": 3,
+        "precision": 1,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03he2k",
+      "name": "Wither Touch",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "A touch that withers flesh.",
+      "scaling": {
+        "0": "Harm a body, D damage, one, self or touch, instant.",
+        "1": "Harm a body, C damage, one, self or touch, instant.",
+        "2": "Harm a body, B damage, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ],
+          "2": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03igrk",
+      "name": "Rot",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 1,
+      "desc": "Speeds the decay of a body the caster touches.",
+      "scaling": {
+        "1": "Age or decay a body, F magnitude, one, self or touch, instant.",
+        "2": "Age or decay a body, D magnitude, one, self or touch, instant.",
+        "4": "Age or decay a body, D magnitude, one, near, instant."
+      },
+      "craft": {
+        "effect": "age",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "mag"
+          ],
+          "4": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03jslm",
+      "name": "Bone Spur",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 3,
+      "desc": "Splinters the bone of one limb from a few paces away.",
+      "scaling": {
+        "3": "Harm a body, C damage, a limb, one, near, instant.",
+        "4": "Harm a body, B damage, a limb, one, near, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 2,
+        "precision": 1,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03kapo",
+      "name": "Stop the Heart",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 4,
+      "desc": "A touch that stills the heart.",
+      "scaling": {
+        "4": "Harm a body, B damage, a vital organ, one, self or touch, instant.",
+        "5": "Harm a body, B damage, a vital organ, one, near, instant."
+      },
+      "craft": {
+        "effect": "harm",
+        "mag": 3,
+        "precision": 3,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03l8iz",
+      "name": "Age the Living",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 6,
+      "desc": "Ages a body nearby by years, for good.",
+      "scaling": {
+        "6": "Age or decay a body, C magnitude, one, near, permanent, works partly when resisted."
+      },
+      "craft": {
+        "effect": "age",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 4,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03maoy",
+      "name": "Death Word",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 5,
+      "desc": "A word that ends a life nearby, hard to resist.",
+      "scaling": {
+        "5": "Absolute: end a life outright, F magnitude, one, near, instant, works partly when resisted."
+      },
+      "craft": {
+        "effect": "kill",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 1,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03nndz",
+      "name": "Speak with the Dead",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "Lets a corpse answer a few questions.",
+      "scaling": {
+        "0": "Speak with the dead, F magnitude, one, self or touch, minutes.",
+        "2": "Speak with the dead, F magnitude, one, self or touch, hours."
+      },
+      "craft": {
+        "effect": "speakdead",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen03ax08"
+    },
+    {
+      "id": "spell-gen03o5n8",
+      "name": "Raise Thrall",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 2,
+      "desc": "Raises a corpse as a servant for the day.",
+      "scaling": {
+        "2": "Raise a corpse as a servant, D magnitude, one, self or touch, hours.",
+        "3": "Raise a corpse as a servant, C magnitude, one, self or touch, hours.",
+        "4": "Raise a corpse as a servant, C magnitude, a few, self or touch, hours."
+      },
+      "craft": {
+        "effect": "raise",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "mag"
+          ],
+          "4": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen03ax08"
+    },
+    {
+      "id": "spell-gen03p5qh",
+      "name": "Return",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 3,
+      "desc": "Returns someone who died within the hour.",
+      "scaling": {
+        "3": "Return the recently dead, C magnitude, one, self or touch, instant.",
+        "4": "Return the recently dead, B magnitude, one, self or touch, instant.",
+        "6": "Return the recently dead, A magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "revive",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ],
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen03ax08"
+    },
+    {
+      "id": "spell-gen03qaz8",
+      "name": "Plague",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 7,
+      "desc": "Sows a sickness through a district that lingers for days.",
+      "scaling": {
+        "7": "Alter biochemistry, C magnitude, a district, in sight, days."
+      },
+      "craft": {
+        "effect": "bio",
+        "mag": 2,
+        "precision": 0,
+        "targets": 3,
+        "range": 2,
+        "dur": 3,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen039gwl"
+    },
+    {
+      "id": "spell-gen03ryc6",
+      "name": "Fleshcraft",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 4,
+      "desc": "Reshapes a body by touch, permanently.",
+      "scaling": {
+        "4": "Transform a body, C magnitude, one, self or touch, permanent.",
+        "5": "Transform a body, B magnitude, one, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "transform",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen0389rj"
+    },
+    {
+      "id": "spell-gen03wry4",
+      "name": "True North",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 0,
+      "desc": "The caster always knows which way is north.",
+      "scaling": {
+        "0": "Sense or learn, F magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen03s68k"
+    },
+    {
+      "id": "spell-gen03x8px",
+      "name": "Dead Reckoning",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 2,
+      "desc": "Tracks the caster's exact position for hours.",
+      "scaling": {
+        "2": "Sense or learn, D magnitude, one, self or touch, hours.",
+        "4": "Sense or learn, D magnitude, one, self or touch, days."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen03s68k"
+    },
+    {
+      "id": "spell-gen03y0uh",
+      "name": "Read the Land",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 3,
+      "desc": "Shows the shape of the land around the caster.",
+      "scaling": {
+        "3": "Sense or learn, D magnitude, a crowd, in sight, instant.",
+        "4": "Sense or learn, D magnitude, a district, in sight, instant.",
+        "6": "Sense or learn, D magnitude, a region, in sight, instant."
+      },
+      "craft": {
+        "effect": "sense",
+        "mag": 1,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "targets"
+          ],
+          "6": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen03s68k"
+    },
+    {
+      "id": "spell-gen03zr88",
+      "name": "Gather Clouds",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "Draws clouds and rain over the countryside for hours.",
+      "scaling": {
+        "4": "Change the weather, D magnitude, a crowd, in sight, hours.",
+        "5": "Change the weather, C magnitude, a crowd, in sight, hours.",
+        "7": "Change the weather, C magnitude, a district, in sight, hours."
+      },
+      "craft": {
+        "effect": "weather",
+        "mag": 1,
+        "precision": 0,
+        "targets": 2,
+        "range": 2,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "mag"
+          ],
+          "7": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen03s68k"
+    },
+    {
+      "id": "spell-gen040jcq",
+      "name": "Still the Hour",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 5,
+      "desc": "Stops time around a few people, for a moment that cannot be resisted.",
+      "scaling": {
+        "5": "Absolute: stop or turn time, F magnitude, a few, self or touch, instant, can't be resisted.",
+        "7": "Absolute: stop or turn time, F magnitude, a few, self or touch, minutes, can't be resisted."
+      },
+      "craft": {
+        "effect": "stoptime",
+        "mag": 0,
+        "precision": 0,
+        "targets": 1,
+        "range": 0,
+        "dur": 0,
+        "cert": 2,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen03s68k"
+    },
+    {
+      "id": "spell-gen041iip",
+      "name": "Tongue of Intent",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 1,
+      "desc": "Lets the caster understand one speaker in any language.",
+      "scaling": {
+        "1": "Render intent: understand or be understood across languages, F magnitude, one, self or touch, minutes.",
+        "2": "Render intent: understand or be understood across languages, F magnitude, a few, self or touch, minutes.",
+        "3": "Render intent: understand or be understood across languages, F magnitude, a few, self or touch, hours."
+      },
+      "craft": {
+        "effect": "translate",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 1,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "2": [
+            "targets"
+          ],
+          "3": [
+            "dur"
+          ]
+        }
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen042lo7",
+      "name": "Common Ground",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "Lets a whole gathering understand each other for hours.",
+      "scaling": {
+        "4": "Render intent: understand or be understood across languages, D magnitude, a crowd, near, hours."
+      },
+      "craft": {
+        "effect": "translate",
+        "mag": 1,
+        "precision": 0,
+        "targets": 2,
+        "range": 1,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": true,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen043ogh",
+      "name": "Signal Flare",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 1,
+      "desc": "A signal seen by an ally anywhere in sight.",
+      "scaling": {
+        "1": "Send a message or signal, F magnitude, one, in sight, instant.",
+        "3": "Send a message or signal, F magnitude, one, far, instant."
+      },
+      "craft": {
+        "effect": "message",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 2,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen044azi",
+      "name": "Far Call",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "A message sent to someone beyond sight.",
+      "scaling": {
+        "4": "Send a message or signal, D magnitude, one, beyond sight, instant.",
+        "5": "Send a message or signal, D magnitude, one, anywhere, instant."
+      },
+      "craft": {
+        "effect": "message",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 4,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "5": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen04566m",
+      "name": "Blink",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 2,
+      "desc": "Steps the caster a few paces in an instant.",
+      "scaling": {
+        "2": "Carry yourself somewhere else, F magnitude, one, near, instant.",
+        "3": "Carry yourself somewhere else, F magnitude, one, in sight, instant.",
+        "4": "Carry yourself somewhere else, F magnitude, one, far, instant."
+      },
+      "craft": {
+        "effect": "self",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "3": [
+            "range"
+          ],
+          "4": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen046pws",
+      "name": "Step Beyond",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "Carries the caster to a place beyond sight.",
+      "scaling": {
+        "4": "Carry yourself somewhere else, F magnitude, one, beyond sight, instant.",
+        "6": "Carry yourself somewhere else, F magnitude, one, anywhere, instant."
+      },
+      "craft": {
+        "effect": "self",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 4,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "range"
+          ]
+        }
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen047ibp",
+      "name": "Gate of Travellers",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 5,
+      "desc": "Carries a small group far away over hours of work.",
+      "scaling": {
+        "5": "Carry others, or anyone far, F magnitude, a few, beyond sight, instant.",
+        "6": "Carry others, or anyone far, F magnitude, a crowd, beyond sight, instant."
+      },
+      "craft": {
+        "effect": "carry",
+        "mag": 0,
+        "precision": 0,
+        "targets": 1,
+        "range": 4,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 2,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "targets"
+          ]
+        }
+      },
+      "collegeId": "college-gen03t4qq"
+    },
+    {
+      "id": "spell-gen048h4t",
+      "name": "Pocket of Nothing",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "A pocket of empty space that holds a few small things for hours.",
+      "scaling": {
+        "4": "Open a void space, a pocket's worth of space, one, self or touch, hours.",
+        "6": "Open a void space, a purse's worth of space, one, self or touch, hours."
+      },
+      "craft": {
+        "effect": "void",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 2,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "6": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen03uniw"
+    },
+    {
+      "id": "spell-gen049l32",
+      "name": "Satchel of Nothing",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 5,
+      "desc": "A satchel's worth of void space that stays open for days.",
+      "scaling": {
+        "5": "Open a void space, a satchel's worth of space, one, self or touch, days.",
+        "7": "Open a void space, a backpack's worth of space, one, self or touch, days."
+      },
+      "craft": {
+        "effect": "void",
+        "mag": 2,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 3,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 1,
+        "lang": 0,
+        "grow": {
+          "7": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen03uniw"
+    },
+    {
+      "id": "spell-gen04azup",
+      "name": "Wardrobe of the Void",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 7,
+      "desc": "A day-long rite that opens a lasting void the size of a wardrobe.",
+      "scaling": {
+        "7": "Open a void space, a wardrobe's worth of space, one, self or touch, permanent."
+      },
+      "craft": {
+        "effect": "void",
+        "mag": 7,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 4,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 3,
+        "lang": 0,
+        "grow": {}
+      },
+      "collegeId": "college-gen03uniw"
+    },
+    {
+      "id": "spell-gen04b0cv",
+      "name": "Know Thyself",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 0,
+      "desc": "Shows the caster their own latents and tiers.",
+      "scaling": {
+        "0": "System clarity: learn latents, tiers and how the system stands, F magnitude, one, self or touch, instant.",
+        "1": "System clarity: learn latents, tiers and how the system stands, D magnitude, one, self or touch, instant."
+      },
+      "craft": {
+        "effect": "system",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "1": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen03vyvb"
+    },
+    {
+      "id": "spell-gen04c2tz",
+      "name": "Appraise",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 2,
+      "desc": "Reveals the latents and tiers of someone nearby.",
+      "scaling": {
+        "2": "System clarity: learn latents, tiers and how the system stands, D magnitude, one, near, instant.",
+        "4": "System clarity: learn latents, tiers and how the system stands, C magnitude, one, near, instant."
+      },
+      "craft": {
+        "effect": "system",
+        "mag": 1,
+        "precision": 0,
+        "targets": 0,
+        "range": 1,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {
+          "4": [
+            "mag"
+          ]
+        }
+      },
+      "collegeId": "college-gen03vyvb"
     }
   ],
   "colleges": [
@@ -941,7 +5064,176 @@
       "id": "college-mxazdftacn5",
       "systemId": "adjuration",
       "schoolId": "palladium",
-      "name": "Shield"
+      "name": "Shield",
+      "desc": "Wards and shields against blows, elements and spells."
+    },
+    {
+      "id": "college-gen00160t",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "name": "Unweaving",
+      "desc": "Dispelling and suppressing magic, and purifying what it has tainted."
+    },
+    {
+      "id": "college-gen002rl3",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "name": "Sanctum",
+      "desc": "Protections laid on places and things, meant to last."
+    },
+    {
+      "id": "college-gen00j2pa",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "name": "Kinesis",
+      "desc": "Moving objects without touching them."
+    },
+    {
+      "id": "college-gen00k6c8",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "name": "Automata",
+      "desc": "Constructs and animated servants."
+    },
+    {
+      "id": "college-gen00l8rj",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "name": "Shaping",
+      "desc": "Reshaping matter, from clay to stone and steel."
+    },
+    {
+      "id": "college-gen0125hj",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "name": "Revelation",
+      "desc": "Revealing what is hidden or true."
+    },
+    {
+      "id": "college-gen013q7g",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "name": "Restoration",
+      "desc": "Returning things and places to an earlier state."
+    },
+    {
+      "id": "college-gen014u5d",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "name": "Augury",
+      "desc": "Foresight."
+    },
+    {
+      "id": "college-gen01lf8r",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "name": "Binding",
+      "desc": "Spells bound into objects, places and people."
+    },
+    {
+      "id": "college-gen01m1px",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "name": "Charging",
+      "desc": "Magical charges and batteries."
+    },
+    {
+      "id": "college-gen01nlbp",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "name": "Glyphs",
+      "desc": "Triggered marks left to work later."
+    },
+    {
+      "id": "college-gen026hv4",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "name": "Kindling",
+      "desc": "Fire, heat and lightning."
+    },
+    {
+      "id": "college-gen027oth",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "name": "Tides",
+      "desc": "Water, ice and states of matter."
+    },
+    {
+      "id": "college-gen028zam",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "name": "Arcana",
+      "desc": "Raw arcane energy and unmaking."
+    },
+    {
+      "id": "college-gen02p6br",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "name": "Senses",
+      "desc": "Stimulating the senses and nerves."
+    },
+    {
+      "id": "college-gen02qqe2",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "name": "Phantasms",
+      "desc": "Illusions others perceive."
+    },
+    {
+      "id": "college-gen02rnjv",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "name": "Thought",
+      "desc": "Reading and writing to the mind."
+    },
+    {
+      "id": "college-gen0389rj",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "name": "Mending",
+      "desc": "Healing magic, which belongs wholly to necromancy."
+    },
+    {
+      "id": "college-gen039gwl",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "name": "Decay",
+      "desc": "Withering, rot and aging."
+    },
+    {
+      "id": "college-gen03ax08",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "name": "Grave",
+      "desc": "Speaking with and raising the dead."
+    },
+    {
+      "id": "college-gen03s68k",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Wayfinding",
+      "desc": "Dead reckoning, reading the land and the weather."
+    },
+    {
+      "id": "college-gen03t4qq",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Telegraphy",
+      "desc": "Messages, translation and travel by the same methods."
+    },
+    {
+      "id": "college-gen03uniw",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Void",
+      "desc": "Void spaces for storage."
+    },
+    {
+      "id": "college-gen03vyvb",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Clarity",
+      "desc": "Knowledge of latents, tiers and the system itself."
     }
   ],
   "lineages": [
