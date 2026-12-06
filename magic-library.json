@@ -905,7 +905,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8fa02b3l",
@@ -929,7 +930,8 @@
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phpallcrown"
     },
     {
       "id": "spell-mxb8fa02up6",
@@ -944,7 +946,8 @@
         "3": "Placeholder effect at B.",
         "4": "Placeholder effect at A.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phpallcrown"
     },
     {
       "id": "spell-mxb8fa025lw",
@@ -956,7 +959,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8fa02bai",
@@ -968,7 +972,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8fa022k0",
@@ -980,7 +985,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8fa02std",
@@ -991,7 +997,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8fa024v5",
@@ -1003,7 +1010,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8fa02l3l",
@@ -1028,7 +1036,8 @@
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8fa02s6e",
@@ -1040,7 +1049,8 @@
       "scaling": {
         "3": "Placeholder effect.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8fa021i1",
@@ -1064,7 +1074,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8fa02w72",
@@ -1076,7 +1087,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8fa02xgl",
@@ -1088,7 +1100,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8fa02c4y",
@@ -1100,7 +1113,8 @@
       "scaling": {
         "3": "Placeholder effect.",
         "4": "Placeholder effect at A."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8fa02uwr",
@@ -1111,7 +1125,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8fa02md9",
@@ -1136,7 +1151,8 @@
         "5": "Placeholder effect at S.",
         "6": "Placeholder effect at SS.",
         "7": "Placeholder effect at SSS."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8fa028kt",
@@ -1147,7 +1163,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8fa020fa",
@@ -1159,7 +1176,8 @@
       "scaling": {
         "3": "Placeholder effect.",
         "4": "Placeholder effect at A."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8fa02ydx",
@@ -1170,7 +1188,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8fa020c6",
@@ -1222,7 +1241,8 @@
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8fa02th8",
@@ -1497,7 +1517,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8fa02bsh",
@@ -1522,7 +1543,8 @@
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8fa02fl9",
@@ -1534,7 +1556,8 @@
       "scaling": {
         "6": "Placeholder effect.",
         "7": "Placeholder effect at SSS."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8fa02bia",
@@ -1558,7 +1581,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "4": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8fa02x9n",
@@ -1569,7 +1593,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "5": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8fa020zm",
@@ -1605,7 +1630,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8fa02s5t",
@@ -1616,7 +1642,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8fa024ii",
@@ -1628,7 +1655,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8fa021zb",
@@ -1643,7 +1671,8 @@
         "4": "Placeholder effect at A.",
         "5": "Placeholder effect at S.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8fa02ozj",
@@ -1665,7 +1694,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8fa02vn0",
@@ -1676,7 +1706,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "4": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8fa02g0h",
@@ -1687,7 +1718,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "3": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q6eax6b",
@@ -1698,7 +1730,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "4": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8q6eanb5",
@@ -1710,7 +1743,8 @@
       "scaling": {
         "4": "Placeholder effect.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phpallcrown"
     },
     {
       "id": "spell-mxb8q6eapkt",
@@ -1721,7 +1755,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpallcrown"
     },
     {
       "id": "spell-mxb8q6eaq2e",
@@ -1733,7 +1768,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8q6eahfm",
@@ -1744,7 +1780,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpallcrown"
     },
     {
       "id": "spell-mxb8q6eazxp",
@@ -1755,7 +1792,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "3": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q6eame5",
@@ -1767,7 +1805,8 @@
       "scaling": {
         "4": "Placeholder effect.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8q6ea6on",
@@ -1778,7 +1817,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "7": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q6ea7vg",
@@ -1789,7 +1829,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q6eay5v",
@@ -1800,7 +1841,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q6eal49",
@@ -1812,7 +1854,8 @@
       "scaling": {
         "2": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8q6ea1xc",
@@ -1837,7 +1880,8 @@
         "1": "Placeholder effect.",
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q6eayns",
@@ -1848,7 +1892,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "4": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q6ea9gv",
@@ -1874,7 +1919,8 @@
         "1": "Placeholder effect at D.",
         "3": "Placeholder effect at B.",
         "4": "Placeholder effect at A."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q6eax9g",
@@ -1898,7 +1944,8 @@
         "2": "Placeholder effect.",
         "3": "Placeholder effect at B.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q6ea2xm",
@@ -1912,7 +1959,8 @@
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B.",
         "4": "Placeholder effect at A."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q6eaz5q",
@@ -1924,7 +1972,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q6eaw4y",
@@ -1935,7 +1984,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q6eaf8w",
@@ -1947,7 +1997,8 @@
       "scaling": {
         "6": "Placeholder effect.",
         "7": "Placeholder effect at SSS."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q6ea7kx",
@@ -1961,7 +2012,8 @@
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C.",
         "4": "Placeholder effect at A."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q6ea9gh",
@@ -1983,7 +2035,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q6eapi9",
@@ -1998,7 +2051,8 @@
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B.",
         "4": "Placeholder effect at A."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q6eaqi5",
@@ -2224,7 +2278,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6eai04",
@@ -2235,7 +2290,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6eaevt",
@@ -2246,7 +2302,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6ea74y",
@@ -2272,7 +2329,8 @@
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6ea3h1",
@@ -2283,7 +2341,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "7": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6ea7ug",
@@ -2294,7 +2353,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6ea9en",
@@ -2317,7 +2377,8 @@
       "scaling": {
         "2": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6eawij",
@@ -2329,7 +2390,8 @@
       "scaling": {
         "2": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6ea5yn",
@@ -2341,7 +2403,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q6eaqjj",
@@ -2367,7 +2430,8 @@
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q6eacez",
@@ -2378,7 +2442,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q6eahk7",
@@ -2390,7 +2455,8 @@
       "scaling": {
         "4": "Placeholder effect.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q6eac3u",
@@ -2401,7 +2467,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q6ea78c",
@@ -2412,7 +2479,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q6ea1ob",
@@ -2424,7 +2492,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q6eash8",
@@ -2435,7 +2504,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q6ea8j8",
@@ -2446,7 +2516,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q6eaz78",
@@ -2468,7 +2539,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q6eakuz",
@@ -2479,7 +2551,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q6easrs",
@@ -2513,7 +2586,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpalliron"
     },
     {
       "id": "spell-mxb8q93ynsj",
@@ -2526,7 +2600,8 @@
         "4": "Placeholder effect.",
         "5": "Placeholder effect at S.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8q93yh89",
@@ -2537,7 +2612,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8q93yi8i",
@@ -2548,7 +2624,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-mxazdftacn5"
     },
     {
       "id": "spell-mxb8q93ycip",
@@ -2559,7 +2636,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpallcrown"
     },
     {
       "id": "spell-mxb8q93yyag",
@@ -2570,7 +2648,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "5": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q93ywg4",
@@ -2581,7 +2660,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8q93yf8d",
@@ -2607,7 +2687,8 @@
       "scaling": {
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D."
-      }
+      },
+      "collegeId": "college-phanimhollow"
     },
     {
       "id": "spell-mxb8q93ylb2",
@@ -2620,7 +2701,8 @@
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q93yoa1",
@@ -2631,7 +2713,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q93ygtg",
@@ -2642,7 +2725,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phanimlantern"
     },
     {
       "id": "spell-mxb8q93y8ep",
@@ -2667,7 +2751,8 @@
         "2": "Placeholder effect.",
         "4": "Placeholder effect at A.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q93ynep",
@@ -2680,7 +2765,8 @@
         "0": "Placeholder effect.",
         "2": "Placeholder effect at C.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q93y3bn",
@@ -2691,7 +2777,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q93yoiu",
@@ -2719,7 +2806,8 @@
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q93yz6x",
@@ -2733,7 +2821,8 @@
         "3": "Placeholder effect at B.",
         "5": "Placeholder effect at S.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q93yed4",
@@ -2744,7 +2833,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanothorn"
     },
     {
       "id": "spell-mxb8q93ycnr",
@@ -2755,7 +2845,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phpanovigil"
     },
     {
       "id": "spell-mxb8q93yrc2",
@@ -3005,7 +3096,8 @@
         "0": "Placeholder effect.",
         "1": "Placeholder effect at D.",
         "2": "Placeholder effect at C."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q93yd8c",
@@ -3018,7 +3110,8 @@
         "3": "Placeholder effect.",
         "4": "Placeholder effect at A.",
         "5": "Placeholder effect at S."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q93yhjp",
@@ -3030,7 +3123,8 @@
       "scaling": {
         "4": "Placeholder effect.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q93y400",
@@ -3064,7 +3158,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phneurgale"
     },
     {
       "id": "spell-mxb8q93ydei",
@@ -3088,7 +3183,8 @@
       "scaling": {
         "5": "Placeholder effect.",
         "6": "Placeholder effect at SS."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q93yo2n",
@@ -3134,7 +3230,8 @@
       "scaling": {
         "1": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q93yz0x",
@@ -3145,7 +3242,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "2": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q93y3dg",
@@ -3156,7 +3254,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q93y41k",
@@ -3167,7 +3266,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q93yz8k",
@@ -3178,7 +3278,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "0": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phnecrspire"
     },
     {
       "id": "spell-mxb8q93yqye",
@@ -3189,7 +3290,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "3": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q93yz2s",
@@ -3213,7 +3315,8 @@
       "scaling": {
         "2": "Placeholder effect.",
         "3": "Placeholder effect at B."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     },
     {
       "id": "spell-mxb8q93ya7s",
@@ -3235,7 +3338,8 @@
       "desc": "Placeholder spell.",
       "scaling": {
         "1": "Placeholder effect."
-      }
+      },
+      "collegeId": "college-phprimthorn"
     }
   ],
   "colleges": [
@@ -3244,6 +3348,69 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Shield"
+    },
+    {
+      "id": "college-phpalliron",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "name": "Iron",
+      "placeholder": true
+    },
+    {
+      "id": "college-phpallcrown",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "name": "Crown",
+      "placeholder": true
+    },
+    {
+      "id": "college-phanimhollow",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "name": "Hollow",
+      "placeholder": true
+    },
+    {
+      "id": "college-phanimlantern",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "name": "Lantern",
+      "placeholder": true
+    },
+    {
+      "id": "college-phpanothorn",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "name": "Thorn",
+      "placeholder": true
+    },
+    {
+      "id": "college-phpanovigil",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "name": "Vigil",
+      "placeholder": true
+    },
+    {
+      "id": "college-phneurgale",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "name": "Gale",
+      "placeholder": true
+    },
+    {
+      "id": "college-phnecrspire",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "name": "Spire",
+      "placeholder": true
+    },
+    {
+      "id": "college-phprimthorn",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Thorn",
+      "placeholder": true
     }
   ],
   "lineages": [

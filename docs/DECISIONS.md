@@ -385,3 +385,9 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - Hovering shows the spell's name only; clicking opens its page below. + New spell is at the top right.
 - **Placeholder and delete:** a button adds placeholder spells, and "Delete all spells" clears them. The library was seeded with 67 placeholder spells to show the chart.
 - **Proposed:** the spell list's filters (search, school, college, base tier) were dropped with the list; "Find a spell" replaces search. They can come back as chart highlighting if wanted.
+- **Spell chart, round two (2026-12-06):**
+  - Marks are one fixed size however many spells there are; the chart grows instead (a wider centre). A school's wedge is as wide as its spells need. A large library scrolls sideways, starting centred.
+  - Colleges are sub-slices of their school's wedge, named in a band outside the rings, with spells in no college last.
+  - Clicking an open spell, skill, language, orthography or lineage again closes it. On the spell chart, clicking the background also closes it.
+  - Placeholder spells now come with placeholder colleges (0–3 per school). "Delete all spells" also removes placeholder colleges; your own are kept. The library's existing placeholder spells were sorted into such colleges.
+

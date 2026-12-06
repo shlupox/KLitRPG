@@ -380,11 +380,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .vizpanel{margin-bottom:16px}
 .vizbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
 .vizbar h2{margin:0}.vizbar .spacer{flex:1}
-.spv{max-width:860px;margin:0 auto}.spv svg{width:100%;height:auto;display:block;overflow:visible}
+.spv{overflow-x:auto;text-align:center}.spv svg{display:inline-block;max-width:none;overflow:visible}
 .spv-ring{fill:none;stroke:var(--line2);stroke-width:1}
 .spv-hole{fill:var(--panel)}
 .spv-tier{font-size:15px;font-weight:700;fill:var(--muted)}
 .spv-school{font-size:20px;font-weight:600;fill:var(--ink);text-anchor:middle}.spv-n{fill:var(--muted);font-weight:400;font-size:15px}
+.spv-col{font-size:11.5px;font-weight:600;fill:var(--ink);text-anchor:middle}.spv-col.none{fill:var(--muted);font-weight:400;font-style:italic}
 .spv-c1{font-size:26px;font-weight:700;fill:var(--ink)}.spv-c2{font-size:14px;fill:var(--muted)}
 .spv-spell{cursor:pointer}.spv-dot{fill:var(--c);stroke:var(--panel);stroke-width:2}
 .spv-line{stroke:var(--c);stroke-width:2.5;stroke-linecap:round}
@@ -2616,6 +2617,7 @@ $("#linMap").addEventListener("click", e => {
   if (e.target.id === "vzNewLineage"){ const ln = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", mods:{}, species:[]};
     lib.lineages.push(ln); libSel.lineages = ln.id; saveLib(); renderLibrary(); refreshSpeciesUI(); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
   const tr = e.target.closest("[data-map-lin]"); if (!tr) return;
+  if (libSel.lineages === tr.dataset.mapLin && !tr.dataset.mapSp){ libSel.lineages = null; renderLibItems(); renderLibEditor(); renderLinMap(); return; }
   libSel.lineages = tr.dataset.mapLin;
   if (tr.dataset.mapSp) openOvr.add(tr.dataset.mapSp);
   renderLibItems(); renderLibEditor(); renderLinMap();
@@ -4718,7 +4720,7 @@ function renderSkillViz(){
   el.innerHTML = bar + lats + `<div class="sklanes">${lanes}</div>
     <div class="legend" style="justify-content:center">${BAND_NAMES.map((b, i) => `<span><i class="lg b${i}"></i>${b} latent</span>`).join("")}<span>the tag on a card is its primary; each variation's dot is its secondary's band (hover for the latents)</span></div>`;
 }
-function openSkill(id){ libSel.skills = id; renderLibrary(); }
+function openSkill(id, toggle){ libSel.skills = toggle && libSel.skills === id ? null : id; renderLibrary(); }
 // ---------------- spells: schools as wedges, tiers as rings ----------------
 // A spell is a dot at its base tier; a spell described at higher tiers gets a dot at each, joined by a line (it levels up outward).
 // Spells of a school are packed into lanes (angles) so a leveled spell's dots share one angle and never cross another spell.
@@ -4726,68 +4728,114 @@ const SCHOOL_COLORS = ["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a1
   SCHOOL_COLORS_DARK = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
 function spellTiers(sp){ const b = +sp.tier || 0, out = [b]; for (let k = b + 1; k < TIERS.length; k++) if (scaleText(sp, k)) out.push(k); return out; }
+// Every spell mark is the same size however many spells there are: the chart grows instead (a wider centre), so the
+// innermost lanes still have room. A school's wedge is as wide as its spells need; each college is a sub-slice of it.
+const SPV = {dot:5.5, lane:15, ring:34, minHole:120};
 function renderSpellViz(){
   const el = $("#spellViz"); el.hidden = libView !== "spells"; if (el.hidden) return;
   const sys = curSystem(), n = lib.spells.length;
   const bar = `<div class="vizbar"><h2>Spells</h2><span class="faint" style="font-size:13px">${n ? n + " in " + esc(sys.name || "this system") : ""}</span><span class="spacer"></span>
     ${n ? `<select id="vzFindSpell" class="selsm" aria-label="Find a spell"><option value="">Find a spell…</option>${[...lib.spells].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(x => `<option value="${esc(x.id)}">${esc(x.name || "Untitled spell")}</option>`).join("")}</select>` : ""}
-    <button class="btn small" id="vzSampleSpells" data-tip="Add placeholder spells to every school, to see the chart filled in">+ Placeholder spells</button>
+    <button class="btn small" id="vzSampleSpells" data-tip="Add placeholder spells and colleges to every school, to see the chart filled in">+ Placeholder spells</button>
     ${n ? `<button class="btn small danger" id="vzDelAllSpells">Delete all spells</button>` : ""}
     <button class="btn small primary" id="vzNewSpell">+ New spell</button></div>`;
   const schools = sys.schools.map(sc => ({id:sc.id, name:sc.name || "Unnamed school", list:lib.spells.filter(x => x.systemId === sys.id && x.schoolId === sc.id)}));
   const orphan = lib.spells.filter(x => !(x.systemId === sys.id && sys.schools.some(sc => sc.id === x.schoolId)));
   if (orphan.length) schools.push({id:"", name:"No school", list:orphan, none:true});
   if (!schools.length){ el.innerHTML = bar + `<div class="empty">This magic system has no schools yet.</div>`; return; }
-  const W = 1000, C = W / 2, R0 = 120, R1 = 420, RW = (R1 - R0) / TIERS.length, GAP = 0.11; // GAP: radians left open at the top for the tier labels
-  const pal = isDark() ? SCHOOL_COLORS_DARK : SCHOOL_COLORS, span = (2 * Math.PI - GAP) / schools.length;
+  // sub-slices: the school's colleges (alphabetical, even empty ones), then spells in no college; lanes packed inside each
+  const SUBPAD = .8, EDGE = .5; // in lanes: between colleges, and at each side of a school
+  let kmin = TIERS.length;
+  schools.forEach(sc => {
+    const cols = sc.none ? [] : [...collegesOf(sys.id, sc.id)].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    sc.subs = cols.map(c => ({col:c, list:sc.list.filter(x => x.collegeId === c.id)}));
+    const rest = sc.list.filter(x => !sc.subs.some(s => s.col.id === x.collegeId));
+    if (rest.length || !sc.subs.length) sc.subs.push({col:null, list:rest});
+    sc.units = 2 * EDGE;
+    sc.subs.forEach((s, j) => {
+      s.items = s.list.map(sp => ({sp, t:spellTiers(sp)})).sort((a, b) => a.t[0] - b.t[0] || (b.t.length - a.t.length) || (a.sp.name || "").localeCompare(b.sp.name || ""));
+      const ends = []; s.items.forEach(it => { kmin = Math.min(kmin, it.t[0]); let l = ends.findIndex(e => e < it.t[0]); if (l < 0){ l = ends.length; ends.push(-1); } ends[l] = it.t[it.t.length - 1]; it.l = l; });
+      s.L = Math.max(ends.length, s.col ? 1.5 : 1); // an empty college still shows as a thin slice
+      sc.units += s.L + (j ? SUBPAD : 0);
+    });
+    sc.units = Math.max(sc.units, 3);
+  });
+  if (kmin === TIERS.length) kmin = 0;
+  const units = schools.reduce((s, sc) => s + sc.units, 0), RW = SPV.ring;
+  // the hole is just big enough that one lane at the innermost used ring is SPV.lane wide (the tier-label gap included)
+  let R0 = SPV.minHole, GAP = 0;
+  for (let i = 0; i < 3; i++){ GAP = 40 / (R0 + RW * .5); R0 = Math.max(SPV.minHole, SPV.lane * units / (2 * Math.PI - GAP) - RW * (kmin + .5)); }
+  GAP = 40 / (R0 + RW * .5);
+  const R1 = R0 + RW * TIERS.length, BAND = 26, M = R1 + BAND + 70, C = M, W = 2 * M, step = (2 * Math.PI - GAP) / units;
+  const rr = k => R0 + RW * (k + .5);
+  const pal = isDark() ? SCHOOL_COLORS_DARK : SCHOOL_COLORS;
   const pt = (r, a) => [C + r * Math.sin(a), C - r * Math.cos(a)], f = v => v.toFixed(1);
   const arc = (r0, r1, a0, a1) => { const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0), lg = a1 - a0 > Math.PI ? 1 : 0;
     return `M${f(x0)} ${f(y0)}A${r1} ${r1} 0 ${lg} 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${r0} ${r0} 0 ${lg} 0 ${f(x3)} ${f(y3)}Z`; };
-  let wedges = "", labels = "", marks = "";
+  // text along the circle at angle a, turned so it never reads upside down
+  const rimText = (r, a, cls, body, tip) => { const flip = a > Math.PI / 2 && a < 3 * Math.PI / 2, [x, y] = pt(r, a), rot = a * 180 / Math.PI + (flip ? 180 : 0);
+    return `<text x="${f(x)}" y="${f(y)}" transform="rotate(${f(rot)} ${f(x)} ${f(y)})" class="${cls}" dominant-baseline="middle"${tip ? ` data-tip="${esc(tip)}"` : ""}>${body}</text>`; };
+  let wedges = "", labels = "", marks = "", a = GAP / 2;
   schools.forEach((sc, i) => {
-    const a0 = GAP / 2 + i * span, a1 = a0 + span, col = sc.none ? "var(--muted)" : pal[i % pal.length], mid = (a0 + a1) / 2;
-    wedges += `<path d="${arc(R0, R1 + 6, a0 + .004, a1 - .004)}" fill="${col}" fill-opacity=".09"/>`;
-    // the label sits outside the ring, along the arc, turned so it never reads upside down
-    const flip = mid > Math.PI / 2 && mid < 3 * Math.PI / 2, [lx, ly] = pt(R1 + 34, mid), rot = mid * 180 / Math.PI + (flip ? 180 : 0);
-    labels += `<text x="${f(lx)}" y="${f(ly)}" transform="rotate(${f(rot)} ${f(lx)} ${f(ly)})" class="spv-school" dominant-baseline="middle">${esc(sc.name)} <tspan class="spv-n">${sc.list.length}</tspan></text>`;
-    // lanes: greedy interval packing by base tier
-    const items = sc.list.map(sp => ({sp, t:spellTiers(sp)})).sort((a, b) => a.t[0] - b.t[0] || (b.t.length - a.t.length) || (a.sp.name || "").localeCompare(b.sp.name || ""));
-    const ends = []; items.forEach(it => { let l = ends.findIndex(e => e < it.t[0]); if (l < 0){ l = ends.length; ends.push(-1); } ends[l] = it.t[it.t.length - 1]; it.l = l; });
-    const L = ends.length, pad = span * .08, step = L ? (span - 2 * pad) / L : 0;
-    items.forEach(it => {
-      const a = a0 + pad + step * (it.l + .5), rr = k => R0 + RW * (k + .5), sel = libSel.spells === it.sp.id;
-      const dotR = k => Math.max(3.5, Math.min(7.5, rr(k) * step * .42, RW * .32));
-      const [bx, by] = pt(rr(it.t[0]), a), [tx, ty] = pt(rr(it.t[it.t.length - 1]), a);
-      marks += `<g class="spv-spell${sel ? " on" : ""}" data-sppick="${esc(it.sp.id)}" data-tip="${esc(it.sp.name || "Untitled spell")}" style="--c:${col}">
-        ${it.t.length > 1 ? `<line x1="${f(bx)}" y1="${f(by)}" x2="${f(tx)}" y2="${f(ty)}" class="spv-line"/>` : ""}
-        ${it.t.map((k, j) => { const [x, y] = pt(rr(k), a), r = dotR(k); return j ? `<rect x="${f(x - r)}" y="${f(y - r)}" width="${f(2 * r)}" height="${f(2 * r)}" rx="1.5" class="spv-dot"/>` : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="spv-dot"/>`; }).join("")}
-        <line x1="${f(bx)}" y1="${f(by)}" x2="${f(tx)}" y2="${f(ty)}" class="spv-hit"/></g>`;
+    const col = sc.none ? "var(--muted)" : pal[i % pal.length], s0 = a, s1 = a + sc.units * step, gap = 1.5 / R1;
+    labels += rimText(R1 + BAND + 26, (s0 + s1) / 2, "spv-school", `${esc(sc.name)} <tspan class="spv-n">${sc.list.length}</tspan>`);
+    let b = s0 + EDGE * step + (sc.units - 2 * EDGE - sc.subs.reduce((t, s, j) => t + s.L + (j ? SUBPAD : 0), 0)) * step / 2;
+    sc.subs.forEach((s, j) => {
+      if (j) b += SUBPAD * step;
+      const c0 = j ? b - SUBPAD * step / 2 : s0, c1raw = b + s.L * step, c1 = j === sc.subs.length - 1 ? s1 : c1raw + SUBPAD * step / 2;
+      const many = sc.subs.length > 1;
+      wedges += `<path d="${arc(R0, R1 + (many ? 0 : 6), c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${many && j % 2 ? ".15" : ".08"}"/>`;
+      if (many){ // the college band, just outside the outer ring
+        const nm = s.col ? (s.col.name || "Unnamed college") : "No college", len = (c1 - c0) * (R1 + BAND / 2), fit = Math.floor(len / 6.6);
+        wedges += `<path d="${arc(R1 + 3, R1 + BAND, c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${s.col ? ".28" : ".1"}" data-tip="${esc(nm + " · " + s.list.length + " spell" + (s.list.length === 1 ? "" : "s"))}"/>`;
+        if (fit >= 3) labels += rimText(R1 + 3 + (BAND - 3) / 2, (c0 + c1) / 2, "spv-col" + (s.col ? "" : " none"), esc(nm.length > fit ? nm.slice(0, fit - 1) + "…" : nm), nm);
+      }
+      s.items.forEach(it => {
+        const an = b + step * (it.l + .5), sel = libSel.spells === it.sp.id, r = SPV.dot;
+        const [bx, by] = pt(rr(it.t[0]), an), [tx, ty] = pt(rr(it.t[it.t.length - 1]), an);
+        marks += `<g class="spv-spell${sel ? " on" : ""}" data-sppick="${esc(it.sp.id)}" data-tip="${esc(it.sp.name || "Untitled spell")}" style="--c:${col}">
+          ${it.t.length > 1 ? `<line x1="${f(bx)}" y1="${f(by)}" x2="${f(tx)}" y2="${f(ty)}" class="spv-line"/>` : ""}
+          ${it.t.map((k, q) => { const [x, y] = pt(rr(k), an); return q ? `<rect x="${f(x - r)}" y="${f(y - r)}" width="${f(2 * r)}" height="${f(2 * r)}" rx="1.5" class="spv-dot"/>` : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="spv-dot"/>`; }).join("")}
+          <line x1="${f(bx)}" y1="${f(by)}" x2="${f(tx)}" y2="${f(ty)}" class="spv-hit"/></g>`;
+      });
+      b = c1raw;
     });
+    a = s1;
   });
   const rings = TIERS.map((t, k) => `<circle cx="${C}" cy="${C}" r="${R0 + RW * (k + 1)}" class="spv-ring"/>`).join("")
-    + TIERS.map((t, k) => { const [x, y] = pt(R0 + RW * (k + .5), 0); return `<text x="${f(x)}" y="${f(y)}" class="spv-tier" text-anchor="middle" dominant-baseline="middle">${t}</text>`; }).join("");
-  el.innerHTML = bar + `<div class="spv"><svg viewBox="-40 -40 ${W + 80} ${W + 80}" role="img" aria-label="Spells by school and tier">${wedges}${rings}${labels}
+    + TIERS.map((t, k) => { const [x, y] = pt(rr(k), 0); return `<text x="${f(x)}" y="${f(y)}" class="spv-tier" text-anchor="middle" dominant-baseline="middle">${t}</text>`; }).join("");
+  el.innerHTML = bar + `<div class="spv"><svg width="${f(W)}" height="${f(W)}" viewBox="0 0 ${f(W)} ${f(W)}" role="img" aria-label="Spells by school and tier"><rect width="${f(W)}" height="${f(W)}" fill="transparent"/>${wedges}${rings}${labels}
       <circle cx="${C}" cy="${C}" r="${R0 - 4}" class="spv-hole"/>
-      <text x="${C}" y="${C - 14}" class="spv-c1" text-anchor="middle">${esc(sys.name || "Spells")}</text>
+      <text x="${C}" y="${C - 10}" class="spv-c1" text-anchor="middle">${esc(sys.name || "Spells")}</text>
       <text x="${C}" y="${C + 14}" class="spv-c2" text-anchor="middle">spells by school and tier</text>${marks}</svg></div>
-    <div class="legend" style="justify-content:center"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>base tier</span><span><svg width="12" height="12"><rect x="1" y="1" width="10" height="10" rx="1.5" fill="var(--muted)"/></svg>a higher tier it is described at, joined to its base</span><span>rings run F (inner) to SSS (outer); hover for the name, click to open it</span></div>
+    <div class="legend" style="justify-content:center"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>base tier</span><span><svg width="12" height="12"><rect x="1" y="1" width="10" height="10" rx="1.5" fill="var(--muted)"/></svg>a higher tier it is described at, joined to its base</span><span>rings run F (inner) to SSS (outer); the band outside names each college; hover for the name, click to open it, click again to close</span></div>
     ${n ? "" : `<div class="empty">No spells yet. Create one, or add placeholders to see the chart.</div>`}`;
+  const sv = el.querySelector(".spv"); sv.scrollLeft = (sv.scrollWidth - sv.clientWidth) / 2; // a chart wider than the panel starts centred
 }
-function openSpell(id){ libSel.spells = id; renderLibrary(); const t = $("#libEditor"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); }
-// placeholder spells: a handful per school, some leveling across several tiers
+// clicking the open spell (or the chart's background) closes it
+function openSpell(id, toggle){
+  libSel.spells = toggle && libSel.spells === id ? null : id; renderLibrary();
+  const t = $("#libEditor"); if (libSel.spells && toggle !== "stay" && t) t.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+// placeholder spells: a handful per school, sorted into placeholder colleges, some leveling across several tiers
 const SPELL_WORDS = [["Ward","Aegis","Bulwark","Shelter","Bastion","Veil","Rampart"],["Quicken","Puppet","Stir","Golem","Wake","Animate","Rouse"],["Insight","Recall","Omen","Lore","Glimpse","Reckoning","Mind"],["Charm","Glamour","Allure","Bind","Spellbind","Beguile","Enthral"],["Abjure","Sever","Banish","Unmake","Dispel","Seal","Rebuke"],["Thought","Dread","Calm","Whisper","Lull","Fervor","Echo"],["Wither","Grave","Bone","Rot","Shade","Hollow","Raise"],["Flame","Frost","Gale","Stone","Tide","Spark","Ember"]];
 const SPELL_ADJ = ["Lesser","Greater","Swift","Silent","Lasting","Wide","Twin","Deep","Bright","Iron","Pale","Grand"];
+const COLLEGE_WORDS = ["Thorn","Lantern","Ash","Tide","Iron","Hollow","Crown","Vigil","Ember","Mirror","Root","Loom","Gale","Salt","Veil","Spire"];
 function addSampleSpells(){
-  const sys = curSystem(); let seed = Date.now() % 100000; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let added = 0;
+  const sys = curSystem(); let seed = Date.now() % 100000 + 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   sys.schools.forEach((sc, si) => {
-    const words = SPELL_WORDS[si % SPELL_WORDS.length], count = 5 + Math.floor(rnd() * 9);
+    const words = SPELL_WORDS[si % SPELL_WORDS.length], count = 6 + Math.floor(rnd() * 10);
+    // 0–3 placeholder colleges per school (added to any it already has); they are removed with "Delete all spells"
+    const cols = [...collegesOf(sys.id, sc.id)], want = Math.floor(rnd() * 4);
+    for (let i = 0; i < want; i++){ const c = {id:uid("college"), systemId:sys.id, schoolId:sc.id, name:COLLEGE_WORDS[Math.floor(rnd() * COLLEGE_WORDS.length)], placeholder:true};
+      if (!cols.some(x => x.name === c.name)){ lib.colleges.push(c); cols.push(c); } }
     for (let i = 0; i < count; i++){
       const base = Math.min(7, Math.floor(rnd() * rnd() * 8)), sp = {id:uid("spell"), name:`${SPELL_ADJ[Math.floor(rnd() * SPELL_ADJ.length)]} ${words[Math.floor(rnd() * words.length)]}`, systemId:sys.id, schoolId:sc.id, tier:base, desc:"Placeholder spell.", scaling:{}};
+      if (cols.length && rnd() < .75) sp.collegeId = cols[Math.floor(rnd() * cols.length)].id;
       sp.scaling[base] = "Placeholder effect.";
       const r = rnd(), reach = r < .5 ? 0 : r < .8 ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * 4); // half stay at one tier; some level up
       for (let k = base + 1; k <= Math.min(7, base + reach); k++) if (k === base + reach || rnd() < .6) sp.scaling[k] = `Placeholder effect at ${TIERS[k]}.`;
-      lib.spells.push(sp); added++;
+      lib.spells.push(sp);
     }
   });
   saveLib(); renderLibrary(); renderRosterView();
@@ -4874,13 +4922,15 @@ function hlSetMerge(a, b, on){
   sp[a] = {...(sp[a] || {}), merges: on ? [...new Set([...cur, b])] : cur.filter(x => x !== b)};
   hlForm.species = sp; store.set("histLingForm", hlForm); renderLangViz();
 }
-function openLang(id){ libSel.languages = id; renderLibrary(); }
-function openScript(id){ libSel.scripts = id; renderLibrary(); }
+function openLang(id, toggle){ libSel.languages = toggle && libSel.languages === id ? null : id; renderLibrary(); }
+function openScript(id, toggle){ libSel.scripts = toggle && libSel.scripts === id ? null : id; renderLibrary(); }
 $("#tab-lib").addEventListener("click", e => {
-  const lp = e.target.closest("[data-lpick]"); if (lp){ openLang(lp.dataset.lpick); return; }
-  const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick); return; }
-  const kp = e.target.closest("[data-skpick]"); if (kp){ openSkill(kp.dataset.skpick); return; }
-  const pp = e.target.closest("[data-sppick]"); if (pp){ openSpell(pp.dataset.sppick); return; }
+  const lp = e.target.closest("[data-lpick]"); if (lp){ openLang(lp.dataset.lpick, true); return; }
+  const sp = e.target.closest("[data-spick]"); if (sp){ openScript(sp.dataset.spick, true); return; }
+  const kp = e.target.closest("[data-skpick]"); if (kp){ openSkill(kp.dataset.skpick, true); return; }
+  const pp = e.target.closest("[data-sppick]"); if (pp){ openSpell(pp.dataset.sppick, true); return; }
+  if (e.target.closest(".spv svg") && libSel.spells){ libSel.spells = null; renderLibrary(); return; }
+  const kc = e.target.closest("#skillViz") && !e.target.closest("button,select,input,a"); if (kc && libSel.skills){ libSel.skills = null; renderLibrary(); return; }
   const kh = e.target.closest("[data-skhi]"); if (kh){ skHi = skHi === kh.dataset.skhi ? null : kh.dataset.skhi; store.set("skHi", skHi); renderSkillViz(); return; }
   const t = e.target.closest("button"); if (!t) return;
   if (t.id === "vzNewLang") return newLanguage(null);
@@ -4889,8 +4939,8 @@ $("#tab-lib").addEventListener("click", e => {
   if (t.id === "vzSampleSpells") return addSampleSpells();
   if (t.id === "vzDelAllSpells"){
     const n = roster.filter(c => c.spells && Object.keys(c.spells).length).length;
-    if (!confirm(`Delete all ${lib.spells.length} spells?${n ? ` ${n} character${n > 1 ? "s" : ""} will lose every spell they know.` : ""} Schools and colleges are kept.`)) return;
-    lib.spells = []; libSel.spells = null;
+    if (!confirm(`Delete all ${lib.spells.length} spells?${n ? ` ${n} character${n > 1 ? "s" : ""} will lose every spell they know.` : ""} Schools and your colleges are kept; placeholder colleges go too.`)) return;
+    lib.spells = []; libSel.spells = null; lib.colleges = lib.colleges.filter(c => !c.placeholder);
     roster.forEach(c => { if (c.spells) c.spells = {}; }); saveRoster();
     saveLib(); renderLibrary(); renderRosterView(); return;
   }
