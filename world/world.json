@@ -96,6 +96,16 @@
         "temper": 0.9,
         "sea": 1,
         "hardy": 1
+      },
+      "sektin": {
+        "temper": 0.9,
+        "sea": 0,
+        "hardy": 1
+      },
+      "ogre": {
+        "temper": 0.1,
+        "sea": 1,
+        "hardy": 1
       }
     },
     "origins": {
