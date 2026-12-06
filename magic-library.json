@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T00:10:43.604Z",
+  "savedAt": "2026-12-06T01:09:17.377Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -19438,7 +19438,8 @@
         "skill-influence": 16,
         "skill-beastology": 15,
         "skill-lore": 0,
-        "skill-leadership": 13
+        "skill-leadership": 13,
+        "skill-labor": 0
       },
       "spells": {},
       "saved": 1796506358973,
@@ -19473,6 +19474,5 @@
         "skill-leadership": "charisma"
       }
     }
-  ],
-  "skillLabor": true
+  ]
 }
