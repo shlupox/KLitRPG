@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T22:18:20.124Z",
+  "savedAt": "2026-12-06T22:55:20.821Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -896,45 +896,6 @@
     }
   ],
   "spells": [
-    {
-      "id": "spell-mxccpey3u1s",
-      "name": "Spark",
-      "systemId": "adjuration",
-      "schoolId": "adjuration",
-      "tier": 0,
-      "desc": "",
-      "scaling": {
-        "0": "Harm a body, D damage, one, self or touch, instant.",
-        "1": "Harm a body, D damage, a limb, one, self or touch, instant.",
-        "2": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
-        "3": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
-        "4": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
-        "5": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
-        "6": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
-        "7": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted."
-      },
-      "craft": {
-        "effect": "harm",
-        "mag": 1,
-        "precision": 0,
-        "targets": 0,
-        "range": 0,
-        "dur": 0,
-        "cert": 0,
-        "bind": 0,
-        "focus": false,
-        "cast": 0,
-        "lang": 0,
-        "grow": {
-          "1": [
-            "precision"
-          ],
-          "2": [
-            "cert"
-          ]
-        }
-      }
-    },
     {
       "id": "spell-gen003f98",
       "name": "Hold Fast",
