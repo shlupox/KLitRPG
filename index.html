@@ -601,6 +601,21 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
 .usedby{font-size:12.5px;color:var(--muted)}
 .scal{display:flex;flex-direction:column;gap:6px}
+.craft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:6px}
+@media (max-width:900px){.craft{grid-template-columns:1fr}}
+.craft-grid{display:flex;flex-direction:column;gap:6px}
+.craft-grid select{width:100%}
+.ed .craft-chk{display:flex;flex-direction:row;gap:6px;align-items:center;font-size:13px;margin-top:4px}
+.ed .craft-chk input{width:auto;margin:0}
+.craft-est{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.craft-est .tierb.big{font-size:15px;padding:3px 10px}
+.craft-est .good-t{color:var(--muted);font-size:12px}
+.craft table{width:100%;border-collapse:collapse;font-size:12.5px}
+.craft td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.craft td.n{text-align:right;font-variant-numeric:tabular-nums;width:2.5em;font-weight:600}
+.craft tr.ctot td{border-bottom:none;font-weight:700}
+.craft tr.base td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.craft-req{font-size:12.5px;display:flex;flex-direction:column;gap:3px;margin-top:8px}
 .scrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .scrow.base{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .scrow.kn{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
@@ -2843,6 +2858,95 @@ $("#libEditor").addEventListener("toggle", e => {
   const d = e.target.closest && e.target.closest("[data-ovr]"); if (!d) return;
   if (d.open) openOvr.add(d.dataset.ovr); else openOvr.delete(d.dataset.ovr);
 }, true);
+// ---------------- spell crafter: a power budget (docs/spell-power.md) ----------------
+// Power = effect + magnitude + precision + targets + range + duration + certainty − costs; one point is roughly one tier.
+// An effect on another's mind or body pays its range twice, and its targets twice beyond a room.
+const CRAFT_EFFECTS = [
+  ["sense", "Sense or learn", 0], ["minor", "Light, sound or another minor working", 0], ["harm", "Harm a body (damage)", 0], ["mend", "Mend a body (healing)", 0],
+  ["ward", "Ward or protect", 0], ["create", "Create simple matter", 0],
+  ["hinder", "Hinder or weaken (blind, slow, sap strength)", 1, "body"], ["helper", "Call or animate a helper", 1], ["shape", "Shape matter on a large scale", 1],
+  ["hold", "Hold or move a body against its will", 2, "body"], ["mind", "Touch a mind (read, calm, frighten, charm)", 2, "mind"], ["bio", "Alter biochemistry (poison, sleep, cure)", 2, "body"], ["self", "Carry yourself somewhere else", 2],
+  ["command", "Command another's will", 3, "mind"], ["transform", "Transform a body", 3, "body"], ["carry", "Carry others, or anyone far", 3], ["revive", "Return the recently dead", 3],
+  ["absolute", "Absolute: end a life, stop time, unmake", 6, "body"],
+];
+const CRAFT_PRECISION = [["General: the body, head or torso", 0], ["One limb", 1], ["A sense organ or the voice (eyes, ears, nose, tongue, throat)", 2], ["A vital organ (heart, lungs, brain, liver, stomach, intestines, bladder)", 3]];
+const CRAFT_TARGETS = [["One", 0], ["A few (up to about 5), or a room", 1], ["A crowd, or a large area", 2], ["A district", 4], ["A region", 7]];
+const CRAFT_RANGE = [["Self or touch", 0], ["Near: a few paces", 1], ["In sight: up to a bowshot", 2], ["Far: out of earshot, up to about a mile", 4], ["Beyond sight", 6], ["Anywhere: a place or person you can't see", 8]];
+const CRAFT_DUR = [["Instant, or a moment", 0], ["Minutes", 1], ["Hours", 2], ["Days", 3], ["Permanent", 4]];
+const CRAFT_CERT = [["Can be resisted, dodged or blocked", 0], ["Works partly even when resisted", 1], ["Can't be resisted", 3]];
+const CRAFT_CAST = [["In a moment", 0], ["Takes minutes", -1], ["Takes hours", -2], ["A rite of a day or more", -3]];
+const CRAFT_AXES = [["mag", "Magnitude"], ["targets", "Targets"], ["range", "Range"], ["dur", "Duration"], ["fixed", "Fixed: the same at every tier"]];
+const CRAFT_TIER_MIN = [0, 2, 3, 4, 6, 8, 10, 12]; // points needed for F … SSS
+const LANG_BY_TIER = ["A simple phrase in any language", "A simple phrase in any language", "Phrases in two languages", "Phrases in two languages",
+  "Three languages, one of them dead", "Three languages, one of them dead", "Must include an ancient language", "Must include an ancient language"];
+const CRAFT_DEFAULT = {effect:"harm", mag:0, precision:0, targets:0, range:0, dur:0, cert:0, focus:false, cast:0, axis:"mag"};
+function craftOf(sp){ return Object.assign({}, CRAFT_DEFAULT, sp.craft || {}); }
+const craftEffect = id => CRAFT_EFFECTS.find(e => e[0] === id) || CRAFT_EFFECTS[2];
+const craftSigned = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+// the points of a crafted spell, with the reasoning, part by part
+function craftPoints(c){
+  const ef = craftEffect(c.effect), far = !!ef[3], parts = [];
+  const add = (label, pts, note) => parts.push({label, pts, note});
+  add("Effect", ef[2], ef[1]);
+  add("Magnitude", c.mag, TIERS[c.mag] + (c.effect === "harm" ? " damage" : c.effect === "mend" ? " healing" : c.effect === "ward" ? " protection" : ""));
+  if (c.precision) add("Precision", CRAFT_PRECISION[c.precision][1], CRAFT_PRECISION[c.precision][0]);
+  const tg = CRAFT_TARGETS[c.targets][1], tgp = far && tg > 1 ? 1 + 2 * (tg - 1) : tg;
+  add("Targets", tgp, CRAFT_TARGETS[c.targets][0] + (tgp !== tg ? ", paid twice beyond a room: it reaches minds or bodies at a distance" : ""));
+  const rg = CRAFT_RANGE[c.range][1], rgp = far ? rg * 2 : rg;
+  add("Range", rgp, CRAFT_RANGE[c.range][0] + (far && rg ? ", paid twice: it reaches a mind or body at a distance" : ""));
+  add("Duration", CRAFT_DUR[c.dur][1], CRAFT_DUR[c.dur][0]);
+  add("Certainty", CRAFT_CERT[c.cert][1], CRAFT_CERT[c.cert][0]);
+  if (c.focus) add("Sustained focus", -1, "ends if the caster is distracted or casts again");
+  if (c.cast) add("Casting time", CRAFT_CAST[c.cast][1], CRAFT_CAST[c.cast][0]);
+  const total = parts.reduce((s, p) => s + p.pts, 0);
+  let tier = 0; CRAFT_TIER_MIN.forEach((m, k) => { if (total >= m) tier = k; });
+  return {parts, total, tier};
+}
+// the same spell cast k tiers above its base: each tier buys one more point on the scaling axis
+function craftAtTier(c, extra){
+  if (c.axis === "fixed" || extra <= 0) return Object.assign({}, c);
+  const base = craftPoints(c).total, keys = {mag:[0, 7], targets:[0, CRAFT_TARGETS.length - 1], range:[0, CRAFT_RANGE.length - 1], dur:[0, CRAFT_DUR.length - 1]};
+  const [, hi] = keys[c.axis], out = Object.assign({}, c);
+  for (let v = c[c.axis] + 1; v <= hi; v++){ const t = Object.assign({}, c, {[c.axis]:v}); if (craftPoints(t).total - base <= extra) out[c.axis] = v; else break; }
+  return out;
+}
+function craftSummary(c){
+  const ef = craftEffect(c.effect), bits = [ef[1].replace(/ \(.*\)$/, "")];
+  bits.push(TIERS[c.mag] + (c.effect === "harm" ? " damage" : c.effect === "mend" ? " healing" : c.effect === "ward" ? " protection" : " magnitude"));
+  if (c.precision) bits.push(["", "a limb", "a sense organ or the voice", "a vital organ"][c.precision]);
+  bits.push(CRAFT_TARGETS[c.targets][0].toLowerCase().replace(/ \(.*\)/, ""), CRAFT_RANGE[c.range][0].split(":")[0].toLowerCase(), CRAFT_DUR[c.dur][0].split(",")[0].toLowerCase());
+  return bits.join(", ");
+}
+function craftHTML(sp){
+  const c = craftOf(sp), P = craftPoints(c), est = P.tier, sel = (k, opts, lab) => `<label class="f">${lab}<select data-craft="${k}">${opts.map((o, i) => `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(o[0])} (${craftSigned(o[1])})</option>`).join("")}</select></label>`;
+  const effOpts = [0, 1, 2, 3, 6].map(p => `<optgroup label="${p} point${p === 1 ? "" : "s"}">${CRAFT_EFFECTS.filter(e => e[2] === p).map(e => `<option value="${e[0]}" ${c.effect === e[0] ? "selected" : ""}>${esc(e[1])}</option>`).join("")}</optgroup>`).join("");
+  const magHint = c.effect === "harm" ? "the damage's tier (a sword blow is about C)" : c.effect === "mend" ? "closes wounds of this tier or below" : c.effect === "ward" ? "stops hits of this tier; halves those one tier above" : "how strong the effect is";
+  const ladder = TIERS.map((t, k) => k).filter(k => k >= sp.tier).map(k => { const ck = craftAtTier(c, k - sp.tier);
+    return `<tr class="${k === sp.tier ? "base" : ""}"><td><span class="tierb">${TIERS[k]}</span></td><td>${esc(craftSummary(ck))}</td><td class="faint">strain ${Math.pow(2, k)}</td></tr>`; }).join("");
+  return `<div class="craft">
+    <div class="craft-grid">
+      <label class="f">Effect<select data-craft="effect">${effOpts}</select></label>
+      <label class="f">Magnitude <span class="faint">${esc(magHint)}</span><select data-craft="mag">${TIERS.map((t, i) => `<option value="${i}" ${c.mag === i ? "selected" : ""}>${t} (+${i})</option>`).join("")}</select></label>
+      ${sel("precision", CRAFT_PRECISION, "Where on the body")}
+      ${sel("targets", CRAFT_TARGETS, "Targets")}
+      ${sel("range", CRAFT_RANGE, "Range")}
+      ${sel("dur", CRAFT_DUR, "Duration")}
+      ${sel("cert", CRAFT_CERT, "Certainty")}
+      ${sel("cast", CRAFT_CAST, "Casting time")}
+      <label class="f">Grows by<select data-craft="axis">${CRAFT_AXES.map(([k, n]) => `<option value="${k}" ${c.axis === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="craft-chk"><input type="checkbox" data-craft="focus" ${c.focus ? "checked" : ""}> Needs sustained focus (−1)</label>
+    </div>
+    <div class="craft-out">
+      <div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
+        ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>
+      <table class="craft-why">${P.parts.map(p => `<tr><td>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${P.total}</td><td class="faint">F 0–1 · D 2 · C 3 · B 4–5 · A 6–7 · S 8–9 · SS 10–11 · SSS 12+</td></tr></table>
+      <div class="craft-req"><div><b>Language</b> ${esc(LANG_BY_TIER[sp.tier])} <span class="faint">(set by its base tier, ${TIERS[sp.tier]}; a signed language counts like a spoken one, and speaking and signing at once halves the casting time)</span></div>
+        <div><b>Base strain</b> ${Math.pow(2, sp.tier)} <span class="faint">(×2 for each tier cast above the level it's known at)</span></div></div>
+      <h4 style="margin-top:10px">By tier <span class="sub">each tier above its base buys one more point of ${esc((CRAFT_AXES.find(a => a[0] === c.axis) || [, ""])[1].toLowerCase().split(":")[0])}</span></h4>
+      <table class="craft-ladder">${ladder}</table>
+      <div><button class="btn small" data-craft-draft>Fill empty tier effects with these drafts</button></div>
+    </div></div>`;
+}
 function renderLibEditor(){ renderLibEditorView(); addMapLinksToEditor(); }
 function renderLibEditorView(){
   const el = $("#libEditor");
@@ -2892,6 +2996,8 @@ function renderLibEditorView(){
         <label class="f">Base tier: the lowest level it can be cast at<select data-sp="tier">${TIERS.map((t,k)=>`<option value="${k}" ${sp.tier===k?"selected":""}>${t} · ${REAGENTS[k]}</option>`).join("")}</select></label>
       </div>
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
+      <h4>Spell crafter <span class="sub">estimates its power from what it does; see docs/spell-power.md</span></h4>
+      ${craftHTML(sp)}
       <h4>Power by tier <span class="sub">casting it unknown, or above the level it's known at, takes a reagent of the tier cast</span></h4>
       <div class="scal">${rows}</div>
     </div>`;
@@ -2998,6 +3104,11 @@ $("#libEditor").addEventListener("change", e => {
       } else if (t.value) sp.collegeId = t.value; else delete sp.collegeId;
       renderLibHead();
     }
+    else if (d.craft){
+      const c = craftOf(sp), k = d.craft;
+      c[k] = k === "focus" ? t.checked : k === "effect" || k === "axis" ? t.value : +t.value;
+      sp.craft = c; saveLib(); renderLibEditor(); return;
+    }
     else if (d.sp === "tier"){
       sp.tier = +t.value;
       // anyone who knew it below the new base now knows it at the base
@@ -3048,6 +3159,15 @@ $("#libEditor").addEventListener("click", e => {
       lib.colleges = lib.colleges.filter(x => x !== c);
     }
     renderRosterView();
+  } else if (d.craftSettier != null || d.craftDraft != null){
+    const sp = curSpell(); if (!sp) return;
+    if (d.craftSettier != null){ sp.tier = +d.craftSettier; }
+    else {
+      const c = craftOf(sp); sp.scaling = sp.scaling || {}; let n = 0;
+      for (let k = sp.tier; k < TIERS.length; k++) if (!scaleText(sp, k)){ sp.scaling[k] = craftSummary(craftAtTier(c, k - sp.tier)) + "."; n++; }
+      if (!n){ alert("Every tier already has an effect written. Clear one to draft it again."); return; }
+    }
+    renderRosterView(); renderSpellViz();
   } else if (d.delSpell != null){
     const sp = curSpell(); if (!sp || !confirm(`Delete the spell "${sp.name}"? Characters who know it will lose it.`)) return;
     lib.spells = lib.spells.filter(x=>x!==sp); libSel.spells = null;
