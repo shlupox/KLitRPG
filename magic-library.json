@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T21:28:23.791Z",
+  "savedAt": "2026-12-06T21:28:34.871Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -904,7 +904,6 @@
       "tier": 0,
       "desc": "",
       "scaling": {},
-      "collegeId": "college-mxccpzjawxp",
       "craft": {
         "effect": "harm",
         "mag": 1,
@@ -926,12 +925,6 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Shield"
-    },
-    {
-      "id": "college-mxccpzjawxp",
-      "systemId": "adjuration",
-      "schoolId": "adjuration",
-      "name": "Pyromancy"
     }
   ],
   "lineages": [
