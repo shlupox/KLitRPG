@@ -454,3 +454,12 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **The power budget** mostly feels right and will be adjusted as we go.
 - **Proposed (2026-12-06):** range (how far away an effect is centred) and targets (how big it is) add. District is now 4 and region 7, checked against the reference's one region-sized spell. Effects on minds or bodies pay targets twice beyond a room, as they do range.
 
+## Health
+
+- **Health doesn't grow with level** (2026-12-06). A sword to the vitals is as deadly to a beginner as to an SSS warrior.
+- **Two kinds of health:**
+  - **Vitals:** each vital has a maximum of 100.
+  - **Limbs:** each limb has a maximum of 20. Taking 20 damage obliterates a limb, and it can only be healed by magic.
+- **More than 100 damage in total kills, however it is spread out.**
+- This sets how spell damage and healing are graded: amounts are measured against these fixed numbers, not against a pool that grows. The spell-power proposal is updated to match.
+

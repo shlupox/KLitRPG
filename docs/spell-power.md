@@ -66,7 +66,21 @@ A spell's power is a sum of points, and **one point is roughly one tier**.
 
 ### Magnitude: how much
 
-Six grades, one point per step: Slight 0, Moderate 1, Serious 2, Severe 3, Grievous 4, Devastating 5. A step matches the reference system's one extra die.
+Six grades, one point per step. A step matches the reference system's one extra die.
+
+In the reference, damage keeps pace with health pools that grow by level. In Adjuration, health is fixed (each limb 20, each vital 100; more than 100 damage in total kills, 2026-12-06), so a spell's damage is graded by what it does to a body. Healing uses the same grades.
+
+| Points | Grade | Damage (or healing) | What it does |
+| --- | --- | --- | --- |
+| 0 | Slight | up to 5 | a bruise, a burn, a cut |
+| 1 | Moderate | about 10 | half a limb; a real wound to a vital |
+| 2 | Serious | about 20 | obliterates a limb |
+| 3 | Severe | about 40 | a grave wound; two limbs |
+| 4 | Grievous | about 70 | near death |
+| 5 | Devastating | 100 or more | death, through any vital |
+
+- **Death at Devastating sits next to the absolute "end a life" effect** (6 points), and should. A Devastating blow can still be resisted, dodged or blocked, where the absolute one can't, so certainty is what separates them.
+- **Healing:** mending an obliterated limb counts as Serious (20).
 
 ### Targets: how many
 
