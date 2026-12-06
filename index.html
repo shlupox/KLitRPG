@@ -2111,17 +2111,20 @@ function scoreFor(rules, weights, c){
   const th = rules.thresholds;
   const parts = ATTRS.map(([id,name],i)=>({id,name,w:+(weights[id]||0),v:c.latents[i].v,cur:c.latents[i].cur})).filter(p=>p.w>0);
   const W = parts.reduce((a,p)=>a+p.w,0);
+  // weights._empty: an empty latent at value 0 (an unspecialized skill's missing secondary). It counts in the
+  // weighting but is never listed among the parts.
+  const Z = +(weights._empty||0), WZ = W + Z, z0 = tierScore(0, th);
   let pot=0, cur=0;
   if (W > 0){
     if (rules.combine === "value"){
-      pot = tierScore(parts.reduce((a,p)=>a+p.w*p.v,0)/W, th);
-      cur = tierScore(parts.reduce((a,p)=>a+p.w*p.cur,0)/W, th);
+      pot = tierScore(parts.reduce((a,p)=>a+p.w*p.v,0)/WZ, th);
+      cur = tierScore(parts.reduce((a,p)=>a+p.w*p.cur,0)/WZ, th);
     } else if (rules.combine === "best"){
       pot = Math.max(...parts.map(p=>tierScore(p.v,th)));
       cur = Math.max(...parts.map(p=>tierScore(p.cur,th)));
     } else {
-      pot = parts.reduce((a,p)=>a+p.w*tierScore(p.v,th),0)/W;
-      cur = parts.reduce((a,p)=>a+p.w*tierScore(p.cur,th),0)/W;
+      pot = (parts.reduce((a,p)=>a+p.w*tierScore(p.v,th),0) + Z*z0)/WZ;
+      cur = (parts.reduce((a,p)=>a+p.w*tierScore(p.cur,th),0) + Z*z0)/WZ;
     }
   }
   cur = Math.min(cur, pot);
@@ -2142,7 +2145,9 @@ function relatedLatents(id){ const i = ATTRS.findIndex(a => a[0] === id); if (i 
   return ATTRS.filter((a, j) => j !== i && (Math.floor(j / 3) === Math.floor(i / 3) || j % 3 === i % 3)).map(a => a[0]); }
 const skillVariants = sk => { const rel = relatedLatents((sk.latents||[])[0]); return (sk.variants||[]).filter(v => v && rel.includes(v.latent)); };
 const variantName = v => v.name || `via ${latentName(v.latent)}`;
-const skillWeightsVia = (sk, via) => { const w = {}, p = (sk.latents||[])[0]; if (p) w[p] = SKILL_PULL[0]; if (via && via !== p) w[via] = (w[via]||0) + SKILL_PULL[1]; return w; };
+// an unspecialized (base) skill keeps the secondary's share as an empty latent at value 0 (2026-12-06), hidden
+const skillWeightsVia = (sk, via) => { const w = {}, p = (sk.latents||[])[0]; if (p) w[p] = SKILL_PULL[0];
+  if (via && via !== p) w[via] = (w[via]||0) + SKILL_PULL[1]; else if (p && skillVariants(sk).length) w._empty = SKILL_PULL[1]; return w; }; // (a skill with no variations can't specialize, so it stays whole)
 // every variation scored for one character, best first
 const skillApproaches = (sk, c) => skillVariants(sk).map(v => ({v, r:scoreFor(lib.skillRules, skillWeightsVia(sk, v.latent), c)}))
   .sort((a, b) => b.r.pot - a.r.pot || b.r.cur - a.r.cur);
