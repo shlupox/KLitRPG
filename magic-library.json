@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T21:26:01.650Z",
+  "savedAt": "2026-12-06T21:26:33.165Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -895,13 +895,30 @@
       ]
     }
   ],
-  "spells": [],
+  "spells": [
+    {
+      "id": "spell-mxccpey3u1s",
+      "name": "Spark",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "",
+      "scaling": {},
+      "collegeId": "college-mxccpzjawxp"
+    }
+  ],
   "colleges": [
     {
       "id": "college-mxazdftacn5",
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Shield"
+    },
+    {
+      "id": "college-mxccpzjawxp",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "name": "Pyromancy"
     }
   ],
   "lineages": [
