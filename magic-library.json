@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T00:09:30.771Z",
+  "savedAt": "2026-12-06T00:10:37.287Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -19412,20 +19412,19 @@
       "spells": {},
       "saved": 1796506358973,
       "languages": {
-        "lang-mxaxbm5usw1": 0,
-        "lang-mxaxbm5tqhw": 0,
+        "lang-mxaxbm5usw1": 4,
+        "lang-mxaxbm5tqhw": 2,
         "lang-mxaxbm5wrus": 0,
-        "lang-mxaxbm5riyr": 0,
+        "lang-mxaxbm5riyr": 1,
         "lang-mxaxbm6l8xo": 0,
-        "lang-mxaxbm6mrju": 4,
-        "lang-mxaxbm67zpr": 0
+        "lang-mxaxbm6mrju": 3,
+        "lang-mxaxbm67zpr": 2
       },
       "prog": {
         "lang": {
           "lang-mxaxbm5wrus": 3,
-          "lang-mxaxbm5tqhw": 3,
-          "lang-mxaxbm6mrju": 3,
-          "lang-mxaxbm5riyr": 3
+          "lang-mxaxbm5riyr": 1,
+          "lang-mxaxbm67zpr": 1
         },
         "script": {
           "script-mxaxbm71sw2": 2,
