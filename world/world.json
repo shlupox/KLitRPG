@@ -23,7 +23,7 @@
     },
     "species": {
       "human": {
-        "temper": 0.35,
+        "temper": 0.6,
         "sea": 2,
         "hardy": 1.5
       },
