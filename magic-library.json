@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T23:53:22.253Z",
+  "savedAt": "2026-12-06T23:53:32.825Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4442,6 +4442,10 @@
       "tier": 3,
       "desc": "Sows a sickness through a district that lingers for days.",
       "scaling": {
+        "3": "Alter biochemistry, D magnitude, a few, self or touch, instant.",
+        "4": "Alter biochemistry, D magnitude, a few, self or touch, instant.",
+        "5": "Alter biochemistry, C magnitude, a limb, a crowd, self or touch, minutes.",
+        "6": "Alter biochemistry, C magnitude, a limb, a crowd, self or touch, minutes.",
         "7": "Alter biochemistry, C magnitude, a district, in sight, days."
       },
       "craft": {
@@ -4465,7 +4469,8 @@
           ],
           "7": [
             "precision",
-            "mag"
+            "mag",
+            "precision"
           ]
         }
       },
