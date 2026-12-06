@@ -421,3 +421,22 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 
 - **Branches and merging (2026-12-06):** each session works on its own branch and merges to `main` right away only once work is finished and tested. Drafts stay on the branch. Fetch and merge `main` first. The full rule is in `CLAUDE.md`. It refines the 2026-12-04 "merge right away" instruction after an untested draft nearly shipped alongside another session's work.
 
+## World map and History (2026-12-06)
+
+This section is the map and planet session's (the "other session" named above). It supersedes the proposed World tab draft: the Map tab will be built fresh, reusing ideas from it where they fit.
+
+The world is the planet from a World Orogen export (seed 69, the moment at 890 Myr; Earth-sized, 6,371 km radius). The plan is a **Map** tab, first in the Library (then Lineages, Languages, Orthographies…), and a whole-world history simulation run on it.
+
+Decided:
+- **The Historical Linguistics generator is now called the History generator.** It will simulate peoples, settlements, trade, languages and orthographies on the map's geography instead of an abstract plane. Rerunning it (replacing every language and orthography) is expected.
+- **Hex grid:** a geodesic grid (12 pentagons, two centred on the poles, every other cell a hexagon, all of about equal area), so distances stay true. Its size is configurable until the owner settles on one using `tools/grid-lab.html`.
+- **Two views, toggled:** a flat 2:1 map and a globe. The globe shows every cell. On the flat map every cell still works, but the badly stretched ones near the poles are faded (shown on hover). The grid's visibility is a toggle.
+- **Time scale is a History generator setting**, so different spans can be compared. Expected span: about 20,000 years.
+- **The present is the Bronze Age**, but Iron Age materials are shown on the map, because populations will use them.
+- **Primordial has no homeland.**
+- **Travel speeds default to human standards**, in miles and km, **miles first**.
+- **Data:** use as much of the Orogen data as possible, as toggleable layers, smoothed to fit the hexes. Whatever gives the smallest footprint and fastest load (raw values per cell rather than stored images, if that works).
+- **A separate world file** holds the map's data, places and simulation results (not `magic-library.json`).
+- **Places added by hand survive History runs.** A run can start from scratch or with species origins placed beforehand.
+
+Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.

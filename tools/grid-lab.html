@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid lab · KLitRPG</title>
+<style>
+:root{
+  --bg:#f5f3ee; --panel:#fffdf9; --ink:#1f1d1a; --muted:#6c665c; --faint:#9a9488; --line:#e2ddd2; --line2:#d3ccbe;
+  --accent:#5b45b0; --accent-ink:#fff; --accent-soft:#ebe6fa;
+  --good:#2f8a4e; --danger:#b23b3b; --gold:#c99a1e; --warn:#c07a12;
+  --shadow:0 1px 2px rgba(40,30,10,.06),0 2px 8px rgba(40,30,10,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#17161a; --panel:#211f25; --ink:#ece8e1; --muted:#a59f95; --faint:#7a756c; --line:#34313a; --line2:#45414b;
+    --accent:#a593f0; --accent-ink:#17161a; --accent-soft:#2e2944;
+    --good:#62c584; --danger:#e07070; --gold:#e3b53f; --warn:#e3a33f;
+    --shadow:none; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:ui-serif,Georgia,"Iowan Old Style",serif;font-weight:600;margin:0}
+h1{font-size:22px;letter-spacing:.2px}
+h2{font-size:17px;margin-bottom:8px}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+header .sub{color:var(--muted);font-size:13px}
+header .back{margin-left:auto;font-size:13px}
+.btn{border:1px solid var(--line2);background:var(--panel);padding:7px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.seg{display:inline-flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .spacer{flex:1}
+[hidden]{display:none!important}
+.check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted);user-select:none}
+.check input{accent-color:var(--accent)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:980px){.lab{grid-template-columns:1fr}}
+.stage{position:relative;height:min(70vh,760px);min-height:360px;border-radius:12px;overflow:hidden;background:#0a0f1c;border:1px solid var(--line)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas.dragging{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(20,22,30,.72);color:#eee;cursor:pointer;font-size:16px;line-height:1;backdrop-filter:blur(4px)}
+.zoom button:hover{background:rgba(40,42,55,.9)}
+.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8e4dc;font-size:15px;background:rgba(10,15,28,.45);pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:rgba(20,22,30,.86);color:#f2efe8;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(12px,12px)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.side{display:flex;flex-direction:column;gap:12px}
+.big{font-family:ui-serif,Georgia,serif;font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:14px;color:var(--muted);font-family:ui-sans-serif,-apple-system,sans-serif;font-weight:500;margin-left:4px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.kv .sec{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-top:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--faint)}
+.dot.ok{background:var(--good)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--danger)}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.fadebox{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.fadebox input[type=range]{width:110px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Grid lab</h1>
+    <span class="sub">Try hex grid sizes on the Orogen world (seed 69) before the Map tab is built.</span>
+    <a class="back" href="../">← Back to KLitRPG</a>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" id="mode"><button data-mode="flat" class="on">Flat map</button><button data-mode="globe">Globe</button></div>
+    <label class="check"><input type="checkbox" id="optGrid" checked> Grid</label>
+    <label class="check"><input type="checkbox" id="optLand"> Land hexes</label>
+    <span class="fadebox" id="fadeBox"><label class="check"><input type="checkbox" id="optFade" checked> Fade stretched cells past</label>
+      <input type="range" id="fadeLat" min="45" max="85" step="1" value="66"><span id="fadeLabel"></span></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="clearMeasure" hidden>Clear measurement</button>
+  </div>
+
+  <div class="lab">
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view">⟲</button></div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="busy" id="busy">Loading the world…</div>
+      </div>
+      <div class="hint">Drag to pan (on the globe, to turn it) · scroll or +/− to zoom · click a cell, then another, to measure the distance and travel time between them.</div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h2>Grid size</h2>
+        <div class="big" id="cellsBig">–<small>cells</small></div>
+        <div class="muted" id="cellsSub" style="font-size:13px;margin-bottom:8px"></div>
+        <input type="range" id="freq" min="4" max="200" step="1">
+        <div class="presets" id="presets"></div>
+        <dl class="kv" style="margin-top:10px" id="sizeKv"></dl>
+      </div>
+
+      <div class="panel">
+        <h2 id="cellTitle">Cell</h2>
+        <dl class="kv" id="cellKv"><dt class="faint" style="grid-column:1/-1">Hover or click a cell.</dt></dl>
+      </div>
+
+      <div class="panel" id="measurePanel" hidden>
+        <h2>Measurement</h2>
+        <dl class="kv" id="measureKv"></dl>
+      </div>
+
+      <div class="panel">
+        <h2>What this size costs</h2>
+        <dl class="kv" id="costKv"></dl>
+        <p class="note">Timings are measured in this browser on this device. File size and simulation time are estimates: map data assumes about 30 layers at ~45 bytes a cell; the simulation assumes 10 passes over every cell per 25-year step for 20,000 years.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const D = Math.PI / 180;
+const R_KM = 6371, KM_MI = 1.609344;
+const FOOT_MI = 20, MOUNT_MI = 35;          // miles a day: human standards (walking ~3 mph for ~7 h; a horse at a sustainable pace)
+const YEARS = 20000, STEP_YEARS = 25, PASSES = 10, BYTES_PER_CELL = 45;
+const SRC_LANDMASSES = 1199;
+const fmt = n => Math.round(n).toLocaleString();
+const fmt1 = n => n < 10 ? n.toFixed(1) : fmt(n);
+const miKm = km => `${fmt1(km / KM_MI)} mi (${fmt1(km)} km)`;
+const mi2Km2 = km2 => `${fmt(km2 / (KM_MI * KM_MI))} mi² (${fmt(km2)} km²)`;
+const latStr = v => `${Math.abs(v).toFixed(1)}°${v >= 0 ? "N" : "S"}`;
+const lonStr = v => `${Math.abs(v).toFixed(1)}°${v >= 0 ? "E" : "W"}`;
+const bytesStr = b => b < 1e6 ? `${fmt(b / 1e3)} KB` : `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
+const msStr = ms => ms < 1000 ? `${fmt1(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+const rate = (v, ok, warn) => v <= ok ? "ok" : v <= warn ? "warn" : "bad";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------------- icosahedron, a vertex on each pole ----------------
+const ICO = (() => {
+  const V = [[0, 0, 1]], a = Math.atan(0.5);
+  for (let i = 0; i < 5; i++) { const lo = i * 72 * D; V.push([Math.cos(a) * Math.cos(lo), Math.cos(a) * Math.sin(lo), Math.sin(a)]); }
+  for (let i = 0; i < 5; i++) { const lo = (i * 72 + 36) * D; V.push([Math.cos(a) * Math.cos(lo), Math.cos(a) * Math.sin(lo), -Math.sin(a)]); }
+  V.push([0, 0, -1]);
+  const F = [];
+  for (let i = 0; i < 5; i++) {
+    const u = 1 + i, u2 = 1 + (i + 1) % 5, l = 6 + i, l2 = 6 + (i + 1) % 5;
+    F.push([0, u, u2], [u, l, u2], [u2, l, l2], [11, l2, l]);
+  }
+  const E = [], EID = new Int32Array(144).fill(-1);
+  for (const f of F) for (const [p, q] of [[f[0], f[1]], [f[1], f[2]], [f[2], f[0]]]) {
+    const a2 = Math.min(p, q), b2 = Math.max(p, q);
+    if (EID[a2 * 12 + b2] < 0) { EID[a2 * 12 + b2] = E.length; E.push([a2, b2]); }
+  }
+  return {V, F, E, EID};
+})();
+
+function slerp(a, b, t, o) {
+  const d = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), w = Math.acos(d), s = Math.sin(w);
+  if (s < 1e-12) { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; return o; }
+  const ka = Math.sin((1 - t) * w) / s, kb = Math.sin(t * w) / s;
+  o[0] = ka * a[0] + kb * b[0]; o[1] = ka * a[1] + kb * b[1]; o[2] = ka * a[2] + kb * b[2]; return o;
+}
+// a point inside a face from its barycentric weights: great-circle interpolation, averaged over the three orders so the
+// cells come out of nearly equal area (plain flat subdivision makes cells near the 12 pentagons about half the size)
+const _E = [0, 0, 0], _P = [0, 0, 0];
+function interior(A, B, C, u, v, w, o) {
+  let x = 0, y = 0, z = 0;
+  slerp(A, B, v / (u + v), _E); slerp(_E, C, w, _P); x += _P[0]; y += _P[1]; z += _P[2];
+  slerp(B, C, w / (v + w), _E); slerp(_E, A, u, _P); x += _P[0]; y += _P[1]; z += _P[2];
+  slerp(C, A, u / (w + u), _E); slerp(_E, B, v, _P); x += _P[0]; y += _P[1]; z += _P[2];
+  const l = Math.hypot(x, y, z); o[0] = x / l; o[1] = y / l; o[2] = z / l; return o;
+}
+
+// ---------------- the geodesic grid: 10f²+2 cells (the dual of a subdivided icosahedron) ----------------
+function buildGrid(f) {
+  const t0 = performance.now();
+  const N = 10 * f * f + 2, T = 20 * f * f;
+  const {V: IV, F: IF, E: IE, EID} = ICO;
+  const P = new Float64Array(N * 3), tmp = [0, 0, 0];
+  for (let i = 0; i < 12; i++) { P[i * 3] = IV[i][0]; P[i * 3 + 1] = IV[i][1]; P[i * 3 + 2] = IV[i][2]; }
+  const eB = 12, iB = 12 + 30 * (f - 1), per = (f - 1) * (f - 2) / 2;
+  IE.forEach(([a, b], e) => { for (let k = 1; k < f; k++) { slerp(IV[a], IV[b], k / f, tmp); const o = (eB + e * (f - 1) + k - 1) * 3; P[o] = tmp[0]; P[o + 1] = tmp[1]; P[o + 2] = tmp[2]; } });
+  const rowOff = new Int32Array(f + 1); { let acc = 0; for (let i = 1; i <= f - 2; i++) { rowOff[i] = acc; acc += f - 1 - i; } }
+  const ev = (a, b, k) => { const e = EID[a < b ? a * 12 + b : b * 12 + a]; return eB + e * (f - 1) + (a < b ? k : f - k) - 1; };
+  const vid = (fi, i, j) => {
+    const F = IF[fi];
+    if (i === 0 && j === 0) return F[0]; if (i === f) return F[1]; if (j === f) return F[2];
+    if (j === 0) return ev(F[0], F[1], i); if (i === 0) return ev(F[0], F[2], j); if (i + j === f) return ev(F[1], F[2], j);
+    return iB + fi * per + rowOff[i] + j - 1;
+  };
+  for (let fi = 0; fi < 20; fi++) {
+    const [a, b, c] = IF[fi];
+    for (let i = 1; i <= f - 2; i++) for (let j = 1; j <= f - 1 - i; j++) {
+      interior(IV[a], IV[b], IV[c], (f - i - j) / f, i / f, j / f, tmp);
+      const o = (iB + fi * per + rowOff[i] + j - 1) * 3; P[o] = tmp[0]; P[o + 1] = tmp[1]; P[o + 2] = tmp[2];
+    }
+  }
+  // triangles (the topology), each cell's triangles and neighbours
+  const cnt = new Uint8Array(N), ring = new Int32Array(N * 6), TV = new Int32Array(T * 3);
+  let t = 0;
+  const addT = (a, b, c) => { TV[t * 3] = a; TV[t * 3 + 1] = b; TV[t * 3 + 2] = c; ring[a * 6 + cnt[a]++] = t; ring[b * 6 + cnt[b]++] = t; ring[c * 6 + cnt[c]++] = t; t++; };
+  for (let fi = 0; fi < 20; fi++) for (let i = 0; i < f; i++) for (let j = 0; j < f - i; j++) {
+    addT(vid(fi, i, j), vid(fi, i + 1, j), vid(fi, i, j + 1));
+    if (i + j <= f - 2) addT(vid(fi, i + 1, j), vid(fi, i + 1, j + 1), vid(fi, i, j + 1));
+  }
+  const nb = new Int32Array(N * 6).fill(-1);
+  for (let v = 0; v < N; v++) {
+    let nn = 0;
+    for (let k = 0; k < cnt[v]; k++) { const tt = ring[v * 6 + k]; for (let q = 0; q < 3; q++) { const w = TV[tt * 3 + q]; if (w === v) continue; let seen = false; for (let r = 0; r < nn; r++) if (nb[v * 6 + r] === w) { seen = true; break; } if (!seen && nn < 6) nb[v * 6 + nn++] = w; } }
+  }
+  const TC = new Float32Array(T * 3);
+  for (let k = 0; k < T; k++) {
+    const a = TV[k * 3], b = TV[k * 3 + 1], c = TV[k * 3 + 2];
+    const x = P[a * 3] + P[b * 3] + P[c * 3], y = P[a * 3 + 1] + P[b * 3 + 1] + P[c * 3 + 1], z = P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2], l = Math.hypot(x, y, z);
+    TC[k * 3] = x / l; TC[k * 3 + 1] = y / l; TC[k * 3 + 2] = z / l;
+  }
+  // order each cell's corners around it, and find its area
+  const CP = new Float32Array(N * 3), clat = new Float32Array(N), clon = new Float32Array(N), edgeNb = new Int32Array(N * 6).fill(-1);
+  const ang = new Float64Array(6), ids = new Int32Array(6);
+  let aMin = Infinity, aMax = 0, aSum = 0, pArea = 0;   // hexagon range; one pentagon (all 12 are alike)
+  for (let v = 0; v < N; v++) {
+    const px = P[v * 3], py = P[v * 3 + 1], pz = P[v * 3 + 2];
+    CP[v * 3] = px; CP[v * 3 + 1] = py; CP[v * 3 + 2] = pz;
+    clat[v] = Math.asin(Math.max(-1, Math.min(1, pz))) / D; clon[v] = Math.atan2(py, px) / D;
+    let rx = 0, ry = 0, rz = 1; if (Math.abs(pz) > 0.9) { rx = 1; rz = 0; }
+    let e1x = ry * pz - rz * py, e1y = rz * px - rx * pz, e1z = rx * py - ry * px; const l1 = Math.hypot(e1x, e1y, e1z); e1x /= l1; e1y /= l1; e1z /= l1;
+    const e2x = py * e1z - pz * e1y, e2y = pz * e1x - px * e1z, e2z = px * e1y - py * e1x;
+    const n = cnt[v];
+    for (let k = 0; k < n; k++) {
+      const tt = ring[v * 6 + k], dx = TC[tt * 3] - px, dy = TC[tt * 3 + 1] - py, dz = TC[tt * 3 + 2] - pz;
+      ang[k] = Math.atan2(dx * e2x + dy * e2y + dz * e2z, dx * e1x + dy * e1y + dz * e1z); ids[k] = tt;
+    }
+    for (let k = 1; k < n; k++) { const a = ang[k], id = ids[k]; let m = k - 1; while (m >= 0 && ang[m] > a) { ang[m + 1] = ang[m]; ids[m + 1] = ids[m]; m--; } ang[m + 1] = a; ids[m + 1] = id; }
+    let area = 0;
+    for (let k = 0; k < n; k++) {
+      const tt = ids[k], t2 = ids[(k + 1) % n]; ring[v * 6 + k] = tt;
+      for (let q = 0; q < 3; q++) { const w = TV[tt * 3 + q]; if (w !== v && (TV[t2 * 3] === w || TV[t2 * 3 + 1] === w || TV[t2 * 3 + 2] === w)) edgeNb[v * 6 + k] = w; }   // the cell across corner k → k+1
+      const ax = TC[tt * 3], ay = TC[tt * 3 + 1], az = TC[tt * 3 + 2], bx = TC[t2 * 3], by = TC[t2 * 3 + 1], bz = TC[t2 * 3 + 2];
+      const trip = px * (ay * bz - az * by) + py * (az * bx - ax * bz) + pz * (ax * by - ay * bx);
+      area += 2 * Math.atan2(Math.abs(trip), 1 + (px * ax + py * ay + pz * az) + (ax * bx + ay * by + az * bz) + (bx * px + by * py + bz * pz));
+    }
+    area *= R_KM * R_KM; aSum += area; if (n === 5) pArea = area; else { if (area < aMin) aMin = area; if (area > aMax) aMax = area; }
+  }
+  const tlat = new Float32Array(T), tlon = new Float32Array(T);
+  for (let k = 0; k < T; k++) { tlat[k] = Math.asin(Math.max(-1, Math.min(1, TC[k * 3 + 2]))) / D; tlon[k] = Math.atan2(TC[k * 3 + 1], TC[k * 3]) / D; }
+  const G = {f, N, T, CP, clat, clon, cnt, ring, nb, edgeNb, TC, tlat, tlon, aMin, aMax, pArea, aMean: aSum / N};
+  G.bytes = CP.byteLength + clat.byteLength * 2 + cnt.byteLength + ring.byteLength + nb.byteLength * 2 + TC.byteLength + tlat.byteLength * 2;
+  G.width = Math.sqrt(2 * G.aMean / Math.sqrt(3));   // flat-to-flat width of a regular hexagon of the mean area = centre spacing
+  G.buildMs = performance.now() - t0;
+  return G;
+}
+
+// ---------------- images ----------------
+let sat = null, satPix = null, SW = 0, SH = 0, mask = null, MW = 0, MH = 0;
+function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Could not load " + src)); i.src = src; }); }
+function pixels(img) { const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height); }
+const landAt = (lat, lon) => { const x = Math.min(MW - 1, Math.max(0, Math.floor((lon + 180) / 360 * MW))), y = Math.min(MH - 1, Math.max(0, Math.floor((90 - lat) / 180 * MH))); return mask[(y * MW + x) * 4] > 127; };
+
+// ---------------- state ----------------
+const params = new URLSearchParams(location.hash.slice(1));
+const saved = (() => { try { return JSON.parse(localStorage.getItem("klit:gridlab") || "{}"); } catch (e) { return {}; } })();
+const st = {mode: saved.mode || "flat", f: +params.get("f") || saved.f || 32, grid: saved.grid ?? true, fade: saved.fade ?? true, fadeLat: saved.fadeLat || 66, land: saved.land ?? false};
+const save = () => { try { localStorage.setItem("klit:gridlab", JSON.stringify(st)); } catch (e) {} history.replaceState(null, "", "#f=" + st.f); };
+let G = null, land = null, landInfo = null, costs = {};
+let hover = -1, selA = -1, selB = -1, meas = null;
+const vf = {cx: 180, cy: 90, s: 0};          // flat view: centre in map units (degrees, x 0–360 from 180°W, y 0–180 from the north pole), CSS px per degree
+const vg = {lon: 10, lat: 20, R: 0};         // globe view: centre and radius in CSS px
+const cv = $("#cv"), ctx = cv.getContext("2d", {willReadFrequently: false});
+let W = 0, H = 0, dpr = 1;
+
+// ---------------- per-cell land, landmasses ----------------
+function classifyLand() {
+  land = new Uint8Array(G.N);
+  for (let v = 0; v < G.N; v++) {
+    if (landAt(G.clat[v], G.clon[v])) { land[v] = 1; continue; }
+    let c = 0; const n = G.cnt[v];
+    for (let k = 0; k < n; k++) { const t = G.ring[v * 6 + k]; if (landAt(G.tlat[t], G.tlon[t])) c++; }
+    if (c * 2 >= n) land[v] = 1;
+  }
+  const comp = new Int32Array(G.N).fill(-1), q = new Int32Array(G.N); let masses = 0, single = 0, cells = 0, biggest = 0;
+  for (let s = 0; s < G.N; s++) {
+    if (!land[s] || comp[s] >= 0) continue;
+    let h = 0, tl = 0; q[tl++] = s; comp[s] = masses;
+    while (h < tl) { const v = q[h++]; for (let k = 0; k < G.cnt[v]; k++) { const w = G.nb[v * 6 + k]; if (land[w] && comp[w] < 0) { comp[w] = masses; q[tl++] = w; } } }
+    masses++; cells += tl; if (tl === 1) single++; if (tl > biggest) biggest = tl;
+  }
+  landInfo = {masses, single, cells, biggest};
+}
+
+// ---------------- cost benchmarks ----------------
+function benchmark() {
+  const N = G.N, a = new Float32Array(N), b = new Float32Array(N);
+  for (let i = 0; i < N; i++) a[i] = Math.random();
+  const pass = () => { for (let v = 0; v < N; v++) { let s = 0; const n = G.cnt[v], o = v * 6; for (let k = 0; k < n; k++) s += a[G.nb[o + k]]; b[v] = 0.5 * a[v] + 0.5 * s / n; } a.set(b); };
+  pass();
+  let t0 = performance.now(); const reps = N > 150000 ? 2 : 4; for (let r = 0; r < reps; r++) pass();
+  costs.passMs = (performance.now() - t0) / reps;
+  costs.simMs = costs.passMs * PASSES * (YEARS / STEP_YEARS);
+  t0 = performance.now(); bfs(0, -1); costs.routeMs = performance.now() - t0;
+}
+function bfs(from, to) {
+  const N = G.N, dist = new Int32Array(N).fill(-1), q = new Int32Array(N); let h = 0, tl = 0; q[tl++] = from; dist[from] = 0;
+  while (h < tl) { const v = q[h++]; if (v === to) return dist[v]; for (let k = 0; k < G.cnt[v]; k++) { const w = G.nb[v * 6 + k]; if (dist[w] < 0) { dist[w] = dist[v] + 1; q[tl++] = w; } } }
+  return -1;
+}
+
+// ---------------- flat map coordinates (map units: x = lon + 180, y = 90 − lat) ----------------
+// Each cell's corners, unwrapped around its centre so a cell on the date line stays whole (the wrapped copies of the map
+// show its other half). The two polar pentagons are bands across the whole map and are drawn on their own.
+// Cells are drawn in batches: one canvas path holding thousands of cells gets very slow in some browsers.
+let FX = null, FY = null;
+function buildFlatCoords() {
+  FX = new Float32Array(G.N * 6); FY = new Float32Array(G.N * 6);
+  for (let v = 0; v < G.N; v++) {
+    const n = G.cnt[v], lc = G.clon[v];
+    for (let k = 0; k < n; k++) {
+      const t = G.ring[v * 6 + k]; let d = G.tlon[t] - lc; if (d > 180) d -= 360; else if (d < -180) d += 360;
+      FX[v * 6 + k] = lc + d + 180; FY[v * 6 + k] = 90 - G.tlat[t];
+    }
+  }
+}
+const isPole = v => Math.abs(G.clat[v]) > 89.9;
+const isFaded = v => st.fade && Math.abs(G.clat[v]) > st.fadeLat;
+function traceFlat(v, x0, y0, s) {
+  const n = G.cnt[v], o = v * 6;
+  if (isPole(v)) {
+    const pts = []; for (let k = 0; k < n; k++) { const t = G.ring[o + k]; pts.push([G.tlon[t] + 180, 90 - G.tlat[t]]); }
+    pts.sort((a, b) => a[0] - b[0]);
+    const yp = G.clat[v] > 0 ? 0 : 180, yE = (pts[0][1] + pts[n - 1][1]) / 2;
+    ctx.moveTo(x0, y0 + yE * s); for (const q of pts) ctx.lineTo(x0 + q[0] * s, y0 + q[1] * s);
+    ctx.lineTo(x0 + 360 * s, y0 + yE * s); ctx.lineTo(x0 + 360 * s, y0 + yp * s); ctx.lineTo(x0, y0 + yp * s); ctx.closePath(); return;
+  }
+  ctx.moveTo(x0 + FX[o] * s, y0 + FY[o] * s);
+  for (let k = 1; k < n; k++) ctx.lineTo(x0 + FX[o + k] * s, y0 + FY[o + k] * s);
+  ctx.closePath();
+}
+// grid lines: each edge once (drawn twice, translucent lines look brighter where batches meet). The polar pentagons'
+// edges are drawn by their neighbours. The main pass draws every edge with an unfaded side, the faded pass the rest.
+function drawFlatEdges(faded, copies) {
+  const m = G.width / (R_KM * D) * vf.s * dpr * 1.5 + 4, E = G.edgeNb;
+  ctx.beginPath(); let c = 0;
+  for (const [x0, y0, s] of copies) for (let v = 0; v < G.N; v++) {
+    if (isPole(v) || isFaded(v) !== faded) continue;
+    const X = x0 + (G.clon[v] + 180) * s, Y = y0 + (90 - G.clat[v]) * s; if (X < -m || X > cv.width + m || Y < -m || Y > cv.height + m) continue;
+    const n = G.cnt[v], o = v * 6;
+    for (let k = 0; k < n; k++) {
+      const w = E[o + k];
+      if (!(w > v || isPole(w) || (!faded && isFaded(w)))) continue;
+      if (faded && !isFaded(w) && !isPole(w)) continue;
+      const k2 = (k + 1) % n;
+      ctx.moveTo(x0 + FX[o + k] * s, y0 + FY[o + k] * s); ctx.lineTo(x0 + FX[o + k2] * s, y0 + FY[o + k2] * s);
+      if (++c === 2000) { ctx.stroke(); ctx.beginPath(); c = 0; }
+    }
+  }
+  if (c) ctx.stroke();
+}
+function drawFlatCells(filter, copies, op) {
+  const m = G.width / (R_KM * D) * vf.s * dpr * 1.5 + 4;
+  ctx.beginPath(); let c = 0;
+  for (const [x0, y0, s] of copies) for (let v = 0; v < G.N; v++) {
+    if (!filter(v)) continue;
+    if (!isPole(v)) { const X = x0 + (G.clon[v] + 180) * s, Y = y0 + (90 - G.clat[v]) * s; if (X < -m || X > cv.width + m || Y < -m || Y > cv.height + m) continue; }
+    traceFlat(v, x0, y0, s);
+    if (++c === 400) { ctx[op](); ctx.beginPath(); c = 0; }
+  }
+  if (c) ctx[op]();
+}
+
+// ---------------- drawing ----------------
+const gridAlpha = cellPx => Math.max(0.1, Math.min(0.7, (cellPx - 2.5) / 12));
+const LAND_FILL = "rgba(222,190,120,.55)", HI = "#f0c95c", MIN_GRID_PX = 1.6;
+function resize() {
+  const r = $("#stage").getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (!vf.s) resetFlat(); else clampFlat();
+  if (!vg.R) resetGlobe();
+  draw();
+}
+const minFlatS = () => Math.min(W / 360, H / 180);
+function resetFlat() { vf.s = W / 360 || 1; vf.cx = 180; vf.cy = 90; clampFlat(); }
+function resetGlobe() { vg.R = Math.min(W, H) * 0.44; }
+function clampFlat() {
+  vf.s = Math.max(minFlatS(), Math.min(400, vf.s));
+  vf.cx = ((vf.cx % 360) + 360) % 360;
+  const half = H / 2 / vf.s; vf.cy = half >= 90 ? 90 : Math.max(half, Math.min(180 - half, vf.cy));
+}
+let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function render() {
+  if (!G) return;
+  const t0 = performance.now();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#0a0f1c"; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (st.mode === "flat") { renderFlat(); ctx.getImageData(0, 0, 1, 1); costs.flatMs = performance.now() - t0; }
+  else { renderGlobe(); ctx.getImageData(0, 0, 1, 1); costs.globeMs = performance.now() - t0; }
+  showCosts();
+}
+function flatCopies() { const s = vf.s * dpr, ox = cv.width / 2 - vf.cx * s, oy = cv.height / 2 - vf.cy * s, out = []; for (let k = -2; k <= 2; k++) { const x0 = ox + k * 360 * s; if (x0 < cv.width && x0 + 360 * s > 0) out.push([x0, oy, s]); } return out; }
+function renderFlat() {
+  const copies = flatCopies(), cellPx = G.width / (R_KM * D) * vf.s;
+  // "high" smoothing only helps when the image is drawn smaller than it is, and is slow when it is drawn larger
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = vf.s * dpr * 360 < SW ? "high" : "low";
+  for (const [x0, y0, s] of copies) { ctx.setTransform(s, 0, 0, s, x0, y0); ctx.drawImage(sat, 0, 0, 360, 180); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
+  if (st.land) { ctx.fillStyle = LAND_FILL; drawFlatCells(v => land[v], copies, "fill"); }
+  if (st.grid && cellPx >= MIN_GRID_PX) {
+    const a = gridAlpha(cellPx); ctx.lineWidth = dpr;
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; drawFlatEdges(false, copies);
+    ctx.strokeStyle = `rgba(255,255,255,${a * 0.12})`; drawFlatEdges(true, copies);
+  }
+  for (const [v, fill] of [[selA, true], [selB, true], [hover, false]]) {
+    if (v < 0) continue; ctx.beginPath(); for (const [x0, y0, s] of copies) traceFlat(v, x0, y0, s);
+    if (fill) { ctx.fillStyle = "rgba(240,201,92,.35)"; ctx.fill(); }
+    ctx.strokeStyle = HI; ctx.lineWidth = 2 * dpr; ctx.stroke();
+  }
+  if (meas) for (const [x0, y0, s] of copies) {
+    ctx.setTransform(s, 0, 0, s, x0, y0);
+    ctx.beginPath(); let prev = null, off = 0;
+    for (const [lat, lon] of meas.arc) { let x = lon + 180 + off; if (prev !== null && Math.abs(x - prev) > 180) { off += x - prev > 0 ? -360 : 360; x = lon + 180 + off; } prev === null ? ctx.moveTo(x, 90 - lat) : ctx.lineTo(x, 90 - lat); prev = x; }
+    ctx.strokeStyle = HI; ctx.lineWidth = 2.5 * dpr / s; ctx.setLineDash([6 * dpr / s, 4 * dpr / s]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (st.grid && cellPx < MIN_GRID_PX) gridNote();
+}
+function gridNote() { ctx.font = `${12 * dpr}px ui-sans-serif, -apple-system, sans-serif`; ctx.fillStyle = "rgba(240,236,228,.85)"; ctx.fillText("Zoom in to see the grid at this size", 12 * dpr, cv.height - 12 * dpr); }
+// globe: orthographic, centred on (vg.lat, vg.lon)
+let tex = null, texKey = "", texCanvas = document.createElement("canvas"), dragging = false;
+function globeBasis() {
+  const l = vg.lon * D, p = vg.lat * D, cl = Math.cos(l), sl = Math.sin(l), cp = Math.cos(p), sp = Math.sin(p);
+  return {c: [cp * cl, cp * sl, sp], e: [-sl, cl, 0], n: [-sp * cl, -sp * sl, cp], cp, sp, l};
+}
+function renderGlobe() {
+  const B = globeBasis(), R = vg.R * dpr, cx = cv.width / 2, cy = cv.height / 2;
+  // the surface, by inverse projection of every (scaled) screen pixel
+  const q = Math.min(1, Math.sqrt(1.3e6 / (cv.width * cv.height))) * (dragging ? 0.5 : 1);
+  const tw = Math.max(1, Math.round(cv.width * q)), th = Math.max(1, Math.round(cv.height * q));
+  const key = [vg.lon, vg.lat, vg.R, tw, th, dpr].join();
+  if (key !== texKey) {
+    texKey = key; texCanvas.width = tw; texCanvas.height = th;
+    const tc = texCanvas.getContext("2d"), id = tc.createImageData(tw, th), out = new Uint32Array(id.data.buffer), src = satPix;
+    const Rq = R * q, cxq = cx * q, cyq = cy * q, {cp, sp, l} = B;
+    for (let py = 0; py < th; py++) {
+      const y = (cyq - py - 0.5) / Rq; if (y > 1 || y < -1) continue;
+      for (let px = 0; px < tw; px++) {
+        const x = (px + 0.5 - cxq) / Rq, r2 = x * x + y * y; if (r2 > 1) continue;
+        const z = Math.sqrt(1 - r2), lat = Math.asin(y * cp + z * sp); let lon = l + Math.atan2(x, z * cp - y * sp);
+        let u = (lon / (2 * Math.PI) + 0.5) % 1; if (u < 0) u += 1;
+        const sx = Math.min(SW - 1, (u * SW) | 0), sy = Math.min(SH - 1, ((0.5 - lat / Math.PI) * SH) | 0);
+        out[py * tw + px] = src[sy * SW + sx];
+      }
+    }
+    tc.putImageData(id, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(texCanvas, 0, 0, cv.width, cv.height);
+  // limb shading and a thin atmosphere
+  const g = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,10,.45)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = "rgba(140,180,255,.35)"; ctx.lineWidth = 2 * dpr; ctx.stroke();
+  // project every cell corner, then draw the cells facing us
+  const T = G.T, TC = G.TC, sx = new Float32Array(T), sy = new Float32Array(T);
+  const [ex, ey, ez] = B.e, [nx, ny, nz] = B.n, [cx3, cy3, cz3] = B.c;
+  for (let t = 0; t < T; t++) { const x = TC[t * 3], y = TC[t * 3 + 1], z = TC[t * 3 + 2]; sx[t] = cx + R * (x * ex + y * ey + z * ez); sy[t] = cy - R * (x * nx + y * ny + z * nz); }
+  const vis = v => { const o = v * 3; return G.CP[o] * cx3 + G.CP[o + 1] * cy3 + G.CP[o + 2] * cz3 > 0.01; };
+  const onScreen = v => { const t = G.ring[v * 6]; return sx[t] > -50 && sx[t] < cv.width + 50 && sy[t] > -50 && sy[t] < cv.height + 50; };
+  const trace = v => { const n = G.cnt[v], o = v * 6; ctx.moveTo(sx[G.ring[o]], sy[G.ring[o]]); for (let k = 1; k < n; k++) ctx.lineTo(sx[G.ring[o + k]], sy[G.ring[o + k]]); ctx.closePath(); };
+  const batch = (filter, op) => { ctx.beginPath(); let c = 0; for (let v = 0; v < G.N; v++) if (filter(v) && vis(v) && onScreen(v)) { trace(v); if (++c === 400) { ctx[op](); ctx.beginPath(); c = 0; } } if (c) ctx[op](); };
+  if (st.land) { ctx.fillStyle = LAND_FILL; batch(v => land[v], "fill"); }
+  const cellPx = G.width / R_KM * vg.R;
+  if (st.grid && cellPx >= MIN_GRID_PX) { ctx.strokeStyle = `rgba(255,255,255,${gridAlpha(cellPx)})`; ctx.lineWidth = dpr; ctx.lineJoin = "round"; 
+    ctx.beginPath(); let c = 0; const E = G.edgeNb;
+    for (let v = 0; v < G.N; v++) {
+      if (!vis(v) || !onScreen(v)) continue; const n = G.cnt[v], o = v * 6;
+      for (let k = 0; k < n; k++) { const w = E[o + k]; if (w < v && vis(w)) continue; const a1 = G.ring[o + k], a2 = G.ring[o + (k + 1) % n]; ctx.moveTo(sx[a1], sy[a1]); ctx.lineTo(sx[a2], sy[a2]); if (++c === 2000) { ctx.stroke(); ctx.beginPath(); c = 0; } }
+    }
+    if (c) ctx.stroke(); }
+  if (st.grid && cellPx < MIN_GRID_PX) gridNote();
+  for (const [v, fill] of [[selA, true], [selB, true], [hover, false]]) {
+    if (v < 0 || !vis(v)) continue; ctx.beginPath(); trace(v);
+    if (fill) { ctx.fillStyle = "rgba(240,201,92,.35)"; ctx.fill(); }
+    ctx.strokeStyle = HI; ctx.lineWidth = 2 * dpr; ctx.stroke();
+  }
+  if (meas) {
+    ctx.beginPath(); let pen = false;
+    for (const [lat, lon] of meas.arc) {
+      const la = lat * D, lo = lon * D, x = Math.cos(la) * Math.cos(lo), y = Math.cos(la) * Math.sin(lo), z = Math.sin(la);
+      if (x * cx3 + y * cy3 + z * cz3 < 0) { pen = false; continue; }
+      const X = cx + R * (x * ex + y * ey + z * ez), Y = cy - R * (x * nx + y * ny + z * nz);
+      pen ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); pen = true;
+    }
+    ctx.strokeStyle = HI; ctx.lineWidth = 2.5 * dpr; ctx.setLineDash([6 * dpr, 4 * dpr]); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+// ---------------- picking ----------------
+function screenToLatLon(mx, my) {
+  if (st.mode === "flat") {
+    const x = vf.cx + (mx - W / 2) / vf.s, y = vf.cy + (my - H / 2) / vf.s;
+    if (y < 0 || y > 180) return null;
+    let lon = ((x % 360) + 360) % 360 - 180; return [90 - y, lon];
+  }
+  const B = globeBasis(), x = (mx - W / 2) / vg.R, y = (H / 2 - my) / vg.R, r2 = x * x + y * y; if (r2 > 1) return null;
+  const z = Math.sqrt(1 - r2), lat = Math.asin(y * B.cp + z * B.sp) / D; let lon = (B.l + Math.atan2(x, z * B.cp - y * B.sp)) / D;
+  lon = ((lon + 540) % 360) - 180; return [lat, lon];
+}
+let lastPick = 0;
+function nearestCell(lat, lon) {   // greedy walk across neighbours from the last cell found: on this grid it always ends at the nearest
+  const la = lat * D, lo = lon * D, x = Math.cos(la) * Math.cos(lo), y = Math.cos(la) * Math.sin(lo), z = Math.sin(la);
+  const dot = v => G.CP[v * 3] * x + G.CP[v * 3 + 1] * y + G.CP[v * 3 + 2] * z;
+  let v = Math.min(lastPick, G.N - 1), best = dot(v);
+  for (;;) { let nxt = -1; for (let k = 0; k < G.cnt[v]; k++) { const w = G.nb[v * 6 + k], d = dot(w); if (d > best) { best = d; nxt = w; } } if (nxt < 0) break; v = nxt; }
+  return lastPick = v;
+}
+
+// ---------------- panels ----------------
+function showSize() {
+  $("#cellsBig").innerHTML = `${fmt(G.N)}<small>cells</small>`;
+  $("#cellsSub").textContent = `${fmt(G.N - 12)} hexagons + 12 pentagons · frequency ${G.f}`;
+  const days = km => { const m = km / KM_MI; return `${(m / FOOT_MI).toFixed(m / FOOT_MI < 10 ? 1 : 0)} d on foot · ${(m / MOUNT_MI).toFixed(m / MOUNT_MI < 10 ? 1 : 0)} d mounted`; };
+  $("#sizeKv").innerHTML = `
+    <dt>Hex across</dt><dd>${miKm(G.width)}</dd>
+    <dt>Hex area</dt><dd>${mi2Km2(G.aMean)}</dd>
+    <dt>Crossing a hex</dt><dd>${days(G.width)}</dd>
+    <dt>Hexagon areas</dt><dd>${(G.aMin / G.aMean * 100).toFixed(0)}–${(G.aMax / G.aMean * 100).toFixed(0)}% of mean</dd>
+    <dt>The 12 pentagons</dt><dd>${(G.pArea / G.aMean * 100).toFixed(0)}% of mean</dd>
+    <dt class="sec">This world at this size</dt>
+    <dt>Land hexes</dt><dd>${fmt(landInfo.cells)} (${(landInfo.cells / G.N * 100).toFixed(0)}%)</dd>
+    <dt>Landmasses with a hex</dt><dd>${fmt(landInfo.masses)} of ${fmt(SRC_LANDMASSES)}</dd>
+    <dt>…of a single hex</dt><dd>${fmt(landInfo.single)}</dd>
+    <dt>Largest continent</dt><dd>${fmt(landInfo.biggest)} hexes</dd>`;
+}
+function showCell() {
+  const v = hover >= 0 ? hover : selB >= 0 ? selB : selA;
+  if (v < 0) { $("#cellTitle").textContent = "Cell"; $("#cellKv").innerHTML = `<dt class="faint" style="grid-column:1/-1">Hover or click a cell.</dt>`; return; }
+  const lat = G.clat[v], lon = G.clon[v], stretch = 1 / Math.max(0.017, Math.cos(lat * D));
+  $("#cellTitle").textContent = `Cell ${fmt(v)}`;
+  $("#cellKv").innerHTML = `
+    <dt>Centre</dt><dd>${latStr(lat)} ${lonStr(lon)}</dd>
+    <dt>Shape</dt><dd>${G.cnt[v] === 5 ? "Pentagon" : "Hexagon"}</dd>
+    <dt>Surface</dt><dd>${land[v] ? "Land" : "Sea"}</dd>
+    <dt>Stretch on the flat map</dt><dd>×${stretch.toFixed(stretch < 10 ? 2 : 0)} wide${st.fade && Math.abs(lat) > st.fadeLat ? " (faded)" : ""}</dd>`;
+}
+function setMeasure() {
+  meas = null; $("#measurePanel").hidden = selA < 0; $("#clearMeasure").hidden = selA < 0;
+  if (selA < 0) return;
+  if (selB < 0) { $("#measureKv").innerHTML = `<dt>From</dt><dd>${latStr(G.clat[selA])} ${lonStr(G.clon[selA])}</dd><dt class="faint" style="grid-column:1/-1">Click a second cell.</dt>`; return; }
+  const a = [G.CP[selA * 3], G.CP[selA * 3 + 1], G.CP[selA * 3 + 2]], b = [G.CP[selB * 3], G.CP[selB * 3 + 1], G.CP[selB * 3 + 2]];
+  const ang = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), km = ang * R_KM;
+  const arc = [], o = [0, 0, 0]; for (let i = 0; i <= 96; i++) { slerp(a, b, i / 96, o); arc.push([Math.asin(o[2]) / D, Math.atan2(o[1], o[0]) / D]); }
+  const steps = bfs(selA, selB), gridKm = steps * G.width;
+  meas = {arc};
+  const d = (km, rateMi) => { const days = km / KM_MI / rateMi; return days < 1 ? `${(days * 8).toFixed(1)} h of travel` : `${days.toFixed(days < 10 ? 1 : 0)} days`; };
+  $("#measureKv").innerHTML = `
+    <dt>As the crow flies</dt><dd>${miKm(km)}</dd>
+    <dt>Hex steps</dt><dd>${fmt(steps)}</dd>
+    <dt>Along the hexes</dt><dd>${miKm(gridKm)}</dd>
+    <dt class="sec">Over flat, open ground</dt>
+    <dt>On foot (${FOOT_MI} mi a day)</dt><dd>${d(gridKm, FOOT_MI)}</dd>
+    <dt>Mounted (${MOUNT_MI} mi a day)</dt><dd>${d(gridKm, MOUNT_MI)}</dd>`;
+}
+function showCosts() {
+  if (!G) return;
+  const file = G.N * BYTES_PER_CELL, gz = file * 0.55, frame = st.mode === "flat" ? costs.flatMs : costs.globeMs;
+  $("#costKv").innerHTML = `
+    <dt class="sec">In the browser</dt>
+    <dt><span class="dot ${rate(G.buildMs, 400, 1500)}"></span>Building the grid</dt><dd>${msStr(G.buildMs)}</dd>
+    <dt><span class="dot ${rate(frame || 0, 30, 70)}"></span>Drawing a frame (${st.mode === "flat" ? "flat" : "globe"})</dt><dd>${frame ? msStr(frame) : "–"}</dd>
+    <dt><span class="dot ${rate(G.bytes, 3e7, 8e7)}"></span>Grid memory</dt><dd>${bytesStr(G.bytes)}</dd>
+    <dt><span class="dot ${rate(costs.routeMs, 30, 150)}"></span>Longest route search</dt><dd>${msStr(costs.routeMs)}</dd>
+    <dt class="sec">Storage and download</dt>
+    <dt><span class="dot ${rate(file, 4e6, 1.5e7)}"></span>Map data in the world file</dt><dd>≈ ${bytesStr(file)}</dd>
+    <dt><span class="dot ${rate(gz, 2.5e6, 8e6)}"></span>Downloaded (compressed)</dt><dd>≈ ${bytesStr(gz)}</dd>
+    <dt class="sec">History generator</dt>
+    <dt><span class="dot ${rate(costs.simMs, 20000, 90000)}"></span>20,000 years, roughly</dt><dd>≈ ${msStr(costs.simMs)}</dd>`;
+}
+
+// ---------------- building at a size ----------------
+const PRESETS = [10, 16, 23, 32, 45, 64, 90, 128, 180];
+function rebuild(f) {
+  st.f = f; save(); $("#busy").hidden = false; $("#busy").textContent = `Building ${fmt(10 * f * f + 2)} cells…`;
+  setTimeout(() => {
+    G = buildGrid(f); classifyLand(); buildFlatCoords(); benchmark();
+    hover = selA = selB = -1; lastPick = 0; setMeasure(); texKey = "";
+    showSize(); showCell(); $("#busy").hidden = true;
+    for (const b of document.querySelectorAll("#presets button")) b.classList.toggle("on", +b.dataset.f === f);
+    draw();
+  }, 30);
+}
+function previewSize(f) {
+  const N = 10 * f * f + 2, w = Math.sqrt(2 * (4 * Math.PI * R_KM * R_KM / N) / Math.sqrt(3));
+  $("#cellsBig").innerHTML = `${fmt(N)}<small>cells</small>`; $("#cellsSub").textContent = `about ${miKm(w)} across · release to build`;
+}
+
+// ---------------- interaction ----------------
+let drag = null;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); drag = {x: e.clientX, y: e.clientY, moved: false}; });
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; cv.classList.add("dragging"); dragging = true; }
+    if (drag.moved) {
+      if (st.mode === "flat") { vf.cx -= dx / vf.s; vf.cy -= dy / vf.s; clampFlat(); }
+      else { vg.lon -= dx / vg.R / D; vg.lat = Math.max(-89, Math.min(89, vg.lat + dy / vg.R / D)); vg.lon = ((vg.lon + 540) % 360) - 180; }
+      drag.x = e.clientX; drag.y = e.clientY; $("#tip").hidden = true; draw(); return;
+    }
+  }
+  if (!G) return;
+  const ll = screenToLatLon(mx, my), v = ll ? nearestCell(ll[0], ll[1]) : -1;
+  if (v !== hover) { hover = v; showCell(); draw(); }
+  const tip = $("#tip");
+  if (v >= 0) { tip.hidden = false; tip.style.left = mx + "px"; tip.style.top = my + "px"; tip.textContent = `${latStr(G.clat[v])} ${lonStr(G.clon[v])} · ${land[v] ? "land" : "sea"}`; }
+  else tip.hidden = true;
+});
+const endDrag = e => {
+  if (!drag) return; const wasClick = !drag.moved; drag = null; cv.classList.remove("dragging");
+  if (dragging) { dragging = false; texKey = ""; draw(); }
+  if (wasClick && G) { const r = cv.getBoundingClientRect(), ll = screenToLatLon(e.clientX - r.left, e.clientY - r.top); hover = ll ? nearestCell(ll[0], ll[1]) : -1; showCell(); }
+  if (wasClick && hover >= 0) { if (selA < 0 || selB >= 0) { selA = hover; selB = -1; } else if (hover !== selA) selB = hover; setMeasure(); draw(); }
+};
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+cv.addEventListener("pointerleave", () => { if (!drag) { hover = -1; $("#tip").hidden = true; showCell(); draw(); } });
+function zoomAt(factor, mx = W / 2, my = H / 2) {
+  if (st.mode === "flat") {
+    const x = vf.cx + (mx - W / 2) / vf.s, y = vf.cy + (my - H / 2) / vf.s;
+    vf.s *= factor; clampFlat(); vf.cx = x - (mx - W / 2) / vf.s; vf.cy = y - (my - H / 2) / vf.s; clampFlat();
+  } else vg.R = Math.max(Math.min(W, H) * 0.3, Math.min(Math.min(W, H) * 60, vg.R * factor));
+  draw();
+}
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+$("#zin").onclick = () => zoomAt(1.5); $("#zout").onclick = () => zoomAt(1 / 1.5);
+$("#zreset").onclick = () => { if (st.mode === "flat") resetFlat(); else { resetGlobe(); vg.lat = 20; } draw(); };
+$("#clearMeasure").onclick = () => { selA = selB = -1; setMeasure(); showCell(); draw(); };
+
+function syncControls() {
+  for (const b of document.querySelectorAll("#mode button")) b.classList.toggle("on", b.dataset.mode === st.mode);
+  $("#optGrid").checked = st.grid; $("#optLand").checked = st.land; $("#optFade").checked = st.fade;
+  $("#fadeLat").value = st.fadeLat; $("#fadeLat").disabled = !st.fade;
+  $("#fadeLabel").textContent = `${st.fadeLat}° (×${(1 / Math.cos(st.fadeLat * D)).toFixed(1)} wide)`;
+  $("#fadeBox").style.display = st.mode === "flat" ? "" : "none";
+}
+$("#mode").onclick = e => { const m = e.target.dataset.mode; if (!m) return; st.mode = m; save(); syncControls(); draw(); };
+$("#optGrid").onchange = e => { st.grid = e.target.checked; save(); draw(); };
+$("#optLand").onchange = e => { st.land = e.target.checked; save(); draw(); };
+$("#optFade").onchange = e => { st.fade = e.target.checked; save(); syncControls(); if (G) { showCell(); draw(); } };
+$("#fadeLat").oninput = e => { st.fadeLat = +e.target.value; syncControls(); };
+$("#fadeLat").onchange = () => { save(); draw(); };
+$("#freq").oninput = e => previewSize(+e.target.value);
+$("#freq").onchange = e => rebuild(+e.target.value);
+$("#presets").innerHTML = PRESETS.map(f => `<button class="btn small" data-f="${f}">${fmt(10 * f * f + 2)}</button>`).join("");
+$("#presets").onclick = e => { const f = +e.target.dataset.f; if (!f) return; $("#freq").value = f; rebuild(f); };
+new ResizeObserver(resize).observe($("#stage"));
+
+(async () => {
+  try {
+    const [s, m] = await Promise.all([loadImage("../maps/satellite-4096.jpg"), loadImage("../maps/landmask-4096.png")]);
+    sat = s; const sd = pixels(s); satPix = new Uint32Array(sd.data.buffer); SW = sd.width; SH = sd.height;
+    const md = pixels(m); mask = md.data; MW = md.width; MH = md.height;
+  } catch (err) { $("#busy").textContent = esc(err.message) + " (open this page through a web server, not as a file)"; return; }
+  st.f = Math.max(4, Math.min(200, st.f | 0)); $("#freq").value = st.f; syncControls(); resize(); rebuild(st.f);
+})();
+</script>
+</body>
+</html>
