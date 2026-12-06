@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T21:27:07.697Z",
+  "savedAt": "2026-12-06T21:27:15.610Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -907,7 +907,7 @@
       "collegeId": "college-mxccpzjawxp",
       "craft": {
         "effect": "harm",
-        "mag": 0,
+        "mag": 1,
         "precision": 0,
         "targets": 0,
         "range": 0,
