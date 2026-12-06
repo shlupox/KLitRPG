@@ -76,6 +76,16 @@
         "temper": 0.9,
         "sea": 1,
         "hardy": 1
+      },
+      "shelvet": {
+        "temper": 0.1,
+        "sea": 1,
+        "hardy": 1
+      },
+      "dwarf": {
+        "temper": 0.6,
+        "sea": 1,
+        "hardy": 1
       }
     },
     "origins": {
