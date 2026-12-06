@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T21:30:13.606Z",
+  "savedAt": "2026-12-06T21:35:36.472Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -903,7 +903,16 @@
       "schoolId": "adjuration",
       "tier": 0,
       "desc": "",
-      "scaling": {},
+      "scaling": {
+        "0": "Harm a body, D damage, one, self or touch, instant.",
+        "1": "Harm a body, D damage, a limb, one, self or touch, instant.",
+        "2": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
+        "3": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
+        "4": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
+        "5": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
+        "6": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted.",
+        "7": "Harm a body, C damage, a limb, one, self or touch, instant, works partly when resisted."
+      },
       "craft": {
         "effect": "harm",
         "mag": 1,
