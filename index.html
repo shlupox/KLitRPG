@@ -2894,18 +2894,20 @@ const CRAFT_EFFECTS = [
   ["weather", "Change the weather", 1, undefined, ["primordials"]],
   ["store", "Store or channel magic (charges, batteries)", 1, undefined, ["enchantment"]],
   ["speakdead", "Speak with the dead", 1, undefined, ["necromancy"]],
-  ["intent", "Read intent (what someone means to do)", 1, "mind", ["primordials", "neuromancy"]],
+  ["translate", "Render intent: understand or be understood across languages", 1, undefined, ["primordials"]],
+  ["system", "System clarity: learn latents, tiers and how the system stands", 1, undefined, ["primordials"]],
+  ["void", "Open a void space (storage)", 1, undefined, ["primordials"]],
   ["hold", "Hold or move a body against its will", 2, "body", ["animation", "neuromancy"]],
   ["mind", "Read or sway a mind (thoughts, calm, fear, charm)", 2, "mind", ["neuromancy"]],
   ["bio", "Alter biochemistry (poison, sleep, cure)", 2, "body", ["necromancy"]],
   ["age", "Age or decay a body", 2, "body", ["necromancy"]],
   ["foresee", "Foresee what is coming", 2, undefined, ["panosophy"]],
   ["restore", "Restore a thing or place to an earlier state", 2, undefined, ["panosophy"]],
-  ["self", "Carry yourself somewhere else", 2, undefined, []],
+  ["self", "Carry yourself somewhere else", 2, undefined, ["primordials"]],
   ["command", "Command another's will", 3, "mind", ["neuromancy"]],
   ["write", "Write to a mind (implant or erase memories)", 3, "mind", ["neuromancy"]],
   ["transform", "Transform a body", 3, "body", ["necromancy"]],
-  ["carry", "Carry others, or anyone far", 3, undefined, []],
+  ["carry", "Carry others, or anyone far", 3, undefined, ["primordials"]],
   ["revive", "Return the recently dead", 3, undefined, ["necromancy"]],
   ["absolute", "Absolute: end a life, stop time, unmake", 6, "body", []],
 ];
@@ -2917,8 +2919,8 @@ const CRAFT_SCHOOL_LEANS = {
   enchantment: "Usually bound into an object, place or person, with long or permanent durations.",
   adjuration: "Usually instant and grows by magnitude or targets; damage at a distance is expensive.",
   neuromancy: "Works on minds and senses, so range and area cost twice; often needs sustained focus.",
-  necromancy: "Often precise (a limb, an organ) and often at touch; reaching a body at a distance costs twice.",
-  primordials: "Often reaches far, covers large areas (weather, land) and lasts hours or days.",
+  necromancy: "Holds all healing magic. Often precise (a limb, an organ) and often at touch; reaching a body at a distance costs twice.",
+  primordials: "Carries messages and people by the same methods, so it often reaches far; covers large areas (weather, land) and can last hours or days.",
 };
 const CRAFT_PRECISION = [["General: the body, head or torso", 0], ["One limb", 1], ["A sense organ or the voice (eyes, ears, nose, tongue, throat)", 2], ["A vital organ (heart, lungs, brain, liver, stomach, intestines, bladder)", 3]];
 const CRAFT_TARGETS = [["One", 0], ["A few (up to about 5), or a room", 1], ["A crowd, or a large area", 2], ["A district", 4], ["A region", 7]];
@@ -2939,6 +2941,7 @@ const craftCommon = schoolId => CRAFT_EFFECTS.filter(e => e[4].includes(schoolId
 function craftOf(sp){
   const c = Object.assign({}, CRAFT_DEFAULT, sp && !sp.craft ? {effect:(craftCommon(sp.schoolId)[0] || CRAFT_EFFECTS[4])[0]} : {}, (sp && sp.craft) || {});
   if (c.effect === "create") c.effect = "element";
+  if (c.effect === "intent") c.effect = "translate";
   c.grow = Object.assign({}, c.grow);
   if (c.axis !== undefined){ // older crafts grew by one fixed axis: turn that into the same choice at every tier
     if (c.axis !== "fixed") for (let k = (sp ? sp.tier : 0) + 1; k < TIERS.length; k++) if (!c.grow[k]) c.grow[k] = [c.axis];
