@@ -2907,7 +2907,7 @@ const CRAFT_EFFECTS = [
   ["speakdead", "Speak with the dead", 1, undefined, ["necromancy"]],
   ["translate", "Render intent: understand or be understood across languages", 1, undefined, ["primordials"]],
   ["system", "System clarity: learn latents, tiers and how the system stands", 1, undefined, ["primordials"]],
-  ["void", "Open a void space (storage)", 1, undefined, ["primordials"]],
+  ["void", "Open a void space (storage)", 4, undefined, ["primordials"]],
   ["hold", "Hold or move a body against its will", 2, "body", ["animation", "neuromancy"]],
   ["mind", "Read or sway a mind (thoughts, calm, fear, charm)", 2, "mind", ["neuromancy"]],
   ["bio", "Alter biochemistry (poison, sleep, cure)", 2, "body", ["necromancy"]],
@@ -2965,16 +2965,23 @@ function craftOf(sp){
 }
 const craftEffect = id => CRAFT_EFFECTS.find(e => e[0] === id) || CRAFT_EFFECTS[4];
 const craftSigned = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
-// a void space's magnitude is its size: one tier per step, from a pocket up
-const VOID_SIZES = ["a pocket", "a backpack", "a trunk or wardrobe", "a storage unit", "a house", "a warehouse", "a castle", "a city's worth"];
-const craftMagText = (c, v = c.mag) => c.effect === "void" ? `${TIERS[v]}: ${VOID_SIZES[v]}` : TIERS[v] + craftMagWord(c);
+// for a void space or unmaking, magnitude is volume: about ten times as much per tier, from a pocket (F) to a warehouse (SSS)
+const VOLUMES = ["a pocket", "a backpack", "a trunk", "a wardrobe", "a storage unit", "a garage", "a barn", "a warehouse"];
+const VOLUME_APPROX = ["about a litre", "about 10 litres", "about 100 litres", "about 1 m³", "about 10 m³", "about 100 m³", "about 1,000 m³", "about 10,000 m³"];
+const craftVolume = c => c.effect === "void" || c.effect === "unmake";
+const craftMagLabel = c => c.effect === "void" ? "Size" : c.effect === "unmake" ? "Volume" : "Magnitude";
+// a void space holds matter it can give back, so it is far dearer than unmaking: its scale tops out at a wardrobe (SSS)
+const VOID_VOLUMES = ["a pocket", "a purse", "a satchel", "a backpack", "a duffel bag", "a chest", "a trunk", "a wardrobe"];
+const VOID_APPROX = ["about 1 litre", "about 3 litres", "about 7 litres", "about 20 litres", "about 50 litres", "about 140 litres", "about 400 litres", "about 1 m³"];
+const craftVol = c => c.effect === "void" ? [VOID_VOLUMES, VOID_APPROX] : [VOLUMES, VOLUME_APPROX];
+const craftMagText = (c, v = c.mag) => craftVolume(c) ? `${TIERS[v]}: ${craftVol(c)[0][v]} (${craftVol(c)[1][v]})` : TIERS[v] + craftMagWord(c);
 const craftMagWord = c => c.effect === "harm" ? " damage" : c.effect === "mend" ? " healing" : c.effect === "ward" ? " protection" : " magnitude";
 // the points of a crafted spell, with the reasoning, part by part
 function craftPoints(c){
   const ef = craftEffect(c.effect), far = !!ef[3], parts = [];
   const add = (label, pts, note) => parts.push({label, pts, note});
   add("Effect", ef[2], ef[1]);
-  add(c.effect === "void" ? "Size" : "Magnitude", c.mag, craftMagText(c));
+  add(craftMagLabel(c), c.mag, craftMagText(c));
   if (c.precision) add("Precision", CRAFT_PRECISION[c.precision][1], CRAFT_PRECISION[c.precision][0]);
   const tg = CRAFT_TARGETS[c.targets][1], tgp = far && tg > 1 ? 1 + 2 * (tg - 1) : tg;
   add("Targets", tgp, CRAFT_TARGETS[c.targets][0] + (tgp !== tg ? ", paid twice beyond a room: it reaches minds or bodies at a distance" : ""));
@@ -2998,7 +3005,7 @@ function craftAtTier(c, base, k){
 const craftShort = label => label.split(":")[0].replace(/ \([^)]*\)/g, "").split(",")[0].toLowerCase();
 function craftSummary(c){
   const ef = craftEffect(c.effect), bits = [ef[1].replace(/ \(.*\)$/, "")];
-  bits.push(c.effect === "void" ? VOID_SIZES[c.mag] + " of space" : TIERS[c.mag] + craftMagWord(c));
+  bits.push(c.effect === "void" ? VOID_VOLUMES[c.mag] + "'s worth of space" : c.effect === "unmake" ? VOLUMES[c.mag] + "'s worth of matter" : TIERS[c.mag] + craftMagWord(c));
   if (c.precision) bits.push(["", "a limb", "a sense organ or the voice", "a vital organ"][c.precision]);
   bits.push(craftShort(CRAFT_TARGETS[c.targets][0]), craftShort(CRAFT_RANGE[c.range][0]), craftShort(CRAFT_DUR[c.dur][0]));
   if (c.cert) bits.push(c.cert === 2 ? "can't be resisted" : "works partly when resisted");
@@ -3008,7 +3015,7 @@ function craftSummary(c){
 // the name of the step one improvement makes, from the spell as it stands at that tier
 function craftStepName(key, c){
   const v = c[key] + 1;
-  if (key === "mag") return c.effect === "void" ? `Size to ${VOID_SIZES[v]}` : `Magnitude to ${TIERS[v]}`;
+  if (key === "mag") return craftVolume(c) ? `${craftMagLabel(c)} to ${craftVol(c)[0][v]}` : `Magnitude to ${TIERS[v]}`;
   const list = {precision:CRAFT_PRECISION, targets:CRAFT_TARGETS, range:CRAFT_RANGE, dur:CRAFT_DUR, cert:CRAFT_CERT}[key];
   return `${CRAFT_GROW.find(g => g[0] === key)[1]} to ${craftShort(list[v][0])}`;
 }
@@ -3016,10 +3023,10 @@ function craftHTML(sp){
   const c = craftOf(sp), P = craftPoints(c), est = P.tier, sc = spellSchool(sp).sc, scName = sc ? sc.name || "this school" : "";
   const common = sc ? craftCommon(sc.id) : [], isCommon = id => common.some(e => e[0] === id);
   const sel = (k, opts, lab) => `<label class="f">${lab}<select data-craft="${k}">${opts.map((o, i) => `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(o[0])} (${craftSigned(o[1])})</option>`).join("")}</select></label>`;
-  const effOpts = [0, 1, 2, 3, 6].map(p => `<optgroup label="${p} point${p === 1 ? "" : "s"}">${CRAFT_EFFECTS.filter(e => e[2] === p).map(e => `<option value="${e[0]}" ${c.effect === e[0] ? "selected" : ""}>${isCommon(e[0]) ? "★ " : ""}${esc(e[1])}</option>`).join("")}</optgroup>`).join("");
+  const effOpts = [...new Set(CRAFT_EFFECTS.map(e => e[2]))].sort((a, b) => a - b).map(p => `<optgroup label="${p} point${p === 1 ? "" : "s"}">${CRAFT_EFFECTS.filter(e => e[2] === p).map(e => `<option value="${e[0]}" ${c.effect === e[0] ? "selected" : ""}>${isCommon(e[0]) ? "★ " : ""}${esc(e[1])}</option>`).join("")}</optgroup>`).join("");
   const ef = craftEffect(c.effect), usedBy = ef[4].map(id => { const s = (spellSchool(sp).sys || {schools:[]}).schools.find(x => x.id === id); return s ? s.name : id; });
   const effNote = !sc ? "" : isCommon(c.effect) ? `common in ${esc(scName)}` : `uncommon in ${esc(scName)}${usedBy.length ? "; most common in " + esc(usedBy.join(", ")) : ""}`;
-  const magHint = c.effect === "harm" ? "the damage's tier (a sword blow is about C)" : c.effect === "mend" ? "closes wounds of this tier or below" : c.effect === "ward" ? "stops hits of this tier; halves those one tier above" : c.effect === "void" ? "how much space it opens; duration says how long it stays open" : "how strong the effect is";
+  const magHint = c.effect === "harm" ? "the damage's tier (a sword blow is about C)" : c.effect === "mend" ? "closes wounds of this tier or below" : c.effect === "ward" ? "stops hits of this tier; halves those one tier above" : c.effect === "void" ? "how much space it opens; duration says how long it stays open" : c.effect === "unmake" ? "how much matter it unmakes" : "how strong the effect is";
   // the growth path: each tier above the base picks its own improvements, and is checked against that tier's budget
   const ladder = TIERS.map((t, k) => k).filter(k => k >= sp.tier).map(k => {
     const ck = craftAtTier(c, sp.tier, k), pts = craftPoints(ck).total, max = craftTierMax(k), prev = craftAtTier(c, sp.tier, k - 1);
@@ -3040,7 +3047,7 @@ function craftHTML(sp){
     <div class="craft-grid">
       <label class="f">Effect ${effNote ? `<span class="faint">${effNote}</span>` : ""}<select data-craft="effect">${effOpts}</select></label>
       ${sc ? `<div class="craft-school"><b>${esc(scName)}</b> <span class="faint">★ marks effects common in this school; any effect is allowed.</span>${CRAFT_SCHOOL_LEANS[sc.id] ? `<div class="faint">${esc(CRAFT_SCHOOL_LEANS[sc.id])}</div>` : ""}</div>` : ""}
-      <label class="f">${c.effect === "void" ? "Size" : "Magnitude"} <span class="faint">${esc(magHint)}</span><select data-craft="mag">${TIERS.map((t, i) => `<option value="${i}" ${c.mag === i ? "selected" : ""}>${esc(craftMagText(c, i))} (+${i})</option>`).join("")}</select></label>
+      <label class="f">${craftMagLabel(c)} <span class="faint">${esc(magHint)}</span><select data-craft="mag">${TIERS.map((t, i) => `<option value="${i}" ${c.mag === i ? "selected" : ""}>${esc(craftMagText(c, i))} (+${i})</option>`).join("")}</select></label>
       ${sel("precision", CRAFT_PRECISION, "Where on the body")}
       ${sel("targets", CRAFT_TARGETS, "Targets")}
       ${sel("range", CRAFT_RANGE, "Range")}
