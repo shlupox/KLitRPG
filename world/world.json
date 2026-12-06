@@ -104,8 +104,13 @@
       },
       "ogre": {
         "temper": 0.1,
-        "sea": 1,
-        "hardy": 1
+        "sea": 2,
+        "hardy": 2
+      },
+      "theerkin": {
+        "temper": 0.35,
+        "sea": 2,
+        "hardy": 2
       }
     },
     "origins": {
