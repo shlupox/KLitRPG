@@ -1,5 +1,6 @@
 // Runs the Historical Linguistics generator (built into index.html) headless and writes the result into
-// magic-library.json. The same generator runs in the app: Library → Languages → Historical Linguistics generator.
+// magic-library.json. This grows the older abstract tree; the app's History generator (Library → Map) grows the tree
+// from the map's peoples instead.
 //   node tools/run-simulation.js [seed] [--dry] [--set key=value ...]
 // Settings start from the library's last run (historicalLinguistics), then the seed and any --set overrides,
 // e.g. --set generations=6 --set signed=2 (per-family settings live in historicalLinguistics.lineages, species merges in historicalLinguistics.species). Replaces every language and orthography and empties the roster.
