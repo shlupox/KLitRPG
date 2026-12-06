@@ -2865,7 +2865,7 @@ $("#libEditor").addEventListener("toggle", e => {
 // Power = effect + magnitude + precision + targets + range + duration + certainty − costs; one point is roughly one tier.
 // An effect on another's mind or body pays its range twice, and its targets twice beyond a room.
 const CRAFT_EFFECTS = [
-  ["sense", "Sense or learn", 0], ["minor", "Light, sound or another minor working", 0], ["harm", "Harm a body (damage)", 0], ["mend", "Mend a body (healing)", 0],
+  ["sense", "Sense or learn", 0], ["minor", "Light, sound or another minor working", 0], ["harm", "Harm a body (damage)", 0, "body"], ["mend", "Mend a body (healing)", 0],
   ["ward", "Ward or protect", 0], ["create", "Create simple matter", 0],
   ["hinder", "Hinder or weaken (blind, slow, sap strength)", 1, "body"], ["helper", "Call or animate a helper", 1], ["shape", "Shape matter on a large scale", 1],
   ["hold", "Hold or move a body against its will", 2, "body"], ["mind", "Touch a mind (read, calm, frighten, charm)", 2, "mind"], ["bio", "Alter biochemistry (poison, sleep, cure)", 2, "body"], ["self", "Carry yourself somewhere else", 2],

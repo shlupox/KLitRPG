@@ -133,7 +133,7 @@ The district and region steps were raised from 3 and 5 after checking that spell
 | 6 | Beyond sight |
 | 8 | Anywhere: a place or person you can't see |
 
-**At a distance:** an effect on another person's **mind or body** (agency, biochemistry, transformation) pays its range points **twice**.
+**At a distance:** an effect on another person's **mind or body** (agency, biochemistry, transformation, and damage: decided 2026-12-06, so a fireball is hard to cast) pays its range points **twice**.
 
 ### Duration: how long
 
@@ -175,8 +175,8 @@ The bands widen toward the top, as the reference levels do. The crafter would le
 | Spell | Effect | Mag. | Targets | Range | Duration | Cert. | Costs | Points | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A spark from the fingertip | 0 | 0 | 0 | 0 (touch) | 0 | 0 | 0 | 0 | F |
-| A bolt across a field | 0 | 1 | 0 | 2 (sight) | 0 | 0 | 0 | 3 | C |
-| A firestorm over a battle | 0 | 3 | 2 | 2 | 0 | 0 | 0 | 7 | A |
+| A bolt across a field | 0 | 1 | 0 | 2 × 2 (sight) | 0 | 0 | 0 | 5 | B |
+| A firestorm over a battle | 0 | 3 | 2 → 3 | 2 × 2 | 0 | 0 | 0 | 10 | SS |
 | Charm someone at touch | 2 | 0 | 0 | 0 | 1 | 0 | −1 (focus) | 2 | D |
 | Charm someone across a hall | 2 | 0 | 0 | 2 × 2 | 2 | 0 | 0 | 8 | S |
 | Step to a place beyond sight | 2 | 0 | 0 | 6 | 0 | 0 | 0 | 8 | S |
