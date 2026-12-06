@@ -1,5 +1,15 @@
 {
   "format": "klitrpg-world",
   "version": 1,
-  "places": []
+  "places": [
+    {
+      "id": "place-mxc7iu0tdn3",
+      "name": "",
+      "type": "Town",
+      "cell": 292147,
+      "notes": "",
+      "links": [],
+      "manual": true
+    }
+  ]
 }
