@@ -4728,9 +4728,9 @@ const SCHOOL_COLORS = ["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a1
   SCHOOL_COLORS_DARK = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
 function spellTiers(sp){ const b = +sp.tier || 0, out = [b]; for (let k = b + 1; k < TIERS.length; k++) if (scaleText(sp, k)) out.push(k); return out; }
-// Every spell mark is the same size however many spells there are: the chart grows instead (a wider centre), so the
-// innermost lanes still have room. A school's wedge is as wide as its spells need; each college is a sub-slice of it.
-const SPV = {dot:5.5, lane:15, ring:34, minHole:120};
+// Every spell mark is the same size however many spells there are. The centre widens a little for a big library, up to a cap
+// that keeps the chart within the page; past that, crowded marks overlap. A school's wedge is as wide as its spells need; each college is a sub-slice of it.
+const SPV = {dot:5.5, lane:10, ring:34, minHole:110, maxHole:150}; // lanes narrower than a dot let crowded marks overlap; the hole is capped so the chart fits the page
 function renderSpellViz(){
   const el = $("#spellViz"); el.hidden = libView !== "spells"; if (el.hidden) return;
   const sys = curSystem(), n = lib.spells.length;
@@ -4764,7 +4764,7 @@ function renderSpellViz(){
   const units = schools.reduce((s, sc) => s + sc.units, 0), RW = SPV.ring;
   // the hole is just big enough that one lane at the innermost used ring is SPV.lane wide (the tier-label gap included)
   let R0 = SPV.minHole, GAP = 0;
-  for (let i = 0; i < 3; i++){ GAP = 40 / (R0 + RW * .5); R0 = Math.max(SPV.minHole, SPV.lane * units / (2 * Math.PI - GAP) - RW * (kmin + .5)); }
+  for (let i = 0; i < 3; i++){ GAP = 40 / (R0 + RW * .5); R0 = Math.min(SPV.maxHole, Math.max(SPV.minHole, SPV.lane * units / (2 * Math.PI - GAP) - RW * (kmin + .5))); }
   GAP = 40 / (R0 + RW * .5);
   const R1 = R0 + RW * TIERS.length, BAND = 26, M = R1 + BAND + 70, C = M, W = 2 * M, step = (2 * Math.PI - GAP) / units;
   const rr = k => R0 + RW * (k + .5);
@@ -4814,8 +4814,7 @@ function renderSpellViz(){
 }
 // clicking the open spell (or the chart's background) closes it
 function openSpell(id, toggle){
-  libSel.spells = toggle && libSel.spells === id ? null : id; renderLibrary();
-  const t = $("#libEditor"); if (libSel.spells && toggle !== "stay" && t) t.scrollIntoView({behavior:"smooth", block:"nearest"});
+  libSel.spells = toggle && libSel.spells === id ? null : id; renderLibrary(); // no scrolling, as on the other charts
 }
 // placeholder spells: a handful per school, sorted into placeholder colleges, some leveling across several tiers
 const SPELL_WORDS = [["Ward","Aegis","Bulwark","Shelter","Bastion","Veil","Rampart"],["Quicken","Puppet","Stir","Golem","Wake","Animate","Rouse"],["Insight","Recall","Omen","Lore","Glimpse","Reckoning","Mind"],["Charm","Glamour","Allure","Bind","Spellbind","Beguile","Enthral"],["Abjure","Sever","Banish","Unmake","Dispel","Seal","Rebuke"],["Thought","Dread","Calm","Whisper","Lull","Fervor","Echo"],["Wither","Grave","Bone","Rot","Shade","Hollow","Raise"],["Flame","Frost","Gale","Stone","Tide","Spark","Ember"]];
