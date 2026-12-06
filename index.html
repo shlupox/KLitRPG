@@ -759,6 +759,27 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mpicon{color:#c79a2e;font-size:15px;width:16px;text-align:center}
 .mlinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .maplinks{font-size:12.5px;margin:4px 0 8px}
+.mroute{border-bottom:1px solid var(--line);padding-bottom:10px}
+.mstops{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}
+.mstops li{display:flex;align-items:center;gap:6px}
+.mstops b{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#f0c95c;color:#1b1407;font-size:11px;align-items:center;justify-content:center;flex:none}
+.mstops .linkbtn{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mroute-btns{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.mroute-btns .btn{padding:3px 8px;font-size:12px}
+.mtotals{display:flex;flex-direction:column;gap:2px}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"r n t" ". d d" ". x x";column-gap:6px;padding:4px 5px;border-radius:6px;cursor:pointer}
+.mrow.on{background:var(--accent-soft)}
+.mrow input{grid-area:r;margin:2px 0 0}
+.mrow-n{grid-area:n;font-weight:600}
+.mrow-t{grid-area:t;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.mrow-d{grid-area:d;color:var(--muted);font-size:12px}
+.mrow-x{grid-area:x;color:var(--muted);font-size:11.5px}
+.mlegs{font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-direction:column;gap:1px}
+.mlegs b{color:var(--ink);font-weight:600}
+.mspeeds{margin-top:8px}
+.mspeed{display:flex;align-items:center;gap:6px;margin:4px 0 0 12px;font-size:12.5px}
+.mspeed input{width:56px}
+.map-head .mseg + .mseg{margin-left:6px}
 @media (max-width:820px){ .map-wrap{grid-template-columns:1fr} .map-side{max-height:none;min-height:0} }
 </style>
 </head>
@@ -5619,10 +5640,10 @@ function mapWorkerMain(){
 // ---------- state ----------
 const MAP_DATA_URL = "world/cells-f180.bin", MAP_SAT_URL = "maps/satellite-4096.jpg", WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null},
   store.get("mapView", {}));
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route});
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -5985,6 +6006,7 @@ function mapRenderOverlay(cellPx){
       }
     }
   }
+  routeDraw(ctx, pj);
   // the selected and hovered hexes
   for (const [v, sel] of [[mapSel, true], [mapHover, false]]){
     if (v < 0) continue; ctx.beginPath(); cellOutline(ctx, pj, v);
@@ -6028,7 +6050,7 @@ function renderMapSide(){
   const el = $("#mapSide"); if (!el || !M) return;
   const groups = mapLayerGroups(), cur = mapSt.layer;
   const chk = (k, label, extra = "") => `<label class="mchk"><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}> ${label}</label>${extra}`;
-  let h = `<div class="mside-sec"><div class="mside-h">Show</div>
+  let h = (mapSt.tool === "route" ? routeSideHTML() : "") + `<div class="mside-sec"><div class="mside-h">Show</div>
     ${chk("sat", "Satellite view")}${chk("grid", "Hex grid")}${chk("rivers", "Rivers")}${chk("places", "Places")}
     ${mapSt.mode === "flat" ? chk("fade", "Fade stretched hexes", `<div class="mfade" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>`) : ""}
   </div>
@@ -6068,6 +6090,7 @@ function renderMapViz(){
     el.innerHTML = `<div class="map-head">
         <div><h2>Map</h2><div class="sub" id="mapSub">The World Orogen planet (seed 69) on 324,002 hexes, each about 26 mi (43 km) across.</div></div>
         <span class="spacer"></span>
+        <div class="seg mseg" id="mapTool"><button data-mtool="explore">Explore</button><button data-mtool="route">Route</button></div>
         <div class="seg mseg" id="mapMode"><button data-mmode="flat">Flat map</button><button data-mmode="globe">Globe</button></div>
       </div>
       <div class="map-wrap">
@@ -6084,16 +6107,21 @@ function renderMapViz(){
     new ResizeObserver(mapResize).observe($("#mapStage"));
   }
   document.querySelectorAll("#mapMode button").forEach(b => b.classList.toggle("on", b.dataset.mmode === mapSt.mode));
+  document.querySelectorAll("#mapTool button").forEach(b => b.classList.toggle("on", b.dataset.mtool === mapSt.tool));
+  $("#mapViz .map-hint").textContent = mapSt.tool === "route" ? "Click hexes to add stops along a route · drag to pan · scroll or +/− to zoom · Explore to go back to hex pages." : "Drag to pan (on the globe, to turn it) · scroll or +/− to zoom · click a hex to open its page below.";
   renderMapStatus();
   if (!M){ mapLoad(); return; }
   renderMapSide(); mapResize();
 }
 function mapBindEvents(){
   const stage = $("#mapStage"), ov = $("#mapOv");
+  $("#mapTool").onclick = e => { const t = e.target.dataset.mtool; if (!t || t === mapSt.tool) return; mapSt.tool = t; saveMapSt(); renderMapViz(); mapDraw(); };
+  $("#mapSide").addEventListener("click", e => { if (mapSt.tool === "route") routeSideClick(e); });
   $("#mapMode").onclick = e => { const m = e.target.dataset.mmode; if (!m || m === mapSt.mode) return; mapSt.mode = m; saveMapSt(); renderMapViz(); };
   stage.querySelector(".mzoom").onclick = e => { const z = e.target.dataset.mz; if (!z || !M) return; if (z === "reset"){ if (mapSt.mode === "flat") mapResetFlat(); else { mvG.R = Math.min(mapW, mapH) * 0.44; } mapDraw(); } else mapZoomAt(z === "in" ? 1.6 : 1 / 1.6); };
   $("#mapSide").addEventListener("change", e => {
     const t = e.target;
+    if (mapSt.tool === "route" && routeSideChange(e)) return;
     if (t.name === "mlay"){ mapSt.layer = t.value; saveMapSt(); renderMapSide(); mapDraw(); return; }
     const k = t.dataset.mopt; if (!k) return;
     if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); mapDraw(); }
@@ -6125,7 +6153,7 @@ function mapBindEvents(){
   });
   const end = e => {
     if (!drag) return; const click = !drag.moved; drag = null; mapDragging = false; ov.classList.remove("dragging");
-    if (click){ const r = ov.getBoundingClientRect(), ll = mapScreenToLL(e.clientX - r.left, e.clientY - r.top); if (ll){ mapSelect(mapNearest(ll[0], ll[1])); } }
+    if (click){ const r = ov.getBoundingClientRect(), ll = mapScreenToLL(e.clientX - r.left, e.clientY - r.top); if (ll){ const v = mapNearest(ll[0], ll[1]); mapSt.tool === "route" ? routeAdd(v) : mapSelect(v); } }
   };
   ov.addEventListener("pointerup", end); ov.addEventListener("pointercancel", end);
   ov.addEventListener("pointerleave", () => { if (!drag){ mapHover = -1; $("#mapTip").hidden = true; mapDraw(); } });
@@ -6198,7 +6226,7 @@ function renderMapCell(el){
     </div>`;
   el.innerHTML = `<div class="ed mcell">
     <div class="edhead"><h2 class="mcell-title">${here.length ? esc(here.map(p => p.name || p.type).join(", ")) : `Hex ${v.toLocaleString()}`}</h2><span class="muted">${latS(M.clat[v])} ${lonS(M.clon[v])}${here.length ? ` · hex ${v.toLocaleString()}` : ""}${M.cnt[v] === 5 ? " · a pentagon" : ""}</span>
-      <span class="spacer" style="flex:1"></span><button class="btn small ghost" data-mcopy>Copy link</button></div>
+      <span class="spacer" style="flex:1"></span><button class="btn small ghost" data-mroute>Route from here</button><button class="btn small ghost" data-mcopy>Copy link</button></div>
     <div class="mcell-grid">
       <div class="mcard"><h4>Terrain</h4><dl class="mkv">${terrain}</dl></div>
       <div class="mcard"><h4>Climate</h4><dl class="mkv">${climate}</dl></div>
@@ -6214,6 +6242,7 @@ $("#libEditor").addEventListener("click", e => {
   if (libView !== "map" || !M) return;
   const t = e.target;
   if (t.closest("[data-padd]")){ world.places.push({id: uid("place"), name: "", type: "Town", cell: mapSel, notes: "", links: [], manual: true}); saveWorld(); renderLibEditor(); mapDraw(); renderLibraryCountsOnly(); const ins = $("#libEditor").querySelectorAll('[data-pf="name"]'); if (ins.length) ins[ins.length - 1].focus(); return; }
+  if (t.closest("[data-mroute]")){ const st = routeSt(); if (mapSt.tool !== "route") st.stops = []; if (st.stops[st.stops.length - 1] !== mapSel) st.stops.push(mapSel); mapSt.tool = "route"; saveMapSt(); renderMapViz(); mapDraw(); $("#mapViz").scrollIntoView({block: "start", behavior: "smooth"}); return; }
   if (t.closest("[data-mcopy]")){ const url = location.origin + location.pathname + "#map/" + mapSel; navigator.clipboard && navigator.clipboard.writeText(url); t.textContent = "Copied"; setTimeout(() => { t.textContent = "Copy link"; }, 1200); return; }
   const mr = t.closest("[data-mres]"); if (mr){ mapSt.layer = mr.dataset.mres; saveMapSt(); renderMapSide(); mapDraw(); return; }
   const card = t.closest("[data-place]"); if (!card) return;
@@ -6260,6 +6289,189 @@ function addMapLinksToEditor(){
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-goto-map]"); if (b) openMapAt(+b.dataset.gotoMap); });
 window.addEventListener("resize", () => { if (libView === "map") mapResize(); });
+
+// ---------- routes: travel between hexes ----------
+// A route joins two or more stops. On foot and mounted it is the quickest way over land (A* over the hexes, moving to
+// the 6 neighbours or the 6 "diagonal" cells beyond them, so paths are within a few percent of straight), slowed by
+// the terrain of each hex. As the crow flies is the great-circle line. Sea travel comes with the History generator.
+const ROUTE_MODES = {foot: "On foot", mounted: "Mounted", crow: "As the crow flies"};
+const ROUTE_SPEED_DEFAULT = {foot: 20, mounted: 35}; // miles a day: about 8 hours on the move, human standard
+const RT = {cache: {}, legs: null, key: ""};
+function routeSt(){ if (!mapSt.route) mapSt.route = {stops: [], mode: "foot", speeds: {...ROUTE_SPEED_DEFAULT}}; return mapSt.route; }
+// How much each hex slows travel: 1 is open, level ground; 0 is impassable (sea and lakes).
+function routeFactors(){
+  if (RT.factors) return RT.factors;
+  const N = M.N, L = id => M.layerById[id], val = (id, v) => realValue(L(id), v);
+  const foot = new Float32Array(N), mounted = new Float32Array(N), lake = L("lake").data, kop = L("koppen").data;
+  for (let v = 0; v < N; v++){
+    if (!M.land[v] || lake[v] >= 50) continue;
+    const relief = val("relief", v), elev = val("elev", v), ice = val("icesheet", v), snow = val("snow", v), wood = val("wood", v), arid = val("aridity", v);
+    let f = 1 / (1 + relief / 1500), m = 1 / (1 + relief / 900);                       // hills and mountains
+    if (elev > 2500){ f *= Math.max(0.3, 1 - (elev - 2500) / 5000); m *= Math.max(0.15, 1 - (elev - 2500) / 3000); } // thin air
+    f *= 1 - 0.6 * ice; m *= 1 - 0.9 * ice;                                              // ice sheets
+    f *= 1 - 0.3 * snow; m *= 1 - 0.4 * snow;                                            // snow cover
+    f *= 1 - 0.35 * wood; m *= 1 - 0.5 * wood;                                           // forest
+    if (kop[v] === 1 || kop[v] === 2){ f *= 0.6; m *= 0.4; }                            // jungle
+    if (arid < 0.05){ f *= 0.85; m *= 0.7; }                                            // waterless desert: hard on horses
+    foot[v] = Math.max(0.08, f); mounted[v] = Math.max(0.05, m);
+  }
+  // landmasses, so a stop on another continent fails at once instead of searching the whole of this one
+  const comp = new Int32Array(N).fill(-1), q = new Int32Array(N); let nc = 0;
+  for (let s = 0; s < N; s++){ if (!foot[s] || comp[s] >= 0) continue; let h = 0, t = 0; q[t++] = s; comp[s] = nc;
+    while (h < t){ const v = q[h++]; for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (foot[w] && comp[w] < 0){ comp[w] = nc; q[t++] = w; } } } nc++; }
+  // the diagonal cell beyond each pair of neighbours that touch: the far corner of the two triangles
+  const diag = new Int32Array(N * 6).fill(-1), dvia = new Int32Array(N * 12);
+  for (let v = 0; v < N; v++){ const n = M.cnt[v];
+    for (let k = 0; k < n; k++){ const a = M.edgeNb[v * 6 + k], b = M.edgeNb[v * 6 + (k + 1) % n]; if (a < 0 || b < 0) continue;
+      for (let i = 0; i < M.cnt[a]; i++){ const w = M.nb[a * 6 + i]; if (w === v || w === b) continue;
+        let both = false; for (let j = 0; j < M.cnt[b]; j++) if (M.nb[b * 6 + j] === w){ both = true; break; }
+        if (both){ diag[v * 6 + k] = w; dvia[v * 12 + k * 2] = a; dvia[v * 12 + k * 2 + 1] = b; break; } } } }
+  return RT.factors = {foot, mounted, comp, diag, dvia};
+}
+const arcKm = (a, b) => { const d = M.CP[a * 3] * M.CP[b * 3] + M.CP[a * 3 + 1] * M.CP[b * 3 + 1] + M.CP[a * 3 + 2] * M.CP[b * 3 + 2]; return Math.acos(Math.max(-1, Math.min(1, d))) * MAP_R_KM; };
+// crossing a river (not following it) takes time to ford or ferry, in days
+function riverCrossing(u, v){
+  const i = M.riverAt[v]; if (i < 0) return 0; const sz = M.rivers.size[i]; if (sz < 90) return 0;
+  const j = M.riverAt[u]; if (M.rivers.down[i] === u || (j >= 0 && M.rivers.down[j] === v)) return 0;
+  return sz >= 170 ? 0.5 : 0.15;
+}
+function routeLeg(a, b, mode){
+  const key = mode + ":" + a + ":" + b + ":" + routeSt().speeds[mode]; if (RT.cache[key]) return RT.cache[key];
+  const F = routeFactors(), fac = F[mode], kmDay = routeSt().speeds[mode] * KM_MI;
+  let res;
+  if (!fac[a] || !fac[b]) res = {fail: "water"};
+  else if (F.comp[a] !== F.comp[b]) res = {fail: "apart"};
+  else {
+    const N = M.N; if (!RT.g || RT.g.length !== N){ RT.g = new Float64Array(N); RT.stamp = new Uint32Array(N); RT.from = new Int32Array(N); RT.gen = 0; RT.done = new Uint32Array(N); }
+    const g = RT.g, stamp = RT.stamp, from = RT.from, done = RT.done, gen = ++RT.gen;
+    const bx = M.CP[b * 3], by = M.CP[b * 3 + 1], bz = M.CP[b * 3 + 2], invBase = 1 / kmDay;
+    const hDays = v => Math.acos(Math.max(-1, Math.min(1, M.CP[v * 3] * bx + M.CP[v * 3 + 1] * by + M.CP[v * 3 + 2] * bz))) * MAP_R_KM * invBase;
+    // binary heap of (f, cell)
+    let hk = new Float64Array(4096), hv = new Int32Array(4096), hn = 0;
+    const push = (k, v) => { if (hn === hk.length){ const k2 = new Float64Array(hn * 2), v2 = new Int32Array(hn * 2); k2.set(hk); v2.set(hv); hk = k2; hv = v2; }
+      let i = hn++; while (i > 0){ const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
+    const pop = () => { const v = hv[0], k = hk[--hn], x = hv[hn]; let i = 0;
+      for (;;){ let c = 2 * i + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; }
+      hk[i] = k; hv[i] = x; return v; };
+    const relax = (u, w, cost) => { const ng = g[u] + cost; if (stamp[w] !== gen || ng < g[w] - 1e-12){ stamp[w] = gen; g[w] = ng; from[w] = u; push(ng + hDays(w), w); } };
+    stamp[a] = gen; g[a] = 0; from[a] = -1; push(hDays(a), a); let found = false;
+    while (hn){
+      const u = pop(); if (done[u] === gen) continue; done[u] = gen; if (u === b){ found = true; break; }
+      const iu = invBase / fac[u], n = M.cnt[u];
+      for (let k = 0; k < n; k++){
+        const w = M.nb[u * 6 + k]; if (fac[w] && done[w] !== gen) relax(u, w, arcKm(u, w) * 0.5 * (iu + invBase / fac[w]) + riverCrossing(u, w));
+        const d = F.diag[u * 6 + k]; if (d < 0 || !fac[d] || done[d] === gen) continue;
+        const p = F.dvia[u * 12 + k * 2], q2 = F.dvia[u * 12 + k * 2 + 1]; if (!fac[p] || !fac[q2]) continue; // no cutting corners across water
+        relax(u, d, arcKm(u, d) * 0.25 * (iu + invBase / fac[p] + invBase / fac[q2] + invBase / fac[d]) + Math.max(riverCrossing(u, p), riverCrossing(u, q2), riverCrossing(p, d), riverCrossing(q2, d)));
+      }
+    }
+    if (!found) res = {fail: "apart"};
+    else {
+      const cells = []; for (let v = b; v >= 0; v = from[v]) cells.push(v); cells.reverse();
+      let km = 0, top = -1e9, rivers = 0; for (let i = 0; i < cells.length; i++){ const v = cells[i]; if (i) km += arcKm(cells[i - 1], v); top = Math.max(top, realValue(M.layerById.elev, v)); if (i && riverCrossing(cells[i - 1], v) > 0) rivers++; }
+      res = {cells, km, days: g[b], top, rivers};
+    }
+  }
+  return RT.cache[key] = res;
+}
+function routeCompute(){
+  const st = routeSt(), stops = st.stops, legs = [];
+  for (let i = 0; i + 1 < stops.length; i++){
+    const a = stops[i], b = stops[i + 1], crowKm = arcKm(a, b);
+    legs.push({a, b, crow: {km: crowKm, daysFoot: crowKm / (st.speeds.foot * KM_MI), daysMounted: crowKm / (st.speeds.mounted * KM_MI)}, foot: routeLeg(a, b, "foot"), mounted: routeLeg(a, b, "mounted")});
+  }
+  RT.legs = legs; return legs;
+}
+const stopLetter = i => i < 26 ? String.fromCharCode(65 + i) : "#" + (i + 1);
+const fmtDist = km => `${f1(km / KM_MI)} mi (${f1(km)} km)`;
+function fmtDays(d){
+  if (!isFinite(d)) return "—";
+  if (d < 1){ const h = Math.max(1, Math.round(d * 8)); return `${h} hour${h === 1 ? "" : "s"}`; }
+  const r = d < 10 ? Math.round(d * 2) / 2 : Math.round(d); return `${r.toLocaleString()} day${r === 1 ? "" : "s"}`;
+}
+function stopName(v){ const p = placesIn(v)[0]; return p ? (p.name || p.type) : `${latS(M.clat[v])} ${lonS(M.clon[v])}`; }
+function routeSideHTML(){
+  const st = routeSt(), stops = st.stops, legs = stops.length > 1 ? routeCompute() : [];
+  const sum = (mode, k) => legs.reduce((s, l) => s + (l[mode].fail ? NaN : l[mode][k]), 0);
+  const failMsg = f => f === "water" ? "a stop is on water" : "no way over land";
+  let h = `<div class="mside-sec mroute"><div class="mside-h">Route</div>`;
+  if (!stops.length) h += `<p class="mleg-note" style="margin-top:0">Click hexes on the map to add stops. Travel is worked out between each stop and the next.</p>`;
+  else h += `<ol class="mstops">${stops.map((v, i) => `<li><b>${stopLetter(i)}</b><button class="linkbtn" data-rgo="${i}" title="Show it on the map">${esc(stopName(v))}</button><button class="skrow-x" data-rrm="${i}" aria-label="Remove stop ${stopLetter(i)}">×</button></li>`).join("")}</ol>`;
+  if (stops.length) h += `<div class="mroute-btns"><button class="btn small ghost" data-rundo>Remove last</button><button class="btn small ghost" data-rrev ${stops.length > 1 ? "" : "disabled"}>Reverse</button><button class="btn small ghost" data-rclear>Clear</button></div>`;
+  if (legs.length){
+    const row = (mode, dist, time, extra = "") => `<label class="mrow ${st.mode === mode ? "on" : ""}"><input type="radio" name="rmode" value="${mode}" ${st.mode === mode ? "checked" : ""}><span class="mrow-n">${ROUTE_MODES[mode]}</span><span class="mrow-d">${dist}</span><span class="mrow-t">${time}</span>${extra}</label>`;
+    const fF = legs.find(l => l.foot.fail), fM = legs.find(l => l.mounted.fail);
+    h += `<div class="mtotals">
+      ${row("foot", fF ? "—" : fmtDist(sum("foot", "km")), fF ? failMsg(fF.foot.fail) : fmtDays(sum("foot", "days")))}
+      ${row("mounted", fM ? "—" : fmtDist(sum("mounted", "km")), fM ? failMsg(fM.mounted.fail) : fmtDays(sum("mounted", "days")))}
+      ${row("crow", fmtDist(legs.reduce((s, l) => s + l.crow.km, 0)), "", `<span class="mrow-x">straight line: ${fmtDays(legs.reduce((s, l) => s + l.crow.daysFoot, 0))} on foot, ${fmtDays(legs.reduce((s, l) => s + l.crow.daysMounted, 0))} mounted with nothing in the way</span>`)}
+    </div>`;
+    const sel = st.mode === "crow" ? null : st.mode, ok = sel && !legs.some(l => l[sel].fail);
+    if (ok){ const top = Math.max(...legs.map(l => l[sel].top)), rv = legs.reduce((s, l) => s + l[sel].rivers, 0);
+      h += `<p class="mleg-note">Highest ground on the way: ${esc(fmtUnit(M.layerById.elev, top))}${rv ? ` · crosses ${rv} river${rv === 1 ? "" : "s"}` : ""}.</p>`; }
+    if ((fF || fM) && legs.some(l => l.foot.fail === "apart")) h += `<p class="mleg-note">Some stops are on different landmasses or cut off by water. Sea travel comes with the History generator.</p>`;
+    if (legs.length > 1) h += `<div class="mlegs">${legs.map((l, i) => { const m = sel || "foot", x = l[m];
+      return `<div><b>${stopLetter(i)}→${stopLetter(i + 1)}</b> ${x.fail ? (st.mode === "crow" ? fmtDist(l.crow.km) : failMsg(x.fail)) : st.mode === "crow" ? fmtDist(l.crow.km) : `${fmtDist(x.km)}, ${fmtDays(x.days)}`}</div>`; }).join("")}</div>`;
+  }
+  h += `<details class="mgrp mspeeds"><summary>Pace</summary>
+    <label class="mspeed">On foot <input type="number" min="5" max="60" step="1" value="${st.speeds.foot}" data-rspeed="foot" aria-label="Miles a day on foot"> mi a day</label>
+    <label class="mspeed">Mounted <input type="number" min="5" max="100" step="1" value="${st.speeds.mounted}" data-rspeed="mounted" aria-label="Miles a day mounted"> mi a day</label>
+    <p class="mleg-note">Paces on open, level ground: a day is about 8 hours on the move. Hills and mountains, high altitude, forest and jungle, snow and ice slow travel, and waterless desert is hard on horses. Fording or ferrying a river takes extra time. Routes run over land only.</p></details>`;
+  return h + `</div>`;
+}
+function routeAdd(v){ const st = routeSt(); if (st.stops[st.stops.length - 1] === v) return; st.stops.push(v); saveMapSt(); renderMapSide(); mapDraw(); }
+function routeSideClick(e){
+  const t = e.target, st = routeSt();
+  const rm = t.closest("[data-rrm]"); if (rm){ st.stops.splice(+rm.dataset.rrm, 1); }
+  else if (t.closest("[data-rundo]")) st.stops.pop();
+  else if (t.closest("[data-rclear]")) st.stops = [];
+  else if (t.closest("[data-rrev]")) st.stops.reverse();
+  else { const go = t.closest("[data-rgo]"); if (go){ mapCentreOn(st.stops[+go.dataset.rgo]); mapDraw(); } return; }
+  saveMapSt(); renderMapSide(); mapDraw();
+}
+function routeSideChange(e){
+  const t = e.target, st = routeSt();
+  if (t.name === "rmode"){ st.mode = t.value; saveMapSt(); renderMapSide(); mapDraw(); return true; }
+  if (t.dataset.rspeed){ const x = Math.max(1, Math.min(200, +t.value || ROUTE_SPEED_DEFAULT[t.dataset.rspeed])); st.speeds[t.dataset.rspeed] = x; saveMapSt(); const open = t.closest("details").open; renderMapSide(); const d = $("#mapSide .mspeeds"); if (d) d.open = open; return true; }
+  return false;
+}
+// draw the route: the chosen mode's path through the hex centres, or great-circle arcs; letters on the stops
+function routeDraw(ctx, pj){
+  if (mapSt.tool !== "route") return;
+  const st = routeSt(), stops = st.stops; if (!stops.length) return;
+  const d = mapDpr, lines = [];
+  const ll = v => [M.clat[v], M.clon[v]];
+  if (stops.length > 1){
+    const legs = RT.legs && RT.legs.length === stops.length - 1 ? RT.legs : routeCompute();
+    for (const l of legs){
+      if (st.mode === "crow" || l[st.mode].fail){ // great circle, sampled every ~50 km
+        const A = [M.CP[l.a * 3], M.CP[l.a * 3 + 1], M.CP[l.a * 3 + 2]], B = [M.CP[l.b * 3], M.CP[l.b * 3 + 1], M.CP[l.b * 3 + 2]], w = l.crow.km / MAP_R_KM, n = Math.max(2, Math.ceil(l.crow.km / 50)), pts = [];
+        for (let i = 0; i <= n; i++){ const t = i / n, s = Math.sin(w), ka = s < 1e-9 ? 1 - t : Math.sin((1 - t) * w) / s, kb = s < 1e-9 ? t : Math.sin(t * w) / s;
+          const x = ka * A[0] + kb * B[0], y = ka * A[1] + kb * B[1], z = ka * A[2] + kb * B[2]; pts.push([Math.asin(Math.max(-1, Math.min(1, z))) / MAP_D, Math.atan2(y, x) / MAP_D]); }
+        lines.push({pts, dash: st.mode !== "crow"});
+      } else lines.push({pts: l[st.mode].cells.map(ll), dash: false});
+    }
+  }
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  for (const pass of [0, 1]){
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.lineWidth = (pass ? 2.6 : 5.5) * d; ctx.strokeStyle = pass ? "#f0c95c" : "rgba(20,14,4,.7)";
+    for (const L of lines){
+      ctx.setLineDash(L.dash ? [6 * d, 6 * d] : []); ctx.beginPath();
+      if (pj.globe){ let pen = false;
+        for (const [la, lo] of L.pts){ const a = la * MAP_D, o = lo * MAP_D, p = pj.xyz(Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)); if (!p){ pen = false; continue; } pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; }
+      } else for (const off of pj.copies){ let prev = 0;
+        L.pts.forEach(([la, lo], i) => { let x = lo + 180; if (i){ while (x - prev > 180) x -= 360; while (x - prev < -180) x += 360; } prev = x; const p = pj.map(x, 90 - la, off); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); }
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.font = `700 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  stops.forEach((v, i) => { for (const s of cellCentreScreen(pj, v)){ if (s[0] < -20 || s[0] > W + 20 || s[1] < -20 || s[1] > H + 20) continue;
+    ctx.beginPath(); ctx.arc(s[0], s[1], 9 * d, 0, 2 * Math.PI); ctx.fillStyle = "#f0c95c"; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = "#1b1407"; ctx.stroke();
+    ctx.fillStyle = "#1b1407"; ctx.fillText(stopLetter(i), s[0], s[1] + 0.5 * d); } });
+  ctx.textAlign = "start";
+}
 
 async function initSync(){
   renderSyncUI();

@@ -447,6 +447,11 @@ Decided:
 - Both views are drawn with WebGL2. Layers colour the hexes over the satellite view; units are imperial first with metric in brackets.
 - Clicking a hex opens its page below the map (terrain, climate, food, resources graded ●○○ to ●●●, places). Links: `#map/<cell>` opens the map at a hex; places linked to a lineage, species, language or orthography show as "On the map" on that page.
 
+**Routes (built 2026-12-06):** the Map's Route tool joins two or more stops (click hexes, or "Route from here" on a hex page) and gives distance and time three ways:
+- **On foot** (default 20 mi a day) and **Mounted** (default 35 mi a day): the quickest way over land, paces editable. A day is about 8 hours on the move. Each hex slows travel by its terrain: relief (hills, mountains), altitude above 2,500 m, ice sheet, snow, forest (the wood layer), jungle (Köppen Af/Am), and waterless desert (harder on horses). Crossing a river or great river (not following it) adds 0.15 or 0.5 day. Sea and lakes can't be crossed; sea travel is to come with the History generator. Paths move to the 6 neighbours or the 6 cells beyond them, so they run within a few percent of straight.
+- **As the crow flies:** the great-circle distance, with the time it would take on open ground.
+These terrain costs are the starting point for the History generator's movement and trade.
+
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
 
 ## Spell power (proposed)
