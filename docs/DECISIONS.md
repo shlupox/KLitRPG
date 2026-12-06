@@ -399,4 +399,8 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - One row per spell, named on the left, grouped by college (spells in no college last). A spell is a circle at each tier it is described at, joined by a line.
   - Clicking a spell opens its page below, as on the circle; clicking it again closes it.
   - "← All schools" returns to the circle, and a menu switches to another school.
+- **Library → Schools (2026-12-06):** the school editor moved out of Rules into its own Library tab, between Skills and Spells.
+  - Rules keeps the system's name, how latents combine, tier thresholds and Notes (and "Restore Adjuration defaults").
+  - The tab shows a card per school (name, description, latent weights) with + School at the top right.
+  - Each card lists the school's colleges: rename in place, × to delete (its spells stay in the school, in no college), + College to add one.
 

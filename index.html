@@ -344,6 +344,8 @@ details.editor[open] summary{margin-bottom:14px}
 .egrid input{width:52px;padding:3px 5px;text-align:right}
 .egrid input.on{border-color:var(--accent);background:var(--accent-soft)}
 .scard .row{display:flex;justify-content:flex-end}
+.colls{display:flex;flex-direction:column;gap:6px}
+.collrow{display:flex;align-items:center;gap:8px;font-size:12px}.collrow input{flex:1;min-width:0}
 @media (max-width:640px){
   .ladder{grid-template-columns:1fr;gap:4px}
   .lname{margin-top:8px}
@@ -942,12 +944,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <button data-libview="languages">Languages<span class="n"></span></button>
       <button data-libview="scripts">Orthographies<span class="n"></span></button>
       <button data-libview="skills">Skills<span class="n"></span></button>
+      <button data-libview="schools">Schools<span class="n"></span></button>
       <button data-libview="spells">Spells<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="panel vizpanel" id="langViz" hidden></div>
     <div class="panel vizpanel" id="scriptViz" hidden></div>
     <div class="panel vizpanel" id="skillViz" hidden></div>
+    <div class="panel vizpanel" id="schoolViz" hidden></div>
     <div class="panel vizpanel" id="spellViz" hidden></div>
     <div class="lib-layout">
       <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
@@ -981,7 +985,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
       <div class="magic-head">
         <h2>Magic System Rules</h2>
       </div>
-      <p class="note">How each school draws its potential from latents. Learning magic always takes study, practice and experimentation.</p>
+      <p class="note">The system's name, how latents combine and its tier thresholds. Its schools, their latent weights and colleges are in Library → Schools. Learning magic always takes study, practice and experimentation.</p>
       <div id="editorBody"></div>
     </div>
     <div class="panel" style="margin-top:16px">
@@ -2272,7 +2276,7 @@ function renderMagic(){
 
   $("#ladder").innerHTML = order.length
     ? order.map(r=>ladderRow({kind:"school", id:r.s.id, name:r.s.name, desc:r.s.desc, r, steps:0, growth:sys.growth, weights:true, readonly:true})).join("")
-    : `<div class="empty">This system has no schools yet. Add one in Rules → Magic System Rules.</div>`;
+    : `<div class="empty">This system has no schools yet. Add one in Library → Schools.</div>`;
 
   $("#radar").innerHTML = radar(rows.map(r => ({...r, name:r.s.name})));
 
@@ -2415,20 +2419,7 @@ function renderEditor(){
       ${rulesFields(sys, "sys")}
       <label style="grid-column:1/-1">Notes<textarea data-sys="note">${esc(sys.note||"")}</textarea></label>
     </div>
-    <div class="schools-ed">${sys.schools.map((s,i)=>`
-      <div class="scard">
-        <input class="sname-in" data-sch="${i}" data-f="name" value="${esc(s.name)}" aria-label="School name">
-        <textarea data-sch="${i}" data-f="desc" aria-label="Description">${esc(s.desc||"")}</textarea>
-        <h4>Latent weights</h4>
-        <div class="wgrid"><span></span>${COLS.map(c=>`<span class="h">${c.slice(0,4)}</span>`).join("")}
-          ${ROWS.map((rw,r)=>`<span class="r">${rw}</span>`+[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c], w=s.latents[id]||0;
-            return `<label>${nm}<input type="number" min="0" step="0.05" data-sch="${i}" data-lw="${id}" value="${w}" class="${w>0?"on":""}"></label>`; }).join("")).join("")}
-        </div>
-        <div class="row"><button class="btn small ghost" data-rmsch="${i}">Remove school</button></div>
-      </div>`).join("")}
-    </div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn small" id="addSchool">+ School</button>
       <span style="flex:1"></span>
       <button class="btn small ghost" id="resetSystems">Restore Adjuration defaults</button>
     </div>`;
@@ -2446,25 +2437,72 @@ $("#editorBody").addEventListener("change", e => {
     else sys[d.sys] = t.value;
   } else if (d.sysThr != null){
     setThreshold(sys, +d.sysThr, t.value, $("#editorBody"));
-  } else if (d.sch != null){
-    const s = sys.schools[+d.sch];
-    if (d.f) s[d.f] = t.value;
-    else if (d.lw){ const w=Math.max(0,+t.value||0); if (w) s.latents[d.lw]=w; else delete s.latents[d.lw]; t.classList.toggle("on", w>0); }
   } else return;
   systemsChanged(false);
 });
-$("#editorBody").addEventListener("click", e => {
+// ---------------- Library → Schools: each school's description, latent weights and colleges ----------------
+function renderSchoolViz(){
+  const el = $("#schoolViz"); el.hidden = libView !== "schools"; if (el.hidden) return;
   const sys = curSystem();
-  if (e.target.dataset.rmsch != null){
-    const s = sys.schools[+e.target.dataset.rmsch];
+  el.innerHTML = `<div class="vizbar"><h2>Schools</h2><span class="faint" style="font-size:13px">of ${esc(sys.name || "this system")}; how each draws its potential from latents, and the colleges that organize its spells</span><span class="spacer"></span>
+      <button class="btn small primary" id="addSchool">+ School</button></div>
+    ${sys.schools.length ? "" : `<div class="empty">No schools yet. Add one with + School.</div>`}
+    <div class="schools-ed">${sys.schools.map((s,i)=>{ const cols = collegesOf(sys.id, s.id), nSp = lib.spells.filter(sp => sp.systemId === sys.id && sp.schoolId === s.id).length;
+      return `
+      <div class="scard">
+        <input class="sname-in" data-sch="${i}" data-f="name" value="${esc(s.name)}" aria-label="School name">
+        <textarea data-sch="${i}" data-f="desc" aria-label="Description">${esc(s.desc||"")}</textarea>
+        <h4>Latent weights</h4>
+        <div class="wgrid"><span></span>${COLS.map(c=>`<span class="h">${c.slice(0,4)}</span>`).join("")}
+          ${ROWS.map((rw,r)=>`<span class="r">${rw}</span>`+[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c], w=s.latents[id]||0;
+            return `<label>${nm}<input type="number" min="0" step="0.05" data-sch="${i}" data-lw="${id}" value="${w}" class="${w>0?"on":""}"></label>`; }).join("")).join("")}
+        </div>
+        <h4>Colleges <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:400">${nSp} spell${nSp === 1 ? "" : "s"} in the school</span></h4>
+        <div class="colls">${cols.map(c => { const k = lib.spells.filter(sp => sp.collegeId === c.id).length;
+          return `<div class="collrow"><input data-colname="${esc(c.id)}" value="${esc(c.name || "")}" placeholder="Unnamed college" aria-label="College name"><span class="faint">${k} spell${k === 1 ? "" : "s"}</span><button class="skrow-x" data-coldel="${esc(c.id)}" aria-label="Delete the ${esc(c.name || "unnamed")} college">×</button></div>`; }).join("") || `<span class="faint" style="font-size:12.5px">None yet; spells sit in the school directly.</span>`}
+          <div><button class="btn small" data-coladd="${i}">+ College</button></div></div>
+        <div class="row"><button class="btn small ghost" data-rmsch="${i}">Remove school</button></div>
+      </div>`; }).join("")}
+    </div>`;
+}
+$("#schoolViz").addEventListener("change", e => {
+  const t = e.target, d = t.dataset, sys = curSystem();
+  if (d.colname != null){ const c = collegeById(d.colname); if (!c) return; c.name = t.value.trim(); saveLib(); renderRosterView(); return; }
+  if (d.sch == null) return;
+  const s = sys.schools[+d.sch];
+  if (d.f) s[d.f] = t.value;
+  else if (d.lw){ const w=Math.max(0,+t.value||0); if (w) s.latents[d.lw]=w; else delete s.latents[d.lw]; t.classList.toggle("on", w>0); }
+  else return;
+  systemsChanged(false);
+});
+$("#schoolViz").addEventListener("click", e => {
+  const sys = curSystem(), b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.coladd != null){
+    const s = sys.schools[+d.coladd], c = {id:uid("college"), systemId:sys.id, schoolId:s.id, name:"New college"}; lib.colleges.push(c); saveLib(); renderSchoolViz();
+    const inp = $("#schoolViz").querySelector(`[data-colname="${CSS.escape(c.id)}"]`); if (inp){ inp.focus(); inp.select(); }
+    return;
+  }
+  if (d.coldel != null){
+    const c = collegeById(d.coldel); if (!c) return; const n = lib.spells.filter(x => x.collegeId === c.id).length;
+    if (n && !confirm(`Delete the ${c.name || "unnamed"} college? Its ${n} spell${n === 1 ? "" : "s"} stay in the school, in no college.`)) return;
+    lib.spells.forEach(x => { if (x.collegeId === c.id) delete x.collegeId; }); lib.colleges = lib.colleges.filter(x => x !== c);
+    saveLib(); renderSchoolViz(); renderRosterView(); return;
+  }
+  if (b.dataset.rmsch != null){
+    const s = sys.schools[+b.dataset.rmsch];
     const used = lib.spells.filter(sp=>sp.systemId===sys.id && sp.schoolId===s.id).length;
     if (used && !confirm(`${used} spell${used>1?"s use":" uses"} ${s.name}. Remove the school anyway? Those spells will show "No school".`)) return;
     lib.colleges = lib.colleges.filter(c => !(c.systemId === sys.id && c.schoolId === s.id)); // its colleges go with it
     lib.spells.forEach(sp => { if (sp.systemId === sys.id && sp.schoolId === s.id) delete sp.collegeId; }); saveLib();
-    sys.schools.splice(+e.target.dataset.rmsch,1); systemsChanged(true);
+    sys.schools.splice(+b.dataset.rmsch,1); systemsChanged(true);
   }
-  else if (e.target.id === "addSchool"){ sys.schools.push({id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}); systemsChanged(true); }
-  else if (e.target.id === "resetSystems"){
+  else if (b.id === "addSchool"){ sys.schools.push({id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}); systemsChanged(true);
+    const ins = $("#schoolViz").querySelectorAll(".sname-in"), last = ins[ins.length - 1]; if (last){ last.focus(); last.select(); } }
+});
+$("#editorBody").addEventListener("click", e => {
+  const sys = curSystem();
+  if (e.target.id === "resetSystems"){
     if (!confirm("Restore Adjuration's schools, weights and tier rules to the built-in defaults?")) return;
     const fresh = clone(DEFAULT_SYSTEMS.list[0]);
     systems = {version:3, activeId:fresh.id, list:[fresh]}; adoptSpells(); saveLib(); systemsChanged(true);
@@ -2552,7 +2590,7 @@ $("#skillRulesBody").addEventListener("change", e => {
 
 // ---------------- library tab ----------------
 let libView = store.get("libView", "lineages");
-if (!["spells","skills","lineages","languages","scripts"].includes(libView)) libView = "lineages";
+if (!["spells","skills","schools","lineages","languages","scripts"].includes(libView)) libView = "lineages";
 const libSel = {spells:null, skills:null, lineages:null, languages:null, scripts:null};
 const libFilter = {q:"", school:"", tier:"", college:""};
 const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family", scripts:"orthography"};
@@ -2568,13 +2606,15 @@ function refreshSpeciesUI(){
 function renderLibrary(){
   document.querySelectorAll("#libSeg button").forEach(b => {
     b.classList.toggle("on", b.dataset.libview===libView);
-    b.querySelector(".n").textContent = lib[b.dataset.libview].length;
+    b.querySelector(".n").textContent = b.dataset.libview === "schools" ? curSystem().schools.length : lib[b.dataset.libview].length;
   });
   // languages, orthographies and skills are shown as charts, with the selected one's page below instead of a list
   const solo = true; // every view is a chart with the selected item's page below; the side list is kept only for its markup
   document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
+  document.querySelector(".lib-layout").hidden = libView === "schools"; // the school cards are edited in place
+  if (libView === "schools"){ renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); return; }
   if (!solo){ renderLibHead(); renderLibItems(); }
-  renderLibEditor(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz();
+  renderLibEditor(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz();
 }
 // Gain / decay map: every lineage and sub-species against the nine latents, as a diverging heatmap.
 // Green = gain (+), red = decay (−), shade = size relative to the largest value anywhere. Numbers always shown.
