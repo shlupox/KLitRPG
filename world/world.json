@@ -85,6 +85,16 @@
       "dwarf": {
         "temper": 0.6,
         "sea": 1,
+        "hardy": 2
+      },
+      "orc": {
+        "temper": 0.6,
+        "sea": 1,
+        "hardy": 1.5
+      },
+      "darug": {
+        "temper": 0.9,
+        "sea": 1,
         "hardy": 1
       }
     },
