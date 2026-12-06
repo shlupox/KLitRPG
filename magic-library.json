@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T03:14:01.462Z",
+  "savedAt": "2026-12-06T20:02:15.464Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1834,6 +1834,15 @@
         "3": "Placeholder effect at B.",
         "4": "Placeholder effect at A."
       }
+    },
+    {
+      "id": "spell-mxc9pkzl2eg",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
     }
   ],
   "colleges": [
