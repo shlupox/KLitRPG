@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T21:22:25.947Z",
+  "savedAt": "2026-12-06T21:22:35.982Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1848,7 +1848,7 @@
       "id": "spell-mxcchrjxbxy",
       "name": "New spell",
       "systemId": "adjuration",
-      "schoolId": "necromancy",
+      "schoolId": "adjuration",
       "tier": 0,
       "desc": "",
       "scaling": {}
