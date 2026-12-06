@@ -176,7 +176,6 @@ nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .xl{display:flex;gap:2px;font-size:10.5px;color:var(--faint);margin-top:4px}
 .xl span{flex:1;text-align:center;font-variant-numeric:tabular-nums;overflow:hidden}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;z-index:10;white-space:nowrap;display:none}
-.tip.narrow{white-space:normal;max-width:300px}
 table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 table.t th,table.t td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
 table.t th:first-child,table.t td:first-child{text-align:left}
@@ -270,7 +269,8 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .rung[style*="--g:100%"]::before{border-radius:0 0 5px 5px}
 .rung.cost small{color:var(--danger);opacity:1}
 .lname .sn .skname{display:inline-flex;align-items:baseline}
-.lname .vpick{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.lname .vpick{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
+.lname .vpick .vlab{font-size:11.5px;color:var(--muted);margin-right:2px}
 .vchip{font:inherit;font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px dashed var(--line2);background:transparent;color:var(--ink);cursor:pointer}
 .vchip:hover,.vchip:focus-visible{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .rungs.preview{outline:2px dashed var(--accent);outline-offset:3px;border-radius:6px}
@@ -415,34 +415,36 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .stree .sedge.borrowed{stroke-dasharray:7 4}
 .stree .sedge.inspired{stroke-dasharray:2 3}
 .stree .sarrowh{fill:var(--muted)}
-.sklwrap{overflow-x:auto}
-.sklanes{display:grid;gap:3px;min-width:980px;--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150}
+.sklanes,.sklats{--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150;display:flex;flex-direction:column;gap:6px}
 .legend{--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sklanes,:root:not([data-theme="light"]) .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99}}
-:root[data-theme="dark"] .sklanes,:root[data-theme="dark"] .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sklanes,:root:not([data-theme="light"]) .sklats,:root:not([data-theme="light"]) .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99}}
+:root[data-theme="dark"] .sklanes,:root[data-theme="dark"] .sklats,:root[data-theme="dark"] .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99}
 .lg.b0,.dot.b0{background:var(--b0)} .lg.b1,.dot.b1{background:var(--b1)} .lg.b2,.dot.b2{background:var(--b2)}
-.skh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:3px 0}
-.skh.band{border-bottom:2px solid var(--line2)} .skh.band.b0{border-color:var(--b0);color:var(--b0)} .skh.band.b1{border-color:var(--b1);color:var(--b1)} .skh.band.b2{border-color:var(--b2);color:var(--b2)}
-button.skh.lat{font:inherit;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer;padding:4px 2px}
-.skh.lat small{margin-left:5px;color:var(--faint);font-weight:500}
-button.skh.lat:hover{background:var(--accent-soft)}
-button.skh.lat.on{background:var(--ink);color:var(--panel)} button.skh.lat.on small{color:inherit;opacity:.7}
-.sklane-name{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:0 8px 8px 0;
+.sklats{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px}
+.sklband{display:flex;align-items:center;gap:3px;padding-left:8px;border-left:3px solid var(--line2)}
+.sklband.b0{border-color:var(--b0)} .sklband.b1{border-color:var(--b1)} .sklband.b2{border-color:var(--b2)}
+.sklband .bl{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.sklats .lat{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:7px;cursor:pointer;padding:2px 8px}
+.sklats .lat small{margin-left:5px;color:var(--faint);font-weight:500}
+.sklats .lat:hover{background:var(--accent-soft)}
+.sklats .lat.on{background:var(--ink);color:var(--panel);border-color:var(--ink)} .sklats .lat.on small{color:inherit;opacity:.7}
+.sklane{display:flex;gap:0;border-radius:9px;background:hsl(var(--hue) 55% 55% / .08)}
+.sklane-name{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 0;width:30px;flex:none;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:0 9px 9px 0;
   background:hsl(var(--hue) 55% 55% / .16);color:hsl(var(--hue) 45% 38%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sklane-name{color:hsl(var(--hue) 60% 75%)}}
 :root[data-theme="dark"] .sklane-name{color:hsl(var(--hue) 60% 75%)}
-.skcell{background:hsl(var(--hue) 55% 55% / .07);padding:4px;min-width:0;display:flex;flex-direction:column;gap:5px;min-height:46px}
-.skcell.hot{background:hsl(var(--hue) 55% 55% / .16)}
-.skcard{display:block;width:100%;min-width:0;text-align:left;font:inherit;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:5px 7px;cursor:pointer;color:var(--ink)}
+.sklane-cards{display:flex;flex-wrap:wrap;gap:6px;padding:6px;align-items:flex-start}
+.skcard{display:block;width:150px;text-align:left;font:inherit;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;cursor:pointer;color:var(--ink)}
 .skcard:hover{border-color:var(--accent)}
 .skcard.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .skcard.dim{opacity:.3}
 .skcard.hot .skn{color:var(--accent)}
-.skcard .skn{display:block;font-family:ui-serif,Georgia,serif;font-weight:600;font-size:14px;margin-bottom:3px}
-.skcard .skv{display:flex;align-items:baseline;gap:5px;font-size:11.5px;color:var(--muted);line-height:1.45;min-width:0}
-.skcard .dot{transform:translateY(-1px)}
+.skcard .skp{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.skcard .skp.b0{color:var(--b0)} .skcard .skp.b1{color:var(--b1)} .skcard .skp.b2{color:var(--b2)}
+.skcard .skn{display:block;font-family:ui-serif,Georgia,serif;font-weight:600;font-size:14.5px;margin:0 0 3px}
+.skcard .skv{display:flex;align-items:baseline;gap:5px;font-size:11.5px;color:var(--muted);line-height:1.45}
 .skcard .skv.hot{color:var(--ink);font-weight:700}
-.skcard .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.skcard .dot{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-1px)}
 .hlpanel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);margin-bottom:14px}
 .hlgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
 @media (max-width:860px){.hlgrid{grid-template-columns:1fr}}
@@ -1357,7 +1359,7 @@ const foldBtn = (key, label) => { const shut = sheetFold.has(key);
 // block and a row of rungs. stages: [{label, cls, style, small, g (gold %), tip, act (attributes making it a button)}]
 function stageRow(o){
   const rungs = o.stages.map(x => { const tag = x.act ? "button" : "div";
-    return `<${tag} class="rung ${x.cls || ""}" style="--g:${x.g || 0}%;${x.style || ""}" data-tip="${esc(x.tip || "")}" ${x.act || ""}>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ""}</${tag}>`; }).join("");
+    return `<${tag} class="rung ${x.cls || ""}" style="--g:${x.g || 0}%;${x.style || ""}" ${x.tip ? `aria-label="${esc(x.tip)}"` : ""} ${x.act || ""}>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ""}</${tag}>`; }).join("");
   return `<div class="lname ${o.child ? "child" : ""}" ${o.tip ? `data-tip="${esc(o.tip)}"` : ""}>
       <div class="sn">${o.fold || ""}${o.link ? `<button class="linkbtn namelink" data-open-lib="${esc(o.link)}" title="Open in the Library">${esc(o.name)}</button>` : esc(o.name)}${o.badge || ""}${o.remove || ""}</div>
       ${o.sub ? `<div class="ss">${o.sub}</div>` : ""}
@@ -1437,7 +1439,8 @@ function renderSheetSkills(c){
   c.skills = c.skills || {};
   const known = lib.skills.filter(sk => sk.id in c.skills);
   const unknown = lib.skills.filter(sk => !(sk.id in c.skills));
-  // the add menu lists skills only (2026-12-06); the variation is chosen afterwards, on the sheet
+  // the add menu lists skills only (2026-12-06), with their potential range; a skill is learned as its base and
+// specialized later, on the sheet
   const addOpts = sk => { const ap = skillApproaches(sk, c), lo = ap.length ? TIERS[ap[ap.length - 1].r.potTier] : "", hi = ap.length ? TIERS[ap[0].r.potTier] : "";
     return `<option value="${esc(sk.id)}">${esc(sk.name||"Untitled skill")}${ap.length ? ` · ${lo === hi ? hi : lo + "–" + hi}` : ""}</option>`; };
   $("#shAddSkill").innerHTML = !lib.skills.length
@@ -1451,26 +1454,23 @@ function renderSheetSkills(c){
   $("#shSkillRadar").innerHTML = radar(srows);
   $("#shSkillStats").innerHTML = mapStats(srows, "skill", groupStats(srows));
 }
-// A sheet skill row. Once chosen, a variation is locked in (2026-12-06): line one reads "Skill: Variation" and
-// line two its two latents. Until then line two offers the variations; hovering one previews its potential in the
-// rungs, clicking it locks it in, and the rank can't be raised before. The rungs meanwhile show the best variation's
-// potential, dashed down to the worst's.
+// A sheet skill row (2026-12-06). A newly trained skill is its base, governed by the primary latent alone, and
+// progresses normally. It can be specialized at any time: line two offers the variations, hovering one previews its
+// potential in the rungs, and clicking one locks it in (permanently) and adds its latent. A specialized row reads
+// "Skill: Variation" with its two latents below; the rank carries over.
 const skPreview = new Map(); // "skillId|latent" → rungs HTML, and "skillId" → the row's own rungs
 function sheetSkillRow(c, sk){
-  const nm = sk.name || "Untitled skill", p = sk.latents[0], ap = skillApproaches(sk, c), steps = c.skills[sk.id] || 0, growth = lib.skillRules.growth;
-  const chosen = c.skillVia && skillVariant(sk, c.skillVia[sk.id]);
+  const nm = sk.name || "Untitled skill", p = sk.latents[0], steps = c.skills[sk.id] || 0, growth = lib.skillRules.growth;
+  const via = skillVia(sk, c), v = via && skillVariant(sk, via), r = skillScore(sk, c, via);
   const link = `<button class="linkbtn namelink" data-open-lib="skills|${esc(sk.id)}" title="Open in the Library">${esc(nm)}</button>`;
-  if (chosen || !ap.length){
-    const v = chosen;
-    const nameHTML = `<span class="skname">${link}${v ? `:&nbsp;<span class="via" data-tip="${esc(v.desc ? variantName(v) + ": " + v.desc : variantName(v))}">${esc(variantName(v))}</span>` : ""}</span>`;
-    return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, sub:p ? latentName(p) + (v ? " + " + latentName(v.latent) : "") : "no latents set", r:skillScore(sk, c, v ? v.latent : null), steps, growth, removable:true});
-  }
-  const best = ap[0].r, worst = ap[ap.length - 1].r;
-  skPreview.set(sk.id, ladderRungs({r:best, steps, growth, range:worst.potTier}));
+  const nameHTML = `<span class="skname">${link}${v ? `:&nbsp;<span class="via" data-tip="${esc(v.desc ? variantName(v) + ": " + v.desc : variantName(v))}">${esc(variantName(v))}</span>` : ""}</span>`;
+  const ap = v ? [] : skillApproaches(sk, c);
+  if (!ap.length) return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, sub:p ? latentName(p) + (v ? " + " + latentName(v.latent) : "") : "no latents set", r, steps, growth, removable:true});
+  skPreview.set(sk.id, ladderRungs({r, steps, growth}));
   ap.forEach(a => skPreview.set(sk.id + "|" + a.v.latent, ladderRungs({r:a.r, steps, growth})));
-  const chips = ap.map(a => `<button class="vchip" data-skchoose="${esc(sk.id)}|${esc(a.v.latent)}" data-tip-below data-tip="${esc(`${latentName(p)} + ${latentName(a.v.latent)}${a.v.desc ? ": " + a.v.desc : ""}`)}">${esc(variantName(a.v))}</button>`).join("");
-  return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML:`<span class="skname">${link}</span>`, desc:sk.desc, subHTML:`<span class="vpick">${chips}</span>`,
-    r:best, range:worst.potTier, steps, growth, removable:true, noRaise:"Choose a variation first"});
+  const chips = ap.map(a => `<button class="vchip" data-skchoose="${esc(sk.id)}|${esc(a.v.latent)}" data-tip="${esc(`${latentName(p)} + ${latentName(a.v.latent)}${a.v.desc ? ": " + a.v.desc : ""}`)}">${esc(variantName(a.v))}</button>`).join("");
+  return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, r, steps, growth, removable:true,
+    subHTML:`<span class="sbase">${esc(latentName(p))} · base</span><span class="vpick"><span class="vlab">Specialize:</span>${chips}</span>`});
 }
 const skRungs = id => document.querySelector(`#shSkills [data-rungs="skill:${CSS.escape(id)}"]`);
 $("#shSkills").addEventListener("mouseover", e => { const b = e.target.closest("[data-skchoose]"); if (!b) return;
@@ -1480,7 +1480,7 @@ $("#shSkills").addEventListener("mouseout", e => { const b = e.target.closest("[
 $("#shSkills").addEventListener("click", e => { const b = e.target.closest("[data-skchoose]"); if (!b) return;
   const c = sheetChar(), [id, lat] = b.dataset.skchoose.split("|"), sk = lib.skills.find(x => x.id === id); if (!c || !sk) return;
   const v = skillVariant(sk, lat); if (!v) return;
-  if (!confirm(`Learn ${sk.name || "this skill"} as ${variantName(v)} (${latentName(sk.latents[0])} + ${latentName(lat)})? The choice is permanent; to choose again, forget the skill and add it anew.`)) return;
+  if (!confirm(`Specialize ${sk.name || "this skill"} as ${variantName(v)}, adding ${latentName(lat)} to ${latentName(sk.latents[0])}? The rank carries over. The choice is permanent; to choose again, forget the skill and add it anew.`)) return;
   c.skillVia = c.skillVia || {}; c.skillVia[id] = lat; sheetChanged(c); });
 // sheet edits: change the roster entry, save, redraw
 function sheetChanged(c){ saveRoster(); renderSheet(c); if (!$("#tab-lib").hidden) renderLibrary(); }
@@ -1785,10 +1785,8 @@ const tip = $("#tip");
 document.addEventListener("mousemove", e => {
   const t = e.target.closest && !e.target.closest(".tick,.skrow-x") && e.target.closest("[data-tip]");
   if (!t){ tip.style.display="none"; return; }
-  const below = "tipBelow" in t.dataset; // under the element, narrow, e.g. so it doesn't cover the bar it previews
-  tip.textContent = t.dataset.tip; tip.style.display="block"; tip.classList.toggle("narrow", below);
+  tip.textContent = t.dataset.tip; tip.style.display="block";
   const w = tip.offsetWidth;
-  if (below){ const r = t.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px"; tip.style.top = (r.bottom + 6) + "px"; return; }
   tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 12) + "px";
   tip.style.top = (e.clientY - 34) + "px";
 });
@@ -2148,9 +2146,11 @@ const skillWeightsVia = (sk, via) => { const w = {}, p = (sk.latents||[])[0]; if
 // every variation scored for one character, best first
 const skillApproaches = (sk, c) => skillVariants(sk).map(v => ({v, r:scoreFor(lib.skillRules, skillWeightsVia(sk, v.latent), c)}))
   .sort((a, b) => b.r.pot - a.r.pot || b.r.cur - a.r.cur);
-// the character's chosen variation, or the best one for them if none is chosen yet
-function skillVia(sk, c){ const ch0 = c && c.skillVia && c.skillVia[sk.id], vs = skillVariants(sk);
-  if (ch0 && vs.some(v => v.latent === ch0)) return ch0; const a = skillApproaches(sk, c); return a.length ? a[0].v.latent : null; }
+// the character's specialization (2026-12-06), or null: an unspecialized skill is its base, on the primary alone
+function skillVia(sk, c){ const ch0 = c && c.skillVia && c.skillVia[sk.id];
+  return ch0 && skillVariants(sk).some(v => v.latent === ch0) ? ch0 : null; }
+// potential through the best variation (the generator and population charts)
+const skillBest = (sk, c) => { const a = skillApproaches(sk, c); return a.length ? a[0].r : skillScore(sk, c, null); };
 const skillVariant = (sk, via) => skillVariants(sk).find(v => v.latent === via) || null;
 const skillScore = (sk, c, via) => scoreFor(lib.skillRules, skillWeightsVia(sk, via === undefined ? skillVia(sk, c) : via), c);
 const skillLatentLabel = sk => { const p = (sk.latents||[])[0], vs = skillVariants(sk);
@@ -2190,7 +2190,7 @@ function ladderRungs(o){
     if (k===pt) cls += " cap";
     if (k > lo && k <= pt){ cls += " opt"; tip += ". Only some variations reach this tier"; }
     if (g) tip += ` · attained ${g===100?"fully":g+"%"}`;
-    return `<div class="rung ${cls}" style="${style}" data-tip="${tip}">${inner}</div>`;
+    return `<div class="rung ${cls}" style="${style}">${inner}</div>`; // no tooltip (2026-12-06): the rung shows it
   }).join("");
 }
 function ladderRow(o){
@@ -2204,7 +2204,7 @@ function ladderRow(o){
       <div class="sn">${o.fold||""}${o.nameHTML || esc(o.name)}${o.badge||""}${o.removable?` <button class="skrow-x" data-forget="${o.kind}" data-forget-id="${esc(o.id)}" title="Remove from this character's known ${o.kind}s" aria-label="Forget ${esc(o.name)}">×</button>`:""}</div>
       ${o.subHTML ? `<div class="ss">${o.subHTML}</div>` : o.sub ? `<div class="ss" data-tip="${esc(o.subTip || contrib)}">${esc(o.sub)}</div>` : ""}
     </div><div class="rungrow"><div class="rungs" data-rungs="${o.kind}:${esc(o.id)}">${rungs}</div>${o.readonly ? "" : `<div class="ticks">
-        <button class="tick" ${key} data-d="1" ${atFull || o.noRaise ? "disabled" : ""} aria-label="Raise attained ${esc(o.name)}" title="${o.noRaise ? esc(o.noRaise) : `Rank ${esc(attLabel.replace(/<[^>]+>/g, ""))}. Raise one step (${STEPS} a tier)`}">+</button>
+        <button class="tick" ${key} data-d="1" ${atFull ? "disabled" : ""} aria-label="Raise attained ${esc(o.name)}" title="Rank ${esc(attLabel.replace(/<[^>]+>/g, ""))}. Raise one step (${STEPS} a tier)">+</button>
         <button class="tick" ${key} data-d="-1" ${steps?"":"disabled"} aria-label="Lower attained ${esc(o.name)}" title="Lower one step">−</button></div>`}</div>`;
 }
 
@@ -2432,7 +2432,7 @@ function renderMarch(){
   marchDirty = false;
   const sys = curSystem();
   const items = [...sys.schools.map(s => ({name:s.name, kind:"school", f:c => schoolScore(sys, s, c).pot})),
-    ...groupSkills(lib.skills).flatMap(([, l]) => l).map(sk => ({name:sk.name || "Untitled skill", kind:"skill", group:skillGroup(sk), f:c => skillScore(sk, c).pot}))];
+    ...groupSkills(lib.skills).flatMap(([, l]) => l).map(sk => ({name:sk.name || "Untitled skill", kind:"skill", group:skillGroup(sk), f:c => skillBest(sk, c).pot}))];
   const n = items.length, el = $("#march");
   if (n < 2){ el.innerHTML = `<div class="empty">Add schools or skills to compare them.</div>`; return; }
   let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -4647,10 +4647,11 @@ function renderScriptViz(){
 }
 
 // ---------------- the skill lanes (2026-12-06) ----------------
-// Skills as swim lanes: one lane per group (Body, Finesse, Senses, Mind, People), crossed by the nine latents in
-// their bands (Physical, Mental, Emotional). Each skill is a card in its primary latent's column, listing its
-// variations with a dot in their latent's band colour. Clicking a latent's heading lights every skill and variation
-// that draws on it; clicking a card opens that skill's page below.
+// Skills as compact swim lanes: one lane per group (Body, Finesse, Senses, Mind, People), its skills as cards
+// flowing along it in latent order, so a lane is only as long as its skills. Each card is tagged with its primary
+// latent (in that latent's band colour: Physical, Mental, Emotional) and lists its variations, each with a dot in
+// its secondary's band colour. The latent buttons above light every skill and variation that draws on a latent;
+// clicking a card opens that skill's page below.
 const BAND_NAMES = ["Physical", "Mental", "Emotional"], GROUP_HUES = {Body:8, Finesse:35, Senses:150, Mind:215, People:285, Other:0};
 const latentBand = id => Math.floor(ATTRS.findIndex(a => a[0] === id) / 3);
 let skHi = store.get("skHi", null);
@@ -4662,19 +4663,15 @@ function renderSkillViz(){
     ${lib.skills.length ? `<select id="vzFindSkill" class="selsm" aria-label="Find a skill"><option value="">Find a skill…</option>${[...lib.skills].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(s => `<option value="${esc(s.id)}">${esc(s.name || "Untitled skill")}</option>`).join("")}</select>` : ""}
     <button class="btn small primary" id="vzNewSkill">+ New skill</button></div>`;
   if (!lib.skills.length){ el.innerHTML = bar + `<div class="empty">No skills yet. Create one here.</div>`; return; }
-  const cols = ATTRS.map(a => a[0]), loose = lib.skills.some(sk => !cols.includes(sk.latents[0]));
-  if (loose) cols.push(""); // skills with no primary yet
   const usesHi = sk => !hi || sk.latents[0] === hi || skillVariants(sk).some(v => v.latent === hi);
-  const card = sk => { const p = sk.latents[0], nm = sk.name || "Untitled skill";
-    return `<button class="skcard${libSel.skills === sk.id ? " on" : ""}${usesHi(sk) ? "" : " dim"}${hi && p === hi ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(`${p ? latentName(p) + " primary" : "No primary set"}${sk.desc ? ". " + sk.desc : ""}`)}">
-      <span class="skn">${esc(nm)}</span>${skillVariants(sk).map(v => `<span class="skv${hi && v.latent === hi ? " hot" : ""}" data-tip="${esc(`${latentName(p)} + ${latentName(v.latent)}${v.desc ? ": " + v.desc : ""}`)}"><i class="dot b${latentBand(v.latent)}"></i><span class="vn">${esc(variantName(v))}</span></span>`).join("")}</button>`; };
-  const head = `<div class="skh corner"></div>` + BAND_NAMES.map((b, i) => `<div class="skh band b${i}" style="grid-column:span 3">${b}</div>`).join("") + (loose ? `<div class="skh band"></div>` : "")
-    + `<div class="skh corner"></div>` + cols.map(id => id ? `<button class="skh lat${hi === id ? " on" : ""}" data-skhi="${id}" aria-pressed="${hi === id}" data-tip="${esc(`Light every skill and variation that draws on ${latentName(id)}`)}">${esc(latentName(id))}<small>${lib.skills.filter(sk => sk.latents[0] === id).length || ""}</small></button>` : `<div class="skh lat">No primary</div>`).join("");
-  const lanes = groupSkills(lib.skills).map(([g, list]) => `<div class="sklane-name" style="--hue:${GROUP_HUES[g] ?? 0}">${esc(g)}</div>` + cols.map(id => {
-    const here = list.filter(sk => id ? sk.latents[0] === id : !cols.includes(sk.latents[0]) || !sk.latents[0]);
-    return `<div class="skcell${hi === id && id ? " hot" : ""}" style="--hue:${GROUP_HUES[g] ?? 0}">${here.map(card).join("")}</div>`; }).join("")).join("");
-  el.innerHTML = bar + `<div class="sklwrap"><div class="sklanes" style="grid-template-columns:30px repeat(${cols.length},minmax(0,1fr))">${head}${lanes}</div></div>
-    <div class="legend" style="justify-content:center">${BAND_NAMES.map((b, i) => `<span><i class="lg b${i}"></i>${b} latent</span>`).join("")}<span>a card sits under its primary latent; each variation's dot is its secondary's band (hover for the latents)</span>${hi ? `<span>lit: ${esc(latentName(hi))} <button class="linkbtn" id="vzSkillClear">clear</button></span>` : ""}</div>`;
+  const li = id => { const i = ATTRS.findIndex(a => a[0] === id); return i < 0 ? 99 : i; };
+  const card = sk => { const p = sk.latents[0], nm = sk.name || "Untitled skill", b = latentBand(p);
+    return `<button class="skcard${libSel.skills === sk.id ? " on" : ""}${usesHi(sk) ? "" : " dim"}${hi && p === hi ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(sk.desc || nm)}">
+      <span class="skp${b >= 0 ? " b" + b : ""}">${esc(p ? latentName(p) : "No primary")}</span><span class="skn">${esc(nm)}</span>${skillVariants(sk).map(v => `<span class="skv${hi && v.latent === hi ? " hot" : ""}" data-tip="${esc(`${latentName(p)} + ${latentName(v.latent)}${v.desc ? ": " + v.desc : ""}`)}"><i class="dot b${latentBand(v.latent)}"></i><span class="vn">${esc(variantName(v))}</span></span>`).join("")}</button>`; };
+  const lats = `<div class="sklats">${BAND_NAMES.map((bn, b) => `<span class="sklband b${b}"><span class="bl">${bn}</span>${ATTRS.slice(b * 3, b * 3 + 3).map(a => `<button class="lat${hi === a[0] ? " on" : ""}" data-skhi="${a[0]}" aria-pressed="${hi === a[0]}" data-tip="${esc(`Light every skill and variation that draws on ${a[1]}`)}">${esc(a[1])}<small>${lib.skills.filter(sk => sk.latents[0] === a[0]).length || ""}</small></button>`).join("")}</span>`).join("")}${hi ? `<button class="linkbtn" id="vzSkillClear">clear</button>` : ""}</div>`;
+  const lanes = groupSkills(lib.skills).map(([g, list]) => `<div class="sklane" style="--hue:${GROUP_HUES[g] ?? 0}"><div class="sklane-name">${esc(g)}</div><div class="sklane-cards">${[...list].sort((a, b) => li(a.latents[0]) - li(b.latents[0])).map(card).join("")}</div></div>`).join("");
+  el.innerHTML = bar + lats + `<div class="sklanes">${lanes}</div>
+    <div class="legend" style="justify-content:center">${BAND_NAMES.map((b, i) => `<span><i class="lg b${i}"></i>${b} latent</span>`).join("")}<span>the tag on a card is its primary; each variation's dot is its secondary's band (hover for the latents)</span></div>`;
 }
 function openSkill(id){ libSel.skills = id; renderLibrary(); }
 // ---------------- the generator's settings ----------------
