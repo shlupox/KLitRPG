@@ -224,7 +224,7 @@
         {
           "latent": "strength",
           "name": "Powerhouse",
-          "desc": "Lifting, hauling, climbing and swimming on raw power"
+          "desc": "Meets every obstacle with raw power"
         },
         {
           "latent": "focus",
@@ -246,7 +246,7 @@
     {
       "id": "skill-labor",
       "name": "Labor",
-      "desc": "Hard physical work: hauling, digging, building, forging and farming.",
+      "desc": "Meeting a task with bodily effort: putting your back into it until the work is done.",
       "latents": [
         "strength"
       ],
@@ -255,7 +255,7 @@
         {
           "latent": "endurance",
           "name": "Workhorse",
-          "desc": "Long days of hauling, digging and field work"
+          "desc": "Outlasts the work: steady effort from first light to last"
         },
         {
           "latent": "dexterity",
@@ -265,7 +265,7 @@
         {
           "latent": "cognition",
           "name": "Engineer",
-          "desc": "Levers, pulleys, rigging and scaffolds; works smarter, not harder"
+          "desc": "Works smarter, not harder: finds the leverage, the easier way through"
         },
         {
           "latent": "charisma",
@@ -339,7 +339,7 @@
     {
       "id": "skill-marksmanship",
       "name": "Marksmanship",
-      "desc": "Bows, slings, thrown weapons and anything aimed.",
+      "desc": "Striking from a distance: anything aimed, thrown or loosed.",
       "latents": [
         "focus"
       ],
@@ -384,7 +384,7 @@
         {
           "latent": "adaptability",
           "name": "Tinker",
-          "desc": "Locks, traps and improvised tools"
+          "desc": "Improvises: finds a way through with whatever is at hand"
         },
         {
           "latent": "endurance",
@@ -394,7 +394,7 @@
         {
           "latent": "strength",
           "name": "Breaker",
-          "desc": "Forces locks and bends bars with exactly enough force"
+          "desc": "Applies exactly enough force, and no more"
         }
       ]
     },
@@ -450,8 +450,8 @@
         },
         {
           "latent": "endurance",
-          "name": "Smith",
-          "desc": "Long, heavy work at the forge, the loom or the bench"
+          "name": "Tireless",
+          "desc": "Endures long, heavy work without the quality slipping"
         },
         {
           "latent": "fortitude",
@@ -482,7 +482,7 @@
         {
           "latent": "awareness",
           "name": "Helmsman",
-          "desc": "Reads terrain, water and weather ahead; steers boats and wagons"
+          "desc": "Reads the way ahead (terrain, water, weather) and picks the line"
         },
         {
           "latent": "adaptability",
@@ -544,7 +544,7 @@
         {
           "latent": "focus",
           "name": "Wayfinder",
-          "desc": "Navigation and disciplined rationing"
+          "desc": "Keeps a plan and a cool head: knows the way, makes supplies last"
         },
         {
           "latent": "charisma",
@@ -556,7 +556,7 @@
     {
       "id": "skill-hunting",
       "name": "Hunting",
-      "desc": "Tracking, stalking and killing prey, then butchering and preserving its parts, including the organs of primordial creatures.",
+      "desc": "Tracking, stalking and taking prey, and making use of what it leaves.",
       "latents": [
         "endurance"
       ],
@@ -570,12 +570,12 @@
         {
           "latent": "dexterity",
           "name": "Trapper",
-          "desc": "Snares, and quick, clean butchery and harvesting"
+          "desc": "Lets the land do the work: patience, snares and ambush"
         },
         {
           "latent": "strength",
-          "name": "Big Game",
-          "desc": "Brings down and hauls large prey"
+          "name": "Mauler",
+          "desc": "Takes on the biggest quarry head-on, with raw power"
         },
         {
           "latent": "fortitude",
@@ -587,7 +587,7 @@
     {
       "id": "skill-beastology",
       "name": "Beastology",
-      "desc": "Knowledge of creatures, and handling, taming and riding them.",
+      "desc": "Understanding creatures and handling or taming them.",
       "latents": [
         "charisma"
       ],
@@ -618,7 +618,7 @@
     {
       "id": "skill-investigation",
       "name": "Investigation",
-      "desc": "Methodical searching, deduction from clues and appraising what things are worth.",
+      "desc": "Methodical searching and deduction from clues.",
       "latents": [
         "awareness"
       ],
@@ -632,7 +632,7 @@
         {
           "latent": "focus",
           "name": "Archivist",
-          "desc": "Methodical work through records and accounts"
+          "desc": "Methodical and exhaustive; no detail is skipped"
         },
         {
           "latent": "dexterity",
@@ -649,7 +649,7 @@
     {
       "id": "skill-lore",
       "name": "Lore",
-      "desc": "History, legends, faiths, the hieros and the experientials.",
+      "desc": "Understanding the present through the past: history, legends, faiths, the hieros and the experientials.",
       "latents": [
         "cognition"
       ],
@@ -663,7 +663,7 @@
         {
           "latent": "charisma",
           "name": "Storykeeper",
-          "desc": "Oral tradition: tales, songs and genealogies"
+          "desc": "Learns by listening and retelling; remembers what is spoken"
         },
         {
           "latent": "awareness",
@@ -673,7 +673,7 @@
         {
           "latent": "strength",
           "name": "Delver",
-          "desc": "Digs through ruins and hauls back what it finds"
+          "desc": "Learns hands-on, in the field, by going and getting it"
         }
       ]
     },
@@ -735,7 +735,7 @@
         {
           "latent": "dexterity",
           "name": "Signer",
-          "desc": "Sign languages, gesture and a fast writing hand"
+          "desc": "Communicating with more than words, picking up every extralinguistic cue"
         }
       ]
     },
@@ -797,7 +797,7 @@
         {
           "latent": "strength",
           "name": "Bonesetter",
-          "desc": "Sets bones and holds patients steady; rough field medicine"
+          "desc": "Firm and hands-on: forceful, practical treatment when it can't wait"
         }
       ]
     },
@@ -835,7 +835,7 @@
     {
       "id": "skill-performance",
       "name": "Performance",
-      "desc": "Music, dance, acting, storytelling: captivating an audience.",
+      "desc": "Captivating an audience and holding it, however the show is put on.",
       "latents": [
         "charisma"
       ],
@@ -849,12 +849,12 @@
         {
           "latent": "cognition",
           "name": "Composer",
-          "desc": "Writes and arranges"
+          "desc": "Prepares: wins through careful composition and rehearsal"
         },
         {
           "latent": "strength",
           "name": "Spectacle",
-          "desc": "Feats, dance and physical theatre"
+          "desc": "Wins the crowd with physical daring"
         },
         {
           "latent": "fortitude",
@@ -866,7 +866,7 @@
     {
       "id": "skill-leadership",
       "name": "Leadership",
-      "desc": "Commanding presence, intimidation, rallying others and tactics.",
+      "desc": "Commanding presence, rallying others and tactics.",
       "latents": [
         "adaptability"
       ],
@@ -19539,5 +19539,6 @@
   ],
   "skillCrafting": true,
   "skillRiding": true,
-  "empathyV2": true
+  "empathyV2": true,
+  "skillAudit1": true
 }
