@@ -375,3 +375,13 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 ## Document cleanup
 
 - Removed the stray table fragment from a previous draft and the "firmage around tier B" sentence from The System (2026-12-03). The settlement-stones paragraph still needs to say what activates the stones.
+
+## Library layout (2026-12-06)
+
+- **Lineages:** the side list is gone. + New lineage sits at the top right of the gain/decay map, and the lineage page runs full width below it.
+- **Spells chart:** shaped like a radial "spells by school and level" chart.
+  - Schools are pie wedges; tiers are rings, F innermost to SSS outermost.
+  - A spell is a dot at its base tier. Each higher tier it is described at gets a square in the same lane, joined to the base by a line, so a spell that levels up reads as a spoke.
+  - Hovering shows the spell's name only; clicking opens its page below. + New spell is at the top right.
+- **Placeholder and delete:** a button adds placeholder spells, and "Delete all spells" clears them. The library was seeded with 67 placeholder spells to show the chart.
+- **Proposed:** the spell list's filters (search, school, college, base tier) were dropped with the list; "Find a spell" replaces search. They can come back as chart highlighting if wanted.

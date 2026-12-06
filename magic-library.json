@@ -895,7 +895,801 @@
       ]
     }
   ],
-  "spells": [],
+  "spells": [
+    {
+      "id": "spell-mxb8fa02pk9",
+      "name": "Iron Shelter",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02b3l",
+      "name": "Wide Aegis",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02gii",
+      "name": "Swift Aegis",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C.",
+        "3": "Placeholder effect at B."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02up6",
+      "name": "Wide Veil",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C.",
+        "3": "Placeholder effect at B.",
+        "4": "Placeholder effect at A.",
+        "5": "Placeholder effect at S."
+      }
+    },
+    {
+      "id": "spell-mxb8fa025lw",
+      "name": "Grand Bastion",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "3": "Placeholder effect at B."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02bai",
+      "name": "Bright Stir",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D."
+      }
+    },
+    {
+      "id": "spell-mxb8fa022k0",
+      "name": "Iron Stir",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02std",
+      "name": "Iron Wake",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa024v5",
+      "name": "Swift Stir",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "3": "Placeholder effect at B."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02l3l",
+      "name": "Silent Stir",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02m99",
+      "name": "Twin Animate",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D.",
+        "2": "Placeholder effect at C.",
+        "3": "Placeholder effect at B."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02s6e",
+      "name": "Grand Animate",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 3,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "3": "Placeholder effect.",
+        "5": "Placeholder effect at S."
+      }
+    },
+    {
+      "id": "spell-mxb8fa021i1",
+      "name": "Swift Quicken",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D.",
+        "3": "Placeholder effect at B."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02mjb",
+      "name": "Bright Golem",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02w72",
+      "name": "Twin Puppet",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02xgl",
+      "name": "Pale Wake",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02c4y",
+      "name": "Deep Glimpse",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 3,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "3": "Placeholder effect.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02uwr",
+      "name": "Twin Omen",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02md9",
+      "name": "Deep Reckoning",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02yb5",
+      "name": "Iron Mind",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 4,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "4": "Placeholder effect.",
+        "5": "Placeholder effect at S.",
+        "6": "Placeholder effect at SS.",
+        "7": "Placeholder effect at SSS."
+      }
+    },
+    {
+      "id": "spell-mxb8fa028kt",
+      "name": "Twin Lore",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa020fa",
+      "name": "Pale Recall",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 3,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "3": "Placeholder effect.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02ydx",
+      "name": "Pale Reckoning",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa020c6",
+      "name": "Pale Insight",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D.",
+        "2": "Placeholder effect at C.",
+        "3": "Placeholder effect at B.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02jbg",
+      "name": "Lesser Mind",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02v45",
+      "name": "Lesser Lore",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02ad3",
+      "name": "Twin Omen",
+      "systemId": "adjuration",
+      "schoolId": "panosophy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02th8",
+      "name": "Wide Beguile",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02w5v",
+      "name": "Pale Allure",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C.",
+        "4": "Placeholder effect at A.",
+        "6": "Placeholder effect at SS."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02ije",
+      "name": "Grand Glamour",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa020ha",
+      "name": "Grand Spellbind",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 5,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "5": "Placeholder effect.",
+        "6": "Placeholder effect at SS.",
+        "7": "Placeholder effect at SSS."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02qih",
+      "name": "Swift Allure",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02g96",
+      "name": "Grand Beguile",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02u5w",
+      "name": "Swift Enthral",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa0208x",
+      "name": "Swift Bind",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa026cx",
+      "name": "Lesser Allure",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 6,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "6": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa024yn",
+      "name": "Silent Allure",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 5,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "5": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02vvj",
+      "name": "Lasting Allure",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02wdu",
+      "name": "Greater Enthral",
+      "systemId": "adjuration",
+      "schoolId": "enchantment",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02n5t",
+      "name": "Greater Rebuke",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "3": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02oxf",
+      "name": "Greater Dispel",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02aq9",
+      "name": "Lesser Dispel",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 3,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "3": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa021j7",
+      "name": "Deep Unmake",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02l11",
+      "name": "Swift Seal",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa027xm",
+      "name": "Greater Sever",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02vua",
+      "name": "Pale Abjure",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 5,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "5": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02g43",
+      "name": "Iron Rebuke",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02zyj",
+      "name": "Iron Unmake",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02k0k",
+      "name": "Twin Dispel",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect.",
+        "3": "Placeholder effect at B.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02e1r",
+      "name": "Pale Sever",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "tier": 5,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "5": "Placeholder effect.",
+        "7": "Placeholder effect at SSS."
+      }
+    },
+    {
+      "id": "spell-mxb8fa028hb",
+      "name": "Bright Thought",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02bsh",
+      "name": "Bright Thought",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02u4p",
+      "name": "Grand Lull",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C.",
+        "3": "Placeholder effect at B."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02fl9",
+      "name": "Twin Whisper",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 6,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "6": "Placeholder effect.",
+        "7": "Placeholder effect at SSS."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02bia",
+      "name": "Swift Thought",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect.",
+        "3": "Placeholder effect at B.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02dz4",
+      "name": "Iron Calm",
+      "systemId": "adjuration",
+      "schoolId": "neuromancy",
+      "tier": 4,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "4": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02x9n",
+      "name": "Bright Rot",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 5,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "5": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa020zm",
+      "name": "Lesser Bone",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D.",
+        "4": "Placeholder effect at A."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02co0",
+      "name": "Silent Hollow",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect.",
+        "1": "Placeholder effect at D."
+      }
+    },
+    {
+      "id": "spell-mxb8fa027q1",
+      "name": "Deep Hollow",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02s5t",
+      "name": "Wide Grave",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa024ii",
+      "name": "Lesser Hollow",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "tier": 1,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "1": "Placeholder effect.",
+        "2": "Placeholder effect at C."
+      }
+    },
+    {
+      "id": "spell-mxb8fa021zb",
+      "name": "Bright Flame",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 2,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "2": "Placeholder effect.",
+        "3": "Placeholder effect at B.",
+        "4": "Placeholder effect at A.",
+        "5": "Placeholder effect at S.",
+        "6": "Placeholder effect at SS."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02ozj",
+      "name": "Twin Ember",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "4": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02n4s",
+      "name": "Swift Frost",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 0,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "0": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02vn0",
+      "name": "Greater Ember",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 4,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "4": "Placeholder effect."
+      }
+    },
+    {
+      "id": "spell-mxb8fa02g0h",
+      "name": "Silent Stone",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "tier": 3,
+      "desc": "Placeholder spell.",
+      "scaling": {
+        "3": "Placeholder effect."
+      }
+    }
+  ],
   "colleges": [
     {
       "id": "college-mxazdftacn5",
