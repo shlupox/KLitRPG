@@ -789,6 +789,16 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mstops b{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#f0c95c;color:#1b1407;font-size:11px;align-items:center;justify-content:center;flex:none}
 .mstops .linkbtn{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mroute-btns{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.shhome{margin-top:10px;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.htime{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.htime input{flex:1;min-width:60px}.htime b{font-size:12px;white-space:nowrap;min-width:110px;text-align:right}
+.hlegend{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px}.hlegend > span{display:inline-flex;align-items:center;gap:4px}
+.hlegend i,.hsp-n i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.hevents{list-style:none;margin:0;padding:0;font-size:12px;display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto}
+.hevents .linkbtn{text-align:left}.hbad,.hbad .linkbtn{color:var(--danger)}.hplace{color:var(--accent);font-weight:600}
+.mstops .horig-n{flex:none;min-width:56px}
+.hlin{margin:6px 0 4px}.hlin-n{font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.hsp{padding:5px 0 6px 8px;border-left:2px solid var(--line);margin:4px 0;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.hsp-n{flex:1 0 100%;display:flex;align-items:center;gap:5px;font-weight:600;font-size:13px}.hsp label{display:inline-flex;align-items:center;gap:4px}.hsp .selsm{padding:2px 4px;font-size:12px}.hsp .faint{flex-basis:100%}
 .mroute-btns .btn{padding:3px 8px;font-size:12px}
 .mtotals{display:flex;flex-direction:column;gap:2px}
 .mrow{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"r n t" ". d d" ". x x";column-gap:6px;padding:4px 5px;border-radius:6px;cursor:pointer}
@@ -989,6 +999,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
               <label>Species<select id="shSpecies"></select><span class="traits" id="shSize"></span></label>
               <label>Age<select id="shAge"></select><span class="traits" id="shLife"></span></label>
             </div>
+            <div class="shhome" id="shHome"></div>
           </div>
           <div class="panel">
             <h2 style="margin-bottom:6px">Experientials</h2>
@@ -1479,7 +1490,7 @@ function renderSheet(c){
   $("#shSummary").innerHTML = summaryHTML(c);
   $("#shExps").innerHTML = (c.exps||[]).map((id,i)=>{ const e = EXPS.find(x=>x.id===id) || {name:id, act:""};
     return `<div class="shexp"><span class="slot">${SLOTS[i]}${c.age==="Elder" ? ` <b class="good" style="text-transform:none;letter-spacing:0" data-tip="Elders gain 25% more noise from their experientials">+25% noise</b>` : ""}</span><b>${esc(e.name)}</b><div class="desc">${esc(e.act)}</div></div>`; }).join("");
-  renderSheetMagic(c); renderSheetSkills(c); renderSheetLanguages(c);
+  renderSheetHome(c); renderSheetMagic(c); renderSheetSkills(c); renderSheetLanguages(c);
   document.querySelectorAll('#sheet [data-sfold^="panel:"]').forEach(b => { const shut = sheetFold.has(b.dataset.sfold);
     b.textContent = shut ? "▸" : "▾"; b.setAttribute("aria-expanded", !shut); b.setAttribute("aria-label", (shut ? "Show " : "Hide ") + b.dataset.sfold.slice(6)); b.closest(".panel").classList.toggle("folded", shut); });
 }
@@ -5880,7 +5891,14 @@ const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.lay
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
-const mapLayer = id => M && M.layerById[id];
+// The raw Orogen layers only help build the data; users see the map's own views (History, settlements). Add ?raw to the
+// address to colour hexes by any raw layer, to check the data.
+const MAP_RAW = /[?&]raw\b/.test(location.search);
+const mapLayer = id => MAP_RAW && M && M.layerById[id] || null;
+function mapColouring(){ // what colours the hexes now: {key, color(v) → [r,g,b,a], alpha}, or null
+  if (mapSt.tool === "history" && HS.view) return HS.view;
+  const m = mapLayer(mapSt.layer); return m ? {key: "raw:" + m.id, color: v => layerColor(m, v), alpha: mapSt.opacity} : null;
+}
 
 // ---------- the world file: places ----------
 const PLACE_TYPES = ["City", "Town", "Village", "Landmark", "Point of interest", "Ruin", "Dungeon", "Settlement stone"];
@@ -6109,12 +6127,12 @@ function mapInitGL(){
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); MGL = null; mapErr = "The graphics card reset the map. Reload the page to see it again."; renderMapStatus(); });
 }
 function mapUploadColors(){
-  if (!MGL) return; const m = mapLayer(mapSt.layer);
-  if (MGL.colLayer === (m ? m.id : "")) return;
-  MGL.colLayer = m ? m.id : "";
-  if (!m) return;
+  if (!MGL) return; const cl = mapColouring();
+  if (MGL.colLayer === (cl ? cl.key : "")) return;
+  MGL.colLayer = cl ? cl.key : "";
+  if (!cl) return;
   const {gl, rows} = MGL, px = new Uint8Array(1024 * rows * 4);
-  for (let v = 0; v < M.N; v++){ const c = layerColor(m, v); px[v * 4] = c[0]; px[v * 4 + 1] = c[1]; px[v * 4 + 2] = c[2]; px[v * 4 + 3] = c[3]; }
+  for (let v = 0; v < M.N; v++){ const c = cl.color(v); px[v * 4] = c[0]; px[v * 4 + 1] = c[1]; px[v * 4 + 2] = c[2]; px[v * 4 + 3] = c[3]; }
   gl.bindTexture(gl.TEXTURE_2D, MGL.colT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, rows, gl.RGBA, gl.UNSIGNED_BYTE, px);
 }
 
@@ -6139,7 +6157,7 @@ function globeBasisM(){ const l = mvG.lon * MAP_D, p = mvG.lat * MAP_D, cl = Mat
 function mapRender(){
   if (!M || !MGL || $("#mapViz").hidden) return;
   mapUploadColors();
-  const {gl, P, V} = MGL, w = MGL.canvas.width, h = MGL.canvas.height, layer = mapLayer(mapSt.layer), cellPx = mapCellPx();
+  const {gl, P, V} = MGL, w = MGL.canvas.width, h = MGL.canvas.height, cl = mapColouring(), layer = cl, cellPx = mapCellPx();
   gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, MGL.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, MGL.colT);
   const blend = on => { if (on){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); };
@@ -6152,14 +6170,14 @@ function mapRender(){
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     blend(true);
     const setG = pr => { gl.useProgram(pr.p); gl.uniform3fv(pr.u.uE, B.e); gl.uniform3fv(pr.u.uN, B.n); gl.uniform3fv(pr.u.uC, B.c); gl.uniform2f(pr.u.uScale, R / (w / 2), R / (h / 2)); };
-    if (layer){ setG(P.fillG); gl.uniform1i(P.fillG.u.uColT, 1); gl.uniform1f(P.fillG.u.uAlpha, mapSt.opacity); gl.bindVertexArray(V.fillG); gl.drawElements(gl.TRIANGLES, MGL.n.fillG, gl.UNSIGNED_INT, 0); }
+    if (layer){ setG(P.fillG); gl.uniform1i(P.fillG.u.uColT, 1); gl.uniform1f(P.fillG.u.uAlpha, cl.alpha); gl.bindVertexArray(V.fillG); gl.drawElements(gl.TRIANGLES, MGL.n.fillG, gl.UNSIGNED_INT, 0); }
     if (showGrid){ setG(P.lineG); gl.uniform4f(P.lineG.u.uCol, 1, 1, 1, lineA); gl.bindVertexArray(V.lineG); gl.drawElements(gl.LINES, MGL.n.lineG, gl.UNSIGNED_INT, 0); }
   } else {
     const s = mvF.s * mapDpr, xf = [2 * s / w, 2 * s / h, (w / 2 - mvF.cx * s) * 2 / w - 1, (h / 2 - mvF.cy * s) * 2 / h - 1], copies = flatCopiesM();
     if (mapSt.sat){ blend(false); gl.useProgram(P.flatSat.p); gl.uniform1i(P.flatSat.u.uTex, 0); gl.bindVertexArray(V.flatSat);
       for (const off of copies){ gl.uniform4f(P.flatSat.u.uXf, xf[0], xf[1], xf[2] + off * xf[0], xf[3]); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
     blend(true);
-    if (layer){ gl.useProgram(P.fillF.p); gl.uniform1i(P.fillF.u.uColT, 1); gl.uniform1f(P.fillF.u.uAlpha, mapSt.opacity); gl.uniform4f(P.fillF.u.uXf, ...xf);
+    if (layer){ gl.useProgram(P.fillF.p); gl.uniform1i(P.fillF.u.uColT, 1); gl.uniform1f(P.fillF.u.uAlpha, cl.alpha); gl.uniform4f(P.fillF.u.uXf, ...xf);
       gl.uniform1i(P.fillF.u.uPoleA, MGL.poleA); gl.uniform1i(P.fillF.u.uPoleB, MGL.poleB); gl.bindVertexArray(V.fillF);
       for (const off of copies){ gl.uniform1f(P.fillF.u.uOff, off); gl.drawElements(gl.TRIANGLES, MGL.n.fillF, gl.UNSIGNED_INT, 0); } }
     if (showGrid){ gl.useProgram(P.lineF.p); gl.uniform4f(P.lineF.u.uXf, ...xf); gl.uniform4f(P.lineF.u.uCol, 1, 1, 1, lineA); gl.uniform1f(P.lineF.u.uFade, mapSt.fade ? mapSt.fadeLat : 0); gl.bindVertexArray(V.lineF);
@@ -6249,6 +6267,7 @@ function mapRenderOverlay(cellPx){
       }
     }
   }
+  histDraw(ctx, pj);
   routeDraw(ctx, pj);
   // the selected and hovered hexes
   for (const [v, sel] of [[mapSel, true], [mapHover, false]]){
@@ -6294,17 +6313,19 @@ function renderMapSide(){
   simReady();
   const groups = mapLayerGroups(), cur = mapSt.layer;
   const chk = (k, label, extra = "") => `<label class="mchk"><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}> ${label}</label>${extra}`;
-  let h = (mapSt.tool === "route" ? routeSideHTML() : mapSt.tool === "settle" ? settleSideHTML() : "") + `<div class="mside-sec"><div class="mside-h">Show</div>
+  let h = (mapSt.tool === "route" ? routeSideHTML() : mapSt.tool === "settle" ? settleSideHTML() : mapSt.tool === "history" ? histSideHTML() : "") + `<div class="mside-sec"><div class="mside-h">Show</div>
     ${chk("sat", "Satellite view")}${chk("grid", "Hex grid")}${chk("rivers", "Rivers")}${chk("places", "Places")}${world && world.sim ? chk("showSettle", "Towns and cities (simulated)") + chk("showTrade", "Trade routes (simulated)") : ""}
     ${mapSt.mode === "flat" ? chk("fade", "Fade stretched hexes", `<div class="mfade" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>`) : ""}
   </div>
-  <div class="mside-sec"><div class="mside-h">Colour hexes by</div>
+`;
+  if (MAP_RAW){ h += `<div class="mside-sec"><div class="mside-h">Raw data layers</div>
     <label class="mlay ${cur ? "" : "on"}"><input type="radio" name="mlay" value="" ${cur ? "" : "checked"}> Nothing</label>`;
   for (const [g, list] of groups){
     const open = mapSt.groups[g] ?? list.some(m => m.id === cur);
     h += `<details class="mgrp" data-mgrp="${esc(g)}" ${open ? "open" : ""}><summary>${esc(g)}</summary>${list.map(m => `<label class="mlay ${m.id === cur ? "on" : ""}"><input type="radio" name="mlay" value="${esc(m.id)}" ${m.id === cur ? "checked" : ""}> ${esc(m.name)}</label>`).join("")}</details>`;
   }
-  h += `</div>`;
+  h += `</div>`; }
+
   const m = mapLayer(cur);
   if (m) h += `<div class="mside-sec"><div class="mside-h">Opacity</div><input type="range" min="0.1" max="1" step="0.05" value="${mapSt.opacity}" data-mopt="opacity" aria-label="Layer opacity"></div>
     <div class="mside-sec"><div class="mside-h">${esc(m.name)}</div>${mapLegend(m)}</div>`;
@@ -6334,7 +6355,7 @@ function renderMapViz(){
     el.innerHTML = `<div class="map-head">
         <div><h2>Map</h2><div class="sub" id="mapSub">The World Orogen planet (seed 69) on 324,002 hexes, each about 26 mi (43 km) across.</div></div>
         <span class="spacer"></span>
-        <div class="seg mseg" id="mapTool"><button data-mtool="explore">Explore</button><button data-mtool="route">Route</button><button data-mtool="settle">Settlements</button></div>
+        <div class="seg mseg" id="mapTool"><button data-mtool="explore">Explore</button><button data-mtool="route">Route</button><button data-mtool="settle">Settlements</button><button data-mtool="history">History</button></div>
         <div class="seg mseg" id="mapMode"><button data-mmode="flat">Flat map</button><button data-mmode="globe">Globe</button></div>
       </div>
       <div class="map-wrap">
@@ -6352,27 +6373,29 @@ function renderMapViz(){
   }
   document.querySelectorAll("#mapMode button").forEach(b => b.classList.toggle("on", b.dataset.mmode === mapSt.mode));
   document.querySelectorAll("#mapTool button").forEach(b => b.classList.toggle("on", b.dataset.mtool === mapSt.tool));
-  $("#mapViz .map-hint").textContent = mapSt.tool === "settle" ? "Set how long ago farming began and run it · click a hex to open its page below · drag to pan · scroll or +/− to zoom." : mapSt.tool === "route" ? "Click hexes to add stops along a route · drag to pan · scroll or +/− to zoom · Explore to go back to hex pages." : "Drag to pan (on the globe, to turn it) · scroll or +/− to zoom · click a hex to open its page below.";
+  $("#mapViz .map-hint").textContent = mapSt.tool === "history" ? (HS.placing ? "Click a land hex to set the origin · drag to pan · scroll or +/− to zoom." : "Drag the timeline or press play · click a hex to see who held it · drag to pan · scroll or +/− to zoom.") : mapSt.tool === "settle" ? "Set how long ago farming began and run it · click a hex to open its page below · drag to pan · scroll or +/− to zoom." : mapSt.tool === "route" ? "Click hexes to add stops along a route · drag to pan · scroll or +/− to zoom · Explore to go back to hex pages." : "Drag to pan (on the globe, to turn it) · scroll or +/− to zoom · click a hex to open its page below.";
   renderMapStatus();
   if (!M){ mapLoad(); return; }
+  histEnsure();
   renderMapSide(); mapResize();
 }
 function mapBindEvents(){
   const stage = $("#mapStage"), ov = $("#mapOv");
   $("#mapTool").onclick = e => { const t = e.target.dataset.mtool; if (!t || t === mapSt.tool) return; mapSt.tool = t; saveMapSt(); renderMapViz(); mapDraw(); };
-  $("#mapSide").addEventListener("click", e => { if (mapSt.tool === "route") routeSideClick(e); else if (mapSt.tool === "settle") settleSideClick(e); });
+  $("#mapSide").addEventListener("click", e => { if (mapSt.tool === "route") routeSideClick(e); else if (mapSt.tool === "settle") settleSideClick(e); else if (mapSt.tool === "history") histSideClick(e); });
   $("#mapMode").onclick = e => { const m = e.target.dataset.mmode; if (!m || m === mapSt.mode) return; mapSt.mode = m; saveMapSt(); renderMapViz(); };
   stage.querySelector(".mzoom").onclick = e => { const z = e.target.dataset.mz; if (!z || !M) return; if (z === "reset"){ if (mapSt.mode === "flat") mapResetFlat(); else { mvG.R = Math.min(mapW, mapH) * 0.44; } mapDraw(); } else mapZoomAt(z === "in" ? 1.6 : 1 / 1.6); };
   $("#mapSide").addEventListener("change", e => {
     const t = e.target;
     if (mapSt.tool === "route" && routeSideChange(e)) return;
     if (mapSt.tool === "settle" && settleSideChange(e)) return;
+    if (mapSt.tool === "history" && histSideChange(e)) return;
     if (t.name === "mlay"){ mapSt.layer = t.value; saveMapSt(); renderMapSide(); mapDraw(); return; }
     const k = t.dataset.mopt; if (!k) return;
     if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); mapDraw(); }
     else if (t.type === "range"){ mapSt[k] = +t.value; saveMapSt(); }
   });
-  $("#mapSide").addEventListener("input", e => { const t = e.target, k = t.dataset.mopt; if (t.type !== "range" || !k) return; mapSt[k] = +t.value; if (k === "fadeLat") t.nextElementSibling.textContent = `past ${t.value}°`; mapDraw(); });
+  $("#mapSide").addEventListener("input", e => { if (mapSt.tool === "history" && histSideInput(e)) return; const t = e.target, k = t.dataset.mopt; if (t.type !== "range" || !k) return; mapSt[k] = +t.value; if (k === "fadeLat") t.nextElementSibling.textContent = `past ${t.value}°`; mapDraw(); });
   $("#mapSide").addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("[data-mgrp]"); if (d){ mapSt.groups[d.dataset.mgrp] = d.open; saveMapSt(); } }, true);
   let drag = null;
   ov.addEventListener("pointerdown", e => { if (!M) return; ov.setPointerCapture(e.pointerId); drag = {x: e.clientX, y: e.clientY, moved: false}; });
@@ -6398,7 +6421,7 @@ function mapBindEvents(){
   });
   const end = e => {
     if (!drag) return; const click = !drag.moved; drag = null; mapDragging = false; ov.classList.remove("dragging");
-    if (click){ const r = ov.getBoundingClientRect(), ll = mapScreenToLL(e.clientX - r.left, e.clientY - r.top); if (ll){ const v = mapNearest(ll[0], ll[1]); mapSt.tool === "route" ? routeAdd(v) : mapSelect(v); } }
+    if (click){ const r = ov.getBoundingClientRect(), ll = mapScreenToLL(e.clientX - r.left, e.clientY - r.top); if (ll){ const v = mapNearest(ll[0], ll[1]); mapSt.tool === "route" ? routeAdd(v) : histClick(v) || mapSelect(v); } }
   };
   ov.addEventListener("pointerup", end); ov.addEventListener("pointercancel", end);
   ov.addEventListener("pointerleave", () => { if (!drag){ mapHover = -1; $("#mapTip").hidden = true; mapDraw(); } });
@@ -6413,6 +6436,14 @@ function mapSelect(v){
   mapSel = mapSel === v ? -1 : v;   // clicking the open hex again closes it, as in every Library chart
   if (mapSel >= 0) history.replaceState(null, "", "#map/" + mapSel); else if (location.hash.startsWith("#map")) history.replaceState(null, "", location.pathname + location.search);
   mapDraw(); renderLibEditor();
+}
+// a character's home hex on the sheet: where they live, and (once the map and a History run are loaded) whose land it is
+function renderSheetHome(c){
+  const el = $("#shHome"); if (!el) return; const v = c.home;
+  if (!(v >= 0)){ el.innerHTML = ""; return; }
+  const where = M && v < M.N ? `${latS(M.clat[v])} ${lonS(M.clon[v])}` : "show on the map";
+  let held = ""; if (typeof HS !== "undefined" && HS.res && HS.landIx){ const j = HS.landIx[v], o = j >= 0 ? HS.res.snaps[HS.res.snaps.length - 1][j] : 0; if (o) held = ` · in ${HS.res.peoples[o - 1].name} lands today`; }
+  el.innerHTML = `Home <button class="linkbtn" data-goto-map="${v}">${esc(where)}</button><span class="faint">${esc(held)}</span>`;
 }
 // open the map at a hex, from anywhere in the app
 function openMapAt(v){
@@ -6456,10 +6487,10 @@ function renderMapCell(el){
   let sea = "";
   if (!land){ const cu = realValue(L("curu"), v), cvv = realValue(L("curv"), v), sp = Math.hypot(cu, cvv); sea = row("Water against its latitude", val("sst")) + row("Current", sp > 0.02 ? `${fmtUnit({unit: "m/s"}, sp)}, toward the ${dir(cu, cvv) || "—"}` : "Slack") + row("Upwelling", val("upwelling")) + row("Sea ice", L("seaice").data[v] ? val("seaice") : ""); }
   let food = "";
-  if (land) food = row("Way of life", val("life")) + row("Staple food", val("staple")) + row("People (pre-industrial)", val("people")) + settleRowsHTML(v, row) + row("Farmland, watered", val("farmWatered")) + row("Farmland, rain alone", val("farmRain")) + row("Soil fertility", val("soil")) + row("Crop season, watered", val("seasonWatered")) + row("Crop season, rain alone", val("seasonRain"));
+  if (land) food = row("Way of life", val("life")) + row("Staple food", val("staple")) + row("People (pre-industrial)", val("people")) + settleRowsHTML(v, row) + histRowsHTML(v, row) + row("Farmland, watered", val("farmWatered")) + row("Farmland, rain alone", val("farmRain")) + row("Soil fertility", val("soil")) + row("Crop season, watered", val("seasonWatered")) + row("Crop season, rain alone", val("seasonRain"));
   const res = M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x);
   const byGroup = new Map(); res.forEach(r => { const g = r.m.group.replace("Resources: ", ""); if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(r); });
-  const resHTML = res.length ? [...byGroup].map(([g, list]) => `<div class="mres-g"><span class="mres-gn">${esc(g)}</span>${list.map(r => `<button class="mres" data-mres="${esc(r.m.id)}" title="${esc(gradeWord(r.x))}: show it on the map"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></button>`).join("")}</div>`).join("") : `<p class="muted" style="margin:0">None found here.</p>`;
+  const resHTML = res.length ? [...byGroup].map(([g, list]) => `<div class="mres-g"><span class="mres-gn">${esc(g)}</span>${list.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>`).join("") : `<p class="muted" style="margin:0">None found here.</p>`;
   const here = placesIn(v);
   const placeCard = p => `<div class="mplace" data-place="${esc(p.id)}">
       <div class="edhead"><span class="mpicon">${PLACE_ICON[p.type] || "●"}</span><input class="sp-name" data-pf="name" value="${esc(p.name || "")}" placeholder="${esc(p.type)} name" aria-label="Place name">
@@ -6834,7 +6865,8 @@ async function settleRun(){
     // first the best spot on each large landmass (largest first), then the best of the rest, far from the others
     const compSize = new Map(); for (let v = 0; v < N; v++) if (F.foot[v]) compSize.set(F.comp[v], (compSize.get(F.comp[v]) || 0) + 1);
     const addH = v => hearths.push({cell: v, start: hearths.length ? Math.round(rnd() * 0.35 * set.years) : 0});
-    for (const [c] of [...compSize].filter(([, n]) => n >= 3000).sort((a, b) => b[1] - a[1])){ if (hearths.length >= set.hearths) break; const best = cand.find(([, v]) => F.comp[v] === c); if (best) addH(best[1]); }
+    for (const c of Object.values(histCfg().origins)) if (F.foot[c] && !hearths.some(x => x.cell === c)) addH(c); // lineage origins placed on the History tool come first
+    for (const [c] of [...compSize].filter(([, n]) => n >= 3000).sort((a, b) => b[1] - a[1])){ if (hearths.length >= set.hearths) break; if (hearths.some(x => F.comp[x.cell] === c)) continue; const best = cand.find(([, v]) => F.comp[v] === c); if (best) addH(best[1]); }
     for (const [, v] of cand){ if (hearths.length >= set.hearths) break; if (hearths.some(x => arcKm(x.cell, v) < 2500)) continue; addH(v); }
     const fl = settleFields(hearths, set.years, set.seaMi), P = fl.P;
     status("Founding towns and cities…"); await tick();
@@ -6960,6 +6992,7 @@ function simReady(){
 const placeAlive = s => !!(s.place && world.places.some(x => x.id === s.place));
 function settleName(i){ const s = world.sim.settlements[i], p = s.place && world.places.find(x => x.id === s.place); return p ? (p.name || p.type) : `${s.kind} at ${latS(M.clat[s.cell])} ${lonS(M.clon[s.cell])}`; }
 function settleDraw(ctx, pj, cellPx){
+  if (mapSt.tool === "history") return; // the settlements are today's; the History tool looks into the past
   const sim = simReady(); if (!sim) return;
   const d = mapDpr, W = ctx.canvas.width, H = ctx.canvas.height;
   if (mapSt.showTrade){
@@ -7000,7 +7033,7 @@ function settleDraw(ctx, pj, cellPx){
 function settleSideHTML(){
   const set = Object.assign({}, SET_DEFAULT, mapSt.settleSet || {}), sim = simReady();
   let h = `<div class="mside-sec mroute"><div class="mside-h">Settlements</div>
-    <p class="mleg-note" style="margin-top:0">Farming spreads from a few hearths over the years, people grow toward what the land can feed, and towns, cities and trade follow. Places you added stay; your cities, towns and villages join the run as they are. The fewer people a settlement has, the more remote it must be to be marked.</p>
+    <p class="mleg-note" style="margin-top:0">Farming spreads from a few hearths over the years, people grow toward what the land can feed, and towns, cities and trade follow. Places you added stay; your cities, towns and villages join the run as they are. The fewer people a settlement has, the more remote it must be to be marked. Lineage origins placed with the History tool are hearths too.</p>
     <label class="mspeed">Farming began <input type="number" min="500" max="20000" step="500" value="${set.years}" data-sset="years" aria-label="Years since farming began"> years ago</label>
     <label class="mspeed">Hearths <input type="number" min="1" max="12" step="1" value="${set.hearths}" data-sset="hearths" aria-label="Number of farming hearths"></label>
     <label class="mspeed">Boats cross <input type="number" min="0" max="3000" step="10" value="${set.seaMi}" data-sset="seaMi" aria-label="Miles of open sea boats can cross"> mi of open sea</label>
@@ -7049,6 +7082,326 @@ function settleEditorClick(t){
     world.places.push(p); s.place = p.id; saveWorld(); renderLibEditor(); mapDraw(); renderLibraryCountsOnly();
     const ins = $("#libEditor").querySelectorAll('[data-pf="name"]'); if (ins.length) ins[ins.length - 1].focus(); return true; }
   return false;
+}
+
+// ================= History generator on the map: peoples =================
+// Step 1 of the History generator on the map (see docs/DECISIONS.md, "History generator on the map"). Every species
+// is a people. Each lineage begins at its origin hex (placed by the owner, or chosen by the run); its namesake species
+// holds the lineage's land, and the other species branch off from it at the species split. Peoples spread as
+// foragers, cross the sea as far as their boats reach (which grows with time), take up farming when it begins (it
+// starts on the best farmland a people holds and spreads hex to hex to anyone), grow toward what the land feeds, and
+// meet: peoples who tend to merge mix, peaceful ones keep their borders, aggressive ones take land by force, and big
+// farming peoples absorb thin foraging ones. A people that loses all its land dies out, and the run says so.
+// Results (who held every hex, every 500 years, and the events) go in world/history.json.
+const HIST_DEFAULT = {span: 20000, splitAgo: 16000, farmingAgo: 6000, seaStartMi: 15, seaNowMi: 300, seed: 1};
+const TEMPER = [["Peaceful", 0.1], ["Wary", 0.35], ["Bold", 0.6], ["Aggressive", 0.9]];
+const SEAFARING = [["None", 0], ["A little", 0.5], ["Some", 1], ["Great", 2]];
+const HARDY = [["Soft", 0.5], ["Average", 1], ["Hardy", 1.5], ["Very hardy", 2]];
+const SPECIES_DEFAULT = {temper: 0.35, sea: 1, hardy: 1};
+const HIST_EVERY = 500, HIST_STEP = 50, HIST_URL = "world/history.json";
+const HS = {res: null, view: null, ix: -1, playing: 0, placing: null, run: null, loading: false, landIx: null};
+const LINEAGE_HUES = [28, 140, 275, 0, 205, 52, 320, 175, 95, 240];
+function hsl(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)]; }
+function histCfg(){
+  if (!world.history) world.history = {};
+  const h = world.history; h.settings = {...HIST_DEFAULT, ...(h.settings || {})}; h.species = h.species || {}; h.origins = h.origins || {}; return h;
+}
+const spSet = id => ({...SPECIES_DEFAULT, ...(histCfg().species[id] || {})});
+function protoLineageId(){ const p = lib.historicalLinguistics && lib.historicalLinguistics.protoLineage; if (p) return p; const ln = lib.lineages.find(l => /primordial/i.test(l.name || "")); return ln ? ln.id : ""; }
+const histLineages = () => { const proto = protoLineageId(); return lib.lineages.filter(l => l.id !== proto); };
+function histPeoples(){ // every species, its lineage's namesake first; a lineage without species is a people itself
+  const out = [];
+  histLineages().forEach((ln, li) => {
+    const sp = ln.species && ln.species.length ? [...ln.species] : [{id: ln.id, name: ln.name}];
+    const core = sp.findIndex(s => (s.name || "").toLowerCase() === (ln.name || "").toLowerCase()); if (core > 0) sp.unshift(sp.splice(core, 1)[0]);
+    sp.forEach((s, k) => out.push({id: s.id, name: s.name || "Unnamed", lineage: ln.id, lineageName: ln.name || "Unnamed lineage", core: k === 0,
+      color: hsl(LINEAGE_HUES[li % LINEAGE_HUES.length], 70, [52, 36, 68, 27, 80][k % 5])}));
+  });
+  return out;
+}
+const mergesOf = id => ((lib.historicalLinguistics && lib.historicalLinguistics.species || {})[id] || {}).merges || [];
+const agoS = y => y <= 0 ? "the present" : `${Math.round(y).toLocaleString()} years ago`;
+const llS = v => `${latS(M.clat[v])} ${lonS(M.clon[v])}`;
+
+// ---------- the run ----------
+async function histRun(){
+  if (HS.run) return;
+  const cfg = histCfg(), S = cfg.settings, peoples = histPeoples(), P = peoples.length;
+  if (!P) return alert("Add a lineage first: each lineage's species are the peoples of the History generator.");
+  const status = t => { HS.run = t; const el = $("#histStatus"); if (el) el.textContent = t; };
+  try {
+    status("Preparing the land…"); await tick();
+    const N = M.N, F = routeFactors(), rnd = mulberry(S.seed * 7919 + 17), area = 510064472 / N, L = id => M.layerById[id];
+    const people = L("people"), life = L("life").data, fw = L("farmWatered"), fr = L("farmRain"), upw = L("upwelling"), sd = seaDist();
+    const landList = [], Kf = new Float32Array(N), Kfarm = new Float32Array(N), farmable = new Uint8Array(N), coastal = [];
+    for (let v = 0; v < N; v++){
+      if (!F.foot[v]) continue; landList.push(v);
+      let fish = 0, coast = false; for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (!M.land[w]){ coast = true; fish = Math.max(fish, 0.6 + 1.6 * Math.min(1, realValue(upw, w))); } }
+      if (coast) coastal.push(v);
+      Kfarm[v] = (realValue(people, v) * 0.1 + fish) * area; Kf[v] = Math.min(Math.max(Kfarm[v], 0.02 * area), (0.06 + 0.4 * fish) * area);
+      farmable[v] = life[v] === 1 || life[v] === 2 || realValue(fw, v) + realValue(fr, v) > 0.03 ? 1 : 0;
+    }
+    const temper = peoples.map(p => spSet(p.id).temper), sea = peoples.map(p => spSet(p.id).sea), hardy = peoples.map(p => spSet(p.id).hardy);
+    const suitBy = {}; for (const h of new Set(hardy)){ const a = new Float32Array(N); for (const v of landList) a[v] = Math.pow(F.foot[v], 1 / h); suitBy[h] = a; }
+    const suit = peoples.map((p, i) => suitBy[hardy[i]]);
+    const link = new Uint8Array(P * P); peoples.forEach((p, i) => mergesOf(p.id).forEach(m => { const j = peoples.findIndex(q => q.id === m); if (j >= 0){ link[i * P + j] = 1; link[j * P + i] = 1; } }));
+    const owner = new Uint16Array(N), pop = new Float32Array(N), farmed = new Uint8Array(N), stamp = new Int32Array(N).fill(-1), count = new Int32Array(P);
+    const founded = new Uint8Array(P), extinct = new Uint8Array(P), lastTaker = new Int32Array(P).fill(-1);
+    const K = (v, i) => (farmed[v] ? Kfarm[v] : Kf[v]) * (0.4 + 0.6 * suit[i][v]);
+    const take = (v, i) => { const o = owner[v]; if (o) count[o - 1]--; owner[v] = i + 1; count[i]++; };
+    const events = [], firstContact = new Uint8Array(P * P), reached = new Set(), tally = {war: new Map(), absorb: new Map()}, mixing = new Float64Array(P * P);
+    const ev = (y, kind, a, b, cell, n) => events.push({y: Math.round(y), kind, a, ...(b != null ? {b} : {}), ...(cell != null ? {cell} : {}), ...(n != null ? {n} : {})});
+    const compSize = new Map(); for (const v of landList) compSize.set(F.comp[v], (compSize.get(F.comp[v]) || 0) + 1);
+    // origins: placed, else good forager land on a large landmass, far from the others
+    const lineages = histLineages(), origins = {};
+    for (const ln of lineages){ const c = cfg.origins[ln.id]; if (c != null && F.foot[c]) origins[ln.id] = c; }
+    const autoCand = landList.filter(v => compSize.get(F.comp[v]) >= 3000).map(v => [Kf[v] / area * F.foot[v] * (0.5 + rnd()), v]).sort((a, b) => b[0] - a[0]);
+    for (const ln of lineages){ if (origins[ln.id] != null) continue;
+      let pick = autoCand.find(([, v]) => Object.values(origins).every(o => arcKm(o, v) > 3000)) || autoCand.find(([, v]) => Object.values(origins).every(o => arcKm(o, v) > 1200)) || autoCand[0];
+      origins[ln.id] = pick[1]; }
+    const ringOf = (v, r) => { const out = [v], seen = new Set([v]); let a = 0; for (let d = 0; d < r; d++){ const b = out.length; for (let i = a; i < b; i++){ const u = out[i]; for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (!seen.has(w)){ seen.add(w); out.push(w); } } } a = b; } return out; };
+    peoples.forEach((p, i) => { if (!p.core) return; const o = origins[p.lineage]; founded[i] = 1;
+      for (const w of ringOf(o, 1)) if (F.foot[w] && !owner[w]){ take(w, i); pop[w] = 0.5 * K(w, i); }
+      ev(S.span, "origin", i, null, o); });
+    const perm = Int32Array.from(landList); for (let i = perm.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); const t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+    const snaps = [], years = [], nSteps = Math.round(S.span / HIST_STEP), landIx = new Int32Array(N).fill(-1); landList.forEach((v, i) => landIx[v] = i);
+    const snapshot = ago => { const a = new Uint16Array(landList.length); for (let i = 0; i < landList.length; i++) a[i] = owner[landList[i]]; snaps.push(a); years.push(Math.round(ago)); };
+    let splitDone = false, farming = false, farmList = [], t0 = performance.now();
+    const flush = ago => { for (const kind of ["war", "absorb"]){ for (const [key, n] of tally[kind]) if (n >= 8){ const a = Math.floor(key / P), b = key % P; ev(ago, kind, a, b, null, n); } tally[kind].clear(); } };
+    const interact = (v, w, s, ago) => {
+      const a = owner[v] - 1, b = owner[w] - 1, key = a * P + b;
+      if (!firstContact[a < b ? a * P + b : b * P + a]){ firstContact[a < b ? a * P + b : b * P + a] = 1; ev(ago, "contact", a, b, w); }
+      const ratio = pop[v] / (pop[w] + 1); let p = 0, kind = "war";
+      if (link[key] && temper[a] < 0.6){ mixing[a < b ? a * P + b : b * P + a] += 1; if (ratio > 3){ p = 0.03; kind = "absorb"; } }
+      else { p = temper[a] * 0.3 * Math.max(0, Math.min(2, ratio * (1 + temper[a]) / (1 + temper[b]) - 1)) * (0.4 + 0.6 * F.foot[w]); if (ratio > 4){ p += 0.04; if (temper[a] < 0.5) kind = "absorb"; } }
+      if (p > 0 && rnd() < p){ take(w, a); pop[w] *= kind === "war" ? 0.6 : 0.9; stamp[w] = s; tally[kind].set(key, (tally[kind].get(key) || 0) + 1); lastTaker[b] = a; }
+    };
+    snapshot(S.span);
+    for (let s = 0; s < nSteps; s++){
+      const t = (s + 1) * HIST_STEP, ago = S.span - t, frac = t / S.span;
+      // the species split: each lineage's land divides among its species. The namesake keeps the origin; each other
+      // species takes a seed far from the origin and the seeds before it (preferring the open frontier), and every hex
+      // of the lineage's land goes to the nearest seed.
+      if (ago <= S.splitAgo && !splitDone){ splitDone = true;
+        for (const ln of lineages){
+          const coreIx = peoples.findIndex(q => q.lineage === ln.id && q.core), subs = peoples.map((q, j) => j).filter(j => peoples[j].lineage === ln.id && !peoples[j].core);
+          if (coreIx < 0 || !subs.length) continue;
+          const land = landList.filter(v => owner[v] === coreIx + 1); if (!land.length) continue;
+          const seeds = [[origins[ln.id], coreIx]];
+          for (const i of subs){ let best = -1, bs = -1;
+            for (const v of land){ let edge = 0; for (let k = 0; k < M.cnt[v]; k++){ const u = M.nb[v * 6 + k]; if (F.foot[u] && !owner[u]) edge = 1; }
+              let d = Infinity; for (const [c] of seeds) d = Math.min(d, arcKm(c, v));
+              const sc = d * (edge ? 1.5 : 1) * (0.5 + 0.5 * suit[i][v]) * (0.8 + 0.4 * rnd()); if (sc > bs){ bs = sc; best = v; } }
+            seeds.push([best, i]); peoples[i].cell = best; }
+          for (const v of land){ let bi = coreIx, bd = Infinity; for (const [c, i] of seeds){ const d = arcKm(c, v); if (d < bd){ bd = d; bi = i; } } if (bi !== coreIx){ take(v, bi); stamp[v] = s; } }
+          for (const i of subs){ founded[i] = 1; ev(ago, "split", i, coreIx, peoples[i].cell); }
+        }
+      }
+      // farming begins on the best farmland each people holds, then spreads to anyone next to it
+      if (!farming && ago <= S.farmingAgo){ farming = true;
+        peoples.forEach((p, i) => { if (!count[i]) return; let best = -1, bk = 0; for (const v of landList) if (owner[v] === i + 1 && farmable[v] && Kfarm[v] > bk){ bk = Kfarm[v]; best = v; }
+          if (best >= 0 && bk / area > 1){ farmed[best] = 1; farmList.push(best); ev(ago, "farming", i, null, best); } }); }
+      if (farming){ const add = []; for (const v of farmList) for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (farmable[w] && !farmed[w] && owner[w] && rnd() < 0.45){ farmed[w] = 1; add.push(w); } } farmList = farmList.concat(add); }
+      // growth toward what the land feeds
+      for (const v of landList){ const o = owner[v]; if (!o) continue; const k = K(v, o - 1); pop[v] += 0.6 * pop[v] * (1 - pop[v] / k); if (pop[v] < 1) pop[v] = 1; }
+      // spreading and meeting, pioneers settle at half what the land feeds, so an open frontier moves about a hex a step (near 1 km a year), slowed by hard land
+      for (let pass = 0; pass < 3; pass++){
+        const off = Math.floor(rnd() * perm.length);
+        for (let ii = 0; ii < perm.length; ii++){
+          const v = perm[(ii + off) % perm.length], o = owner[v]; if (!o || stamp[v] === s) continue; const i = o - 1;
+          if (pop[v] < 0.55 * K(v, i)) continue;
+          let w = -1, foreign = -1; const n0 = Math.floor(rnd() * M.cnt[v]);
+          for (let k = 0; k < M.cnt[v]; k++){ const u = M.nb[v * 6 + (n0 + k) % M.cnt[v]]; if (!F.foot[u]) continue; if (!owner[u]){ w = u; break; } if (foreign < 0 && owner[u] !== o) foreign = u; }
+          if (w < 0) w = foreign; if (w < 0) continue;
+          if (!owner[w]){ if (rnd() < 0.25 + 0.7 * suit[i][w]){ take(w, i); pop[w] = 0.5 * K(w, i); pop[v] *= 0.9; stamp[w] = s; } }
+          else if (owner[w] !== o) interact(v, w, s, ago);
+        }
+      }
+      // voyages: from a crowded coast, across open sea as far as this people's boats reach by now
+      for (let i = 0; i < P; i++){
+        if (!count[i] || !sea[i]) continue; const H = seaHops((S.seaStartMi + (S.seaNowMi - S.seaStartMi) * frac * frac) * sea[i]); if (!H) continue;
+        for (let tries = 0; tries < 2; tries++){
+          if (rnd() > 0.35 * sea[i]) continue;
+          let v = -1; for (let k = 0; k < 300; k++){ const c = coastal[Math.floor(rnd() * coastal.length)]; if (owner[c] === i + 1 && pop[c] >= 0.5 * K(c, i)){ v = c; break; } } if (v < 0) continue;
+          // spread over sea hexes within reach (at most 2H hexes out), and collect landings on other landmasses
+          const q = [], seen = new Set([v]), landings = []; let qi = 0;
+          for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (!M.land[w] && sd[w] <= H){ seen.add(w); q.push([w, 1]); } }
+          while (qi < q.length && landings.length < 6){ const [u, d] = q[qi++];
+            for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen.has(w)) continue; seen.add(w);
+              if (F.foot[w]){ if (F.comp[w] !== F.comp[v]) landings.push(w); } else if (!M.land[w] && sd[w] <= H && d < 12 + 3 * H) q.push([w, d + 1]); } }
+          if (!landings.length) continue;
+          const w = landings[Math.floor(rnd() * landings.length)];
+          if (!owner[w]){ take(w, i); pop[w] = Math.min(30, K(w, i)); stamp[w] = s;
+            const key = i + ":" + F.comp[w]; if (!reached.has(key) && compSize.get(F.comp[w]) >= 40){ reached.add(key); ev(ago, "landfall", i, null, w, compSize.get(F.comp[w])); } }
+          else if (owner[w] !== i + 1 && temper[i] >= 0.6) interact(v, w, s, ago);
+        }
+      }
+      // who has died out
+      for (let i = 0; i < P; i++) if (founded[i] && !extinct[i] && !count[i]){ extinct[i] = 1; ev(ago, "extinct", lastTaker[i], i); }
+      if (t % HIST_EVERY === 0){ flush(ago); snapshot(ago); }
+      if (performance.now() - t0 > 40){ status(`Simulating… ${agoS(ago)}`); await tick(); t0 = performance.now(); }
+    }
+    if (years[years.length - 1] !== 0){ flush(0); snapshot(0); }
+    const contacts = []; for (let a = 0; a < P; a++) for (let b = a + 1; b < P; b++) if (firstContact[a * P + b]) contacts.push([a, b, Math.round(mixing[a * P + b])]);
+    const res = {format: "klitrpg-history", version: 1, made: new Date().toISOString().slice(0, 10), settings: {...S}, species: JSON.parse(JSON.stringify(cfg.species)),
+      peoples: peoples.map(p => ({id: p.id, name: p.name, lineage: p.lineage, core: p.core, color: p.color})), origins,
+      landCount: landList.length, years, events, contacts, snaps};
+    status("Saving…"); await tick();
+    await histSave(res);
+  } catch (e){ console.error(e); alert("The History run failed: " + (e.message || e)); }
+  finally { HS.run = null; renderMapSide(); mapDraw(); renderLibEditor(); }
+}
+
+// ---------- saving and loading world/history.json ----------
+// Snapshots are stored as one byte string: each snapshot XOR the one before (so unchanged hexes are 0), high bytes
+// then low bytes, raw-deflated and base64-encoded.
+async function histPack(snaps){
+  const n = snaps.length, m = snaps[0].length, bytes = new Uint8Array(n * m * 2);
+  for (let i = 0; i < n; i++){ const a = snaps[i], p = i ? snaps[i - 1] : null; for (let j = 0; j < m; j++){ const x = p ? a[j] ^ p[j] : a[j]; bytes[i * m + j] = x >> 8; bytes[n * m + i * m + j] = x & 255; } }
+  const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  let s = ""; for (let i = 0; i < z.length; i += 0x8000) s += String.fromCharCode.apply(null, z.subarray(i, i + 0x8000)); return btoa(s);
+}
+async function histUnpack(b64, n, m){
+  const z = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const bytes = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()), snaps = [];
+  for (let i = 0; i < n; i++){ const a = new Uint16Array(m), p = i ? snaps[i - 1] : null; for (let j = 0; j < m; j++){ const x = (bytes[i * m + j] << 8) | bytes[n * m + i * m + j]; a[j] = p ? x ^ p[j] : x; } snaps.push(a); }
+  return snaps;
+}
+const ghh = {sha: store.get("ghHistSha", "")};
+async function histSave(res){
+  const file = {...res, snaps: await histPack(res.snaps)}, text = JSON.stringify(file) + "\n";
+  try { store.set("history", file); } catch (e){ console.warn("The history is too big for this browser's storage:", e); }
+  histUse(res);
+  if (!gh.token) return;
+  const put = sha => ghApi("PUT", "/contents/" + HIST_URL, {message: "Update history from the web app", branch: GH.branch, sha: sha || undefined, content: b64encode(text), committer: GH.committer, author: GH.committer});
+  try { let r; try { r = await put(ghh.sha); } catch (e){ if (e.status !== 409 && e.status !== 422) throw e; let sha = ""; try { sha = (await ghApi("GET", `/contents/${HIST_URL}?ref=${GH.branch}`)).sha; } catch (e2){} r = await put(sha); }
+    ghh.sha = r.content.sha; store.set("ghHistSha", ghh.sha); }
+  catch (e){ console.warn("Saving the history file to GitHub failed:", e.message || e); }
+}
+async function histFromFile(file){
+  if (!file || file.format !== "klitrpg-history") return null;
+  if (file.landCount !== routeFactors().foot.reduce((t, x) => t + (x > 0), 0)) { console.warn("The history file was made on different map data."); return null; }
+  return {...file, snaps: await histUnpack(file.snaps, file.years.length, file.landCount)};
+}
+async function histEnsure(){ // load the saved run once the map is ready
+  if (HS.res || HS.loading || !M) return; HS.loading = true;
+  try {
+    let file = store.get("history", null);
+    if (!file && gh.token){ try { const d = await ghApi("GET", `/contents/${HIST_URL}?ref=${GH.branch}`); ghh.sha = d.sha; store.set("ghHistSha", d.sha); file = JSON.parse(b64decode(d.content || (await ghApi("GET", `/git/blobs/${d.sha}`)).content)); } catch (e){ if (e.status !== 404) console.warn(e); } }
+    if (!file && HOSTED){ const r = await fetch(HIST_URL, {cache: "no-store"}); if (r.ok) file = await r.json(); }
+    const res = await histFromFile(file); if (res) histUse(res);
+  } catch (e){ console.warn("Couldn't load the history:", e.message || e); }
+  HS.loading = false; if (mapSt.tool === "history") renderMapSide(); if (HS.res){ mapDraw(); renderLibEditor(); }
+}
+function histUse(res){
+  HS.res = res; const F = routeFactors(); HS.landIx = new Int32Array(M.N).fill(-1); let i = 0; for (let v = 0; v < M.N; v++) if (F.foot[v]) HS.landIx[v] = i++;
+  histShow(res.snaps.length - 1);
+}
+function histShow(ix){
+  const r = HS.res; if (!r) return; ix = Math.max(0, Math.min(r.snaps.length - 1, ix)); HS.ix = ix;
+  const snap = r.snaps[ix], cols = r.peoples.map(p => p.color);
+  HS.view = {key: "hist:" + r.made + ":" + r.settings.seed + ":" + ix, alpha: 0.62, color: v => { const j = HS.landIx[v]; if (j < 0) return [0, 0, 0, 0]; const o = snap[j]; if (!o) return [0, 0, 0, 0]; const c = cols[o - 1]; return [c[0], c[1], c[2], 255]; }};
+}
+function histOwnersAt(v){ // [{p, from, to}] runs of who held a hex
+  const r = HS.res, j = HS.landIx ? HS.landIx[v] : -1; if (!r || j < 0) return [];
+  const out = []; r.snaps.forEach((s, i) => { const o = s[j]; const last = out[out.length - 1]; if (last && last.o === o) last.to = r.years[i]; else out.push({o, from: r.years[i], to: r.years[i]}); });
+  return out.filter(x => x.o);
+}
+function histEventText(e){
+  const p = i => i >= 0 && HS.res.peoples[i] ? HS.res.peoples[i].name : "another people";
+  switch (e.kind){
+    case "origin": return `The ${p(e.a)} begin, near ${llS(e.cell)}`;
+    case "split": return `The ${p(e.a)} branch off from the ${p(e.b)}`;
+    case "farming": return `The ${p(e.a)} take up farming`;
+    case "landfall": return `The ${p(e.a)} cross the sea to ${e.n >= 3000 ? "a continent" : e.n >= 300 ? "a large island" : "an island"} near ${llS(e.cell)}`;
+    case "contact": return `The ${p(e.a)} meet the ${p(e.b)}`;
+    case "war": return `The ${p(e.a)} take ${e.n} hexes from the ${p(e.b)} by force`;
+    case "absorb": return `The ${p(e.a)} absorb ${e.n} hexes of the ${p(e.b)}`;
+    case "extinct": return `The ${p(e.b)} die out${e.a >= 0 ? `; their last land falls to the ${p(e.a)}` : ""}`;
+  }
+  return e.kind;
+}
+
+// ---------- the panel ----------
+const optSel = (list, val, attr) => `<select class="selsm" ${attr}>${list.map(([n, x]) => `<option value="${x}" ${Math.abs(x - val) < 1e-9 ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+function histSideHTML(){
+  const cfg = histCfg(), S = cfg.settings, r = HS.res, peoples = histPeoples();
+  let h = `<div class="mside-sec mroute"><div class="mside-h">History</div>`;
+  if (r){
+    const snap = r.snaps[HS.ix], counts = new Map(); for (let j = 0; j < snap.length; j++) if (snap[j]) counts.set(snap[j], (counts.get(snap[j]) || 0) + 1);
+    const y = r.years[HS.ix], evs = r.events.filter(e => e.y >= y && (e.n == null || e.kind === "landfall" || e.n >= 25)).slice(-16).reverse(); // small border fights are left out of the list
+    h += `<div class="htime"><button class="btn small" data-hplay aria-label="${HS.playing ? "Pause" : "Play"}">${HS.playing ? "❚❚" : "▶"}</button><input type="range" min="0" max="${r.snaps.length - 1}" step="1" value="${HS.ix}" data-hslider aria-label="Year"><b>${esc(agoS(y))}</b></div>
+      <div class="hlegend">${[...counts].sort((a, b) => b[1] - a[1]).map(([o, n]) => { const p = r.peoples[o - 1]; return `<span><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)} <span class="faint">${n.toLocaleString()}</span></span>`; }).join("")}</div>
+      <div class="mside-h" style="margin-top:8px">Events to ${esc(agoS(y))}</div>
+      <ol class="hevents">${evs.map(e => `<li class="${e.kind === "extinct" ? "hbad" : ""}"><span class="faint">${esc(agoS(e.y).replace(" years ago", " ya"))}</span> ${e.cell != null ? `<button class="linkbtn" data-hgo="${e.cell}" data-hy="${e.y}">${esc(histEventText(e))}</button>` : esc(histEventText(e))}</li>`).join("") || `<li class="faint">Nothing yet.</li>`}</ol>
+      ${r.events.some(e => e.kind === "extinct") ? `<p class="mleg-note hbad">Died out: ${esc(r.events.filter(e => e.kind === "extinct").map(e => `${r.peoples[e.b].name} (${agoS(e.y)})`).join(", "))}</p>` : ""}`;
+  } else h += `<p class="mleg-note" style="margin-top:0">${HS.loading ? "Loading the last run…" : "Place each lineage's origin (or let the run choose), set how each people behaves, and run. The map then shows who held the land at any time."}</p>`;
+  h += `<div class="mroute-btns" style="margin-top:8px"><button class="btn small primary" data-hrun ${HS.run ? "disabled" : ""}>${r ? "Run again" : "Run history"}</button></div><div class="mleg-note" id="histStatus">${esc(HS.run || "")}</div>`;
+  h += `<details class="mgrp" ${HS.placing || !r ? "open" : ""}><summary>Origins</summary>
+    ${HS.placing ? `<p class="mleg-note hplace">Click the map to set the ${esc((lib.lineages.find(l => l.id === HS.placing) || {}).name || "")} origin. <button class="linkbtn" data-hcancel>Cancel</button></p>` : ""}
+    <ol class="mstops">${histLineages().map(ln => { const c = cfg.origins[ln.id], used = r && r.origins[ln.id], col = (peoples.find(p => p.lineage === ln.id && p.core) || {}).color || [128, 128, 128];
+      return `<li><b style="background:rgb(${col.join(",")})"></b><span class="horig-n">${esc(ln.name || "Unnamed lineage")}</span>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(llS(c))}</button>` : `<span class="faint">${used != null ? "run chose " + esc(llS(used)) : "the run chooses"}</span>`}
+        <button class="linkbtn" data-hplace="${esc(ln.id)}">${c != null ? "Move" : "Place"}</button>${c != null ? `<button class="skrow-x" data-hunplace="${esc(ln.id)}" aria-label="Let the run choose">×</button>` : ""}</li>`; }).join("")}
+      <li class="faint">${esc((lib.lineages.find(l => l.id === protoLineageId()) || {}).name || "Primordial")}: no homeland</li></ol>
+    <p class="mleg-note">Every species of a lineage branches off from its lineage's land. The Settlements run uses these origins as its farming hearths too.</p></details>`;
+  h += `<details class="mgrp"><summary>Peoples</summary>${histLineages().map(ln => `<div class="hlin"><div class="hlin-n">${esc(ln.name || "Unnamed lineage")}</div>${peoples.filter(p => p.lineage === ln.id).map(p => { const st = spSet(p.id), m = mergesOf(p.id).map(id => (peoples.find(q => q.id === id) || {}).name).filter(Boolean);
+      return `<div class="hsp"><div class="hsp-n"><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)}${p.core ? ` <span class="faint">namesake</span>` : ""}</div>
+        <label>Temper ${optSel(TEMPER, st.temper, `data-hsp="${esc(p.id)}" data-hk="temper"`)}</label><label>Seafaring ${optSel(SEAFARING, st.sea, `data-hsp="${esc(p.id)}" data-hk="sea"`)}</label><label>Hard land ${optSel(HARDY, st.hardy, `data-hsp="${esc(p.id)}" data-hk="hardy"`)}</label>
+        ${m.length ? `<div class="faint">Mixes with ${esc(m.join(", "))}</div>` : ""}</div>`; }).join("")}</div>`).join("")}
+    <p class="mleg-note">Who mixes with whom is set in the Historical Linguistics generator (Library → Languages).</p></details>`;
+  h += `<details class="mgrp"><summary>Settings</summary>
+    <label class="mspeed">History spans <input type="number" min="2000" max="100000" step="1000" value="${S.span}" data-hset="span" aria-label="Years of history"> years</label>
+    <label class="mspeed">Species split <input type="number" min="0" max="100000" step="500" value="${S.splitAgo}" data-hset="splitAgo" aria-label="Species split, years ago"> years ago</label>
+    <label class="mspeed">Farming began <input type="number" min="0" max="100000" step="500" value="${S.farmingAgo}" data-hset="farmingAgo" aria-label="Farming began, years ago"> years ago</label>
+    <label class="mspeed">Boats cross <input type="number" min="0" max="3000" step="5" value="${S.seaStartMi}" data-hset="seaStartMi" aria-label="Open sea crossed at the start"> mi at the start</label>
+    <label class="mspeed">rising to <input type="number" min="0" max="3000" step="10" value="${S.seaNowMi}" data-hset="seaNowMi" aria-label="Open sea crossed by the present"> mi by now</label>
+    <label class="mspeed">Seed <input type="number" min="1" step="1" value="${S.seed}" data-hset="seed" aria-label="Random seed"><button class="linkbtn" data-hdice>New seed</button></label>
+    <p class="mleg-note">A people's seafaring scales how far its boats reach. Languages and orthographies on the map come next.</p></details>`;
+  return h + `</div>`;
+}
+function histSideClick(e){
+  const t = e.target, cfg = histCfg();
+  if (t.closest("[data-hrun]")){ if (HS.res && !confirm("Run history again? This replaces the last run's map of peoples (your places stay).")) return; histRun(); renderMapSide(); return; }
+  if (t.closest("[data-hplay]")){ histPlay(!HS.playing); return; }
+  const pl = t.closest("[data-hplace]"); if (pl){ HS.placing = pl.dataset.hplace; renderMapSide(); renderMapViz(); return; }
+  if (t.closest("[data-hcancel]")){ HS.placing = null; renderMapSide(); renderMapViz(); return; }
+  const un = t.closest("[data-hunplace]"); if (un){ delete cfg.origins[un.dataset.hunplace]; saveWorld(); renderMapSide(); mapDraw(); return; }
+  if (t.closest("[data-hdice]")){ cfg.settings.seed = 1 + Math.floor(Math.random() * 99999); saveWorld(); renderMapSide(); return; }
+  const go = t.closest("[data-hgo]"); if (go){ const v = +go.dataset.hgo; if (go.dataset.hy && HS.res){ const y = +go.dataset.hy; let ix = HS.res.years.findIndex(x => x <= y); if (ix < 0) ix = HS.res.years.length - 1; histShow(ix); renderMapSide(); } mapCentreOn(v); mapSel = v; mapDraw(); renderLibEditor(); }
+}
+function histSideChange(e){
+  const t = e.target, cfg = histCfg();
+  if (t.dataset.hslider != null){ histShow(+t.value); renderMapSide(); mapDraw(); return true; }
+  if (t.dataset.hsp){ cfg.species[t.dataset.hsp] = {...spSet(t.dataset.hsp), [t.dataset.hk]: +t.value}; saveWorld(); return true; }
+  if (t.dataset.hset){ const k = t.dataset.hset, x = Math.round(+t.value); if (isFinite(x) && x >= 0) cfg.settings[k] = k === "seed" ? Math.max(1, x) : x; saveWorld(); renderMapSide(); const d = [...$("#mapSide").querySelectorAll("details")].find(d => d.querySelector("[data-hset]")); if (d) d.open = true; return true; }
+  return false;
+}
+function histSideInput(e){ if (e.target.dataset.hslider == null) return false; histShow(+e.target.value); const b = $("#mapSide .htime b"); if (b) b.textContent = agoS(HS.res.years[HS.ix]); mapDraw(); return true; }
+function histPlay(on){
+  clearInterval(HS.playing); HS.playing = 0;
+  if (on && HS.res){ if (HS.ix >= HS.res.snaps.length - 1) histShow(0);
+    HS.playing = setInterval(() => { if (!HS.res || mapSt.tool !== "history" || HS.ix >= HS.res.snaps.length - 1){ histPlay(false); return; } histShow(HS.ix + 1); renderMapSide(); mapDraw(); }, 350); }
+  renderMapSide();
+}
+function histClick(v){ // placing an origin
+  if (mapSt.tool !== "history" || !HS.placing) return false;
+  if (!routeFactors().foot[v]){ alert("An origin has to be on land."); return true; }
+  histCfg().origins[HS.placing] = v; HS.placing = null; saveWorld(); renderMapSide(); renderMapViz(); mapDraw(); return true;
+}
+function histDraw(ctx, pj){ // origin markers
+  if (mapSt.tool !== "history" && mapSt.tool !== "settle") return;
+  const cfg = histCfg(), r = HS.res, peoples = histPeoples(), d = mapDpr;
+  ctx.font = `700 ${10 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const ln of histLineages()){
+    const c = cfg.origins[ln.id] ?? (r && r.origins[ln.id]); if (c == null) continue; const placed = cfg.origins[ln.id] != null, col = (peoples.find(p => p.lineage === ln.id && p.core) || {}).color || [200, 200, 200];
+    for (const s of cellCentreScreen(pj, c)){ ctx.beginPath(); ctx.arc(s[0], s[1], 10 * d, 0, 2 * Math.PI); ctx.fillStyle = `rgb(${col.join(",")})`; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = placed ? "#fff" : "rgba(255,255,255,.5)"; ctx.setLineDash(placed ? [] : [3 * d, 3 * d]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#111"; ctx.fillText((ln.name || "?").slice(0, 2), s[0], s[1] + 0.5 * d); }
+  }
+  ctx.textAlign = "start";
+}
+function histRowsHTML(v, row){
+  const runs = histOwnersAt(v); if (!runs.length) return "";
+  const r = HS.res; return row("Held by (History run)", runs.map(x => `${r.peoples[x.o - 1].name} ${x.from === x.to ? agoS(x.from) : `${Math.round(x.from).toLocaleString()}${x.to ? "–" + Math.round(x.to).toLocaleString() + " years ago" : " years ago to now"}`}`).join(" · "));
 }
 
 async function initSync(){
