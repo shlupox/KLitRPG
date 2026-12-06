@@ -22,7 +22,9 @@
       "seed": 1
     },
     "species": {},
-    "origins": {}
+    "origins": {
+      "lin-human": 166856
+    }
   },
   "sim": {
     "kind": "settlements",
