@@ -610,7 +610,10 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .spv-tiers{display:flex;flex-direction:column;gap:4px}
 .spv-tier{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;white-space:pre-wrap}
 .spv-tier.base{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.spv-tier{font-weight:400}
+.spv-tier{font-weight:400;font:inherit;font-size:13px;text-align:left;color:inherit;background:var(--panel);cursor:pointer;width:100%}
+.spv-tier:hover{border-color:var(--line2)}
+.spv-tier.on{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:var(--accent)}
+.spv-now{padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin:0 0 10px;font-size:13.5px;white-space:pre-wrap}
 .spv-tier .lv{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;font-weight:400}
 .spv-tier .rg{font-weight:400}
 .spv-tier .rg{font-size:11.5px;color:var(--muted)}
@@ -2961,9 +2964,13 @@ const CRAFT_GROW = [["mag", "Magnitude", 7], ["precision", "Precision", CRAFT_PR
   ["range", "Range", CRAFT_RANGE.length - 1], ["dur", "Duration", CRAFT_DUR.length - 1], ["cert", "Certainty", CRAFT_CERT.length - 1]];
 const CRAFT_TIER_MIN = [0, 2, 3, 4, 6, 8, 10, 12]; // points needed for F … SSS
 const craftTierMax = k => k + 1 < CRAFT_TIER_MIN.length ? CRAFT_TIER_MIN[k + 1] - 1 : Infinity;
-const LANG_BY_TIER = ["A simple phrase in any language", "A simple phrase in any language", "Phrases in two languages", "Phrases in two languages",
-  "Three languages, one of them dead", "Three languages, one of them dead", "Must include an ancient language", "Must include an ancient language"];
-const CRAFT_DEFAULT = {effect:"harm", mag:0, precision:0, targets:0, range:0, dur:0, cert:0, bind:0, focus:false, cast:0, grow:{}};
+// the language a spell demands: its tier sets a standard level, and a caster can craft it with more (cheaper) or fewer (dearer)
+const SPELL_LANG = ["A simple phrase in any language", "Phrases in two languages", "Three languages, one of them dead", "Must include an ancient language", "Four or more languages, one dead and one ancient"];
+const LANG_STD = [0, 0, 1, 1, 2, 2, 3, 3]; // the standard level for F … SSS
+const LANG_BY_TIER = LANG_STD.map(i => SPELL_LANG[i]);
+const craftLangAt = (c, k) => SPELL_LANG[Math.max(0, Math.min(SPELL_LANG.length - 1, LANG_STD[k] + ((c && c.lang) || 0)))]; // as cast at tier k
+const CRAFT_LANG = [[-2, "Two levels simpler than its tier calls for"], [-1, "One level simpler than its tier calls for"], [0, "What its tier calls for"], [1, "One level more than its tier calls for"], [2, "Two levels more than its tier calls for"]];
+const CRAFT_DEFAULT = {effect:"harm", mag:0, precision:0, targets:0, range:0, dur:0, cert:0, bind:0, focus:false, cast:0, lang:0, grow:{}};
 const craftCommon = schoolId => CRAFT_EFFECTS.filter(e => e[4].includes(schoolId));
 function craftOf(sp){
   const c = Object.assign({}, CRAFT_DEFAULT, sp && !sp.craft ? {effect:(craftCommon(sp.schoolId)[0] || CRAFT_EFFECTS[4])[0]} : {}, (sp && sp.craft) || {});
@@ -3006,9 +3013,13 @@ function craftPoints(c){
   if (c.bind) add("Binding", CRAFT_BIND[c.bind][1], CRAFT_BIND[c.bind][0]);
   if (c.focus) add("Sustained focus", -1, "ends if the caster is distracted or casts again");
   if (c.cast) add("Casting time", CRAFT_CAST[c.cast][1], CRAFT_CAST[c.cast][0]);
-  const total = parts.reduce((s, p) => s + p.pts, 0);
-  let tier = 0; CRAFT_TIER_MIN.forEach((m, k) => { if (total >= m) tier = k; });
-  return {parts, total, tier};
+  const tierOf = n => { let t = 0; CRAFT_TIER_MIN.forEach((m, k) => { if (n >= m) t = k; }); return t; };
+  // languages: one point less for each level more than the standard for the spell's tier, one more for each level less
+  const raw = parts.reduce((s, p) => s + p.pts, 0), rawTier = tierOf(raw), std = LANG_STD[rawTier];
+  const lang = Math.max(0, Math.min(SPELL_LANG.length - 1, std + (c.lang || 0))), adj = std - lang;
+  add("Languages", adj, SPELL_LANG[lang] + (adj ? `: ${adj < 0 ? "more" : "less"} than a ${TIERS[rawTier]} spell calls for` : ""));
+  const total = raw + adj;
+  return {parts, total, tier:tierOf(total), lang};
 }
 // the spell as cast at tier k: its base, plus every improvement chosen for the tiers from base+1 up to k
 function craftAtTier(c, base, k){
@@ -3056,7 +3067,7 @@ function craftHTML(sp){
         return `<option value="${g[0]}">${esc(craftStepName(g[0], walk))} (${craftSigned(craftPoints(t).total - craftPoints(walk).total)})</option>`; }).join("");
       picks = `<div class="craft-picks">${chips || `<span class="faint">no change from ${TIERS[k - 1]}</span>`}${opts ? `<select class="selsm" data-craft-grow="${k}"><option value="">+ improve…</option>${opts}</select>` : ""}</div>`;
     } else picks = `<div class="craft-picks"><span class="faint">base spell</span></div>`;
-    return `<tr class="${k === sp.tier ? "base" : ""}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
+    return `<tr class="${k === sp.tier ? "base" : ""}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div><div class="craft-sum faint">${esc(craftLangAt(c, k))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
   return `<div class="craft">
     <div class="craft-grid">
       <label class="f">Effect ${effNote ? `<span class="faint">${effNote}</span>` : ""}<select data-craft="effect">${effOpts}</select></label>
@@ -3069,45 +3080,53 @@ function craftHTML(sp){
       ${sel("cert", CRAFT_CERT, "Certainty")}
       ${sel("bind", CRAFT_BIND, "Binding")}
       ${sel("cast", CRAFT_CAST, "Casting time")}
+      <label class="f">Languages <span class="faint">more languages make it easier to cast, fewer make it harder</span><select data-craft="lang">${CRAFT_LANG.map(([v, n]) => `<option value="${v}" ${c.lang === v ? "selected" : ""}>${esc(n)} (${craftSigned(-v)})</option>`).join("")}</select></label>
       <label class="craft-chk"><input type="checkbox" data-craft="focus" ${c.focus ? "checked" : ""}> Needs sustained focus (−1)</label>
     </div>
     <div class="craft-out">
       <div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
         ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>
       <table class="craft-why">${P.parts.map(p => `<tr><td>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${P.total}</td><td class="faint">F 0–1 · D 2 · C 3 · B 4–5 · A 6–7 · S 8–9 · SS 10–11 · SSS 12+</td></tr></table>
-      <div class="craft-req"><div><b>Language</b> ${esc(LANG_BY_TIER[sp.tier])} <span class="faint">(set by its base tier, ${TIERS[sp.tier]}; a signed language counts like a spoken one, and speaking and signing at once halves the casting time)</span></div>
+      <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(c, sp.tier))} <span class="faint">(at its base tier, ${TIERS[sp.tier]}; a signed language counts like a spoken one, and speaking and signing at once halves the casting time)</span></div>
         <div><b>Base strain</b> ${Math.pow(2, sp.tier)} <span class="faint">(×2 for each tier cast above the level it's known at)</span></div></div>
       <h4 style="margin-top:10px">How it grows <span class="sub">choose what each tier above its base improves; each tier should land in its band</span></h4>
       <table class="craft-ladder">${ladder}</table>
       <div><button class="btn small" data-craft-draft>Fill empty tier effects with these drafts</button></div>
     </div></div>`;
 }
-// a finished spell's page: what it does, read-only; Edit opens the editor
+// a finished spell's page: what it does, read-only; click a tier to see the spell as cast at it; Edit opens the editor
+let spellViewTier = {id:null, k:0};
 function spellViewHTML(sp){
   const {sc} = spellSchool(sp), col = spellCollege(sp), fact = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
-  let facts = fact("Language", esc(LANG_BY_TIER[sp.tier])) + fact("Base strain", `${Math.pow(2, sp.tier)} <span class="faint">×2 per tier cast above the level it's known at</span>`)
-    + fact("Reagent", `<span class="faint">only to cast it unknown or above the level it's known at: one of the tier cast</span>`);
+  const k = spellViewTier.id === sp.id ? Math.max(sp.tier, spellViewTier.k) : sp.tier;
+  const c = sp.craft ? craftOf(sp) : null, ck = c && craftAtTier(c, sp.tier, k), P = ck && craftPoints(ck);
+  let lastK = -1; for (let j = sp.tier; j <= k; j++) if (scaleText(sp, j)) lastK = j;
+  const effectNow = lastK >= 0 ? `${esc(scaleText(sp, lastK))}${lastK !== k ? ` <span class="faint">(as at ${TIERS[lastK]})</span>` : ""}` : `<span class="faint">Not described yet.</span>`;
+  const facts = fact("Language", esc(craftLangAt(c, k)))
+    + fact("Strain", `${Math.pow(2, k)} <span class="faint">when known at ${TIERS[k]}; ×2 for each tier cast above the level it's known at</span>`)
+    + fact("Reagent", `${esc(reagentName(k))} <span class="faint">only if cast unknown or above the level it's known at</span>`);
   let craft = "";
-  if (sp.craft){
-    const c = craftOf(sp), P = craftPoints(c), ef = craftEffect(c.effect), cf = [];
-    cf.push(fact("Effect", esc(ef[1])), fact(craftMagLabel(c), esc(craftMagText(c))));
-    if (c.precision) cf.push(fact("Where", esc(CRAFT_PRECISION[c.precision][0])));
-    cf.push(fact("Targets", esc(CRAFT_TARGETS[c.targets][0])), fact("Range", esc(CRAFT_RANGE[c.range][0])), fact("Duration", esc(CRAFT_DUR[c.dur][0])), fact("Certainty", esc(CRAFT_CERT[c.cert][0])));
-    if (c.bind) cf.push(fact("Binding", esc(CRAFT_BIND[c.bind][0])));
-    if (c.cast) cf.push(fact("Casting time", esc(CRAFT_CAST[c.cast][0])));
-    if (c.focus) cf.push(fact("Focus", "Needs sustained focus"));
-    craft = `<h4>Features <span class="sub">${P.total} point${P.total === 1 ? "" : "s"}, which estimates ${TIERS[P.tier]}${P.tier !== sp.tier ? `; its base tier is ${TIERS[sp.tier]}` : ""}</span></h4><dl class="spv-facts">${cf.join("")}</dl>`;
+  if (ck){
+    const ef = craftEffect(ck.effect), cf = [];
+    cf.push(fact("Effect", esc(ef[1])), fact(craftMagLabel(ck), esc(craftMagText(ck))));
+    if (ck.precision) cf.push(fact("Where", esc(CRAFT_PRECISION[ck.precision][0])));
+    cf.push(fact("Targets", esc(CRAFT_TARGETS[ck.targets][0])), fact("Range", esc(CRAFT_RANGE[ck.range][0])), fact("Duration", esc(CRAFT_DUR[ck.dur][0])), fact("Certainty", esc(CRAFT_CERT[ck.cert][0])));
+    if (ck.bind) cf.push(fact("Binding", esc(CRAFT_BIND[ck.bind][0])));
+    if (ck.cast) cf.push(fact("Casting time", esc(CRAFT_CAST[ck.cast][0])));
+    if (ck.focus) cf.push(fact("Focus", "Needs sustained focus"));
+    craft = `<h4>Features at ${TIERS[k]} <span class="sub">${P.total} point${P.total === 1 ? "" : "s"}, which estimates ${TIERS[P.tier]}${P.tier !== k ? `, not ${TIERS[k]}` : ""}</span></h4><dl class="spv-facts">${cf.join("")}</dl>`;
   }
   let last = "";
-  const tiers = TIERS.map((t, k) => k).filter(k => k >= sp.tier).map(k => { const txt = scaleText(sp, k); if (txt) last = TIERS[k];
-    return `<div class="spv-tier ${k === sp.tier ? "base" : ""}"><div class="lv"><span class="tierb">${TIERS[k]}</span><span class="rg">${reagentName(k)}</span></div><div>${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</div></div>`; }).join("");
+  const tiers = TIERS.map((t, j) => j).filter(j => j >= sp.tier).map(j => { const txt = scaleText(sp, j); if (txt) last = TIERS[j];
+    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
   return `<div class="ed spview">
     <div class="edhead"><h3 class="spv-name">${esc(sp.name || "Untitled spell")}</h3><button class="btn small" data-spell-edit>Edit</button></div>
-    <div class="spv-meta"><span class="tierb">${TIERS[sp.tier]}</span> <span>${esc(sc ? sc.name || "Unnamed school" : "No school")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
+    <div class="spv-meta"><span class="tierb">${TIERS[k]}</span> <span>${k === sp.tier ? "base tier" : `cast at ${TIERS[k]}; base tier ${TIERS[sp.tier]}`} · ${esc(sc ? sc.name || "Unnamed school" : "No school")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
     ${sp.desc ? `<p class="spv-desc">${esc(sp.desc)}</p>` : `<p class="faint">No description yet.</p>`}
+    <div class="spv-now"><b>At ${TIERS[k]}</b> ${effectNow}</div>
     <dl class="spv-facts">${facts}</dl>
     ${craft}
-    <h4>Power by tier</h4><div class="spv-tiers">${tiers}</div>
+    <h4>Power by tier <span class="sub">click a tier to see the spell as cast at it</span></h4><div class="spv-tiers">${tiers}</div>
   </div>`;
 }
 function renderLibEditor(){ renderLibEditorView(); addMapLinksToEditor(); }
@@ -3329,6 +3348,9 @@ $("#libEditor").addEventListener("click", e => {
       lib.colleges = lib.colleges.filter(x => x !== c);
     }
     renderRosterView();
+  } else if (d.spellTier != null){
+    const sp = curSpell(); if (!sp) return;
+    spellViewTier = {id:sp.id, k:+d.spellTier}; renderLibEditor(); return;
   } else if (d.spellEdit != null || d.spellDone != null){
     const sp = curSpell(); if (!sp) return;
     spellEditId = d.spellEdit != null ? sp.id : null; renderLibEditor(); return;
