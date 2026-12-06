@@ -260,7 +260,7 @@
         {
           "latent": "dexterity",
           "name": "Artisan",
-          "desc": "Skilled trades: masonry, carpentry and smithing"
+          "desc": "Work with an artistic flair: handsome as well as sound"
         },
         {
           "latent": "cognition",
@@ -426,6 +426,37 @@
           "latent": "cognition",
           "name": "Planner",
           "desc": "Cases the place; plans routes, timings and exits"
+        }
+      ]
+    },
+    {
+      "id": "skill-crafting",
+      "name": "Crafting",
+      "desc": "How a crafter works, whatever they make: the habits and eye of a maker.",
+      "latents": [
+        "focus"
+      ],
+      "group": "Finesse",
+      "variants": [
+        {
+          "latent": "cognition",
+          "name": "Inventor",
+          "desc": "Designs new things and works out how they should go together"
+        },
+        {
+          "latent": "awareness",
+          "name": "Appraiser",
+          "desc": "An eye for materials, flaws and quality"
+        },
+        {
+          "latent": "endurance",
+          "name": "Smith",
+          "desc": "Long, heavy work at the forge, the loom or the bench"
+        },
+        {
+          "latent": "fortitude",
+          "name": "Perfectionist",
+          "desc": "Scraps it and starts again until it's right"
         }
       ]
     },
@@ -19474,5 +19505,6 @@
         "skill-leadership": "charisma"
       }
     }
-  ]
+  ],
+  "skillCrafting": true
 }

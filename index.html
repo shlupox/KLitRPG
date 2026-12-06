@@ -1953,7 +1953,7 @@ if (!lib.skillRules) lib.skillRules = clone(DEFAULT_LIBRARY.skillRules);
 // skill groups, in sheet order; a skill without one is listed under Other
 const SKILL_GROUPS = ["Body","Finesse","Senses","Mind","People"];
 const SKILL_GROUP_OF = {"skill-athletics":"Body","skill-labor":"Body","skill-acrobatics":"Body","skill-fighting":"Body","skill-marksmanship":"Body",
-  "skill-fingerwork":"Finesse","skill-sneakery":"Finesse",
+  "skill-fingerwork":"Finesse","skill-crafting":"Finesse","skill-sneakery":"Finesse",
   "skill-perception":"Senses","skill-survival":"Senses","skill-hunting":"Senses","skill-beastology":"Senses",
   "skill-investigation":"Mind","skill-lore":"Mind","skill-spellcraft":"Mind","skill-linguistics":"Mind",
   "skill-empathy":"People","skill-therapeutics":"People","skill-influence":"People","skill-performance":"People","skill-leadership":"People"};
@@ -1961,12 +1961,13 @@ const skillGroup = sk => SKILL_GROUPS.includes(sk.group) ? sk.group : "Other";
 // the built-in skills' primaries and named variations (2026-12-05): [primary, [secondary, name, description] ×4], one per related latent
 const SKILL_VARIANTS = {
   "skill-athletics":    ["endurance", [["strength","Powerhouse","Lifting, hauling, climbing and swimming on raw power"], ["focus","Pacer","Breath and pace held for the longest runs, marches and swims"], ["fortitude","Unbroken","Keeps going through pain, cold and exhaustion"], ["dexterity","Sprinter","Bursts of speed, quick feet and sure footing"]]],
-  "skill-labor":        ["strength", [["endurance","Workhorse","Long days of hauling, digging and field work"], ["dexterity","Artisan","Skilled trades: masonry, carpentry and smithing"], ["cognition","Engineer","Levers, pulleys, rigging and scaffolds; works smarter, not harder"], ["charisma","Foreman","Sets the pace for a crew and keeps it working together"]]],
+  "skill-labor":        ["strength", [["endurance","Workhorse","Long days of hauling, digging and field work"], ["dexterity","Artisan","Work with an artistic flair: handsome as well as sound"], ["cognition","Engineer","Levers, pulleys, rigging and scaffolds; works smarter, not harder"], ["charisma","Foreman","Sets the pace for a crew and keeps it working together"]]],
   "skill-acrobatics":   ["dexterity", [["strength","Vaulter","Explosive leaps, swings and holds"], ["awareness","Wire-walker","Balance and a sense of space at height"], ["adaptability","Scrambler","Lands on anything, recovers from any fall"], ["endurance","Contortionist","Flexibility; holds hard positions as long as it takes"]]],
   "skill-fighting":     ["strength", [["dexterity","Duelist","Footwork and precise strikes"], ["endurance","Brawler","Takes the hits and outlasts the other fighter"], ["cognition","Technician","Schooled technique; reads openings and counters"], ["charisma","Champion","A presence that cows opponents and lifts allies"]]],
   "skill-marksmanship": ["focus", [["awareness","Hawkeye","Spots the target and reads wind and distance"], ["cognition","Reckoner","Works out angles, drop and lead"], ["endurance","Steady Arm","Heavy draws and a long, still aim"], ["fortitude","Cold Blood","Keeps the aim true under fire and fear"]]],
   "skill-fingerwork":   ["dexterity", [["awareness","Light Fingers","Picks the mark and the moment; sleight of hand"], ["adaptability","Tinker","Locks, traps and improvised tools"], ["endurance","Steady Hands","Long, delicate work without a tremor"], ["strength","Breaker","Forces locks and bends bars with exactly enough force"]]],
   "skill-sneakery":     ["awareness", [["dexterity","Shadow","Silent, quick movement out of sight"], ["focus","Lurker","Patience; stays hidden and still for hours"], ["adaptability","Infiltrator","Blends into crowds and places; disguise"], ["cognition","Planner","Cases the place; plans routes, timings and exits"]]],
+  "skill-crafting":     ["focus", [["cognition","Inventor","Designs new things and works out how they should go together"], ["awareness","Appraiser","An eye for materials, flaws and quality"], ["endurance","Smith","Long, heavy work at the forge, the loom or the bench"], ["fortitude","Perfectionist","Scraps it and starts again until it's right"]]],
   "skill-perception":   ["awareness", [["focus","Sentinel","Vigilance over a long watch"], ["cognition","Keen Eye","Notices what is out of place"], ["adaptability","Sixth Sense","Feels a change in mood or danger before seeing it"], ["dexterity","Hair-trigger","Sees and reacts in the same instant"]]],
   "skill-survival":     ["fortitude", [["endurance","Hardened","Shrugs off exposure, hunger and thirst"], ["adaptability","Forager","Lives off whatever land it finds"], ["focus","Wayfinder","Navigation and disciplined rationing"], ["charisma","Shepherd","Keeps a whole group alive and together"]]],
   "skill-hunting":      ["endurance", [["focus","Stalker","Patient tracking over days"], ["dexterity","Trapper","Snares, and quick, clean butchery and harvesting"], ["strength","Big Game","Brings down and hauls large prey"], ["fortitude","Relentless","Runs prey down by sheer persistence"]]],
@@ -1983,8 +1984,12 @@ const SKILL_VARIANTS = {
 };
 // primaries moved for balance (2026-12-05): skill id → the old primary
 const SKILL_MOVED = {"skill-lore":"fortitude", "skill-investigation":"cognition", "skill-leadership":"strength", "skill-empathy":"adaptability"};
-// Labor (2026-12-06), a second Strength skill; a library with the built-in skills gains it once, after Athletics
-const LABOR = {id:"skill-labor", name:"Labor", desc:"Hard physical work: hauling, digging, building, forging and farming.", group:"Body"};
+// skills added after the first set (2026-12-06): a library with the built-in skills gains each once, after another
+const ADDED_SKILLS = [
+  {flag:"skillLabor", after:"skill-athletics", sk:{id:"skill-labor", name:"Labor", desc:"Hard physical work: hauling, digging, building, forging and farming.", group:"Body"}},
+  {flag:"skillCrafting", after:"skill-sneakery", sk:{id:"skill-crafting", name:"Crafting", desc:"How a crafter works, whatever they make: the habits and eye of a maker.", group:"Finesse"}},
+];
+const OLD_ARTISAN = "Skilled trades: masonry, carpentry and smithing";
 const builtInVariants = id => { const d = SKILL_VARIANTS[id]; return d && {primary:d[0], variants:d[1].map(([latent, name, desc]) => ({latent, name, desc}))}; };
 // skills grouped in sheet order: [[group, [skills in library order]]]
 const groupSkills = list => [...SKILL_GROUPS, "Other"].map(g => [g, list.filter(sk => skillGroup(sk) === g)]).filter(([, l]) => l.length);
@@ -2029,11 +2034,15 @@ function cleanLib(){
     }
   });
   lib.skillVariants4 = true; lib.skillPrimaries2 = true;
-  if (!lib.skillLabor && lib.skills.some(sk => sk.id === "skill-fighting") && !lib.skills.some(sk => sk.id === LABOR.id)){
-    const b = builtInVariants(LABOR.id), at = lib.skills.findIndex(sk => sk.id === "skill-athletics");
-    lib.skills.splice(at + 1, 0, {...LABOR, latents:[b.primary], variants:b.variants});
-  }
-  lib.skillLabor = true;
+  ADDED_SKILLS.forEach(({flag, after, sk}) => {
+    if (!lib[flag] && lib.skills.some(x => x.id === "skill-fighting") && !lib.skills.some(x => x.id === sk.id)){
+      const b = builtInVariants(sk.id), at = lib.skills.findIndex(x => x.id === after);
+      lib.skills.splice(at < 0 ? lib.skills.length : at + 1, 0, {...sk, latents:[b.primary], variants:b.variants});
+    }
+    lib[flag] = true;
+  });
+  // Labor's Artisan is about flair, not trades (2026-12-06): update it where it still has the old wording
+  lib.skills.forEach(sk => (sk.variants || []).forEach(v => { if (v && v.desc === OLD_ARTISAN) v.desc = builtInVariants("skill-labor").variants.find(x => x.name === "Artisan").desc; }));
   lib.spells.forEach(sp => {
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
