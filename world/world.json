@@ -21,7 +21,13 @@
       "seaNowMi": 300,
       "seed": 1
     },
-    "species": {},
+    "species": {
+      "human": {
+        "temper": 0.35,
+        "sea": 2,
+        "hardy": 1
+      }
+    },
     "origins": {
       "lin-human": 166856,
       "lin-ogre": 320631,
