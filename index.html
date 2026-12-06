@@ -2960,10 +2960,12 @@ const CRAFT_CERT = [["Can be resisted, dodged or blocked", 0], ["Works partly ev
 const CRAFT_BIND = [["Cast and used at once", 0], ["Bound into an object, used or triggered later", 1], ["Bound to a place", 1], ["Bound to a person", 2]];
 const CRAFT_CAST = [["In a moment", 0], ["Takes minutes", -1], ["Takes hours", -2], ["A rite of a day or more", -3]];
 // what a tier above the base can improve: one step of one of these
-// [key, label, limit, step]: languages improve by demanding one level less, down to two levels simpler than the tier calls for
+// [id, label, limit, step, field]: languages can go one level simpler (+1 point, down to two levels simpler than the tier calls for)
+// or one level harder (−1 point, up to two levels more), freeing points for something else at that tier
 const CRAFT_GROW = [["mag", "Magnitude", 7, 1], ["precision", "Precision", CRAFT_PRECISION.length - 1, 1], ["targets", "Targets", CRAFT_TARGETS.length - 1, 1],
-  ["range", "Range", CRAFT_RANGE.length - 1, 1], ["dur", "Duration", CRAFT_DUR.length - 1, 1], ["cert", "Certainty", CRAFT_CERT.length - 1, 1], ["lang", "Languages", -2, -1]];
-const growCan = (g, c) => g[3] > 0 ? c[g[0]] < g[2] : c[g[0]] > g[2];
+  ["range", "Range", CRAFT_RANGE.length - 1, 1], ["dur", "Duration", CRAFT_DUR.length - 1, 1], ["cert", "Certainty", CRAFT_CERT.length - 1, 1], ["lang", "Languages", -2, -1, "lang"], ["langHard", "Languages", 2, 1, "lang"]];
+const growField = g => g[4] || g[0];
+const growCan = (g, c) => g[3] > 0 ? c[growField(g)] < g[2] : c[growField(g)] > g[2];
 const growKey = key => CRAFT_GROW.find(x => x[0] === key);
 const CRAFT_TIER_MIN = [0, 2, 3, 4, 6, 8, 10, 12]; // points needed for F … SSS
 const craftTierMax = k => k + 1 < CRAFT_TIER_MIN.length ? CRAFT_TIER_MIN[k + 1] - 1 : Infinity;
@@ -3027,7 +3029,7 @@ function craftPoints(c){
 // the spell as cast at tier k: its base, plus every improvement chosen for the tiers from base+1 up to k
 function craftAtTier(c, base, k){
   const out = Object.assign({}, c);
-  for (let j = base + 1; j <= k; j++) (c.grow[j] || []).forEach(key => { const g = growKey(key); if (g && growCan(g, out)) out[key] += g[3]; });
+  for (let j = base + 1; j <= k; j++) (c.grow[j] || []).forEach(key => { const g = growKey(key); if (g && growCan(g, out)) out[growField(g)] += g[3]; });
   return out;
 }
 const craftShort = label => label.split(":")[0].replace(/ \([^)]*\)/g, "").split(",")[0].toLowerCase();
@@ -3044,6 +3046,7 @@ function craftSummary(c){
 function craftStepName(key, c){
   const v = c[key] + 1;
   if (key === "lang") return `One language level simpler`;
+  if (key === "langHard") return `One language level harder`;
   if (key === "mag") return craftVolume(c) ? `${craftMagLabel(c)} to ${craftVol(c)[0][v]}` : `Magnitude to ${TIERS[v]}`;
   const list = {precision:CRAFT_PRECISION, targets:CRAFT_TARGETS, range:CRAFT_RANGE, dur:CRAFT_DUR, cert:CRAFT_CERT}[key];
   return `${CRAFT_GROW.find(g => g[0] === key)[1]} to ${craftShort(list[v][0])}`;
@@ -3065,9 +3068,11 @@ function craftHTML(sp){
       const chosen = c.grow[k] || [];
       let walk = Object.assign({}, prev);
       const chips = chosen.map((key, i) => { const g = growKey(key); if (!g || !growCan(g, walk)) return "";
-        const before = craftPoints(walk).total, name = craftStepName(key, walk); walk[key] += g[3]; const cost = craftPoints(walk).total - before;
+        const before = craftPoints(walk).total, name = craftStepName(key, walk); walk[growField(g)] += g[3]; const cost = craftPoints(walk).total - before;
         return `<span class="craft-chip">${esc(name)} <span class="faint">${craftSigned(cost)}</span><button class="x" data-craft-ungrow="${k}:${i}" aria-label="Remove">×</button></span>`; }).join("");
-      const opts = CRAFT_GROW.filter(g => growCan(g, walk) && (g[0] !== "lang" || craftPoints(Object.assign({}, walk, {lang:walk.lang + g[3]})).total !== craftPoints(walk).total)).map(g => { const t = Object.assign({}, walk, {[g[0]]:walk[g[0]] + g[3]});
+      const opp = {lang:"langHard", langHard:"lang"};
+      const opts = CRAFT_GROW.filter(g => growCan(g, walk) && !(opp[g[0]] && chosen.includes(opp[g[0]]))
+        && (growField(g) !== "lang" || craftPoints(Object.assign({}, walk, {lang:walk.lang + g[3]})).total !== craftPoints(walk).total)).map(g => { const t = Object.assign({}, walk, {[growField(g)]:walk[growField(g)] + g[3]});
         return `<option value="${g[0]}">${esc(craftStepName(g[0], walk))} (${craftSigned(craftPoints(t).total - craftPoints(walk).total)})</option>`; }).join("");
       picks = `<div class="craft-picks">${chips || `<span class="faint">no change from ${TIERS[k - 1]}</span>`}${opts ? `<select class="selsm" data-craft-grow="${k}"><option value="">+ improve…</option>${opts}</select>` : ""}</div>`;
     } else picks = `<div class="craft-picks"><span class="faint">base spell</span></div>`;
