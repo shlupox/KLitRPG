@@ -497,6 +497,11 @@ How step 2 works:
 - The Languages tab no longer has a History generator button.
 - **Settlements form only where the peoples' run left people.** Before this, the settlement model's farming reached land no people had settled, and those places showed as white dots with no people.
 
+**Hex popups (owner, 2026-12-06):** clicking a hex opens popups over the map instead of a page below it.
+- **General Info** (left of the hex): who lives there (about how many people, each people's share and the languages they speak), then tabs. **Resources** opens first on every hex, with no key for the dots (hover a resource for poor, moderate or rich). The other tabs are **Food & People** (Sea on water), **Climate** and **Terrain**, condensed to what matters. It also has Route from here, Copy link and close.
+- **Point of Interest** (right of the hex): appears only when the hex has a settlement or a place, and is empty for now, until POIs are designed. Until then, adding and editing places, a settlement's trade details and "Keep as a place" are not shown anywhere.
+- Popups follow the hex as the map moves; × or Esc closes them, and they stay hidden while routing.
+
 Next steps: writing (invented in early cities, spreading along trade and conquest), then the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.

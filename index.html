@@ -773,6 +773,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 #mapRoute{left:10px;width:330px}
 #mapRoute.mpill,#mapSide.mpill{width:auto}
 #mapSide{right:10px;width:210px}
+.mpop{width:350px;z-index:3;top:10px;max-height:min(440px, calc(100% - 20px))}
+#mapPoi.mpop{width:260px}
+.minfo-pop{margin:0 0 10px;display:flex;flex-direction:column;gap:4px}
+.minfo-n{font-weight:600}
+.mtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 8px}
+.mtabs button{border:0;background:none;padding:6px 7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.mtabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.mtab-b .mres-g{display:block;margin:0 0 6px}.mtab-b .mres-gn{display:block;margin-bottom:3px}.mtab-b .mres{margin:0 3px 3px 0}
 .mmodes{display:flex;gap:4px;margin:0 0 10px}
 .mmode{flex:1;border:1px solid var(--line2);background:none;border-radius:10px;padding:6px 4px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px}
 .mmode b{font-size:16px;line-height:1.2}
@@ -3181,7 +3189,7 @@ function spellViewHTML(sp){
 }
 function renderLibEditor(){ renderLibEditorView(); addMapLinksToEditor(); }
 function renderLibEditorView(){
-  const el = $("#libEditor");
+  const el = $("#libEditor"); el.hidden = libView === "map";
   if (libView === "map") return renderMapCell(el);
   if (libView === "languages") return libSel.languages === "proto" ? renderProtoEditor(el) : renderLangEditor(el);
   if (libView === "scripts") return renderScriptEditor(el);
@@ -6265,6 +6273,7 @@ function cellCentreScreen(pj, v){ // list of screen points (one per visible copy
   return pj.copies.map(off => pj.map(M.clon[v] + 180, 90 - M.clat[v], off));
 }
 function mapRenderOverlay(cellPx){
+  mapPlacePopups();
   const cv = $("#mapOv"), ctx = cv.getContext("2d"), d = mapDpr, W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
   const pj = mapProjector(), inView = p => p[0] > -40 && p[0] < W + 40 && p[1] > -40 && p[1] < H + 40;
   if (pj.globe){ const R = mvG.R * d; ctx.strokeStyle = "rgba(140,180,255,.35)"; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, 2 * Math.PI); ctx.stroke(); }
@@ -6416,6 +6425,7 @@ function renderMapViz(){
         <canvas id="mapGL"></canvas><canvas id="mapOv"></canvas>
         <div id="mapRoute"></div>
         <div id="mapSide"></div>
+        <div id="mapInfo" hidden></div><div id="mapPoi" hidden></div>
         <div class="mzoom"><button data-mz="in" aria-label="Zoom in">+</button><button data-mz="out" aria-label="Zoom out">−</button><button data-mz="reset" aria-label="Reset the view">⟲</button></div>
         <div class="mtip" id="mapTip" hidden></div>
         <div class="mbusy" id="mapBusy">Loading the world…</div>
@@ -6428,6 +6438,7 @@ function renderMapViz(){
   renderWorldPanel();
   renderMapStatus();
   if (!M){ mapLoad(); return; }
+  renderMapCell();
   histEnsure();
   renderMapSide(); mapResize();
 }
@@ -6437,6 +6448,14 @@ function mapBindEvents(){
   $("#worldPanel").addEventListener("click", worldPanelClick); $("#worldPanel").addEventListener("change", e => { e.stopPropagation(); worldPanelChange(e); });
   $("#mapRoute").addEventListener("click", e => { if (e.target.closest("[data-mroutetool]")){ mapSt.tool = mapSt.tool === "route" ? "explore" : "route"; saveMapSt(); renderMapViz(); mapDraw(); return; } if (mapSt.tool === "route") routeSideClick(e); });
   $("#mapRoute").addEventListener("change", e => { if (mapSt.tool === "route") routeSideChange(e); });
+  const popClick = e => { const t = e.target;
+    if (t.closest("[data-iclose]")){ mapSelect(mapSel); return; }
+    const tb = t.closest("[data-itab]"); if (tb){ mapInfoTab = tb.dataset.itab; renderMapCell(); return; }
+    if (t.closest("[data-mroute]")){ const st = routeSt(); st.stops = [mapSel]; st.min = false; mapSt.tool = "route"; saveMapSt(); renderMapViz(); renderMapCell(); mapDraw(); return; }
+    const cp = t.closest("[data-mcopy]"); if (cp){ const url = location.origin + location.pathname + "#map/" + mapSel; navigator.clipboard && navigator.clipboard.writeText(url); cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1200); return; }
+    const mr = t.closest("[data-mres]"); if (mr){ mapSt.layer = mr.dataset.mres; saveMapSt(); renderMapSide(); mapDraw(); } };
+  $("#mapInfo").addEventListener("click", popClick); $("#mapPoi").addEventListener("click", popClick);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && libView === "map" && mapSel >= 0 && !$("#mapInfo").hidden && !e.target.closest("input,textarea,select")) mapSelect(mapSel); });
   $("#mapSide").addEventListener("click", e => { const b = e.target.closest("[data-mside]"); if (!b) return; mapSt.sideMin = b.dataset.mside === "min"; saveMapSt(); renderMapSide(); });
   $("#mapMode").onclick = e => { const m = e.target.dataset.mmode; if (!m || m === mapSt.mode) return; mapSt.mode = m; saveMapSt(); renderMapViz(); };
   stage.querySelector(".mzoom").onclick = e => { const z = e.target.dataset.mz; if (!z || !M) return; if (z === "reset"){ if (mapSt.mode === "flat") mapResetFlat(); else { mvG.R = Math.min(mapW, mapH) * 0.44; } mapDraw(); } else mapZoomAt(z === "in" ? 1.6 : 1 / 1.6); };
@@ -6522,50 +6541,68 @@ function linkOptions(p){
   const scripts = [...lib.scripts].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(s => opt("script", s.id, s.name || "Unnamed orthography")).join("");
   return `<option value="">Link to…</option><optgroup label="Lineages and species">${lin}</optgroup><optgroup label="Languages">${langs}</optgroup><optgroup label="Orthographies">${scripts}</optgroup>`;
 }
+// ---------- the hex popups: General Info (left of the hex) and Point of Interest (right of it, when there is one) ----------
+let mapInfoTab = "res", mapInfoV = -1;
 function renderMapCell(el){
-  if (!M){ el.innerHTML = `<div class="empty-ed">${esc(mapErr || "The map is loading…")}</div>`; return; }
+  if (el) el.hidden = true; // the map's hexes open in popups over the map, not below it
+  const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !poi) return;
   const v = mapSel;
-  if (v < 0){ el.innerHTML = `<div class="empty-ed">Click a hex on the map to see its land, climate, food and resources, and to add places to it.</div>`; return; }
+  if (!M || v < 0 || mapSt.tool === "route" || HS.placing){ info.hidden = poi.hidden = true; return; }
+  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; } // every newly clicked hex opens on its resources
   const L = id => M.layerById[id], val = id => fmtValue(L(id), v), land = !!M.land[v], lake = land && L("lake").data[v] >= 50;
   const row = (label, text, html) => text && text !== "—" ? `<dt>${esc(label)}</dt><dd>${html ? text : esc(text)}</dd>` : "";
   const ri = M.riverAt[v], riverTxt = ri >= 0 ? (M.rivers.size[ri] >= 170 ? "Great river" : M.rivers.size[ri] >= 90 ? "River" : "Stream") : "";
   const dir = (u, w) => { const sp = Math.hypot(u, w); if (sp < 0.05) return ""; const a = (Math.atan2(u, w) / MAP_D + 360) % 360; return ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(a / 45) % 8]; };
   const windU = realValue(L("windu"), v), windV = realValue(L("windv"), v);
-  let terrain = row("Surface", lake ? "Lake" : land ? "Land" : "Sea") + row(land ? "Mean elevation" : "Depth", land ? val("elev") : fmtUnit(L("elev"), -realValue(L("elev"), v)).replace(/^-/, ""));
-  if (land) terrain += row("Highest point", val("peak")) + row("Relief", val("relief")) + row("Rock", val("rock")) + row("River", riverTxt);
-  let climate = row("Climate zone", land ? val("koppen") : "") + row("Temperature, the year", val("temp")) + row("Seasonal swing", land ? val("trange") : "") + row("Precipitation", val("precip"));
-  if (land) climate += row("Aridity (P/PET)", `${val("aridity")} · ${(x => x < 0.05 ? "hyper-arid" : x < 0.2 ? "arid" : x < 0.5 ? "semi-arid" : x < 0.65 ? "dry subhumid" : "humid")(realValue(L("aridity"), v))}`) + row("Growing season", val("growing")) + row("Snow cover", L("snow").data[v] ? val("snow") : "") + row("Ice sheet", L("icesheet").data[v] ? val("icesheet") : "");
-  climate += row("Wind", `${val("wind")}${dir(windU, windV) ? ", from the " + dir(-windU, -windV) : ""}`);
-  let sea = "";
-  if (!land){ const cu = realValue(L("curu"), v), cvv = realValue(L("curv"), v), sp = Math.hypot(cu, cvv); sea = row("Water against its latitude", val("sst")) + row("Current", sp > 0.02 ? `${fmtUnit({unit: "m/s"}, sp)}, toward the ${dir(cu, cvv) || "—"}` : "Slack") + row("Upwelling", val("upwelling")) + row("Sea ice", L("seaice").data[v] ? val("seaice") : ""); }
-  let food = "";
-  if (land) food = row("Way of life", val("life")) + row("Staple food", val("staple")) + row("People (pre-industrial)", val("people")) + settleRowsHTML(v, row) + histRowsHTML(v, row) + row("Farmland, watered", val("farmWatered")) + row("Farmland, rain alone", val("farmRain")) + row("Soil fertility", val("soil")) + row("Crop season, watered", val("seasonWatered")) + row("Crop season, rain alone", val("seasonRain"));
-  const res = M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x);
+  const sim = simReady(), si = sim ? SS.at.get(v) : null, sett = si != null ? sim.settlements[si] : null, here = placesIn(v);
+  // who lives here: the people of the hex (and its settlement) and the languages they speak
+  let people = "";
+  if (land && !lake){
+    const country = sim ? SS.P[v] : 0, total = country + (sett ? sett.pop : 0);
+    const mix = hexMix(v), t = mix.reduce((a, x) => a + x.pop, 0), list = mix.map(x => [x.p, x.l, Math.max(1, Math.round(x.pop / t * 100))]);
+    people = `<div class="minfo-pop">${total >= 1 ? `<div class="minfo-n">About ${fmtPop(total)} people${sett ? ` <span class="faint">· ${fmtPop(sett.pop)} in the ${esc(sett.kind.toLowerCase())}</span>` : ""}</div>` : `<div class="minfo-n faint">No one lives here</div>`}${list.length ? `<div class="wmixes">${mixHTML(list)}</div>` : ""}</div>`;
+  }
+  // resources
+  const res = land ? M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x) : [];
   const byGroup = new Map(); res.forEach(r => { const g = r.m.group.replace("Resources: ", ""); if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(r); });
-  const resHTML = res.length ? [...byGroup].map(([g, list]) => `<div class="mres-g"><span class="mres-gn">${esc(g)}</span>${list.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>`).join("") : `<p class="muted" style="margin:0">None found here.</p>`;
-  const here = placesIn(v);
-  const placeCard = p => `<div class="mplace" data-place="${esc(p.id)}">
-      <div class="edhead"><span class="mpicon">${PLACE_ICON[p.type] || "●"}</span><input class="sp-name" data-pf="name" value="${esc(p.name || "")}" placeholder="${esc(p.type)} name" aria-label="Place name">
-        <select class="selsm" data-pf="type" aria-label="Kind of place">${PLACE_TYPES.map(t => `<option ${t === p.type ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-        <button class="btn small ghost" data-prm aria-label="Remove ${esc(p.name || p.type)}">Remove</button></div>
-      <textarea data-pf="notes" placeholder="Notes: who lives here, what it is known for, its history" aria-label="Notes">${esc(p.notes || "")}</textarea>
-      <div class="mlinks">${p.links.map((l, i) => { const t = linkTarget(l); return t ? `<span class="ochip"><span class="faint">${esc(LINK_KINDS[l.kind])}:</span> <button class="linkbtn" data-plopen="${i}">${esc(t.name)}</button><button class="skrow-x" data-plrm="${i}" aria-label="Unlink ${esc(t.name)}">×</button></span>` : ""; }).join("")}
-        <select class="selsm" data-pladd aria-label="Link this place to a lineage, species, language or orthography">${linkOptions(p)}</select></div>
-    </div>`;
-  el.innerHTML = `<div class="ed mcell">
-    <div class="edhead"><h2 class="mcell-title">${here.length ? esc(here.map(p => p.name || p.type).join(", ")) : `Hex ${v.toLocaleString()}`}</h2><span class="muted">${latS(M.clat[v])} ${lonS(M.clon[v])}${here.length ? ` · hex ${v.toLocaleString()}` : ""}${M.cnt[v] === 5 ? " · a pentagon" : ""}</span>
-      <span class="spacer" style="flex:1"></span><button class="btn small ghost" data-mroute>Route from here</button><button class="btn small ghost" data-mcopy>Copy link</button></div>
-    <div class="mcell-grid">
-      <div class="mcard"><h4>Terrain</h4><dl class="mkv">${terrain}</dl></div>
-      <div class="mcard"><h4>Climate</h4><dl class="mkv">${climate}</dl></div>
-      ${land ? `<div class="mcard"><h4>Food and people</h4><dl class="mkv">${food}</dl></div>` : `<div class="mcard"><h4>Sea</h4><dl class="mkv">${sea}</dl></div>`}
-      ${settleCardHTML(v)}
-      ${land ? `<div class="mcard mcard-wide"><h4>Resources <span class="sub">●○○ poor · ●●○ moderate · ●●● rich; Bronze and Iron Age entries are what those ages could reach</span></h4>${resHTML}</div>` : ""}
-    </div>
-    <h4>Places <span class="sub">${here.length ? "in this hex" : "none here yet"}; places you add here are kept through every History run</span></h4>
-    ${here.map(placeCard).join("")}
-    <div><button class="btn small" data-padd>+ Place</button></div>
-  </div>`;
+  const resHTML = res.length ? [...byGroup].map(([g, list]) => `<div class="mres-g"><span class="mres-gn">${esc(g)}</span>${list.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>`).join("") : `<p class="faint" style="margin:0">${land ? "None found here." : "Open water."}</p>`;
+  // the other tabs, condensed
+  const pair = (a, b) => [a, b].filter(x => x && x !== "—").join(" · ");
+  const suf = (id, t) => { const x = val(id); return x && x !== "—" ? x + t : ""; };
+  const food = land ? row("Way of life", val("life")) + row("Staple food", val("staple"))
+      + (sim ? row("Farming", SS.age[v] ? `${SS.adopt[v] === 2 ? "Herding" : "Farming"} for ${fmtPop(SS.age[v])} years` : "Not yet: foragers") : "")
+      + row("Farmland", pair(L("farmWatered").data[v] ? val("farmWatered") + " watered" : "", L("farmRain").data[v] ? val("farmRain") + " by rain alone" : ""))
+      + row("Crop season", pair(suf("seasonWatered", " watered"), suf("seasonRain", " by rain"))) + row("Soil fertility", val("soil"))
+    : (() => { const cu = realValue(L("curu"), v), cvv = realValue(L("curv"), v), sp = Math.hypot(cu, cvv);
+      return row("Water against its latitude", val("sst")) + row("Current", sp > 0.02 ? `${fmtUnit({unit: "m/s"}, sp)}, toward the ${dir(cu, cvv) || "—"}` : "Slack") + row("Upwelling", val("upwelling")) + row("Sea ice", L("seaice").data[v] ? val("seaice") : ""); })();
+  const climate = row("Climate", land ? val("koppen") : "") + row("Temperature", `${val("temp")}${land && val("trange") !== "—" ? ` · swings ${val("trange")}` : ""}`) + row("Precipitation", val("precip"))
+    + (land ? row("Dryness", (x => x < 0.05 ? "Hyper-arid" : x < 0.2 ? "Arid" : x < 0.5 ? "Semi-arid" : x < 0.65 ? "Dry subhumid" : "Humid")(realValue(L("aridity"), v))) + row("Growing season", val("growing")) + row("Snow cover", L("snow").data[v] ? val("snow") : "") + row("Ice sheet", L("icesheet").data[v] ? val("icesheet") : "") : "")
+    + row("Wind", `${val("wind")}${dir(windU, windV) ? ", from the " + dir(-windU, -windV) : ""}`);
+  const terrain = row("Surface", lake ? "Lake" : land ? "Land" : "Sea") + row(land ? "Elevation" : "Depth", land ? val("elev") : fmtUnit(L("elev"), -realValue(L("elev"), v)).replace(/^-/, ""))
+    + (land ? row("Highest point", val("peak")) + row("Relief", val("relief")) + row("Rock", val("rock")) + row("River", riverTxt) : "");
+  const tabs = [["res", "Resources"], ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
+  if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "res";
+  const body = {res: resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
+  info.className = "mwin mpop"; info.hidden = false;
+  info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
+      <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
+    <div class="mwin-b">${people}<div class="mtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === mapInfoTab}" class="${k === mapInfoTab ? "on" : ""}" data-itab="${k}">${esc(n)}</button>`).join("")}</div><div class="mtab-b">${body}</div></div>`;
+  // a point of interest: a settlement or a place of your own (to be designed)
+  const poiName = here.length ? here.map(x => x.name || x.type).join(", ") : sett ? sett.kind : "";
+  if (poiName){ poi.className = "mwin mpop"; poi.hidden = false;
+    poi.innerHTML = `<div class="mwin-h"><span>${esc(poiName)}</span><span class="spacer"></span><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div><div class="mwin-b"></div>`; }
+  else poi.hidden = true;
+  mapPlacePopups();
+}
+// keep the popups beside the selected hex as the map moves: General Info to its left, the POI to its right
+function mapPlacePopups(){
+  const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !M || mapSel < 0 || info.hidden) return;
+  const pts = cellCentreScreen(mapProjector(), mapSel).map(p => [p[0] / mapDpr, p[1] / mapDpr]);
+  let p = pts.sort((a, b) => Math.hypot(a[0] - mapW / 2, a[1] - mapH / 2) - Math.hypot(b[0] - mapW / 2, b[1] - mapH / 2))[0];
+  if (!p) p = [mapW / 2, mapH / 2];
+  const gap = 16, clampY = (el, y) => Math.max(10, Math.min(mapH - el.offsetHeight - 10, y));
+  info.style.left = Math.max(10, p[0] - gap - info.offsetWidth) + "px"; info.style.top = clampY(info, p[1] - 40) + "px";
+  if (!poi.hidden){ poi.style.left = Math.min(mapW - poi.offsetWidth - 10, p[0] + gap) + "px"; poi.style.top = clampY(poi, p[1] - 40) + "px"; }
 }
 $("#libEditor").addEventListener("click", e => {
   if (libView !== "map" || !M) return;
