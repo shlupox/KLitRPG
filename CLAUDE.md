@@ -21,6 +21,12 @@ A worldbuilding workbench for a LitRPG magic system. See `README.md` for what's 
 - Escape all data put into HTML with `esc()`. The page holds the owner's GitHub token in browser storage, so any injection would expose it.
 - Never put a token, or anything that reads one from somewhere other than the owner's own browser, into the repo.
 - GitHub Pages serves `main`, so pushing to `main` deploys within a minute or two. **Merge finished work to `main` (live) right away** unless the owner says they want to review first (owner's standing instruction, 2026-12-04: move fast; a bad change can be rolled back). Test in a browser before merging.
+- **Several sessions work on this repo at once** (owner's rule, 2026-12-06), so:
+  - Each session works on its own branch.
+  - Merge to `main` only work that is finished and tested in a browser. Drafts, experiments and anything waiting on the owner stay on the branch.
+  - Before merging, fetch `main` and merge it into the branch, and resolve conflicts without overwriting the other session's work.
+  - Never force-push `main`.
+  - Before design work, check `docs/DECISIONS.md` for areas another session owns.
 
 ## Commits
 

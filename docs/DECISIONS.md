@@ -417,3 +417,7 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - places stored by latitude and longitude;
   - hover inspection, zoom, and a background-layer choice.
 
+## Working with several sessions
+
+- **Branches and merging (2026-12-06):** each session works on its own branch and merges to `main` right away only once work is finished and tested. Drafts stay on the branch. Fetch and merge `main` first. The full rule is in `CLAUDE.md`. It refines the 2026-12-04 "merge right away" instruction after an untested draft nearly shipped alongside another session's work.
+
