@@ -176,6 +176,7 @@ nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .xl{display:flex;gap:2px;font-size:10.5px;color:var(--faint);margin-top:4px}
 .xl span{flex:1;text-align:center;font-variant-numeric:tabular-nums;overflow:hidden}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;z-index:10;white-space:nowrap;display:none}
+.tip.narrow{white-space:normal;max-width:300px}
 table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 table.t th,table.t td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
 table.t th:first-child,table.t td:first-child{text-align:left}
@@ -414,34 +415,34 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .stree .sedge.borrowed{stroke-dasharray:7 4}
 .stree .sedge.inspired{stroke-dasharray:2 3}
 .stree .sarrowh{fill:var(--muted)}
-.skywrap{max-width:1100px;margin:0 auto}
-.sky{display:block;width:100%;height:auto;--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150;--blob:.13}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky,:root:not([data-theme="light"]) .latgrid,:root:not([data-theme="light"]) .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99;--blob:.16}}
-:root[data-theme="dark"] .sky,:root[data-theme="dark"] .latgrid,:root[data-theme="dark"] .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99;--blob:.16}
-.latgrid,.legend{--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150}
-.sky .b0,.lg.b0{fill:var(--b0);background:var(--b0)} .sky .b1,.lg.b1{fill:var(--b1);background:var(--b1)} .sky .b2,.lg.b2{fill:var(--b2);background:var(--b2)} .sky .bn{fill:var(--muted)}
-.sky .blob{fill:hsl(var(--hue) 55% 55%);opacity:var(--blob);pointer-events:none}
-.sky .blob.dim{opacity:calc(var(--blob) * .35)}
-.sky .lk{stroke:var(--muted);stroke-linecap:round;fill:none}
-.sky .lk.hub{stroke:hsl(var(--hue) 45% 50%);stroke-width:1.8;opacity:.75}
-.sky .lk.var{stroke-width:1;opacity:.45}
-.sky .dim{opacity:.15}
-.sky .hb circle{fill:hsl(var(--hue) 50% 50%)}
-.sky .hb text{fill:hsl(var(--hue) 45% 42%);font-size:13px;font-weight:700;letter-spacing:.14em;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky .hb text{fill:hsl(var(--hue) 60% 72%)}}
-:root[data-theme="dark"] .sky .hb text{fill:hsl(var(--hue) 60% 72%)}
-.sky .ss,.sky .vs{cursor:pointer}
-.sky .ss text{fill:var(--ink);font-family:ui-serif,Georgia,serif;font-size:14.5px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-.sky .ss:hover path,.sky .ss.hot path{stroke:var(--ink);stroke-width:1.2}
-.sky .ss.on .ring{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 3}
-.sky .vs text{fill:var(--muted);font-size:11px;paint-order:stroke;stroke:var(--panel);stroke-width:3.5px}
-.sky .vs:hover text,.sky .vs.hot text{fill:var(--ink);font-weight:600}
-.sky .vs:hover circle{stroke:var(--ink);stroke-width:1.2}
-.latgrid{display:grid;grid-template-columns:repeat(3,auto);gap:3px;margin-left:8px}
-.latgrid .lt{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line2);cursor:pointer}
-.latgrid .lt.b0{border-color:var(--b0)} .latgrid .lt.b1{border-color:var(--b1)} .latgrid .lt.b2{border-color:var(--b2)}
-.latgrid .lt:hover{background:var(--accent-soft)}
-.latgrid .lt.on{background:var(--ink);color:var(--panel)}
+.sklwrap{overflow-x:auto}
+.sklanes{display:grid;gap:3px;min-width:980px;--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150}
+.legend{--b0:#c8573f;--b1:#3d77cc;--b2:#3d9150}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sklanes,:root:not([data-theme="light"]) .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99}}
+:root[data-theme="dark"] .sklanes,:root[data-theme="dark"] .legend{--b0:#ff9e86;--b1:#86b6ff;--b2:#93dd99}
+.lg.b0,.dot.b0{background:var(--b0)} .lg.b1,.dot.b1{background:var(--b1)} .lg.b2,.dot.b2{background:var(--b2)}
+.skh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:3px 0}
+.skh.band{border-bottom:2px solid var(--line2)} .skh.band.b0{border-color:var(--b0);color:var(--b0)} .skh.band.b1{border-color:var(--b1);color:var(--b1)} .skh.band.b2{border-color:var(--b2);color:var(--b2)}
+button.skh.lat{font:inherit;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer;padding:4px 2px}
+.skh.lat small{margin-left:5px;color:var(--faint);font-weight:500}
+button.skh.lat:hover{background:var(--accent-soft)}
+button.skh.lat.on{background:var(--ink);color:var(--panel)} button.skh.lat.on small{color:inherit;opacity:.7}
+.sklane-name{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:0 8px 8px 0;
+  background:hsl(var(--hue) 55% 55% / .16);color:hsl(var(--hue) 45% 38%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sklane-name{color:hsl(var(--hue) 60% 75%)}}
+:root[data-theme="dark"] .sklane-name{color:hsl(var(--hue) 60% 75%)}
+.skcell{background:hsl(var(--hue) 55% 55% / .07);padding:4px;min-width:0;display:flex;flex-direction:column;gap:5px;min-height:46px}
+.skcell.hot{background:hsl(var(--hue) 55% 55% / .16)}
+.skcard{display:block;width:100%;min-width:0;text-align:left;font:inherit;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:5px 7px;cursor:pointer;color:var(--ink)}
+.skcard:hover{border-color:var(--accent)}
+.skcard.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.skcard.dim{opacity:.3}
+.skcard.hot .skn{color:var(--accent)}
+.skcard .skn{display:block;font-family:ui-serif,Georgia,serif;font-weight:600;font-size:14px;margin-bottom:3px}
+.skcard .skv{display:flex;align-items:baseline;gap:5px;font-size:11.5px;color:var(--muted);line-height:1.45;min-width:0}
+.skcard .dot{transform:translateY(-1px)}
+.skcard .skv.hot{color:var(--ink);font-weight:700}
+.skcard .dot{width:7px;height:7px;border-radius:50%;flex:none}
 .hlpanel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);margin-bottom:14px}
 .hlgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
 @media (max-width:860px){.hlgrid{grid-template-columns:1fr}}
@@ -1467,7 +1468,7 @@ function sheetSkillRow(c, sk){
   const best = ap[0].r, worst = ap[ap.length - 1].r;
   skPreview.set(sk.id, ladderRungs({r:best, steps, growth, range:worst.potTier}));
   ap.forEach(a => skPreview.set(sk.id + "|" + a.v.latent, ladderRungs({r:a.r, steps, growth})));
-  const chips = ap.map(a => `<button class="vchip" data-skchoose="${esc(sk.id)}|${esc(a.v.latent)}" data-tip="${esc(`${variantName(a.v)}: ${latentName(p)} + ${latentName(a.v.latent)}, ${TIERS[a.r.potTier]} potential${a.v.desc ? ". " + a.v.desc : ""}. Click to lock it in`)}">${esc(variantName(a.v))}</button>`).join("");
+  const chips = ap.map(a => `<button class="vchip" data-skchoose="${esc(sk.id)}|${esc(a.v.latent)}" data-tip-below data-tip="${esc(`${latentName(p)} + ${latentName(a.v.latent)}${a.v.desc ? ": " + a.v.desc : ""}`)}">${esc(variantName(a.v))}</button>`).join("");
   return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML:`<span class="skname">${link}</span>`, desc:sk.desc, subHTML:`<span class="vpick">${chips}</span>`,
     r:best, range:worst.potTier, steps, growth, removable:true, noRaise:"Choose a variation first"});
 }
@@ -1784,8 +1785,10 @@ const tip = $("#tip");
 document.addEventListener("mousemove", e => {
   const t = e.target.closest && !e.target.closest(".tick,.skrow-x") && e.target.closest("[data-tip]");
   if (!t){ tip.style.display="none"; return; }
-  tip.textContent = t.dataset.tip; tip.style.display="block";
+  const below = "tipBelow" in t.dataset; // under the element, narrow, e.g. so it doesn't cover the bar it previews
+  tip.textContent = t.dataset.tip; tip.style.display="block"; tip.classList.toggle("narrow", below);
   const w = tip.offsetWidth;
+  if (below){ const r = t.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px"; tip.style.top = (r.bottom + 6) + "px"; return; }
   tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 12) + "px";
   tip.style.top = (e.clientY - 34) + "px";
 });
@@ -4643,82 +4646,36 @@ function renderScriptViz(){
     <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>size and number: languages using it</span></div>`;
 }
 
-// ---------------- the skill constellations (2026-12-06) ----------------
-// A skill-tree map with constellations as the metaphor for groups: each skill group (Body, Finesse, Senses, Mind,
-// People) is a cluster on a soft region of its own colour, with a hub joined to its skills and each skill to its
-// variations. The clusters are laid out organically by a small seeded physics pass (springs along the links, every
-// star pushing its neighbours away), so the shape follows the skills rather than a fixed circle. A star's colour is
-// its latent's band (Physical, Mental, Emotional). The latent grid above lights every skill and variation that
-// draws on a latent; clicking a star opens that skill's page below.
+// ---------------- the skill lanes (2026-12-06) ----------------
+// Skills as swim lanes: one lane per group (Body, Finesse, Senses, Mind, People), crossed by the nine latents in
+// their bands (Physical, Mental, Emotional). Each skill is a card in its primary latent's column, listing its
+// variations with a dot in their latent's band colour. Clicking a latent's heading lights every skill and variation
+// that draws on it; clicking a card opens that skill's page below.
 const BAND_NAMES = ["Physical", "Mental", "Emotional"], GROUP_HUES = {Body:8, Finesse:35, Senses:150, Mind:215, People:285, Other:0};
 const latentBand = id => Math.floor(ATTRS.findIndex(a => a[0] === id) / 3);
-let skHi = store.get("skHi", null), skLayout = null;
+let skHi = store.get("skHi", null);
 const newSkillItem = () => ({id:uid("skill"), name:"New skill", desc:"", latents:[""], variants:[], group:""});
-function skillMapLayout(groups){
-  const key = JSON.stringify(groups.map(([g, l]) => [g, l.map(sk => [sk.id, skillVariants(sk).length])]));
-  if (skLayout && skLayout.key === key) return skLayout;
-  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const n = groups.length, perRow = n <= 4 ? 2 : 3, rows = Math.ceil(n / perRow), nodes = [], links = [];
-  groups.forEach(([g, list], gi) => {
-    const row = Math.floor(gi / perRow), inRow = Math.min(perRow, n - row * perRow), col = gi - row * perRow;
-    const cx = (col - (inRow - 1) / 2) * 470 + (row % 2 ? 70 : -35) + (rnd() - .5) * 60, cy = (row - (rows - 1) / 2) * 440 + (rnd() - .5) * 70;
-    const hub = {t:"hub", g:gi, x:cx, y:cy, cx, cy, r:48}; nodes.push(hub);
-    list.forEach((sk, j) => { const a = j / list.length * 2 * Math.PI + rnd(), sn = {t:"sk", g:gi, id:sk.id, x:cx + 90 * Math.cos(a), y:cy + 90 * Math.sin(a), cx, cy, r:46};
-      nodes.push(sn); links.push([hub, sn, 110]);
-      skillVariants(sk).forEach((v, m) => { const b = a + (m - 1.5) * .5, vn = {t:"v", g:gi, id:sk.id, latent:v.latent, x:sn.x + 55 * Math.cos(b), y:sn.y + 55 * Math.sin(b), cx, cy, r:39, sk:sn};
-        nodes.push(vn); links.push([sn, vn, 66]); }); });
-  });
-  for (let it = 0; it < 360; it++){
-    const k = 1 - it / 360;
-    links.forEach(([a, b, L]) => { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - L) / d * .12;
-      if (a.t !== "hub"){ a.x += dx * f; a.y += dy * f; } b.x -= dx * f; b.y -= dy * f; });
-    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++){
-      const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .1, min = a.r + b.r;
-      let f = 0;
-      if (d < min) f = (min - d) / d * .5;                               // no overlaps
-      else if (a.g !== b.g && d < 260) f = 900 / (d * d) / d * k * 2;     // constellations keep apart
-      if (f){ a.x -= dx * f; a.y -= dy * f; b.x += dx * f; b.y += dy * f; }
-    }
-    nodes.forEach(nd => { const f = nd.t === "hub" ? .02 : .004; nd.x += (nd.cx - nd.x) * f; nd.y += (nd.cy - nd.y) * f; });
-  }
-  return skLayout = {key, nodes};
-}
 function renderSkillViz(){
   const el = $("#skillViz"); el.hidden = libView !== "skills"; if (el.hidden) return;
   const hi = ATTRS.some(a => a[0] === skHi) ? skHi : null;
-  const grid = `<div class="latgrid" role="group" aria-label="Light a latent">${ATTRS.map((a, i) => `<button class="lt b${Math.floor(i / 3)}${hi === a[0] ? " on" : ""}" data-skhi="${a[0]}" aria-pressed="${hi === a[0]}" data-tip="${esc(`${a[1]} (${BAND_NAMES[Math.floor(i / 3)]}): primary of ${lib.skills.filter(sk => sk.latents[0] === a[0]).length}. Click to light every skill and variation that draws on it`)}">${esc(a[1].slice(0, 3))}</button>`).join("")}</div>`;
-  const bar = `<div class="vizbar"><h2>Skills</h2>${lib.skills.length ? grid : ""}<span class="spacer"></span>
+  const bar = `<div class="vizbar"><h2>Skills</h2><span class="spacer"></span>
     ${lib.skills.length ? `<select id="vzFindSkill" class="selsm" aria-label="Find a skill"><option value="">Find a skill…</option>${[...lib.skills].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(s => `<option value="${esc(s.id)}">${esc(s.name || "Untitled skill")}</option>`).join("")}</select>` : ""}
     <button class="btn small primary" id="vzNewSkill">+ New skill</button></div>`;
   if (!lib.skills.length){ el.innerHTML = bar + `<div class="empty">No skills yet. Create one here.</div>`; return; }
-  const groups = groupSkills(lib.skills), {nodes} = skillMapLayout(groups), f = x => x.toFixed(1);
-  const skById = new Map(lib.skills.map(sk => [sk.id, sk])), band = id => { const b = latentBand(id); return b >= 0 ? "b" + b : "bn"; };
+  const cols = ATTRS.map(a => a[0]), loose = lib.skills.some(sk => !cols.includes(sk.latents[0]));
+  if (loose) cols.push(""); // skills with no primary yet
   const usesHi = sk => !hi || sk.latents[0] === hi || skillVariants(sk).some(v => v.latent === hi);
-  let blobs = "", lines = "", hubs = "", sks = "", vars = "";
-  groups.forEach(([g, list], gi) => {
-    const mine = nodes.filter(nd => nd.g === gi), hub = mine.find(nd => nd.t === "hub"), hue = GROUP_HUES[g] ?? 0, glit = list.some(usesHi);
-    blobs += `<g class="blob${glit ? "" : " dim"}" style="--hue:${hue}">${mine.map(nd => `<circle cx="${f(nd.x)}" cy="${f(nd.y)}" r="${nd.t === "v" ? 54 : 68}"/>`).join("")}</g>`;
-    mine.filter(nd => nd.t === "sk").forEach(nd => { const sk = skById.get(nd.id), lit = usesHi(sk);
-      lines += `<line class="lk hub${lit ? "" : " dim"}" style="--hue:${hue}" x1="${f(hub.x)}" y1="${f(hub.y)}" x2="${f(nd.x)}" y2="${f(nd.y)}"/>`; });
-    hubs += `<g class="hb${glit ? "" : " dim"}" style="--hue:${hue}"><circle cx="${f(hub.x)}" cy="${f(hub.y)}" r="9"/><text x="${f(hub.x)}" y="${f(hub.y + 4)}" dx="14" text-anchor="start">${esc(g.toUpperCase())}</text></g>`;
-  });
-  nodes.filter(nd => nd.t === "v").forEach(nd => { const sk = skById.get(nd.id), v = skillVariant(sk, nd.latent); if (!v) return;
-    const p = sk.latents[0], lit = !hi || p === hi || v.latent === hi, hot = hi && v.latent === hi, dx = nd.x - nd.sk.x, dy = nd.y - nd.sk.y;
-    const anc = Math.abs(dx) < Math.abs(dy) * .5 ? "middle" : dx > 0 ? "start" : "end", lx = nd.x + (anc === "start" ? 8 : anc === "end" ? -8 : 0), ly = nd.y + (anc === "middle" ? (dy > 0 ? 16 : -9) : 4);
-    lines += `<line class="lk var${lit ? "" : " dim"}" x1="${f(nd.sk.x)}" y1="${f(nd.sk.y)}" x2="${f(nd.x)}" y2="${f(nd.y)}"/>`;
-    vars += `<g class="vs${lit ? "" : " dim"}${hot ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(`${sk.name || "Untitled skill"}: ${variantName(v)} · ${latentName(p)} + ${latentName(v.latent)}${v.desc ? ". " + v.desc : ""}`)}">
-      <circle class="${band(v.latent)}" cx="${f(nd.x)}" cy="${f(nd.y)}" r="${hot ? 6 : 4.5}"/><text x="${f(lx)}" y="${f(ly)}" text-anchor="${anc}">${esc(variantName(v))}</text></g>`; });
-  nodes.filter(nd => nd.t === "sk").forEach(nd => { const sk = skById.get(nd.id), p = sk.latents[0], nm = sk.name || "Untitled skill", on = libSel.skills === sk.id;
-    const vs = nodes.filter(x => x.t === "v" && x.sk === nd), below = vs.reduce((t, x) => t + (x.y > nd.y ? 1 : 0), 0) > vs.length / 2;
-    sks += `<g class="ss${on ? " on" : ""}${usesHi(sk) ? "" : " dim"}${hi && p === hi ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(`${nm}: ${p ? latentName(p) + " primary" : "no primary set"}${sk.desc ? ". " + sk.desc : ""}`)}">
-      ${on ? `<circle class="ring" cx="${f(nd.x)}" cy="${f(nd.y)}" r="15"/>` : ""}<path class="${p ? band(p) : "bn"}" d="${starPath(nd.x, nd.y, 10, 4.3)}"/>
-      <text x="${f(nd.x)}" y="${f(below ? nd.y - 15 : nd.y + 25)}" text-anchor="middle">${esc(nm)}</text></g>`; });
-  const xs = nodes.map(nd => nd.x), ys = nodes.map(nd => nd.y), M = 95;
-  const x0 = Math.min(...xs) - M, y0 = Math.min(...ys) - M, W = Math.max(...xs) - x0 + M, H = Math.max(...ys) - y0 + M;
-  el.innerHTML = bar + `<div class="skywrap"><svg class="sky" viewBox="${f(x0)} ${f(y0)} ${f(W)} ${f(H)}" role="img" aria-label="Skill constellations">${blobs}${lines}${hubs}${vars}${sks}</svg></div>
-    <div class="legend" style="justify-content:center">${BAND_NAMES.map((b, i) => `<span><i class="lg b${i}"></i>${b} latent</span>`).join("")}<span>★ skill, coloured by its primary · • variation, by its secondary</span>${hi ? `<span>lit: ${esc(latentName(hi))} <button class="linkbtn" id="vzSkillClear">clear</button></span>` : ""}</div>`;
+  const card = sk => { const p = sk.latents[0], nm = sk.name || "Untitled skill";
+    return `<button class="skcard${libSel.skills === sk.id ? " on" : ""}${usesHi(sk) ? "" : " dim"}${hi && p === hi ? " hot" : ""}" data-skpick="${esc(sk.id)}" data-tip="${esc(`${p ? latentName(p) + " primary" : "No primary set"}${sk.desc ? ". " + sk.desc : ""}`)}">
+      <span class="skn">${esc(nm)}</span>${skillVariants(sk).map(v => `<span class="skv${hi && v.latent === hi ? " hot" : ""}" data-tip="${esc(`${latentName(p)} + ${latentName(v.latent)}${v.desc ? ": " + v.desc : ""}`)}"><i class="dot b${latentBand(v.latent)}"></i><span class="vn">${esc(variantName(v))}</span></span>`).join("")}</button>`; };
+  const head = `<div class="skh corner"></div>` + BAND_NAMES.map((b, i) => `<div class="skh band b${i}" style="grid-column:span 3">${b}</div>`).join("") + (loose ? `<div class="skh band"></div>` : "")
+    + `<div class="skh corner"></div>` + cols.map(id => id ? `<button class="skh lat${hi === id ? " on" : ""}" data-skhi="${id}" aria-pressed="${hi === id}" data-tip="${esc(`Light every skill and variation that draws on ${latentName(id)}`)}">${esc(latentName(id))}<small>${lib.skills.filter(sk => sk.latents[0] === id).length || ""}</small></button>` : `<div class="skh lat">No primary</div>`).join("");
+  const lanes = groupSkills(lib.skills).map(([g, list]) => `<div class="sklane-name" style="--hue:${GROUP_HUES[g] ?? 0}">${esc(g)}</div>` + cols.map(id => {
+    const here = list.filter(sk => id ? sk.latents[0] === id : !cols.includes(sk.latents[0]) || !sk.latents[0]);
+    return `<div class="skcell${hi === id && id ? " hot" : ""}" style="--hue:${GROUP_HUES[g] ?? 0}">${here.map(card).join("")}</div>`; }).join("")).join("");
+  el.innerHTML = bar + `<div class="sklwrap"><div class="sklanes" style="grid-template-columns:30px repeat(${cols.length},minmax(0,1fr))">${head}${lanes}</div></div>
+    <div class="legend" style="justify-content:center">${BAND_NAMES.map((b, i) => `<span><i class="lg b${i}"></i>${b} latent</span>`).join("")}<span>a card sits under its primary latent; each variation's dot is its secondary's band (hover for the latents)</span>${hi ? `<span>lit: ${esc(latentName(hi))} <button class="linkbtn" id="vzSkillClear">clear</button></span>` : ""}</div>`;
 }
-function starPath(x, y, ro, ri){ let d = ""; for (let i = 0; i < 10; i++){ const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (x + r * Math.cos(a)).toFixed(1) + " " + (y + r * Math.sin(a)).toFixed(1); } return d + "Z"; }
 function openSkill(id){ libSel.skills = id; renderLibrary(); }
 // ---------------- the generator's settings ----------------
 const HL_FIELDS = [
