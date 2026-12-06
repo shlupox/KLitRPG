@@ -75,8 +75,18 @@ Six grades, one point per step: Slight 0, Moderate 1, Serious 2, Severe 3, Griev
 | 0 | One |
 | 1 | A few (up to about 5), or a room |
 | 2 | A crowd, or a large area |
-| 3 | A district |
-| 5 | A region |
+| 4 | A district |
+| 7 | A region |
+
+Range and targets measure different things, and they add:
+- **Range** is how far away the effect can be centred.
+- **Targets** is how big it is once it's there.
+
+A region-sized effect centred on the caster needs no range points. Placing one a mile away pays for both. This is how the reference works: an area spell sets its area at a point within its range, and its one region-sized spell (weather over a 5-mile radius, level 8, SS) is centred on the caster.
+
+The district and region steps were raised from 3 and 5 after checking that spell: at 3 and 5 it scored A, where the reference has it at SS.
+
+**At a distance, for areas:** an effect on minds or bodies pays its targets points twice beyond a room, as it does for range. Swaying a region's people from where you stand affects people miles away. (Proposed, 2026-12-06.)
 
 ### Range: how far (deliberately steep)
 
@@ -155,7 +165,7 @@ Our spells have an effect at every tier from their base up. The reference's patt
 
 ## Adjuration's own rules folded in
 
-- **Language is what a tier demands.** It is set by the spell's final tier rather than chosen. Proposed thresholds, to confirm:
+- **Language is what a tier demands** (decided 2026-12-06). It is set by the spell's final tier rather than chosen:
   - **F–D:** a simple phrase in any language.
   - **C–B:** phrases in two languages.
   - **A–S:** three languages, one of them dead.
@@ -163,5 +173,8 @@ Our spells have an effect at every tier from their base up. The reference's patt
 
   This ties a caster's linguistics directly to the ceiling of what they can cast.
 - **Reagents stay as they are.** None is needed to cast at or below the level you know a spell. Casting above it takes a reagent of the tier being cast, however high your attained level.
-- **Components don't change power.** "Verbal only" or "verbal and gesture" says how a caster can be stopped (gagged, or bound), not how strong the spell is. The data backs this. Adding gestures is a choice about counterplay and style. If gestures are added, signed-language casters already cast in a modality that is all gesture.
-- **Logorrhea (optional):** the strain of a casting could follow its points. The bigger the gap between the spell and the caster's level, the harder reality fights back. That would give overreaching a cost without making reagents mandatory.
+- **Gestures are sign language** (decided 2026-12-06). They are part of the language requirement, not a separate component: a signed language can fill a language slot like a spoken one. Speaking and signing at the same time halves the casting time. That is a caster's technique, so it doesn't change a spell's tier.
+- **Strain** (decided 2026-12-06): every spell has a base strain set by its tier, and casting above your level multiplies it, alongside other factors. Proposed numbers:
+  - **Base strain** doubles with each tier: F 1, D 2, C 4, B 8, A 16, S 32, SS 64, SSS 128. The same proportion as the reference's growing costs at the top.
+  - **×2 for each tier cast above the level the spell is known at.** An unknown spell counts as known at nothing, so every tier from its base up counts.
+  - Other factors to settle as we go, for example casting while still recovering from logorrhea.
