@@ -441,6 +441,12 @@ Decided:
 - **A separate world file** holds the map's data, places and simulation results (not `magic-library.json`).
 - **Places added by hand survive History runs.** A run can start from scratch or with species origins placed beforehand.
 
+**The Map tab (built 2026-12-06):**
+- `world/cells-f180.bin` (2.5 MB) holds every layer for every cell, built from the Orogen export by `tools/build-world.swift`: terrain, climate, sea, food and people, and 49 resources (metals, fuel, Stone, Bronze and Iron Age reach, gems, building stone), plus rivers traced on the hexes. 113,835 land hexes. The app builds the grid itself (same cell numbering as the builder) in a background worker.
+- `world/world.json` holds the places added by hand: `{format: "klitrpg-world", version: 1, places: [{id, name, type, cell, notes, links: [{kind: lineage|species|language|script, id}], manual: true}]}`. With GitHub connected it is saved to the repo like the library (its own file, its own commits); otherwise it stays in the browser. Simulation results will go in this file too, kept apart from `manual` places.
+- Both views are drawn with WebGL2. Layers colour the hexes over the satellite view; units are imperial first with metric in brackets.
+- Clicking a hex opens its page below the map (terrain, climate, food, resources graded ●○○ to ●●●, places). Links: `#map/<cell>` opens the map at a hex; places linked to a lineage, species, language or orthography show as "On the map" on that page.
+
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
 
 ## Spell power (proposed)
