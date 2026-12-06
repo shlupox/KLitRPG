@@ -17,7 +17,7 @@
       "span": 20000,
       "splitAgo": 16000,
       "farmingAgo": 6000,
-      "seaStartMi": 15,
+      "seaStartMi": 50,
       "seaNowMi": 400,
       "seed": 1
     },
