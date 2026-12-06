@@ -23,7 +23,8 @@
     },
     "species": {},
     "origins": {
-      "lin-human": 166856
+      "lin-human": 166856,
+      "lin-ogre": 320631
     }
   },
   "sim": {
