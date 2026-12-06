@@ -59,16 +59,16 @@ A spell's power is a sum of points, and **one point is roughly one tier**.
 | Points | Effects |
 | --- | --- |
 | 0 | Sense or learn (detect, find your way, read the land); light, sound and other minor workings; send a message or signal; manifest an element, energy or simple matter; harm or mend a body (damage, healing); ward or shield; move objects (telekinesis) |
-| 1 | Hinder or weaken a body (blind, slow, sap strength); stimulate the senses or nerves; create an illusion others perceive; dispel or suppress magic, purify; animate an object or construct; raise a corpse as a servant; shape matter, or change its state, on a large scale; change the weather; store or channel magic (charges, batteries); speak with the dead; render intent (translation); system clarity; open a void space (storage) |
+| 1 | Hinder or weaken a body (blind, slow, sap strength); stimulate the senses or nerves; create an illusion others perceive; dispel or suppress magic, purify; animate an object or construct; raise a corpse as a servant; shape matter, or change its state, on a large scale; change the weather; store or channel magic (charges, batteries); speak with the dead; render intent (translation); system clarity |
 | 2 | Hold or move a body against its will; read or sway a mind (thoughts, calm, fear, charm); alter biochemistry (poison, sleep, cure disease); age or decay a body; foresee what is coming; restore a thing or place to an earlier state; carry yourself somewhere else |
 | 3 | Command another's will (dominate, compel); write to a mind (implant or erase memories); transform a body; carry others, or carry anyone far; return the recently dead |
 | 6 | Absolute: end a life outright, stop or turn time, unmake, rewrite what is real |
 
 The effects were matched against the schools' stated realms on 2026-12-06 (see "Effects by school" below).
 
-### Volume: void spaces and unmaking
+### Volume: unmaking matter
 
-For a void space (Primordials' storage) and for unmaking matter (Adjuration), magnitude is a volume, about ten times as much per tier:
+For unmaking matter (Adjuration), magnitude is a volume, about ten times as much per tier:
 
 | Tier | Points | As big as | Roughly |
 | --- | --- | --- | --- |
@@ -81,7 +81,24 @@ For a void space (Primordials' storage) and for unmaking matter (Adjuration), ma
 | SS | 6 | a barn | 1,000 m³ |
 | SSS | 7 | a warehouse | 10,000 m³ |
 
-A void space's duration still says how long it stays open. Unmaking adds this to its 6-point effect, so even a pocket's worth unmade is an A spell, and a storage unit's worth is SS. (Owner, 2026-12-06: F is a pocket and SSS a warehouse, and a storage unit is about the most one mage would make, larger needing several mages working together. The steps between are proposed.)
+Unmaking adds this to its 6-point effect, so even a pocket's worth unmade is an A spell. (Proposed, 2026-12-06.)
+
+### Void spaces: storage
+
+A void space (Primordials) is effectively unmaking matter with the power to bring it back, so it is incredibly difficult (owner, 2026-12-06). It is a **4-point effect** with its own, much smaller size scale, topping out at a wardrobe at SSS (owner, 2026-12-06; the steps between are proposed):
+
+| Tier | Points | As big as | Roughly |
+| --- | --- | --- | --- |
+| F | 0 | a pocket | 1 litre |
+| D | 1 | a purse | 3 litres |
+| C | 2 | a satchel | 7 litres |
+| B | 3 | a backpack | 20 litres |
+| A | 4 | a duffel bag | 50 litres |
+| S | 5 | a chest | 140 litres |
+| SS | 6 | a trunk | 400 litres |
+| SSS | 7 | a wardrobe | 1 m³ |
+
+Duration adds as usual. A pocket that stays open for hours is A (4 + 0 + 2), a backpack for days is SS (4 + 3 + 3), and a wardrobe held even for minutes is SSS (4 + 7 + 1). Held for minutes or longer, a void space always costs more than unmaking the same volume.
 
 ### Binding
 
