@@ -472,6 +472,7 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **Strain:** every spell has a base strain set by its tier, multiplied by other factors, chief among them casting above your level. The numbers are still proposed (doubling per tier, ×2 per tier cast above the known level).
   - **The power budget** mostly feels right and will be adjusted as we go.
 - **Proposed (2026-12-06):** range (how far away an effect is centred) and targets (how big it is) add. District is now 4 and region 7, checked against the reference's one region-sized spell. Effects on minds or bodies pay targets twice beyond a room, as they do range.
+- **Spell crafter (built 2026-12-06):** each spell's editor in Library → Spells has a crafter that scores the spell on this budget and estimates its tier. It is a tool for judging tiers, not a rule. It applies the proposed numbers: the magnitude step is the damage, healing or protection tier; precision is the wound-model step; mind and body effects pay range twice and targets twice beyond a room (plain damage doesn't count as mind or body). It shows the language requirement and base strain for the spell's base tier, and drafts an effect for each higher tier: one more point per tier on the axis the spell grows by. The crafter's choices are stored on the spell as `craft`. Change the numbers in `docs/spell-power.md` and in `CRAFT_*` in `index.html` together.
 
 ## Health
 
