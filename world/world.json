@@ -66,6 +66,11 @@
         "temper": 0.1,
         "sea": 1,
         "hardy": 1
+      },
+      "hune": {
+        "temper": 0.35,
+        "sea": 0,
+        "hardy": 1
       }
     },
     "origins": {
