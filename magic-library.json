@@ -20394,26 +20394,158 @@
   },
   "roster": [
     {
-      "id": "char-mxaxsaz47fw",
-      "name": "Stalwart",
+      "id": "char-mxccr4ipk3b",
+      "name": "Maren Holloway",
       "species": "human",
       "age": "Adult",
       "latents": [
         {
-          "v": 55,
-          "label": "Champion",
-          "tier": 1,
-          "cur": 29
+          "v": 1,
+          "label": "Sickly",
+          "tier": 0,
+          "cur": 1
         },
         {
           "v": 13,
           "label": "Athletic",
           "tier": 1,
+          "cur": 0
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 5
+        },
+        {
+          "v": 55,
+          "label": "Champion",
+          "tier": 1,
+          "cur": 45
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 7
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 19
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
           "cur": 12
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 2
+        }
+      ],
+      "exps": [
+        "greed",
+        "lust",
+        "diligence"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796592442273,
+      "home": 87538
+    },
+    {
+      "id": "char-mxccr4jlfg9",
+      "name": "Ithriel Vael",
+      "species": "elf",
+      "age": "Elder",
+      "latents": [
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 4
+        },
+        {
+          "v": 0,
+          "label": "Catastrophic",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 0,
+          "label": "Catastrophic",
+          "tier": 0,
+          "cur": 0
         },
         {
           "v": 5,
           "label": "Average",
+          "tier": 0,
+          "cur": 4
+        },
+        {
+          "v": 13,
+          "label": "Athletic",
+          "tier": 1,
+          "cur": 5
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 9
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 3
+        }
+      ],
+      "exps": [
+        "lust",
+        "wrath",
+        "generosity"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796592442305,
+      "home": 281104
+    },
+    {
+      "id": "char-mxccr4khvr5",
+      "name": "Brokk Ashdelve",
+      "species": "dwarf",
+      "age": "Adult",
+      "latents": [
+        {
+          "v": 2,
+          "label": "Frail",
           "tier": 0,
           "cur": 0
         },
@@ -20424,34 +20556,46 @@
           "cur": 133
         },
         {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
+          "cur": 17
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 4
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 9
+        },
+        {
+          "v": 13,
+          "label": "Athletic",
+          "tier": 1,
+          "cur": 5
+        },
+        {
           "v": 8,
           "label": "Capable",
           "tier": 0,
           "cur": 1
         },
         {
-          "v": 34,
-          "label": "Professional",
-          "tier": 1,
-          "cur": 32
-        },
-        {
-          "v": 8,
-          "label": "Capable",
+          "v": 3,
+          "label": "Weak",
           "tier": 0,
-          "cur": 3
+          "cur": 1
         },
         {
-          "v": 233,
-          "label": "Mythological",
-          "tier": 2,
-          "cur": 21
-        },
-        {
-          "v": 233,
-          "label": "Mythological",
-          "tier": 2,
-          "cur": 137
+          "v": 55,
+          "label": "Champion",
+          "tier": 1,
+          "cur": 33
         }
       ],
       "exps": [
@@ -20462,19 +20606,56 @@
       "attained": {},
       "skills": {},
       "spells": {},
-      "saved": 1796506836880
+      "saved": 1796592442337,
+      "home": 297748
     },
     {
-      "id": "char-mxaxi27x0vw",
-      "name": "Evil Wizard",
-      "species": "human",
-      "age": "Elder",
+      "id": "char-mxccr4ldhfk",
+      "name": "Pim Tallowick",
+      "species": "ddokin",
+      "age": "Adolescent",
       "latents": [
         {
-          "v": 2,
-          "label": "Frail",
+          "v": 3,
+          "label": "Weak",
           "tier": 0,
-          "cur": 2
+          "cur": 3
+        },
+        {
+          "v": 13,
+          "label": "Athletic",
+          "tier": 1,
+          "cur": 1
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 3
+        },
+        {
+          "v": 144,
+          "label": "Superhuman",
+          "tier": 2,
+          "cur": 20
+        },
+        {
+          "v": 55,
+          "label": "Champion",
+          "tier": 1,
+          "cur": 29
         },
         {
           "v": 8,
@@ -20483,99 +20664,238 @@
           "cur": 6
         },
         {
-          "v": 2,
-          "label": "Frail",
+          "v": 3,
+          "label": "Weak",
           "tier": 0,
-          "cur": 2
+          "cur": 1
+        }
+      ],
+      "exps": [
+        "generosity",
+        "greed",
+        "gluttony"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796592442369,
+      "home": 166329
+    },
+    {
+      "id": "char-mxccr4mf2oi",
+      "name": "Grusk",
+      "species": "ogre",
+      "age": "Adult",
+      "latents": [
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 15
+        },
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 1
+        },
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 13,
+          "label": "Athletic",
+          "tier": 1,
+          "cur": 12
+        },
+        {
+          "v": 34,
+          "label": "Professional",
+          "tier": 1,
+          "cur": 9
+        },
+        {
+          "v": 89,
+          "label": "Unnatural",
+          "tier": 2,
+          "cur": 82
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 8
         },
         {
           "v": 8,
           "label": "Capable",
           "tier": 0,
           "cur": 8
-        },
-        {
-          "v": 34,
-          "label": "Professional",
-          "tier": 1,
-          "cur": 20
-        },
-        {
-          "v": 144,
-          "label": "Superhuman",
-          "tier": 2,
-          "cur": 110
-        },
-        {
-          "v": 233,
-          "label": "Mythological",
-          "tier": 2,
-          "cur": 221
-        },
-        {
-          "v": 233,
-          "label": "Mythological",
-          "tier": 2,
-          "cur": 215
-        },
+        }
+      ],
+      "exps": [
+        "greed",
+        "generosity",
+        "wrath"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796592442407,
+      "home": 315551
+    },
+    {
+      "id": "char-mxccr4nfqd9",
+      "name": "Varga Redmane",
+      "species": "orc",
+      "age": "Adult",
+      "latents": [
         {
           "v": 5,
           "label": "Average",
           "tier": 0,
           "cur": 4
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 14
+        },
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 4
+        },
+        {
+          "v": 8,
+          "label": "Capable",
+          "tier": 0,
+          "cur": 3
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 21
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 0
         }
       ],
       "exps": [
-        "wrath",
-        "greed",
-        "lust"
+        "generosity",
+        "gluttony",
+        "greed"
       ],
-      "attained": {
-        "adjuration": {
-          "enchantment": 11,
-          "neuromancy": 9
-        }
-      },
-      "skills": {
-        "skill-linguistics": 8,
-        "skill-influence": 16,
-        "skill-beastology": 15,
-        "skill-lore": 0,
-        "skill-leadership": 13,
-        "skill-labor": 0
-      },
+      "attained": {},
+      "skills": {},
       "spells": {},
-      "saved": 1796506358973,
-      "languages": {
-        "lang-mxaxbm5usw1": 4,
-        "lang-mxaxbm5tqhw": 2,
-        "lang-mxaxbm5wrus": 0,
-        "lang-mxaxbm5riyr": 1,
-        "lang-mxaxbm6l8xo": 0,
-        "lang-mxaxbm6mrju": 3,
-        "lang-mxaxbm67zpr": 2
-      },
-      "prog": {
-        "lang": {
-          "lang-mxaxbm5wrus": 3,
-          "lang-mxaxbm5riyr": 1,
-          "lang-mxaxbm67zpr": 1
+      "saved": 1796592442443,
+      "home": 27949
+    },
+    {
+      "id": "char-mxccr4oe68j",
+      "name": "Snix",
+      "species": "goblin",
+      "age": "Child",
+      "latents": [
+        {
+          "v": 5,
+          "label": "Average",
+          "tier": 0,
+          "cur": 3
         },
-        "script": {
-          "script-mxaxbm71sw2": 2,
-          "script-mxaxbm7198n": 1,
-          "script-mxaxbm71ci9": 2
+        {
+          "v": 89,
+          "label": "Unnatural",
+          "tier": 2,
+          "cur": 18
+        },
+        {
+          "v": 21,
+          "label": "Collegiate",
+          "tier": 1,
+          "cur": 3
+        },
+        {
+          "v": 55,
+          "label": "Champion",
+          "tier": 1,
+          "cur": 10
+        },
+        {
+          "v": 1,
+          "label": "Sickly",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 3,
+          "label": "Weak",
+          "tier": 0,
+          "cur": 1
+        },
+        {
+          "v": 2,
+          "label": "Frail",
+          "tier": 0,
+          "cur": 2
+        },
+        {
+          "v": 0,
+          "label": "Catastrophic",
+          "tier": 0,
+          "cur": 0
+        },
+        {
+          "v": 13,
+          "label": "Athletic",
+          "tier": 1,
+          "cur": 3
         }
-      },
-      "scripts": {
-        "script-mxaxbm71sw2": 2,
-        "script-mxaxbm7198n": 1,
-        "script-mxaxbm71ci9": 1,
-        "script-mxaxbm715mo": 3
-      },
-      "skillVia": {
-        "skill-leadership": "charisma"
-      }
+      ],
+      "exps": [
+        "gluttony",
+        "lust",
+        "diligence"
+      ],
+      "attained": {},
+      "skills": {},
+      "spells": {},
+      "saved": 1796592442478,
+      "home": 168322
     }
   ]
 }
