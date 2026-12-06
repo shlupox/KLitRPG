@@ -461,6 +461,37 @@
       ]
     },
     {
+      "id": "skill-riding",
+      "name": "Riding",
+      "desc": "Handling mounts, wagons and boats, and staying in control at speed.",
+      "latents": [
+        "dexterity"
+      ],
+      "group": "Finesse",
+      "variants": [
+        {
+          "latent": "strength",
+          "name": "Lancer",
+          "desc": "Power in the charge; masters big, strong mounts"
+        },
+        {
+          "latent": "endurance",
+          "name": "Outrider",
+          "desc": "Long days in the saddle or at the reins without flagging"
+        },
+        {
+          "latent": "awareness",
+          "name": "Helmsman",
+          "desc": "Reads terrain, water and weather ahead; steers boats and wagons"
+        },
+        {
+          "latent": "adaptability",
+          "name": "Trick Rider",
+          "desc": "Vaults, stunts, and takes to any new mount or vessel"
+        }
+      ]
+    },
+    {
       "id": "skill-perception",
       "name": "Perception",
       "desc": "Noticing what others miss and staying alert through long watches.",
@@ -719,13 +750,13 @@
       "variants": [
         {
           "latent": "charisma",
-          "name": "Confidant",
-          "desc": "Draws people out; they tell it things"
+          "name": "Manipulator",
+          "desc": "Draws people out to use what they say"
         },
         {
           "latent": "adaptability",
-          "name": "Intuitive",
-          "desc": "Reads faces and moods and meets people where they are"
+          "name": "Chameleon",
+          "desc": "Matches the energy of any person or room; true command of their own thoughts and feelings"
         },
         {
           "latent": "endurance",
@@ -734,8 +765,8 @@
         },
         {
           "latent": "focus",
-          "name": "Listener",
-          "desc": "Full, patient attention; misses nothing said"
+          "name": "Poet",
+          "desc": "Holds a feeling for a long time and gives it articulate, nuanced voice"
         }
       ]
     },
@@ -19506,5 +19537,7 @@
       }
     }
   ],
-  "skillCrafting": true
+  "skillCrafting": true,
+  "skillRiding": true,
+  "empathyV2": true
 }
