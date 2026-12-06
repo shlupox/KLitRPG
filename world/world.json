@@ -40,6 +40,11 @@
       "varnal": {
         "temper": 0.9,
         "sea": 0,
+        "hardy": 0.5
+      },
+      "elf": {
+        "temper": 0.6,
+        "sea": 1,
         "hardy": 1
       }
     },
