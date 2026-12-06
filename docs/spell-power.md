@@ -66,9 +66,22 @@ A spell's power is a sum of points, and **one point is roughly one tier**.
 
 The effects were matched against the schools' stated realms on 2026-12-06 (see "Effects by school" below).
 
-### Void spaces: size
+### Volume: void spaces and unmaking
 
-For a void space (Primordials' storage), magnitude is the space's size, one point per step: F a pocket, D a backpack, C a trunk or wardrobe, B a storage unit, A a house, S a warehouse, SS a castle, SSS a city's worth. Duration still says how long it stays open. (Owner's direction 2026-12-06: scale by how much space is made; the steps above D and B are proposed.)
+For a void space (Primordials' storage) and for unmaking matter (Adjuration), magnitude is a volume, about ten times as much per tier:
+
+| Tier | Points | As big as | Roughly |
+| --- | --- | --- | --- |
+| F | 0 | a pocket | 1 litre |
+| D | 1 | a backpack | 10 litres |
+| C | 2 | a trunk | 100 litres |
+| B | 3 | a wardrobe | 1 m³ |
+| A | 4 | a storage unit | 10 m³ |
+| S | 5 | a garage | 100 m³ |
+| SS | 6 | a barn | 1,000 m³ |
+| SSS | 7 | a warehouse | 10,000 m³ |
+
+A void space's duration still says how long it stays open. Unmaking adds this to its 6-point effect, so even a pocket's worth unmade is an A spell, and a storage unit's worth is SS. (Owner, 2026-12-06: F is a pocket and SSS a warehouse, and a storage unit is about the most one mage would make, larger needing several mages working together. The steps between are proposed.)
 
 ### Binding
 
