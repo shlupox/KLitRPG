@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-06T23:51:35.110Z",
+  "savedAt": "2026-12-06T23:51:54.652Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -4456,7 +4456,11 @@
         "focus": false,
         "cast": 0,
         "lang": 0,
-        "grow": {}
+        "grow": {
+          "5": [
+            "targets"
+          ]
+        }
       },
       "collegeId": "college-gen039gwl"
     },
