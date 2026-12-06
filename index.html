@@ -270,7 +270,6 @@ table.t td.you{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700
 .rung.cost small{color:var(--danger);opacity:1}
 .lname .sn .skname{display:inline-flex;align-items:baseline}
 .lname .vpick{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
-.lname .vpick .vlab{font-size:11.5px;color:var(--muted);margin-right:2px}
 .vchip{font:inherit;font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px dashed var(--line2);background:transparent;color:var(--ink);cursor:pointer}
 .vchip:hover,.vchip:focus-visible{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .rungs.preview{outline:2px dashed var(--accent);outline-offset:3px;border-radius:6px}
@@ -1470,7 +1469,7 @@ function sheetSkillRow(c, sk){
   ap.forEach(a => skPreview.set(sk.id + "|" + a.v.latent, ladderRungs({r:a.r, steps, growth})));
   const chips = ap.map(a => `<button class="vchip" data-skchoose="${esc(sk.id)}|${esc(a.v.latent)}" data-tip="${esc(`${latentName(p)} + ${latentName(a.v.latent)}${a.v.desc ? ": " + a.v.desc : ""}`)}">${esc(variantName(a.v))}</button>`).join("");
   return ladderRow({kind:"skill", id:sk.id, name:nm, nameHTML, desc:sk.desc, r, steps, growth, removable:true,
-    subHTML:`<span class="sbase">${esc(latentName(p))} · base</span><span class="vpick"><span class="vlab">Specialize:</span>${chips}</span>`});
+    subHTML:`<span class="sbase">${esc(latentName(p))} · base</span><span class="vpick">${chips}</span>`});
 }
 const skRungs = id => document.querySelector(`#shSkills [data-rungs="skill:${CSS.escape(id)}"]`);
 $("#shSkills").addEventListener("mouseover", e => { const b = e.target.closest("[data-skchoose]"); if (!b) return;
