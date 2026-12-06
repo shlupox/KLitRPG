@@ -25,7 +25,9 @@
     "origins": {
       "lin-human": 166856,
       "lin-ogre": 320631,
-      "lin-dwarf": 296054
+      "lin-dwarf": 296054,
+      "lin-gnome": 293595,
+      "lin-elf": 214215
     }
   },
   "sim": {
