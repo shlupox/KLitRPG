@@ -59,6 +59,11 @@
       },
       "mapokante": {
         "temper": 0.6,
+        "sea": 0.5,
+        "hardy": 1
+      },
+      "ddokin": {
+        "temper": 0.1,
         "sea": 1,
         "hardy": 1
       }
