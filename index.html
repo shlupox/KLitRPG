@@ -628,6 +628,18 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .craft-bar{width:100%;max-width:860px;height:auto;display:block;margin:4px 0}
 .craft-why .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
 .craft-details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:4px}
+.craft-showing{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:4px}
+.craft-band{cursor:pointer}
+.craft-band:hover rect{opacity:.7}
+.craft-ladder tr[data-craft-focus]{cursor:pointer}
+.craft-ladder tr.focus td{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 8%,transparent)}
+.craft-ladder tr.focus td:first-child{box-shadow:inset 3px 0 0 var(--accent),inset 0 0 0 9999px color-mix(in srgb,var(--accent) 8%,transparent)}
+.scrow[data-craft-focus]{cursor:pointer}
+.scrow.focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sccol{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ed .scrow .scname{font-size:13px;font-weight:600;padding:4px 8px;background:var(--panel)}
+.scname-base{font-size:13px;font-weight:600;padding:4px 2px}
+.spv-basename{font-family:inherit;font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
 .craft-cols{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
 .craft-cols h4{margin-top:0}
 .craft-ladder tr.below td{opacity:.75}
@@ -3132,12 +3144,12 @@ function craftShapeSVG(c, top){
 }
 // the points, stacked against the tier bands; costs and simpler languages cut back from the end
 const CRAFT_PART_COLORS = {Effect:"#7c6cd6", Magnitude:"#d9604a", Size:"#d9604a", Volume:"#d9604a", Precision:"#c4893b", Targets:"#3f9a6b", Range:"#3b82c4", Duration:"#9a5fb0", Certainty:"#b04f7a", Binding:"#5f8f9a", Languages:"#8a7a4a"};
-function craftBarSVG(P){
+function craftBarSVG(P, focus, base){
   const pos = P.parts.filter(p => p.pts > 0), neg = P.parts.filter(p => p.pts < 0), sumPos = pos.reduce((s, p) => s + p.pts, 0);
   const max = Math.max(14, sumPos + 1), W = 640, x = v => 4 + v / max * (W - 8), y0 = 8, h = 26;
-  const bands = CRAFT_TIER_MIN.map((m, k) => { const end = k + 1 < CRAFT_TIER_MIN.length ? CRAFT_TIER_MIN[k + 1] : max, on = P.tier === k;
-    return `<rect x="${x(m).toFixed(1)}" y="${y0 - 4}" width="${(x(end) - x(m)).toFixed(1)}" height="${h + 8}" fill="${on ? "var(--accent)" : k % 2 ? "var(--line)" : "transparent"}" opacity="${on ? .16 : .45}"/>
-      <text x="${((x(m) + x(end)) / 2).toFixed(1)}" y="${y0 + h + 18}" text-anchor="middle" font-size="11" font-weight="${on ? 700 : 500}" fill="${on ? "var(--ink)" : "var(--faint)"}">${TIERS[k]}</text>`; }).join("");
+  const bands = CRAFT_TIER_MIN.map((m, k) => { const end = k + 1 < CRAFT_TIER_MIN.length ? CRAFT_TIER_MIN[k + 1] : max, on = P.tier === k, fo = focus === k, can = base == null || k >= base;
+    return `<g ${can ? `data-craft-focus="${k}" class="craft-band"` : ""}><title>${can ? `Show it at ${TIERS[k]}` : `${TIERS[k]} is below its base tier`}</title><rect x="${x(m).toFixed(1)}" y="${y0 - 4}" width="${(x(end) - x(m)).toFixed(1)}" height="${h + 26}" fill="${on ? "var(--accent)" : k % 2 ? "var(--line)" : "var(--bg)"}" opacity="${on ? .16 : .45}"/>
+      <text x="${((x(m) + x(end)) / 2).toFixed(1)}" y="${y0 + h + 18}" text-anchor="middle" font-size="11" font-weight="${on || fo ? 700 : 500}" fill="${fo ? "var(--accent)" : on ? "var(--ink)" : "var(--faint)"}" ${fo ? `text-decoration="underline"` : ""}>${TIERS[k]}</text></g>`; }).join("");
   let at = 0;
   const segs = pos.map(p => { const x1 = x(at), x2 = x(at + p.pts); at += p.pts; const w = x2 - x1, col = CRAFT_PART_COLORS[p.label] || "#888";
     return `<g><title>${esc(p.label)} ${craftSigned(p.pts)}: ${esc(p.note)}</title><rect x="${x1.toFixed(1)}" y="${y0}" width="${Math.max(0, w - 1.5).toFixed(1)}" height="${h}" rx="3" fill="${col}"/>${w > (esc(p.label).length + 2) * 6.2 + 8 ? `<text x="${(x1 + w / 2).toFixed(1)}" y="${y0 + 17}" text-anchor="middle" font-size="10.5" fill="#fff">${esc(p.label)} ${p.pts}</text>` : ""}</g>`; }).join("");
@@ -3149,8 +3161,12 @@ function craftBarSVG(P){
     <defs><pattern id="craftHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--panel)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--danger)" stroke-width="2"/></pattern></defs>
     ${bands}${segs}${cuts}<line x1="${tx.toFixed(1)}" y1="${y0 - 6}" x2="${tx.toFixed(1)}" y2="${y0 + h + 6}" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
 }
+// a spell can take a new name at any tier above its base; a tier without one keeps the name below it
+function spellNameAt(sp, k){ for (let j = k; j > sp.tier; j--){ const n = ((sp.names || {})[j] || "").trim(); if (n) return n; } return sp.name || "Untitled spell"; }
+let craftViewTier = {id:null, k:0}; // the tier the crafter's summary is showing
+const craftFocusOf = sp => craftViewTier.id === sp.id ? Math.max(sp.tier, Math.min(TIERS.length - 1, craftViewTier.k)) : sp.tier;
 function craftHTML(sp, powerRows){
-  const c = craftOf(sp), P = craftPoints(c), est = P.tier, sc = spellSchool(sp).sc, scName = sc ? sc.name || "this school" : "";
+  const c = craftOf(sp), P = craftPoints(c), est = P.tier, fk = craftFocusOf(sp), ck = craftAtTier(c, sp.tier, fk), Pk = craftPoints(ck), sc = spellSchool(sp).sc, scName = sc ? sc.name || "this school" : "";
   const common = sc ? craftCommon(sc.id) : [], isCommon = id => common.some(e => e[0] === id);
   const sel = (k, opts, lab) => `<label class="f">${lab}<select data-craft="${k}">${opts.map((o, i) => `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(o[0])} (${craftSigned(o[1])})</option>`).join("")}</select></label>`;
   const effOpts = [...new Set(CRAFT_EFFECTS.map(e => e[2]))].sort((a, b) => a - b).map(p => `<optgroup label="${p} point${p === 1 ? "" : "s"}">${CRAFT_EFFECTS.filter(e => e[2] === p).map(e => `<option value="${e[0]}" ${c.effect === e[0] ? "selected" : ""}>${isCommon(e[0]) ? "★ " : ""}${esc(e[1])}</option>`).join("")}</optgroup>`).join("");
@@ -3175,17 +3191,19 @@ function craftHTML(sp, powerRows){
         return `<option value="${g[0]}">${esc(craftStepName(g[0], walk))} (${craftSigned(craftPoints(t).total - craftPoints(walk).total)})</option>`; }).join("");
       picks = `<div class="craft-picks">${chips || `<span class="faint">no change from ${TIERS[k - 1]}</span>`}${opts ? `<select class="selsm" data-craft-grow="${k}"><option value="">+ improve…</option>${opts}</select>` : ""}</div>`;
     } else picks = `<div class="craft-picks"><b>Base tier</b></div>`;
-    return `<tr class="${k === sp.tier ? "base" : ""}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div><div class="craft-sum faint">${esc(craftLangAt(ck, k))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
+    return `<tr class="${k === sp.tier ? "base" : ""} ${k === fk ? "focus" : ""}" data-craft-focus="${k}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div><div class="craft-sum faint">${esc(craftLangAt(ck, k))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
   return `<div class="craft">
     <div class="craft-top">
-      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(c, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at its base tier <span class="sw dash"></span>at SSS</div></div>
+      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[fk]} <span class="sw dash"></span>at SSS</div></div>
       <div class="craft-summary">
-        <div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
-          ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>
-        ${craftBarSVG(P)}
-        <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(c, sp.tier))} <span class="faint">at its base tier, ${TIERS[sp.tier]}. A signed language counts like a spoken one; speaking and signing at once halves the casting time.</span></div>
-          <div><b>Base strain</b> ${Math.pow(2, sp.tier)} <span class="faint">×2 for each tier cast above the level it's known at.</span></div></div>
-        <details class="craft-details"><summary>Breakdown</summary><table class="craft-why">${P.parts.map(p => `<tr><td><span class="sw" style="background:${CRAFT_PART_COLORS[p.label] || "#888"}"></span>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${P.total}</td><td class="faint">F 0–1 · D 2 · C 3 · B 4–5 · A 6–7 · S 8–9 · SS 10–11 · SSS 12+</td></tr></table></details>
+        <div class="craft-showing"><span class="faint">Showing</span> <b>${esc(spellNameAt(sp, fk))}</b> <span class="tierb">${TIERS[fk]}</span> ${fk === sp.tier ? `<span class="faint">its base tier; click any tier on this page to see the spell at it</span>` : `<span class="faint">cast at ${TIERS[fk]}</span> <button class="linkbtn" data-craft-focus-base>Back to its base tier, ${TIERS[sp.tier]}</button>`}</div>
+        ${fk === sp.tier ? `<div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
+          ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>`
+          : `<div class="craft-est"><span class="faint">At ${TIERS[fk]}</span> <span class="tierb big">${TIERS[Pk.tier]}</span> <span class="faint">${Pk.total} point${Pk.total === 1 ? "" : "s"}</span> ${Pk.tier > fk ? `<span class="craft-over">too strong for ${TIERS[fk]}</span>` : Pk.tier < fk ? `<span class="craft-under">needs ${CRAFT_TIER_MIN[fk] - Pk.total} more for ${TIERS[fk]}</span>` : `<span class="good-t">fits ${TIERS[fk]}</span>`}</div>`}
+        ${craftBarSVG(Pk, fk, sp.tier)}
+        <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(ck, fk))} <span class="faint">at ${TIERS[fk]}. A signed language counts like a spoken one; speaking and signing at once halves the casting time.</span></div>
+          <div><b>Strain</b> ${Math.pow(2, fk)} <span class="faint">when known at ${TIERS[fk]}; ×2 for each tier cast above the level it's known at.</span></div></div>
+        <details class="craft-details"><summary>Breakdown at ${TIERS[fk]}</summary><table class="craft-why">${Pk.parts.map(p => `<tr><td><span class="sw" style="background:${CRAFT_PART_COLORS[p.label] || "#888"}"></span>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${Pk.total}</td><td class="faint">F 0–1 · D 2 · C 3 · B 4–5 · A 6–7 · S 8–9 · SS 10–11 · SSS 12+</td></tr></table></details>
       </div>
     </div>
     <div class="craft-cols">
@@ -3239,9 +3257,9 @@ function spellViewHTML(sp){
   }
   let last = "";
   const tiers = TIERS.map((t, j) => j).filter(j => j >= sp.tier).map(j => { const txt = scaleText(sp, j); if (txt) last = TIERS[j];
-    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
+    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${j > sp.tier && ((sp.names || {})[j] || "").trim() ? `<b>${esc(sp.names[j].trim())}</b> · ` : ""}${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
   return `<div class="ed spview">
-    <div class="edhead"><h3 class="spv-name">${esc(sp.name || "Untitled spell")}</h3><button class="btn small" data-spell-edit>Edit</button></div>
+    <div class="edhead"><h3 class="spv-name">${esc(spellNameAt(sp, k))}${spellNameAt(sp, k) !== (sp.name || "Untitled spell") ? ` <span class="spv-basename">${esc(sp.name || "")} at ${TIERS[sp.tier]}</span>` : ""}</h3><button class="btn small" data-spell-edit>Edit</button></div>
     <div class="spv-meta"><span class="tierb">${TIERS[k]}</span> <span>${k === sp.tier ? "base tier" : `cast at ${TIERS[k]}; base tier ${TIERS[sp.tier]}`} · ${esc(sc ? sc.name || "Unnamed school" : "No school")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
     ${sp.desc ? `<p class="spv-desc">${esc(sp.desc)}</p>` : `<p class="faint">No description yet.</p>`}
     <div class="spv-now"><b>At ${TIERS[k]}</b> ${effectNow}</div>
@@ -3285,9 +3303,11 @@ function renderLibEditorView(){
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
     if (spellEditId !== sp.id){ el.innerHTML = spellViewHTML(sp); return; }
     const sys1 = curSystem(), schoolOpts = sys1.schools.map(sc=>`<option value="${esc(sys1.id)}|${esc(sc.id)}" ${sp.systemId===sys1.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("");
-    const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""}">
+    const fk1 = craftFocusOf(sp);
+    const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""} ${k===fk1?"focus":""}" data-craft-focus="${k}">
         <div class="lv"><span><span class="tierb">${TIERS[k]}</span>${k===sp.tier ? ` <span class="rg">base</span>` : ""}</span><span class="rg">${reagentName(k)}</span></div>
-        <textarea data-scal="${k}" placeholder="${k===sp.tier ? "Effect at its base tier" : "How the effect grows at " + TIERS[k]}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea>
+        <div class="sccol">${k > sp.tier ? `<input class="scname" data-spname="${k}" value="${esc((sp.names||{})[k]||"")}" placeholder="Name at ${TIERS[k]}: ${esc(spellNameAt(sp, k - 1))}" aria-label="Name at ${TIERS[k]}">` : `<div class="scname-base">${esc(sp.name || "Untitled spell")}</div>`}
+        <textarea data-scal="${k}" placeholder="${k===sp.tier ? "Effect at its base tier" : "How the effect grows at " + TIERS[k]}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea></div>
       </div>`).join("");
     el.innerHTML = `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name"><button class="btn small ghost" data-del-spell>Delete</button><button class="btn small primary" data-spell-done>Done</button></div>
@@ -3383,6 +3403,7 @@ $("#libEditor").addEventListener("input", e => {
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
     if (d.sp === "name" || d.sp === "desc"){ sp[d.sp] = t.value; saveLib(); renderLibItems(); renderRosterView(); if (d.sp === "name") renderSpellViz(); }
+    else if (d.spname != null){ sp.names = sp.names || {}; const v = t.value.trim(); if (v) sp.names[d.spname] = v; else delete sp.names[d.spname]; if (!Object.keys(sp.names).length) delete sp.names; saveLib(); renderLibEditor(); return; }
     else if (d.scal != null){ const had = !!scaleText(sp, d.scal); sp.scaling = sp.scaling || {}; if (t.value) sp.scaling[d.scal] = t.value; else delete sp.scaling[d.scal]; saveLib(); renderLibItems(); renderRosterView(); if (had !== !!scaleText(sp, d.scal)) renderSpellViz(); }
   } else {
     const sk = curSkill(); if (!sk) return;
@@ -3432,6 +3453,13 @@ $("#libEditor").addEventListener("change", e => {
       v.latent = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); scheduleMarch(); }
   }
 });
+// clicking a tier anywhere in the crafter (bar, growth table, power by tier) shows the spell at that tier
+$("#libEditor").addEventListener("click", e => {
+  if (libView !== "spells") return;
+  const f = e.target.closest("[data-craft-focus]"); if (!f || e.target.closest("select, textarea, input, button, a, summary")) return;
+  const sp = curSpell(); if (!sp) return;
+  craftViewTier = {id:sp.id, k:+f.dataset.craftFocus}; renderLibEditor();
+});
 $("#libEditor").addEventListener("click", e => {
   if (libView === "languages" || libView === "scripts") return;
   const t = e.target.closest("button"); if (!t) return;
@@ -3464,6 +3492,9 @@ $("#libEditor").addEventListener("click", e => {
       lib.colleges = lib.colleges.filter(x => x !== c);
     }
     renderRosterView();
+  } else if (d.craftFocusBase != null){
+    const sp = curSpell(); if (!sp) return;
+    craftViewTier = {id:sp.id, k:sp.tier}; renderLibEditor(); return;
   } else if (d.spellTier != null){
     const sp = curSpell(); if (!sp) return;
     spellViewTier = {id:sp.id, k:+d.spellTier}; renderLibEditor(); return;
