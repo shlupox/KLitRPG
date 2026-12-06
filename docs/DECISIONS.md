@@ -440,3 +440,9 @@ Decided:
 - **Places added by hand survive History runs.** A run can start from scratch or with species origins placed beforehand.
 
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
+
+## Spell power (proposed)
+
+- **Study and proposal (2026-12-06):** a level-based system's 574 spells were studied for how power scales. The findings, and a proposed power budget for Adjuration, are in `docs/spell-power.md`. The budget is effect, magnitude, targets, range (steep, doubled for mind or body at a distance), duration and certainty, minus costs, with one point roughly one tier. It also proposes one point per tier when leveling, and language requirements by tier. Nothing in it is decided yet; a spell crafter comes after the owner decides the rules.
+- **Owner's direction for it (2026-12-06):** the source is inspiration only, valued for how it scales, not for specific spells. Range is a massively powerful feature, as is affecting another person's biochemistry or agency from a distance. Casting is verbal, and somatic components may be added. Reagents are needed only to cast above the level a spell is known at, and the reagent needed doesn't drop with higher attainment. Language complexity rises with spell complexity: simple phrases in any language; then more than one language; then more, with at least one dead language; the most complex need an ancient language.
+

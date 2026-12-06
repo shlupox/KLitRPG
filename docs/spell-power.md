@@ -1,0 +1,167 @@
+# Spell power: what a level-based system teaches, and a proposal for Adjuration
+
+Status: **proposed** (2026-12-06). Nothing here is decided until the owner says so; decisions go in `DECISIONS.md`.
+
+## The study
+
+The reference was the full spell list of a well-known level-based tabletop system: 574 spells across 8 schools, at levels 0 (cantrips) to 9.
+
+- **What was read:** for every spell, its level, school, casting time, range, duration, components and costly materials. Its description was read for damage and healing amounts, area size, number of targets, the kind of effect, and how it scales when cast at a higher level.
+- **How:** with a script; the numbers below come from it.
+- **What isn't kept:** no spell text from the source is kept in this repo. It was a reference for how power scales, not for any particular spell.
+
+The proposed mapping of levels onto our tiers:
+
+| Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tier | F | D | C | C | B | B | A | S | SS | SSS |
+| Spells | 49 | 91 | 97 | 83 | 61 | 66 | 51 | 30 | 24 | 22 |
+
+The data supports merging 2 with 3, and 4 with 5. Each pair deals about the same damage (median single-target 9 and 10 at levels 2 and 3, 16 and 18 at 4 and 5), and each pair's mix of effects is similar. The big jumps come at 1, 4, 6 and 9, which line up with D, B, A and SSS.
+
+## What the data shows
+
+1. **Magnitude climbs by one even step per level.**
+   - Typical single-target damage runs, by level: 4, 6.5, 9, 10, 16, 18, 33, 24 (only two examples), 38, 35. That is about one extra die per level.
+   - Casting a spell higher adds the same amount at every level: a median of +4.5 per level, from level 1 to level 6.
+   - **Lesson:** one tier should buy one step of magnitude, the same step at every tier.
+2. **Effect kind sets the floor; numbers only add to it.**
+   - Harming, protecting and creating are cheap at any tier.
+   - Changing bodies, teleporting and reviving the dead start higher, about one tier more for the same numbers.
+   - The most powerful spells are powerful because they are absolute, not because of their numbers: outright kills, stopping time, rewriting reality, no chance to resist. A model built on numbers alone misses every one of them.
+3. **Range is scarce at every level.**
+   - At every level, 83–100% of spells reach no further than about 150 feet. Anything past a mile is rare, and almost all of it is at levels 7–9.
+   - Effects on another creature's mind or body (other than damage) never reach past about 150 feet until level 8, and their typical range is 60 feet or less.
+   - This supports your view that range, and acting on someone's body or will from afar, is among the most powerful things a spell can do. Our system should charge for it far more openly than the reference does.
+4. **Duration grows with tier, but permanence is paid for in time.**
+   - At F, 71% of spells are instant or last a moment. From D up, a fifth to a third last hours. Effects lasting days, or permanently, become common from A (about one spell in six).
+   - Permanent effects come with long casting or costly materials.
+5. **The biggest effects are slow.** Casting time is the clearest cost signal in the data.
+   - An hour or more of casting marks a spell about 1.4 tiers higher than one cast in an instant.
+   - Half of the mid- and high-level spells need **sustained focus** (concentration). It is a limiter placed on strong ongoing effects.
+6. **Not every spell levels up, and fewer do higher up.**
+   - About half the spells at levels 0–3 grow when cast higher. A third at level 5 do, a quarter at level 6, and none at level 9.
+   - When a spell does grow, it buys exactly one thing per level: a die of damage, one more target, or a longer duration.
+7. **Gestures and spoken words don't predict power.**
+   - Almost every spell needs both. They decide how a caster can be stopped (silenced or bound), not how strong the spell is.
+   - Only expensive consumed materials rise with level, and you have ruled those out as a requirement.
+
+How well these patterns fit: a model built only on what a script can read (effect kind, magnitude, targets, range, duration, focus, casting time) guesses a spell's tier to within one tier about 60% of the time. Guessing the average tier for every spell is off by 1.3 tiers on average; the model is off by 1.0. The rest of the power lives in the specifics a script can't judge, which is why the proposal below makes the effect kind an explicit choice rather than inferring it.
+
+## The proposal: a power budget
+
+A spell's power is a sum of points, and **one point is roughly one tier**.
+
+> **Power = Effect + Magnitude + Targets + Range + Duration + Certainty − Costs**
+
+### Effect: what it does (the floor)
+
+| Points | Effects |
+| --- | --- |
+| 0 | Sense or learn; light, sound and other minor workings; harm or mend a body (damage, healing); ward or protect; create simple matter |
+| 1 | Hinder or weaken (blind, slow, sap strength); call or animate a helper; shape matter on a large scale |
+| 2 | Hold or move a body against its will; touch a mind (read, calm, frighten, charm); alter biochemistry (poison, sleep, cure disease); carry yourself somewhere else |
+| 3 | Command another's will (dominate, compel); transform a body; carry others, or carry anyone far; return the recently dead |
+| 6 | Absolute: end a life outright, stop or turn time, unmake, rewrite what is real |
+
+### Magnitude: how much
+
+Six grades, one point per step: Slight 0, Moderate 1, Serious 2, Severe 3, Grievous 4, Devastating 5. A step matches the reference system's one extra die.
+
+### Targets: how many
+
+| Points | Targets |
+| --- | --- |
+| 0 | One |
+| 1 | A few (up to about 5), or a room |
+| 2 | A crowd, or a large area |
+| 3 | A district |
+| 5 | A region |
+
+### Range: how far (deliberately steep)
+
+| Points | Range |
+| --- | --- |
+| 0 | Self or touch |
+| 1 | Near: a few paces |
+| 2 | In sight: up to a bowshot |
+| 4 | Far: out of earshot, up to about a mile |
+| 6 | Beyond sight |
+| 8 | Anywhere: a place or person you can't see |
+
+**At a distance:** an effect on another person's **mind or body** (agency, biochemistry, transformation) pays its range points **twice**.
+
+### Duration: how long
+
+| Points | Duration |
+| --- | --- |
+| 0 | Instant, or a moment |
+| 1 | Minutes |
+| 2 | Hours |
+| 3 | Days |
+| 4 | Permanent |
+
+### Certainty
+
+| Points | Certainty |
+| --- | --- |
+| 0 | The target can resist it |
+| 1 | It works partly even when resisted |
+| 3 | It can't be resisted |
+
+### Costs: what the caster gives up
+
+| Points | Cost |
+| --- | --- |
+| −1 | Needs sustained focus: it ends if the caster is distracted or casts again |
+| −1 | Casting takes minutes |
+| −2 | Casting takes hours |
+| −3 | Casting takes a day or more, as a rite |
+
+### Points to tier
+
+| Tier | F | D | C | B | A | S | SS | SSS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Points | 0–1 | 2 | 3 | 4–5 | 6–7 | 8–9 | 10–11 | 12+ |
+
+The bands widen toward the top, as the reference levels do. The crafter would let these numbers be adjusted until the results feel right.
+
+### Worked examples (invented spells)
+
+| Spell | Effect | Mag. | Targets | Range | Duration | Cert. | Costs | Points | Tier |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A spark from the fingertip | 0 | 0 | 0 | 0 (touch) | 0 | 0 | 0 | 0 | F |
+| A bolt across a field | 0 | 1 | 0 | 2 (sight) | 0 | 0 | 0 | 3 | C |
+| A firestorm over a battle | 0 | 3 | 2 | 2 | 0 | 0 | 0 | 7 | A |
+| Charm someone at touch | 2 | 0 | 0 | 0 | 1 | 0 | −1 (focus) | 2 | D |
+| Charm someone across a hall | 2 | 0 | 0 | 2 × 2 | 2 | 0 | 0 | 8 | S |
+| Step to a place beyond sight | 2 | 0 | 0 | 6 | 0 | 0 | 0 | 8 | S |
+| Return the recently dead | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | C |
+| Watch someone anywhere | 0 | 0 | 0 | 8 | 1 | 0 | −1 (focus) | 8 | S |
+| End a life you can see, unresisted | 6 | 0 | 0 | 2 × 2 | 0 | 3 | 0 | 13 | SSS |
+
+Most of these land where their nearest equivalents sit in the reference. Two deliberately don't, because of your rule that range is very powerful:
+- A bolt across a field is C, where a ranged damage cantrip sits at level 0.
+- Watching someone anywhere is S, where the reference puts it at level 5 (B).
+
+## Leveling a spell
+
+Our spells have an effect at every tier from their base up. The reference's pattern makes this simple:
+
+- **One point per tier.** A spell names its scaling axis (magnitude, targets, duration or range), and each tier above its base buys one more point on that axis.
+- **Range scales slowly.** Range bands cost 2 points apiece above "near", so a spell that scales by range moves one band every two tiers.
+- **Some spells don't scale.** A spell can be marked fixed: it works the same at every tier, as absolutes do.
+- **The crafter can draft the ladder.** From the base spell and its axis, it can write the per-tier summary, ready to be reworded.
+
+## Adjuration's own rules folded in
+
+- **Language is what a tier demands.** It is set by the spell's final tier rather than chosen. Proposed thresholds, to confirm:
+  - **F–D:** a simple phrase in any language.
+  - **C–B:** phrases in two languages.
+  - **A–S:** three languages, one of them dead.
+  - **SS–SSS:** these must include an ancient language.
+
+  This ties a caster's linguistics directly to the ceiling of what they can cast.
+- **Reagents stay as they are.** None is needed to cast at or below the level you know a spell. Casting above it takes a reagent of the tier being cast, however high your attained level.
+- **Components don't change power.** "Verbal only" or "verbal and gesture" says how a caster can be stopped (gagged, or bound), not how strong the spell is. The data backs this. Adding gestures is a choice about counterplay and style. If gestures are added, signed-language casters already cast in a modality that is all gesture.
+- **Logorrhea (optional):** the strain of a casting could follow its points. The bigger the gap between the spell and the caster's level, the harder reality fights back. That would give overreaching a cost without making reagents mandatory.
