@@ -477,6 +477,8 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
 - **Decided (2026-12-06), schools' realms:**
   - **Primordials:** rendering intent is translation between sentient beings (turning an unknown language into understandable expression); telegraphing is sending a message or signal; system clarity is knowledge of latents, tiers and the system in general. Teleportation belongs to Primordials, using the same methods as messaging. Primordials also holds void magic, which creates storage spaces.
   - **All healing magic is necromancy.**
+  - **The absolute effects:** ending a life outright is Necromancy, stopping time is Primordials, unmaking is Adjuration.
+  - **Void spaces scale by size** as well as duration: a pocket's worth, a backpack, a storage unit. The crafter treats size as the spell's magnitude (proposed steps: F pocket, D backpack, C trunk or wardrobe, B storage unit, A house, S warehouse, SS castle, SSS a city's worth).
 
 ## Health
 

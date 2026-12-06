@@ -66,6 +66,10 @@ A spell's power is a sum of points, and **one point is roughly one tier**.
 
 The effects were matched against the schools' stated realms on 2026-12-06 (see "Effects by school" below).
 
+### Void spaces: size
+
+For a void space (Primordials' storage), magnitude is the space's size, one point per step: F a pocket, D a backpack, C a trunk or wardrobe, B a storage unit, A a house, S a warehouse, SS a castle, SSS a city's worth. Duration still says how long it stays open. (Owner's direction 2026-12-06: scale by how much space is made; the steps above D and B are proposed.)
+
 ### Binding
 
 Enchantment binds spells to objects, places or people. Binding a spell so it is used or triggered later costs **+1** (an object or a place) or **+2** (a person). Its duration still says how long the binding holds. (Proposed, 2026-12-06.)
@@ -319,6 +323,6 @@ Which schools commonly use each effect. This is a guide for crafting, never a re
 | Necromancy | Body magic, healing (all healing magic is necromancy), decay, aging, speaking with or raising the dead | Mend; harm; hinder; alter biochemistry; age or decay; transform a body; speak with the dead; raise a servant; return the recently dead | Precise (a limb, an organ), often at touch |
 | Primordials | Rendering intent (translation), system clarity, telegraphing, terrestrial magic, dead reckoning, weather, teleportation, void magic | Sense or learn (dead reckoning, reading the land); send a message or signal (telegraphing); render intent; system clarity; shape matter (terrestrial); change the weather; carry yourself or others elsewhere; open a void space | Long range, large areas, hours or days |
 
-**Not yet in any school:** the absolute effects. They stay available to every school, with no ★ anywhere.
+**The absolute effects (owner, 2026-12-06):** ending a life outright is Necromancy, stopping or turning time is Primordials, unmaking is Adjuration. Every effect now has a school, and any school can still craft any of them.
 
 **Primordials' terms (owner, 2026-12-06):** rendering intent is translation between sentient beings, turning an unknown language into understandable expression. Telegraphing is sending a message or signal. System clarity is knowledge of latents, tiers and the system in general. Teleportation uses the same methods as messaging. Void magic creates storage spaces.
