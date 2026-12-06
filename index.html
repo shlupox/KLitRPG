@@ -4730,7 +4730,7 @@ const isDark = () => { const t = document.documentElement.dataset.theme; return 
 function spellTiers(sp){ const b = +sp.tier || 0, out = [b]; for (let k = b + 1; k < TIERS.length; k++) if (scaleText(sp, k)) out.push(k); return out; }
 // Every spell mark is the same size however many spells there are. The centre widens a little for a big library, up to a cap
 // that keeps the chart within the page; past that, crowded marks overlap. A school's wedge is as wide as its spells need; each college is a sub-slice of it.
-const SPV = {dot:5.5, lane:10, ring:34, minHole:110, maxHole:150}; // lanes narrower than a dot let crowded marks overlap; the hole is capped so the chart fits the page
+const SPV = {dot:4.5, lane:10, ring:34, minHole:110, maxHole:150}; // lanes narrower than a dot let crowded marks overlap; the hole is capped so the chart fits the page
 function renderSpellViz(){
   const el = $("#spellViz"); el.hidden = libView !== "spells"; if (el.hidden) return;
   const sys = curSystem(), n = lib.spells.length;
@@ -4764,8 +4764,7 @@ function renderSpellViz(){
   const units = schools.reduce((s, sc) => s + sc.units, 0), RW = SPV.ring;
   // the hole is just big enough that one lane at the innermost used ring is SPV.lane wide (the tier-label gap included)
   let R0 = SPV.minHole, GAP = 0;
-  for (let i = 0; i < 3; i++){ GAP = 40 / (R0 + RW * .5); R0 = Math.min(SPV.maxHole, Math.max(SPV.minHole, SPV.lane * units / (2 * Math.PI - GAP) - RW * (kmin + .5))); }
-  GAP = 40 / (R0 + RW * .5);
+  for (let i = 0; i < 3; i++){ R0 = Math.min(SPV.maxHole, Math.max(SPV.minHole, SPV.lane * units / (2 * Math.PI - GAP) - RW * (kmin + .5))); }
   const R1 = R0 + RW * TIERS.length, BAND = 26, M = R1 + BAND + 70, C = M, W = 2 * M, step = (2 * Math.PI - GAP) / units;
   const rr = k => R0 + RW * (k + .5);
   const pal = isDark() ? SCHOOL_COLORS_DARK : SCHOOL_COLORS;
@@ -4778,13 +4777,14 @@ function renderSpellViz(){
   let wedges = "", labels = "", marks = "", a = GAP / 2;
   schools.forEach((sc, i) => {
     const col = sc.none ? "var(--muted)" : pal[i % pal.length], s0 = a, s1 = a + sc.units * step, gap = 1.5 / R1;
-    labels += rimText(R1 + BAND + 26, (s0 + s1) / 2, "spv-school", `${esc(sc.name)} <tspan class="spv-n">${sc.list.length}</tspan>`);
+    labels += rimText(R1 + BAND + 26, (s0 + s1) / 2, "spv-school", esc(sc.name));
     let b = s0 + EDGE * step + (sc.units - 2 * EDGE - sc.subs.reduce((t, s, j) => t + s.L + (j ? SUBPAD : 0), 0)) * step / 2;
     sc.subs.forEach((s, j) => {
       if (j) b += SUBPAD * step;
       const c0 = j ? b - SUBPAD * step / 2 : s0, c1raw = b + s.L * step, c1 = j === sc.subs.length - 1 ? s1 : c1raw + SUBPAD * step / 2;
       const many = sc.subs.length > 1;
-      wedges += `<path d="${arc(R0, R1 + (many ? 0 : 6), c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${many && j % 2 ? ".15" : ".08"}"/>`;
+      // each tier ring is shaded deeper than the one inside it (F is light but visible); alternate colleges a touch deeper still
+      wedges += TIERS.map((t, k) => `<path d="${arc(R0 + RW * k, R0 + RW * (k + 1) + (k === TIERS.length - 1 && !many ? 6 : 0), c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${(.07 + k * .035 + (many && j % 2 ? .04 : 0)).toFixed(3)}"/>`).join("");
       if (many){ // the college band, just outside the outer ring
         const nm = s.col ? (s.col.name || "Unnamed college") : "No college", len = (c1 - c0) * (R1 + BAND / 2), fit = Math.floor(len / 6.6);
         wedges += `<path d="${arc(R1 + 3, R1 + BAND, c0 + gap, c1 - gap)}" fill="${col}" fill-opacity="${s.col ? ".28" : ".1"}" data-tip="${esc(nm + " · " + s.list.length + " spell" + (s.list.length === 1 ? "" : "s"))}"/>`;
@@ -4795,20 +4795,18 @@ function renderSpellViz(){
         const [bx, by] = pt(rr(it.t[0]), an), [tx, ty] = pt(rr(it.t[it.t.length - 1]), an);
         marks += `<g class="spv-spell${sel ? " on" : ""}" data-sppick="${esc(it.sp.id)}" data-tip="${esc(it.sp.name || "Untitled spell")}" style="--c:${col}">
           ${it.t.length > 1 ? `<line x1="${f(bx)}" y1="${f(by)}" x2="${f(tx)}" y2="${f(ty)}" class="spv-line"/>` : ""}
-          ${it.t.map((k, q) => { const [x, y] = pt(rr(k), an); return q ? `<rect x="${f(x - r)}" y="${f(y - r)}" width="${f(2 * r)}" height="${f(2 * r)}" rx="1.5" class="spv-dot"/>` : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="spv-dot"/>`; }).join("")}
+          ${it.t.map((k, q) => { const [x, y] = pt(rr(k), an); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="spv-dot"/>`; }).join("")}
           <line x1="${f(bx)}" y1="${f(by)}" x2="${f(tx)}" y2="${f(ty)}" class="spv-hit"/></g>`;
       });
       b = c1raw;
     });
     a = s1;
   });
-  const rings = TIERS.map((t, k) => `<circle cx="${C}" cy="${C}" r="${R0 + RW * (k + 1)}" class="spv-ring"/>`).join("")
-    + TIERS.map((t, k) => { const [x, y] = pt(rr(k), 0); return `<text x="${f(x)}" y="${f(y)}" class="spv-tier" text-anchor="middle" dominant-baseline="middle">${t}</text>`; }).join("");
+  const rings = TIERS.map((t, k) => `<circle cx="${C}" cy="${C}" r="${R0 + RW * (k + 1)}" class="spv-ring"/>`).join("");
   el.innerHTML = bar + `<div class="spv"><svg width="${f(W)}" height="${f(W)}" viewBox="0 0 ${f(W)} ${f(W)}" role="img" aria-label="Spells by school and tier"><rect width="${f(W)}" height="${f(W)}" fill="transparent"/>${wedges}${rings}${labels}
       <circle cx="${C}" cy="${C}" r="${R0 - 4}" class="spv-hole"/>
       <text x="${C}" y="${C - 10}" class="spv-c1" text-anchor="middle">${esc(sys.name || "Spells")}</text>
       <text x="${C}" y="${C + 14}" class="spv-c2" text-anchor="middle">spells by school and tier</text>${marks}</svg></div>
-    <div class="legend" style="justify-content:center"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>base tier</span><span><svg width="12" height="12"><rect x="1" y="1" width="10" height="10" rx="1.5" fill="var(--muted)"/></svg>a higher tier it is described at, joined to its base</span><span>rings run F (inner) to SSS (outer); the band outside names each college; hover for the name, click to open it, click again to close</span></div>
     ${n ? "" : `<div class="empty">No spells yet. Create one, or add placeholders to see the chart.</div>`}`;
   const sv = el.querySelector(".spv"); sv.scrollLeft = (sv.scrollWidth - sv.clientWidth) / 2; // a chart wider than the panel starts centred
 }

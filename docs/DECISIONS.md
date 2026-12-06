@@ -392,4 +392,4 @@ How the app applies it: rolling and rerolling current values stay under the cap;
   - Colleges are sub-slices of their school's wedge, named in a band outside the rings, with spells in no college last.
   - Clicking an open spell, skill, language, orthography or lineage again closes it. On the spell chart, clicking the background also closes it.
   - Placeholder spells now come with placeholder colleges (0–3 per school). "Delete all spells" also removes placeholder colleges; your own are kept. The library's existing placeholder spells were sorted into such colleges.
-
+  - Round three (2026-12-06): circles and lines only, no squares; no legend under the chart; no spell count beside a school; no tier letters. Tiers read by shade instead: each ring is deeper than the one inside it, with F light but visibly coloured. Marks are a little smaller.
