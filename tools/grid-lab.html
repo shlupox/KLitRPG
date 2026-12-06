@@ -49,6 +49,8 @@ header .back{margin-left:auto;font-size:13px}
 @media (max-width:980px){.lab{grid-template-columns:1fr}}
 .stage{position:relative;height:min(70vh,760px);min-height:360px;border-radius:12px;overflow:hidden;background:#0a0f1c;border:1px solid var(--line)}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage #gl{position:absolute;inset:0;pointer-events:none}
+.stage #cv{position:relative}
 .stage canvas.dragging{cursor:grabbing}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(20,22,30,.72);color:#eee;cursor:pointer;font-size:16px;line-height:1;backdrop-filter:blur(4px)}
@@ -92,6 +94,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="lab">
     <div>
       <div class="stage" id="stage">
+        <canvas id="gl" hidden></canvas>
         <canvas id="cv"></canvas>
         <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view">⟲</button></div>
         <div class="tip" id="tip" hidden></div>
@@ -385,6 +388,7 @@ const LAND_FILL = "rgba(222,190,120,.55)", HI = "#f0c95c", MIN_GRID_PX = 1.6;
 function resize() {
   const r = $("#stage").getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
   W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (GL) { GL.canvas.width = cv.width; GL.canvas.height = cv.height; }
   if (!vf.s) resetFlat(); else clampFlat();
   if (!vg.R) resetGlobe();
   draw();
@@ -401,9 +405,14 @@ let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(() => { raf
 function render() {
   if (!G) return;
   const t0 = performance.now();
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#0a0f1c"; ctx.fillRect(0, 0, cv.width, cv.height);
-  if (st.mode === "flat") { renderFlat(); ctx.getImageData(0, 0, 1, 1); costs.flatMs = performance.now() - t0; }
-  else { renderGlobe(); ctx.getImageData(0, 0, 1, 1); costs.globeMs = performance.now() - t0; }
+  // frame times are measured only when the view is still: waiting for the frame to finish would slow dragging down
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const useGL = st.mode === "globe" && GL;
+  if (GL) GL.canvas.hidden = !useGL;
+  if (useGL) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = "#0a0f1c"; ctx.fillRect(0, 0, cv.width, cv.height); }
+  if (st.mode === "flat") { renderFlat(); if (!dragging) { ctx.getImageData(0, 0, 1, 1); costs.flatMs = performance.now() - t0; } }
+  else if (useGL) { renderGlobeGL(); renderGlobeOverlay(); if (!dragging) { GL.gl.readPixels(0, 0, 1, 1, GL.gl.RGBA, GL.gl.UNSIGNED_BYTE, GL.px); costs.globeMs = performance.now() - t0; } }
+  else { renderGlobe(); if (!dragging) { ctx.getImageData(0, 0, 1, 1); costs.globeMs = performance.now() - t0; } }
   showCosts();
 }
 function flatCopies() { const s = vf.s * dpr, ox = cv.width / 2 - vf.cx * s, oy = cv.height / 2 - vf.cy * s, out = []; for (let k = -2; k <= 2; k++) { const x0 = ox + k * 360 * s; if (x0 < cv.width && x0 + 360 * s > 0) out.push([x0, oy, s]); } return out; }
@@ -503,6 +512,129 @@ function renderGlobe() {
   }
 }
 
+// ---------------- globe on the graphics card (WebGL2) ----------------
+// The map image and the grid are uploaded once; a frame only sends the view. The surface is drawn per pixel by inverse
+// projection in a shader; grid edges (each once) and land cells are static buffers rotated in the vertex shader.
+// Highlights, the measuring arc and the rim are drawn on the 2D canvas above. Without WebGL2 the 2D globe is used.
+let GL = null;
+function initGL() {
+  const canvas = $("#gl"), gl = canvas.getContext("webgl2", {antialias: true, alpha: true, premultipliedAlpha: false});
+  if (!gl) return;
+  const prog = (vs, fs) => {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh);
+    }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+    return {p, u};
+  };
+  try {
+    const sphere = prog(`#version 300 es
+in vec2 p; out vec2 sp; void main(){ sp = p; gl_Position = vec4(p, 0.0, 1.0); }`,
+`#version 300 es
+precision highp float;
+in vec2 sp; out vec4 o;
+uniform vec2 uHalf; uniform float uR, uLon, uCp, uSp; uniform sampler2D uTex;
+void main(){
+  vec2 q = sp * uHalf / uR; float r2 = dot(q, q); if (r2 > 1.0) discard;
+  float z = sqrt(1.0 - r2);
+  float lat = asin(clamp(q.y * uCp + z * uSp, -1.0, 1.0));
+  float lon = uLon + atan(q.x, z * uCp - q.y * uSp);
+  float u = lon / 6.2831853 + 0.5, v = 0.5 - lat / 3.1415927;
+  float u1 = fract(u), u2 = fract(u + 0.5) - 0.5;          // two wraps of longitude: take the smoother's derivatives, so no seam at 180°
+  vec2 a1 = vec2(dFdx(u1), dFdy(u1)), a2 = vec2(dFdx(u2), dFdy(u2));
+  bool w2 = abs(a2.x) + abs(a2.y) < abs(a1.x) + abs(a1.y);
+  vec2 gx = vec2(w2 ? a2.x : a1.x, dFdx(v)), gy = vec2(w2 ? a2.y : a1.y, dFdy(v));
+  vec3 c = textureGrad(uTex, vec2(u1, v), gx, gy).rgb;
+  float t = clamp((sqrt(r2) - 0.55) / 0.45, 0.0, 1.0);
+  o = vec4(c * (1.0 - 0.45 * t), 1.0);
+}`);
+    const mesh = prog(`#version 300 es
+in vec3 a; uniform vec3 uE, uN, uC; uniform vec2 uScale; out float vz;
+void main(){ vz = dot(a, uC); gl_Position = vec4(dot(a, uE) * uScale.x, dot(a, uN) * uScale.y, 0.0, 1.0); }`,
+`#version 300 es
+precision mediump float;
+in float vz; uniform vec4 uCol; out vec4 o;
+void main(){ if (vz < 0.0) discard; o = uCol; }`);
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sat);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    const quad = gl.createVertexArray(); gl.bindVertexArray(quad);
+    const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const qa = gl.getAttribLocation(sphere.p, "p"); gl.enableVertexAttribArray(qa); gl.vertexAttribPointer(qa, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    canvas.width = cv.width; canvas.height = cv.height;
+    GL = {gl, canvas, sphere, mesh, tex, quad, px: new Uint8Array(4), pos: gl.createBuffer(), edges: gl.createBuffer(), land: gl.createBuffer(), vaoE: gl.createVertexArray(), vaoL: gl.createVertexArray(), nE: 0, nL: 0};
+  } catch (err) { console.warn("WebGL2 globe unavailable, using the 2D globe:", err); GL = null; }
+}
+function uploadGrid() {
+  const {gl} = GL, N = G.N, T = G.T, ring = G.ring, cnt = G.cnt;
+  const pos = new Float32Array((N + T) * 3); pos.set(G.CP, 0); pos.set(G.TC, N * 3);   // cell centres, then cell corners
+  let ne = 0; for (let v = 0; v < N; v++) for (let k = 0; k < cnt[v]; k++) if (G.edgeNb[v * 6 + k] > v) ne++;
+  const E = new Uint32Array(ne * 2); let e = 0;
+  for (let v = 0; v < N; v++) { const n = cnt[v], o = v * 6; for (let k = 0; k < n; k++) if (G.edgeNb[o + k] > v) { E[e++] = N + ring[o + k]; E[e++] = N + ring[o + (k + 1) % n]; } }
+  let nl = 0; for (let v = 0; v < N; v++) if (land[v]) nl += cnt[v] * 3;
+  const L = new Uint32Array(nl); let l = 0;
+  for (let v = 0; v < N; v++) if (land[v]) { const n = cnt[v], o = v * 6; for (let k = 0; k < n; k++) { L[l++] = v; L[l++] = N + ring[o + k]; L[l++] = N + ring[o + (k + 1) % n]; } }
+  gl.bindBuffer(gl.ARRAY_BUFFER, GL.pos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(GL.mesh.p, "a");
+  for (const [vao, buf, data] of [[GL.vaoE, GL.edges, E], [GL.vaoL, GL.land, L]]) {
+    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, GL.pos);
+    gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  }
+  gl.bindVertexArray(null);
+  GL.nE = E.length; GL.nL = L.length; GL.bytes = pos.byteLength + E.byteLength + L.byteLength + SW * SH * 4 * 4 / 3;
+}
+function renderGlobeGL() {
+  const {gl, sphere, mesh} = GL, B = globeBasis(), R = vg.R * dpr, w = GL.canvas.width, h = GL.canvas.height;
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.BLEND);
+  gl.useProgram(sphere.p); gl.bindVertexArray(GL.quad);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GL.tex); gl.uniform1i(sphere.u.uTex, 0);
+  gl.uniform2f(sphere.u.uHalf, w / 2, h / 2); gl.uniform1f(sphere.u.uR, R);
+  gl.uniform1f(sphere.u.uLon, B.l); gl.uniform1f(sphere.u.uCp, B.cp); gl.uniform1f(sphere.u.uSp, B.sp);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(mesh.p);
+  gl.uniform3fv(mesh.u.uE, B.e); gl.uniform3fv(mesh.u.uN, B.n); gl.uniform3fv(mesh.u.uC, B.c); gl.uniform2f(mesh.u.uScale, R / (w / 2), R / (h / 2));
+  if (st.land) { gl.uniform4f(mesh.u.uCol, 222 / 255, 190 / 255, 120 / 255, 0.55); gl.bindVertexArray(GL.vaoL); gl.drawElements(gl.TRIANGLES, GL.nL, gl.UNSIGNED_INT, 0); }
+  const cellPx = G.width / R_KM * vg.R;
+  if (st.grid && cellPx >= MIN_GRID_PX) { gl.uniform4f(mesh.u.uCol, 1, 1, 1, Math.min(0.85, gridAlpha(cellPx) * 1.25)); gl.bindVertexArray(GL.vaoE); gl.drawElements(gl.LINES, GL.nE, gl.UNSIGNED_INT, 0); }
+  gl.bindVertexArray(null);
+}
+function renderGlobeOverlay() {
+  const B = globeBasis(), R = vg.R * dpr, cx = cv.width / 2, cy = cv.height / 2, [ex, ey, ez] = B.e, [nx, ny, nz] = B.n, [cx3, cy3, cz3] = B.c;
+  const P = (x, y, z) => [cx + R * (x * ex + y * ey + z * ez), cy - R * (x * nx + y * ny + z * nz), x * cx3 + y * cy3 + z * cz3];
+  ctx.strokeStyle = "rgba(140,180,255,.35)"; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+  const cellPx = G.width / R_KM * vg.R;
+  if (st.grid && cellPx < MIN_GRID_PX) gridNote();
+  for (const [v, fill] of [[selA, true], [selB, true], [hover, false]]) {
+    if (v < 0 || G.CP[v * 3] * cx3 + G.CP[v * 3 + 1] * cy3 + G.CP[v * 3 + 2] * cz3 <= 0) continue;
+    ctx.beginPath(); const n = G.cnt[v];
+    for (let k = 0; k < n; k++) { const t = G.ring[v * 6 + k], q = P(G.TC[t * 3], G.TC[t * 3 + 1], G.TC[t * 3 + 2]); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+    ctx.closePath(); if (fill) { ctx.fillStyle = "rgba(240,201,92,.35)"; ctx.fill(); }
+    ctx.strokeStyle = HI; ctx.lineWidth = 2 * dpr; ctx.stroke();
+  }
+  if (meas) {
+    ctx.beginPath(); let pen = false;
+    for (const [lat, lon] of meas.arc) {
+      const la = lat * D, lo = lon * D, q = P(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la));
+      if (q[2] < 0) { pen = false; continue; } pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true;
+    }
+    ctx.strokeStyle = HI; ctx.lineWidth = 2.5 * dpr; ctx.setLineDash([6 * dpr, 4 * dpr]); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
 // ---------------- picking ----------------
 function screenToLatLon(mx, my) {
   if (st.mode === "flat") {
@@ -577,6 +709,7 @@ function showCosts() {
     <dt><span class="dot ${rate(G.buildMs, 400, 1500)}"></span>Building the grid</dt><dd>${msStr(G.buildMs)}</dd>
     <dt><span class="dot ${rate(frame || 0, 30, 70)}"></span>Drawing a frame (${st.mode === "flat" ? "flat" : "globe"})</dt><dd>${frame ? msStr(frame) : "–"}</dd>
     <dt><span class="dot ${rate(G.bytes, 3e7, 8e7)}"></span>Grid memory</dt><dd>${bytesStr(G.bytes)}</dd>
+    ${GL && GL.bytes ? `<dt><span class="dot ${rate(GL.bytes, 1.2e8, 3e8)}"></span>Graphics memory (globe)</dt><dd>${bytesStr(GL.bytes)}</dd>` : ""}
     <dt><span class="dot ${rate(costs.routeMs, 30, 150)}"></span>Longest route search</dt><dd>${msStr(costs.routeMs)}</dd>
     <dt class="sec">Storage and download</dt>
     <dt><span class="dot ${rate(file, 4e6, 1.5e7)}"></span>Map data in the world file</dt><dd>≈ ${bytesStr(file)}</dd>
@@ -590,7 +723,7 @@ const PRESETS = [10, 16, 23, 32, 45, 64, 90, 128, 180];
 function rebuild(f) {
   st.f = f; save(); $("#busy").hidden = false; $("#busy").textContent = `Building ${fmt(10 * f * f + 2)} cells…`;
   setTimeout(() => {
-    G = buildGrid(f); classifyLand(); buildFlatCoords(); benchmark();
+    G = buildGrid(f); classifyLand(); buildFlatCoords(); if (GL) uploadGrid(); benchmark();
     hover = selA = selB = -1; lastPick = 0; setMeasure(); texKey = "";
     showSize(); showCell(); $("#busy").hidden = true;
     for (const b of document.querySelectorAll("#presets button")) b.classList.toggle("on", +b.dataset.f === f);
@@ -667,6 +800,7 @@ new ResizeObserver(resize).observe($("#stage"));
     const [s, m] = await Promise.all([loadImage("../maps/satellite-4096.jpg"), loadImage("../maps/landmask-4096.png")]);
     sat = s; const sd = pixels(s); satPix = new Uint32Array(sd.data.buffer); SW = sd.width; SH = sd.height;
     const md = pixels(m); mask = md.data; MW = md.width; MH = md.height;
+    initGL();
   } catch (err) { $("#busy").textContent = esc(err.message) + " (open this page through a web server, not as a file)"; return; }
   st.f = Math.max(4, Math.min(200, st.f | 0)); $("#freq").value = st.f; syncControls(); resize(); rebuild(st.f);
 })();
