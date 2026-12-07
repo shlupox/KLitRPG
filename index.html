@@ -6559,7 +6559,8 @@ function mapRenderOverlay(cellPx){
       ctx.stroke();
     }
   }
-  if (mapSt.vScript && HS.res && HS.res.W && HS.landIx) drawScriptEdges(ctx, pj, cellPx, inView);
+  if (mapSt.vScript && HS.res && (HS.res.W || HS.res.WS) && HS.landIx) drawScriptEdges(ctx, pj, cellPx, inView);
+  if ((mapSt.vLang || mapSt.vScript) && HS.res && HS.landIx) drawMixMarks(ctx, pj, cellPx, inView);
   settleDraw(ctx, pj, cellPx);
   // places
   if (mapSt.places && world){
@@ -6627,7 +6628,7 @@ function renderMapSide(){
   const tog = (k, label) => `<label class="mtog"><span>${label}</span><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}></label>`;
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${world && world.sim ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
-    ${HS.res ? tog("vLang", "Languages") + (HS.res.W ? tog("vScript", "Orthographies") : "") : ""}
+    ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
     ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
   if (MAP_RAW){ h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Raw data layers</div>
     <label class="mlay ${cur ? "" : "on"}"><input type="radio" name="mlay" value="" ${cur ? "" : "checked"}> Nothing</label>`;
@@ -7478,18 +7479,19 @@ async function worldRun(clearRoster){
     const rateOf = life => P.lifespanDrift ? Math.max(.2, Math.min(3, 80 / life)) : 1;
     // communities: WSLOTS per land hex, each a people (index + 1) speaking a language (node index), with its numbers
     const SP = new Uint8Array(nL * WSLOTS), LG = new Int32Array(nL * WSLOTS).fill(-1), PP = new Float32Array(nL * WSLOTS), SF = new Int32Array(nL * WSLOTS).fill(-1);
+    const WS = new Int16Array(nL * WSLOTS).fill(-1); // the script each community writes (an index into wscripts), or -1
     let farmT = null, farmedNow = new Uint8Array(nL);
     const Kb = i => farmedNow[i] ? Kfarm[i] : Kf[i], Kp = (i, p) => Kb(i) * (0.4 + 0.6 * suit[p][i]);
     const tot = i => { let t = 0; for (let s = 0; s < WSLOTS; s++) t += PP[i * WSLOTS + s]; return t; };
-    const clear = j => { SP[j] = 0; LG[j] = -1; PP[j] = 0; SF[j] = -1; };
-    const addPop = (i, p, l, amt, sf = -1) => { // p: people index
+    const clear = j => { SP[j] = 0; LG[j] = -1; PP[j] = 0; SF[j] = -1; WS[j] = -1; };
+    const addPop = (i, p, l, amt, sf = -1, ws = -1) => { // p: people index; movers carry their language and their script
       if (!(amt > 0.01)) return;
       let empty = -1, small = -1, sm = Infinity;
       for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s;
-        if (SP[j] === p + 1 && LG[j] === l){ PP[j] += amt; if (sf >= 0) SF[j] = sf; return; }
+        if (SP[j] === p + 1 && LG[j] === l){ PP[j] += amt; if (sf >= 0) SF[j] = sf; if (WS[j] < 0 && ws >= 0) WS[j] = ws; return; }
         if (!SP[j]){ if (empty < 0) empty = j; } else if (PP[j] < sm){ sm = PP[j]; small = j; } }
       const j = empty >= 0 ? empty : amt > sm ? small : -1; if (j < 0) return;
-      SP[j] = p + 1; LG[j] = l; PP[j] = amt; SF[j] = sf;
+      SP[j] = p + 1; LG[j] = l; PP[j] = amt; SF[j] = sf; WS[j] = ws;
     };
     // language nodes (the tree): {gen, fam, sp: {id, name, life}, parent, born, died, cells, cp: [x,y,z], move, contact, influence, shift, origin, founder}
     const nodes = [], langPop = [], lastCause = [];
@@ -7522,18 +7524,20 @@ async function worldRun(clearRoster){
     const catchOf = i => { let c = totW[i]; for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w >= 0) c += totW[w]; } return c; };
     const newScript = o => { wscripts.push(o); return wscripts.length - 1; };
     // the script people q writes when writing reaches them: their own if they have one, else a form of the one that came
-    const adoptScript = (mi, i, ago) => {
-      const q = domPeople(i), src = wscripts[mi]; if (q < 0 || src.people === q) return mi; if (pScript[q] >= 0) return pScript[q];
+    const adoptScript = (mi, i, ago, q = domPeople(i), dj = domComm(i)) => {
+      const src = wscripts[mi]; if (q < 0 || src.people === q) return mi; if (pScript[q] >= 0) return pScript[q];
       const key = mi + ":" + q; if (wKey.has(key)) return wKey.get(key);
-      const how = rnd() < 0.25 ? "inspired" : "borrowed", dj = domComm(i);
+      const how = rnd() < 0.25 ? "inspired" : "borrowed";
       const ni = newScript({people: q, node: LG[dj], parent: mi, how, ago, cell: landList[i]}); wKey.set(key, ni); pScript[q] = ni;
       ev(ago, "writreach", {p: q, q: src.people, how, cell: landList[i]}); return ni;
     };
+    // a written hex: its unwritten communities take up writing (their people's own script, or a form of the hex's)
+    const writeHex = (i, ago, pr = 1) => { if (W[i] < 0) return; for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (SP[j] && WS[j] < 0 && (pr >= 1 || rnd() < pr)) WS[j] = adoptScript(W[i], i, ago, SP[j] - 1, j); } };
     // which scripts each language's speakers write, at the end of its life (or now, for the modern ones)
     const measureWriting = () => {
       const lp = new Map();
       for (let i = 0; i < nL; i++) for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (!SP[j]) continue;
-        let e = lp.get(LG[j]); if (!e){ e = {pop: 0, w: new Map()}; lp.set(LG[j], e); } e.pop += PP[j]; if (W[i] >= 0) e.w.set(W[i], (e.w.get(W[i]) || 0) + PP[j]); }
+        let e = lp.get(LG[j]); if (!e){ e = {pop: 0, w: new Map()}; lp.set(LG[j], e); } e.pop += PP[j]; if (WS[j] >= 0) e.w.set(WS[j], (e.w.get(WS[j]) || 0) + PP[j]); }
       lp.forEach((e, l) => { if (nodes[l]) nodes[l].wr = [...e.w].filter(([, x]) => x >= 0.1 * e.pop).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]); });
     };
 
@@ -7631,7 +7635,7 @@ async function worldRun(clearRoster){
     };
 
     // ---------- time runs ----------
-    const nSteps = Math.round(S.span / WSTEP), inc = {i: [], p: [], l: [], a: []};
+    const nSteps = Math.round(S.span / WSTEP), inc = {i: [], p: [], l: [], a: [], w: []};
     for (let s = 0; s < nSteps; s++){
       const ago = S.span - (s + 1) * WSTEP, frac = (s + 1) / nSteps;
       // the species split: a lineage's land divides among its species, each other species taking the part nearest a
@@ -7665,8 +7669,10 @@ async function worldRun(clearRoster){
       }
       if (farmT) for (let i = 0; i < nL; i++) if (!farmedNow[i] && farmT[i] >= 0 && ago <= farmT[i]) farmedNow[i] = 1;
       // growth toward what the land feeds each people
-      for (let i = 0; i < nL; i++){ const t = tot(i); if (!t) continue;
-        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j]) continue; const kp = Kp(i, SP[j] - 1); PP[j] += 0.9 * PP[j] * (1 - t / kp); if (PP[j] < 0.5) clear(j); } }
+      // (everyone in a hex shares what it feeds, set by the people best suited to it: a town feeds its newcomers too)
+      for (let i = 0; i < nL; i++){ const t = tot(i); if (!t) continue; let kp = 0;
+        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (SP[j]) kp = Math.max(kp, Kp(i, SP[j] - 1)); }
+        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j]) continue; PP[j] += 0.9 * PP[j] * (1 - t / kp); if (PP[j] < 0.5) clear(j); } }
       // pioneers: a full hex settles an empty neighbour (about a hex a generation of 25 years on open ground)
       for (let pass = 0; pass < 4; pass++){
         const off = Math.floor(rnd() * nL);
@@ -7676,23 +7682,36 @@ async function worldRun(clearRoster){
           const p = SP[j] - 1;
           if (!pass && temper[p] >= 0.75 && t >= 0.8 * Kb(i)){ // a crowded aggressive people raids across its frontier, open land or not
             const u = nb[i * 6 + Math.floor(rnd() * 6)], du = u >= 0 ? domPeople(u) : -1;
-            if (du >= 0 && du !== p && !link[p * NP + du] && rnd() < temper[p] - 0.5){ addPop(u, p, LG[j], 0.3 * Kp(u, p)); PP[j] *= 0.9; continue; } }
+            if (du >= 0 && du !== p && !link[p * NP + du] && rnd() < temper[p] - 0.5){ addPop(u, p, LG[j], 0.3 * Kp(u, p), -1, WS[j]); PP[j] *= 0.9; continue; } }
           if (w < 0){ // no open land: an aggressive people sends a war band into a neighbour's land
             if (temper[p] < 0.75 || pass) continue; const u = nb[i * 6 + n0]; if (u < 0) continue; const du = domPeople(u); if (du < 0 || du === p || link[p * NP + du]) continue;
-            if (rnd() < (temper[p] - 0.5) * 0.5){ addPop(u, p, LG[j], 0.3 * Kp(u, p)); PP[j] *= 0.9; } continue; }
+            if (rnd() < (temper[p] - 0.5) * 0.5){ addPop(u, p, LG[j], 0.3 * Kp(u, p), -1, WS[j]); PP[j] *= 0.9; } continue; }
           if (rnd() >= 0.25 + 0.7 * suit[p][w]) continue;
-          addPop(w, p, LG[j], 0.5 * Kp(w, p)); PP[j] *= 0.9; stamp[w] = s * 4 + pass + 1; }
+          addPop(w, p, LG[j], 0.5 * Kp(w, p), -1, WS[j]); PP[j] *= 0.9; stamp[w] = s * 4 + pass + 1; }
       }
       // drift between neighbouring hexes: people move most along rivers and coasts, so those mix
-      inc.i.length = inc.p.length = inc.l.length = inc.a.length = 0;
+      inc.i.length = inc.p.length = inc.l.length = inc.a.length = inc.w.length = 0;
       for (let i = 0; i < nL; i++) domArr[i] = domPeople(i);
       for (let i = 0; i < nL; i++){ if (!tot(i)) continue; const mu = corridor[i];
         const occ = []; for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w >= 0 && tot(w) > 0) occ.push(w); } if (!occ.length) continue;
         for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j] || PP[j] < 4) continue; const out = PP[j] * mu, each = out / occ.length; PP[j] -= out;
           for (const w of occ){ const dw = domArr[w], p = SP[j] - 1, other = dw >= 0 && dw !== p && !link[p * NP + dw]; // wary peoples keep to their own land
-            const m = Math.min(1, (corridor[w] + mu) * 6) * (other ? (temper[p] < 0.5 ? 1 - 1.4 * temper[p] : 0.4 + temper[p]) : 1); inc.i.push(w); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(each * m); PP[j] += each * (1 - m); } }
+            const m = Math.min(1, (corridor[w] + mu) * 6) * (other ? (temper[p] < 0.5 ? 1 - 1.4 * temper[p] : 0.4 + temper[p]) : 1); inc.i.push(w); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(each * m); inc.w.push(WS[j]); PP[j] += each * (1 - m); } }
       }
-      for (let x = 0; x < inc.i.length; x++) addPop(inc.i[x], inc.p[x], inc.l[x], inc.a[x]);
+      for (let x = 0; x < inc.i.length; x++) addPop(inc.i[x], inc.p[x], inc.l[x], inc.a[x], -1, inc.w[x]);
+      // towns draw people in from the languages around them, who keep their own language there for generations
+      const TOWNHEX = 0.06 * WCITY; // a market town's people in one hex inc.i.length = inc.p.length = inc.l.length = inc.a.length = inc.w.length = 0;
+      for (let i = 0; i < nL; i++){ const t = tot(i); if (t < TOWNHEX || !farmedNow[i]) continue; const dc = domComm(i), dl = LG[dc];
+        for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w < 0) continue;
+          for (let q = 0; q < WSLOTS; q++){ const j = w * WSLOTS + q; if (!SP[j] || LG[j] === dl || PP[j] < 4) continue; const amt = PP[j] * 0.04 * Math.min(2, t / TOWNHEX); PP[j] -= amt;
+            inc.i.push(i); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(amt); inc.w.push(WS[j]); } } }
+      // and from other towns along trade, up to about 1,500 km away: merchants, craftsmen and settlers in their own quarters
+      const towns = []; for (let i = 0; i < nL; i++) if (farmedNow[i] && tot(i) >= TOWNHEX) towns.push(i);
+      if (towns.length > 1) for (const i of towns){ const dl = LG[domComm(i)];
+        for (let k = 0; k < 3; k++){ const o = towns[Math.floor(rnd() * towns.length)]; if (o === i || arcKm(landList[i], landList[o]) > 1500) continue;
+          const j = domComm(o); if (j < 0 || LG[j] === dl) continue; const amt = PP[j] * 0.012; PP[j] -= amt;
+          inc.i.push(i); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(amt); inc.w.push(WS[j]); } }
+      for (let x = 0; x < inc.i.length; x++) addPop(inc.i[x], inc.p[x], inc.l[x], inc.a[x], -1, inc.w[x]);
       // meeting: peoples that tend to merge, or peaceful ones, live side by side; the aggressive drive others out
       for (let i = 0; i < nL; i++){
         let n = 0; for (let k = 0; k < WSLOTS; k++) if (SP[i * WSLOTS + k]) n++; if (n < 2) continue;
@@ -7714,9 +7733,10 @@ async function worldRun(clearRoster){
         for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j] || LG[j] === dl) continue; const p = SP[j] - 1;
           // conquered: an aggressive people that holds a hex imposes its language on the others there
           const conq = domP >= 0 && domP !== p && !link[p * NP + domP] && temper[domP] >= 0.75 && share >= 0.5;
-          if (!conq && lp.get(LG[j]) / t > 0.4) continue;
-          const r = conq ? 0.35 : 0.2 * share * (domP === p || link[p * NP + domP] ? 1.5 : 1), amt = PP[j] * r, from = LG[j];
-          PP[j] -= amt; if (conq){ lastCause[from] = {kind: "war", p: domP}; wImpose.push([i, domP, p]); } else if (!lastCause[from] || lastCause[from].kind !== "war") lastCause[from] = {kind: "shift", l: dl}; addPop(i, p, dl, amt, from); if (PP[j] < 0.5) clear(j); }
+          // a community speaks both for generations before it gives up its own; slower in towns, where minorities keep together
+          if (!conq && lp.get(LG[j]) / t > 0.25) continue;
+          const r = (conq ? 0.15 : 0.07 * share * (domP === p || link[p * NP + domP] ? 1.5 : 1)) * (t >= 0.06 * WCITY ? 0.5 : 1), amt = PP[j] * r, from = LG[j];
+          PP[j] -= amt; if (conq){ lastCause[from] = {kind: "war", p: domP}; wImpose.push([i, domP, p]); } else if (!lastCause[from] || lastCause[from].kind !== "war") lastCause[from] = {kind: "shift", l: dl}; addPop(i, p, dl, amt, from, WS[j]); if (PP[j] < 0.5) clear(j); }
       }
       // writing
       if (farmT){
@@ -7735,16 +7755,16 @@ async function worldRun(clearRoster){
           const far = v => inv.every(c => arcKm(c, v) > 2500) && writ.every(c => arcKm(c, v) > 1200);
           const hit = cand.find(x => x[2]) || (!waiting && cand.slice(0, 40).find(([, i]) => far(landList[i]))); // a landmass without writing first
           if (hit){ const i = hit[1], dj = domComm(i), p = SP[dj] - 1, mi = newScript({people: p, node: LG[dj], parent: -1, how: "invented", ago, cell: landList[i], river: M.riverAt[landList[i]] >= 0});
-            W[i] = mi; if (pScript[p] < 0) pScript[p] = mi; ev(ago, "writinvent", {p, l: LG[dj], cell: landList[i]}); }
+            W[i] = mi; if (pScript[p] < 0) pScript[p] = mi; WS[dj] = mi; writeHex(i, ago); ev(ago, "writinvent", {p, l: LG[dj], cell: landList[i]}); }
         }
         if (wscripts.length){
           // carried along the trade between dense farmland: fastest along rivers and coasts; it fades where people thin out
           for (let pass = 0; pass < 5; pass++){ // about five hexes a century along the best routes
           const nw = [];
-          for (let i = 0; i < nL; i++){ if (W[i] < 0) continue; if (!pass && catchOf(i) < 0.5 * TOWN){ W[i] = -1; continue; }
+          for (let i = 0; i < nL; i++){ if (W[i] < 0) continue; if (!pass && catchOf(i) < 0.5 * TOWN){ W[i] = -1; for (let q = 0; q < WSLOTS; q++) WS[i * WSLOTS + q] = -1; continue; }
             for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w < 0 || W[w] >= 0 || !farmedNow[w]) continue;
               const pr = (0.25 + 3 * Math.max(0, corridor[i] + corridor[w] - 0.06)) * P.spread; if (rnd() < pr && catchOf(w) >= TOWN) nw.push(w, W[i]); } }
-          for (let x = 0; x < nw.length; x += 2){ const w = nw[x]; if (W[w] < 0) W[w] = adoptScript(nw[x + 1], w, ago); }
+          for (let x = 0; x < nw.length; x += 2){ const w = nw[x]; if (W[w] < 0){ W[w] = adoptScript(nw[x + 1], w, ago); writeHex(w, ago); } }
           }
           // and by sea, from written coasts to dense coasts within the boats' reach
           const cw = coastal.filter(i => W[i] >= 0), Hs = seaHops(S.seaStartMi + (S.seaNowMi - S.seaStartMi) * frac * frac);
@@ -7756,12 +7776,16 @@ async function worldRun(clearRoster){
               for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen.has(w)) continue; seen.add(w);
                 if (F.foot[w]){ const wi = li[w]; if (wi >= 0 && W[wi] < 0 && farmedNow[wi] && catchOf(wi) >= TOWN) landings.push(wi); }
                 else if (!M.land[w] && sd[w] <= Hs && d < 12 + 3 * Hs) qd.push([w, d + 1]); } }
-            if (landings.length){ const wi = landings[Math.floor(rnd() * landings.length)]; W[wi] = adoptScript(W[i], wi, ago); }
+            if (landings.length){ const wi = landings[Math.floor(rnd() * landings.length)]; W[wi] = adoptScript(W[i], wi, ago); writeHex(wi, ago); }
           }
         }
         // imposed: conquerors bring their writing to the land they take
         for (const [i, cp, q] of wImpose){ const ms = pScript[cp]; if (ms < 0 || W[i] === ms || (W[i] < 0 && catchOf(i) < TOWN)) continue;
-          W[i] = ms; const key = cp + ":" + q; if (!wImposed.has(key)){ wImposed.add(key); ev(ago, "writimpose", {p: cp, q, cell: landList[i]}); } }
+          W[i] = ms; const key = cp + ":" + q; if (!wImposed.has(key)){ wImposed.add(key); ev(ago, "writimpose", {p: cp, q, cell: landList[i]}); }
+          // the conquered often keep their own script beside the conquerors' for a while (digraphia); the unwritten take theirs
+          for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (SP[j] - 1 === q && (WS[j] < 0 || rnd() < 0.3)) WS[j] = ms; } }
+        // newcomers to a written place slowly take up writing there; written newcomers keep their own
+        for (let i = 0; i < nL; i++) if (W[i] >= 0) writeHex(i, ago, 0.3);
       }
       wImpose.length = 0;
       // voyages: from a crowded coast, across open sea as far as this people's boats reach by now
@@ -7834,7 +7858,7 @@ async function worldRun(clearRoster){
     const out = {format: "klitrpg-history", version: 2, made: new Date().toISOString().slice(0, 10), settings: {...S}, generations: D, bounds,
       species: JSON.parse(JSON.stringify(cfg.species)), peoples: peoples.map(p => ({id: p.id, name: p.name, lineage: p.lineage, core: p.core, color: p.color})), origins,
       landCount: nL, langs, events, hex: await bytesPack(pack),
-      writing: {scripts: wscripts.map(m => ({people: m.people, how: m.how, parent: m.parent, ago: m.ago, cell: m.cell, l: m.node})), hex: await bytesPack(Uint8Array.from(W, x => x + 1))}};
+      writing: {scripts: wscripts.map(m => ({people: m.people, how: m.how, parent: m.parent, ago: m.ago, cell: m.cell, l: m.node})), hex: await bytesPack(Uint8Array.from(W, x => x + 1)), slots: await bytesPack(Uint8Array.from(WS, x => x + 1))}};
     HS.report = res;
     status("Saving…"); await tick();
     saveWorld(); SS.sim = null;
@@ -7876,8 +7900,9 @@ async function histUse(file){
   if (n !== file.landCount){ console.warn("The history file was made on different map data."); return; }
   const b = await bytesUnpack(file.hex), m = n * WSLOTS, SP = b.subarray(0, m), LG = new Int32Array(m), PP = new Float32Array(m);
   for (let j = 0; j < m; j++){ LG[j] = ((b[m + j * 2] << 8) | b[m + j * 2 + 1]) - 1; PP[j] = ((b[m * 3 + j * 2] << 8) | b[m * 3 + j * 2 + 1]) * 10; }
-  let W = null; if (file.writing && file.writing.hex){ const w = await bytesUnpack(file.writing.hex); W = Int16Array.from(w, x => x - 1); }
-  HS.res = {...file, SP, LG, PP, W}; HS.landIx = lix; HS.rev = (HS.rev || 0) + 1;
+  let W = null, WS = null; if (file.writing && file.writing.hex){ const w = await bytesUnpack(file.writing.hex); W = Int16Array.from(w, x => x - 1); }
+  if (file.writing && file.writing.slots){ const w = await bytesUnpack(file.writing.slots); if (w.length === m) WS = Int16Array.from(w, x => x - 1); }
+  HS.res = {...file, SP, LG, PP, W, WS}; HS.landIx = lix; HS.rev = (HS.rev || 0) + 1;
 }
 // the language a saved node became (it may have been deleted or renamed in the Library since)
 const histLang = ix => { const r = HS.res, x = r && r.langs[ix]; return x ? langById(x.id) : null; };
@@ -7887,34 +7912,65 @@ function hexMix(v){ // [{p, l, pop}] of the communities in a hex now
   const out = []; for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (r.SP[j] && r.PP[j] > 0) out.push({p: r.SP[j] - 1, l: r.LG[j], pop: r.PP[j]}); }
   return out.sort((a, b) => b.pop - a.pop);
 }
-// the orthographies written in a hex: those of the languages spoken there, if writing reached it
-const hexWritten = v => { const r = HS.res, i = HS.landIx ? HS.landIx[v] : -1; return !!(r && r.W && i >= 0 && r.W[i] >= 0); };
-function hexScripts(v){ // [{lang, scripts}] for the languages spoken in a hex, largest first
-  const out = [], seen = new Set();
-  for (const x of hexMix(v)){ if (seen.has(x.l)) continue; seen.add(x.l); const lang = histLang(x.l); if (lang) out.push({lang, scripts: langScripts(lang)}); }
+// what each hex holds, by language and by orthography: each community speaks one language and writes one script (or none)
+const histLangCache = new Map(); // library language by saved index, cached per run (the map views look them up for every hex)
+const histLangC = ix => { const k = HS.rev + ":" + ix; if (!histLangCache.has(k)){ if (histLangCache.size > 4000) histLangCache.clear(); histLangCache.set(k, histLang(ix)); } return histLangCache.get(k); };
+const libScriptFor = (L, mi) => { if (mi < 0) return null; const own = L ? langScripts(L) : [];
+  return own.find(S => S.mi === mi) || lib.scripts.find(S => S.mi === mi && L && S.born === L.id) || lib.scripts.find(S => S.mi === mi) || own[0] || null; };
+function hexSlots(v){ // [{p, l, pop, mi}] of the communities in a hex now
+  const r = HS.res, i = HS.landIx ? HS.landIx[v] : -1; if (!r || i < 0) return [];
+  const out = []; for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (r.SP[j] && r.PP[j] > 0) out.push({p: r.SP[j] - 1, l: r.LG[j], pop: r.PP[j], mi: r.WS ? r.WS[j] : r.W && r.W[i] >= 0 ? r.W[i] : -1}); }
   return out;
 }
-const scriptLink = S => `<button class="linkbtn" data-wscript="${esc(S.id)}">${esc(S.name || "Unnamed")}</button>`;
-function writingHTML(v){
-  const list = hexScripts(v); if (!list.length || !HS.res.W) return "";
-  if (!hexWritten(v)) return `<div class="minfo-wr faint">No writing here</div>`;
-  const ss = [...new Map(list.flatMap(x => x.scripts).map(S => [S.id, S])).values()];
-  return ss.length ? `<div class="minfo-wr"><span class="faint">Written in</span> ${ss.map(S => `${scriptLink(S)} <span class="faint">(${esc(S.type)})</span>`).join(", ")}</div>` : `<div class="minfo-wr faint">No writing here</div>`;
+function hexLangs(v){ // [[language, share]] largest first
+  const m = new Map(); let t = 0; for (const x of hexSlots(v)){ const L = histLangC(x.l); if (!L) continue; m.set(L, (m.get(L) || 0) + x.pop); t += x.pop; }
+  return [...m].map(([L, x]) => [L, x / t]).sort((a, b) => b[1] - a[1]);
 }
-// map views: colour each hex by the language of its largest community, or by the orthography that language is written in
+function hexWriting(v){ // [[orthography, share of the hex's people]] largest first
+  const m = new Map(); let t = 0; for (const x of hexSlots(v)){ t += x.pop; const S = libScriptFor(histLangC(x.l), x.mi); if (S) m.set(S, (m.get(S) || 0) + x.pop); }
+  return [...m].map(([S, x]) => [S, x / t]).sort((a, b) => b[1] - a[1]);
+}
+const hexWritten = v => hexWriting(v).length > 0;
+const scriptLink = S => `<button class="linkbtn" data-wscript="${esc(S.id)}">${esc(S.name || "Unnamed")}</button>`;
+const wpct = x => Math.max(1, Math.round(x * 100)) + "%";
+function writingHTML(v){
+  if (!hexSlots(v).length || !(HS.res.W || HS.res.WS)) return "";
+  const ws = hexWriting(v), unw = 1 - ws.reduce((a, x) => a + x[1], 0);
+  if (!ws.length) return `<div class="minfo-wr faint">No writing here</div>`;
+  return `<div class="minfo-wr"><span class="faint">Written in</span> ${ws.map(([S, x]) => `${ws.length > 1 || unw >= .05 ? wpct(x) + " " : ""}${scriptLink(S)} <span class="faint">(${esc(S.type)})</span>`).join(", ")}${unw >= .05 ? ` <span class="faint">· ${wpct(unw)} unwritten</span>` : ""}</div>`;
+}
+// map views: Languages fills each hex with its languages' colours, blended by share; a second language of 15% or more is
+// also marked with a dot. Orthographies draws dotted borders around each one's area, and rings a second script of 15% or more.
 const hashHue = str => { let h = 2166136261; for (let k = 0; k < str.length; k++){ h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return ((h >>> 0) % 3600) / 10; };
 const hsl2rgb = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
 const langRoot = L => { let x = L, k = 0; while (x && x.parentId && k++ < 50){ const p = langById(x.parentId); if (!p) break; x = p; } return x || L; };
 const langRGB = L => { const h = (hashHue(langRoot(L).id) + (hashHue(L.id) / 360 - .5) * 50 + 360) % 360; return hsl2rgb(h, .55 + (hashHue(L.id + "s") / 360) * .3, .42 + (hashHue(L.id + "l") / 360) * .22); };
 const scriptRGB = S => hsl2rgb(hashHue(S.id), .65, .5);
-const hexLang = v => { const mix = hexMix(v); return mix.length ? histLang(mix[0].l) : null; }; // the language of a hex's largest community
-const hexScript = v => { if (!hexWritten(v)) return null; const L = hexLang(v); return L ? langScripts(L)[0] || null : null; };
-// Languages fill the hexes lightly, so the land shows through; orthographies are drawn as dotted borders on top
+const hexLang = v => { const x = hexLangs(v)[0]; return x ? x[0] : null; };
+const hexScript = v => { const x = hexWriting(v)[0]; return x ? x[0] : null; };
 function mapViewColouring(){
   if (!mapSt.vLang || !HS.res || !HS.landIx) return null;
-  const cache = new Map();
-  return {key: `view:lang:${HS.rev}:${lib.languages.length}`, alpha: 0.38, color: v => { const L = hexLang(v); if (!L) return [0, 0, 0, 0];
-    let c = cache.get(L.id); if (!c){ c = langRGB(L); cache.set(L.id, c); } return [c[0], c[1], c[2], 255]; }};
+  const cache = new Map(), col = L => { let c = cache.get(L.id); if (!c){ c = langRGB(L); cache.set(L.id, c); } return c; };
+  return {key: `view:lang:${HS.rev}:${lib.languages.length}`, alpha: 0.38, color: v => { const ls = hexLangs(v); if (!ls.length) return [0, 0, 0, 0];
+    let r = 0, g = 0, b = 0; for (const [L, x] of ls){ const c = col(L); r += c[0] * x; g += c[1] * x; b += c[2] * x; } return [Math.round(r), Math.round(g), Math.round(b), 255]; }};
+}
+let mixMarks = null; // {key, lang: [v, rgb], script: [v, rgb]}: hexes with a second language or script of 15% or more
+function mapMixMarks(){
+  const key = `${HS.rev}:${lib.languages.length}:${lib.scripts.length}`; if (mixMarks && mixMarks.key === key) return mixMarks;
+  const lang = [], script = [];
+  for (let v = 0; v < M.N; v++){ if (!M.land[v] || HS.landIx[v] < 0) continue;
+    const ls = hexLangs(v); if (ls.length > 1 && ls[1][1] >= .15) lang.push(v, langRGB(ls[1][0]));
+    const ws = hexWriting(v); if (ws.length > 1 && ws[1][1] >= .15) script.push(v, scriptRGB(ws[1][0])); }
+  mixMarks = {key, lang, script}; return mixMarks;
+}
+function drawMixMarks(ctx, pj, cellPx, inView){
+  if (cellPx < 5) return; const mm = mapMixMarks(), d = mapDpr, rad = Math.min(7, cellPx * .2) * d;
+  if (mapSt.vLang) for (let x = 0; x < mm.lang.length; x += 2) for (const p of cellCentreScreen(pj, mm.lang[x])){ if (!inView(p)) continue;
+    ctx.beginPath(); ctx.arc(p[0] - rad * .6, p[1], rad, 0, 2 * Math.PI); ctx.fillStyle = `rgb(${mm.lang[x + 1].join(",")})`; ctx.fill(); ctx.lineWidth = d; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.stroke(); }
+  if (mapSt.vScript){ ctx.lineWidth = 1.6 * d; ctx.setLineDash([2 * d, 2 * d]);
+    for (let x = 0; x < mm.script.length; x += 2) for (const p of cellCentreScreen(pj, mm.script[x])){ if (!inView(p)) continue;
+      ctx.beginPath(); ctx.arc(p[0] + rad * .6, p[1], rad * 1.1, 0, 2 * Math.PI); ctx.strokeStyle = `rgb(${mm.script[x + 1].join(",")})`; ctx.stroke(); }
+    ctx.setLineDash([]); }
 }
 let scriptEdges = null; // {key, list: [v, w, rgb]}: hex v's side of each border of an orthography's area
 function mapScriptEdges(){
@@ -7948,7 +8004,7 @@ function mapViewLegend(){
     if (!top.length) return `<span class="faint">${dotted ? "No writing on the map yet" : "No languages on the map yet"}</span>`;
     return shown.map(it => `<span title="${esc(it.name || "Unnamed")}: the main ${dotted ? "orthography" : "language"} in ${n.get(it.id)} hex${n.get(it.id) === 1 ? "" : "es"}"><i style="${dotted ? `background:none;border:2px dotted rgb(${rgb(it).join(",")})` : `background:rgb(${rgb(it).join(",")})`}"></i>${esc(it.name || "Unnamed")}</span>`).join("")
       + (top.length > shown.length ? `<span class="faint">and ${top.length - shown.length} more</span>` : ""); };
-  return part(mapSt.vLang, hexLang, langRGB, false) + (mapSt.vLang && mapSt.vScript ? `<span class="mleg-sep"></span>` : "") + part(mapSt.vScript && HS.res.W, hexScript, scriptRGB, true);
+  return part(mapSt.vLang, hexLang, langRGB, false) + (mapSt.vLang && mapSt.vScript ? `<span class="mleg-sep"></span>` : "") + part(mapSt.vScript && (HS.res.W || HS.res.WS), hexScript, scriptRGB, true);
 }
 const langLink = ix => { const l = histLang(ix); return l ? `<button class="linkbtn" data-wlang="${esc(l.id)}">${esc(l.name || "Unnamed")}</button>` : `<span class="faint">a lost language</span>`; };
 function mixHTML(list){ // list of [people, lang, share %]
