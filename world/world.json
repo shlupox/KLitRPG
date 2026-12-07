@@ -162,7 +162,7 @@
     "fish": 0.15,
     "growth": 1,
     "threshold": 20,
-    "share": 25,
+    "share": 20,
     "shareMax": 80,
     "room": 50,
     "bandMin": 2,
