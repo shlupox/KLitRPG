@@ -221,7 +221,7 @@
     "farmForce": 6000,
     "foodYield": 1,
     "crowd": 1,
-    "mix": 2,
+    "mix": 10,
     "hearthPick": 100,
     "hearthAuto": {
       "human": true,
