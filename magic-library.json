@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:53:03.627Z",
+  "savedAt": "2026-12-07T16:53:14.211Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5301,7 +5301,8 @@
           "id": "mapokante",
           "name": "Mapokante",
           "desc": "",
-          "size": "Tiny"
+          "size": "Tiny",
+          "climate": "arid"
         }
       ],
       "lifespan": 320,
