@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:24:19.762Z",
+  "savedAt": "2026-12-07T17:24:36.712Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5383,7 +5383,11 @@
       "climate": "continental",
       "terrain": "hilly",
       "temp": "cold",
-      "precip": "medium"
+      "precip": "medium",
+      "climateMult": 1.1,
+      "terrainMult": 1.1,
+      "tempMult": 1.1,
+      "precipMult": 1.1
     },
     {
       "id": "lin-dwarf",
