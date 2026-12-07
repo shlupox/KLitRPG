@@ -149,9 +149,7 @@
         "hardy": 2
       }
     },
-    "origins": {
-      "lin-human": 25083
-    }
+    "origins": {}
   },
   "sim": {
     "kind": "settlements",
