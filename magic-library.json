@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:22:12.558Z",
+  "savedAt": "2026-12-07T17:22:33.541Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5392,7 +5392,9 @@
           "size": "Medium",
           "lifespan": 60,
           "climate": "arid",
-          "terrain": "hilly"
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "medium"
         },
         {
           "id": "darug",
@@ -5415,7 +5417,8 @@
       "lifespan": 120,
       "size": "Small",
       "climate": "continental",
-      "terrain": "mountainous"
+      "terrain": "mountainous",
+      "temp": "cold"
     },
     {
       "id": "lin-ogre",
