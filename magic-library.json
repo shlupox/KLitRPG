@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T20:24:53.353Z",
+  "savedAt": "2026-12-07T20:25:18.137Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5243,7 +5243,7 @@
         {
           "name": "Inward",
           "param": "growth",
-          "mult": 1.3
+          "mult": 1.5
         }
       ]
     }
