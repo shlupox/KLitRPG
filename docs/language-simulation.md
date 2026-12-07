@@ -21,7 +21,6 @@ The generator works from the lineages: one lineage is the proto-language's, and 
 | Local forms (script variety) × | 1 | How often a daughter makes its own form of a script instead of sharing it, which gives more orthographies. |
 | Spread to neighbours × | 1 | Borrowing through contact, and stimulus diffusion. |
 | Modern languages written, at least / at most % | 70 / 95 | Target share of spoken modern languages with writing. |
-| Every type in modern use | on | Histories are redrawn until every type is in modern use (two of each from 30 spoken languages up; one ideogram is enough), with ideograms in at most about 10%. |
 | Modern consolidation × | 1 | Orthographies multiply in the Old and Middle eras and consolidate in the modern one: modern languages take up the script most used around them. Histories are redrawn until the middle eras have more orthographies in use than the Ancient era and the modern era has at most ¾ of the middle peak. 0 turns this off. |
 | Seed | 26 | The same settings and seed give the same world. |
 

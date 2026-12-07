@@ -510,7 +510,8 @@ How step 2 works:
 - **Another people that takes it up makes its own form** (refitted to its language, which may change type, sometimes twice); a quarter invent their own from the idea alone ("inspired"). An invented script's first form is an ideogram, and the next generation's form always writes words.
 - **Languages inherit the scripts their speakers use** (any with at least 10% of a language's speakers, at most two).
 - The chronicle records each invention, each people writing reaches, and each imposition.
-- **The written share comes from geography:** the 70–95% target is not used in map runs. "Every type in modern use" and the middle-era peak remain soft targets, met only by redrawing type choices; with about 3,000 years of writing, a world may end with mostly logographies.
+- **The written share comes from geography:** the 70–95% target is not used in map runs. The middle-era peak remains a soft target, met only by redrawing type choices; with about 3,000 years of writing, a world may end with mostly logographies.
+- **"Every type in modern use" is removed** (owner, 2026-12-06: they always turned it off). Which types exist now comes only from how scripts change as they pass between languages.
 - The run saves each hex's script (`writing` in the map's history) for the map and settlement popups later.
 
 Next steps: the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
