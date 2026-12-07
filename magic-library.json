@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:19:42.379Z",
+  "savedAt": "2026-12-07T00:20:24.307Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2422,7 +2422,7 @@
         "4": "Store or channel magic, D magnitude, one, self or touch, hours, bound into an object.",
         "5": "Store or channel magic, C magnitude, one, self or touch, hours, bound into an object.",
         "6": "Store or channel magic, B magnitude, one, self or touch, hours, bound into an object.",
-        "7": "Store or channel magic, A magnitude, one, self or touch, hours, bound into an object."
+        "7": "Store or channel magic, A magnitude, one, self or touch, permanent, bound into an object."
       },
       "craft": {
         "effect": "store",
@@ -2449,7 +2449,9 @@
           "7": [
             "mag",
             "lang",
-            "lang"
+            "lang",
+            "dur",
+            "dur"
           ]
         }
       },
