@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T23:57:20.718Z",
+  "savedAt": "2026-12-07T23:57:28.110Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5402,7 +5402,8 @@
         {
           "id": "ddokin",
           "name": "Gnome",
-          "desc": ""
+          "desc": "",
+          "lifespan": 260
         },
         {
           "id": "hune",
