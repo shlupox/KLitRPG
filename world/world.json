@@ -149,12 +149,7 @@
         "hardy": 2
       }
     },
-    "origins": {
-      "lin-ogre": 320631,
-      "lin-dwarf": 296054,
-      "lin-gnome": 293595,
-      "lin-elf": 214215
-    }
+    "origins": {}
   },
   "sim": {
     "kind": "settlements",
