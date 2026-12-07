@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:46:18.452Z",
+  "savedAt": "2026-12-07T00:46:33.922Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20583,6 +20583,15 @@
       },
       "spellMods": {
         "spell-gen009co6": {
+          "scaling": {
+            "1": "Dispel or suppress magic, purify, C magnitude, one, self or touch, instant.",
+            "2": "Dispel or suppress magic, purify, C magnitude, one, self or touch, instant.",
+            "3": "Dispel or suppress magic, purify, B magnitude, one, self or touch, instant.",
+            "4": "Dispel or suppress magic, purify, B magnitude, one, self or touch, instant.",
+            "5": "Dispel or suppress magic, purify, S magnitude, one, self or touch, instant.",
+            "6": "Dispel or suppress magic, purify, S magnitude, one, self or touch, instant.",
+            "7": "Dispel or suppress magic, purify, S magnitude, one, self or touch, instant."
+          },
           "craft": {
             "grow": {
               "1": [
