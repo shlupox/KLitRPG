@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:52:03.226Z",
+  "savedAt": "2026-12-07T16:52:39.993Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5303,7 +5303,8 @@
         }
       ],
       "lifespan": 320,
-      "size": "Medium"
+      "size": "Medium",
+      "climate": "continental"
     },
     {
       "id": "lin-gnome",
