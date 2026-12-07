@@ -514,6 +514,13 @@ How step 2 works:
 - **"Every type in modern use" is removed** (owner, 2026-12-06: they always turned it off). Which types exist now comes only from how scripts change as they pass between languages.
 - The run saves each hex's script (`writing` in the map's history) for the map and settlement popups later.
 
+**History generator settings (owner, 2026-12-06):**
+- Every number the run uses is now a setting, laid out in columns like the spell crafter (no collapsible sections): Time and place (with the origins), Population, Movement, Towns and trade, Language shift, Languages (with the per-family table), Writing: invention, Writing: spread, Orthography forms. Each has a tooltip. Fixed: 4 communities per hex and the 100-year step.
+- Peoples moved to **Anthropology → Culture** (temper, seafaring, hard land, tends to merge with). Anthropology's main tab, the gain/decay map, is now **Species**.
+- **Every run picks a new seed** unless **Fix seed** is ticked, and **deletes all characters** by default (a box to keep them).
+- A **progress bar** over the top of the map shows the stage and percent while it runs.
+- The last run's summary and the chronicle are no longer shown.
+
 **Development plan (owner, 2026-12-06):**
 - **Library tabs, renamed and combined (done 2026-12-06):** Anthropology (was Lineages), Map, Linguistics (Languages and Orthographies as tabs), Magic (opens on Spells, with a Schools tab), Skills (last).
 1. Each hex's languages and orthographies in its popup (done 2026-12-06): under who lives there, "Written in" lists the orthographies of the languages spoken (with their type), or "No writing here". Each name opens its Library page.

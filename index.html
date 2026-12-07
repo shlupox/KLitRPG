@@ -896,7 +896,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .wsec{margin:8px 0;border-top:1px solid var(--line);padding-top:8px}.wsec > summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink)}
 .wsec .hllin{margin-top:8px}.wsec .hllin td{vertical-align:top}.wsec .selsm{padding:3px 5px;font-size:12px}
 .worig{margin-top:8px}.wsw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.wmixes{display:flex;flex-direction:column;gap:2px}.minfo-wr{margin-top:4px}.mleg-sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}.wmix{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.wmix i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.wmixes{display:flex;flex-direction:column;gap:2px}.minfo-wr{margin-top:4px}
+#mapProg{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;width:min(460px,70%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:12px;color:var(--muted)}
+#mapProg[hidden]{display:none}
+.mprog-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:4px}.mprog-bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.wcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;align-items:start}
+.wcol h4{margin:0 0 2px}.wcol label.f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}.wcol label.f input,.wcol label.f select{width:100%}
+.wnote{font-size:11px;color:var(--faint);margin:2px 0}.wsub{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600;margin-top:8px}
+.wfam{width:100%;font-size:12px}.wfam input{width:60px}.wcraft{margin-top:10px}.mleg-sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}.wmix{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.wmix i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
 .shhome{margin-top:10px;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .htime{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.htime input{flex:1;min-width:60px}.htime b{font-size:12px;white-space:nowrap;min-width:110px;text-align:right}
 .hlegend{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px}.hlegend > span{display:inline-flex;align-items:center;gap:4px}
@@ -1165,19 +1172,22 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
   <section id="tab-lib" hidden>
     <div class="panel libbar" id="libBar"></div>
     <div class="seg" id="libSeg" role="tablist">
-      <button data-libview="lineages">Anthropology<span class="n"></span></button>
+      <button data-libview="lineages" data-group="lineages culture">Anthropology</button>
       <button data-libview="map">Map<span class="n"></span></button>
       <button data-libview="languages" data-group="languages scripts">Linguistics</button>
       <button data-libview="spells" data-group="spells schools">Magic</button>
       <button data-libview="skills">Skills<span class="n"></span></button>
     </div>
     <div class="seg libsub" id="libSub" role="tablist">
+      <button data-libview="lineages" data-in="lineages culture">Species<span class="n"></span></button>
+      <button data-libview="culture" data-in="lineages culture">Culture</button>
       <button data-libview="languages" data-in="languages scripts">Languages<span class="n"></span></button>
       <button data-libview="scripts" data-in="languages scripts">Orthographies<span class="n"></span></button>
       <button data-libview="spells" data-in="spells schools">Spells<span class="n"></span></button>
       <button data-libview="schools" data-in="spells schools">Schools<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
+    <div class="panel" id="cultureView" hidden></div>
     <div class="panel vizpanel mapviz" id="mapViz" hidden></div>
     <div class="panel vizpanel" id="langViz" hidden></div>
     <div class="panel vizpanel" id="scriptViz" hidden></div>
@@ -2921,8 +2931,9 @@ function renderLibrary(){
   // languages, orthographies and skills are shown as charts, with the selected one's page below instead of a list
   const solo = true; // every view is a chart with the selected item's page below; the side list is kept only for its markup
   document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
-  document.querySelector(".lib-layout").hidden = libView === "schools"; // the school cards are edited in place
-  if (libView === "schools"){ renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); return; }
+  document.querySelector(".lib-layout").hidden = libView === "schools" || libView === "culture"; // the school cards are edited in place
+  renderCulture();
+  if (libView === "schools" || libView === "culture"){ renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); return; }
   if (!solo){ renderLibHead(); renderLibItems(); }
   renderLibEditor(); renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz();
 }
@@ -2941,7 +2952,7 @@ function renderLinMap(){
     ln.species.forEach(sp => rows.push({ln, sp, id:sp.id, name:sp.name || "Unnamed"}));
   });
   const newBtn = `<button class="btn small primary" id="vzNewLineage">+ New lineage</button>`;
-  if (!rows.length){ el.innerHTML = `<div class="linmap-head"><h2>Gain / decay map</h2><span class="spacer"></span>${newBtn}</div><div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
+  if (!rows.length){ el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div><div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
   const val = (r, a) => {
     const own = numOrNull(((r.sp || r.ln).mods || {})[a]);
     if (r.sp && own == null) return {v: numOrNull((r.ln.mods||{})[a]) ?? 0, set:false};
@@ -2965,7 +2976,7 @@ function renderLinMap(){
     return `<tr class="${r.sp ? "sub" : "lin"} ${sel ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}" ${r.sp ? `data-map-sp="${esc(r.sp.id)}"` : ""}>
       <th class="rn" title="${r.sp ? "Open " + esc(r.name) + "'s overrides" : "Open the " + esc(r.name) + " lineage"}">${esc(r.name)}${r.sp ? "" : ` <span class="faint">lineage, no sub-species</span>`}</th>${cells}</tr>`;
   }).join("");
-  el.innerHTML = `<div class="linmap-head"><h2>Gain / decay map</h2>
+  el.innerHTML = `<div class="linmap-head"><h2>Species</h2>
       <div class="mlegend"><span>Decay ${max ? "−" + max + "%" : ""}</span><i class="ramp"></i><span>Gain ${max ? "+" + max + "%" : ""}</span>
       <span class="ownkey"><i></i>set on the sub-species; others inherit from the lineage</span></div><span class="spacer"></span>${newBtn}</div>
     <p class="note">Every sub-species against the nine latents, grouped by lineage, with inherited values filled in. Shade shows size relative to the largest value on the map. Hover a cell for details; click a row to edit it.</p>
@@ -3460,6 +3471,7 @@ function renderLibEditorView(){
   const b = e.target.closest("[data-libview]"); if (!b) return;
   libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on Spells, Linguistics on Languages
 }));
+$("#cultureView").addEventListener("click", e => worldPanelClick(e)); $("#cultureView").addEventListener("change", e => { e.stopPropagation(); worldPanelChange(e); });
 $("#libListHead").addEventListener("input", e => {
   if (e.target.id === "fQ") libFilter.q = e.target.value;
   else if (e.target.id === "fSchool"){ libFilter.school = e.target.value; renderLibHead(); }
@@ -6682,6 +6694,7 @@ function renderMapViz(){
       <div id="worldPanel" hidden></div>
       <div class="map-stage" id="mapStage">
         <canvas id="mapGL"></canvas><canvas id="mapOv"></canvas>
+        <div id="mapProg" ${HS.run ? "" : "hidden"}><div class="mprog-bar"><i style="width:${Math.round((HS.prog || 0) * 100)}%"></i></div><span>${esc(HS.run || "")}</span></div>
         <div id="mapRoute"></div>
         <div id="mapSide"></div>
         <div id="mapInfo" hidden></div><div id="mapPoi" hidden></div>
@@ -7417,7 +7430,13 @@ function settleEditorClick(t){
 // and the run says why. The sounds, words and writing of every language then come from the Historical Linguistics
 // machinery (simulateHistory), and the towns, cities and trade from the settlement engine, whose settlements take
 // the mix of peoples around them (more mixed where trade gathers). Results: world/history.json, world.json (sim).
-const WORLD_DEFAULT = {span: 20000, splitAgo: 16000, farmingAgo: 6000, seaStartMi: 15, seaNowMi: 300, seed: 1};
+const WORLD_DEFAULT = {span: 20000, splitAgo: 16000, farmingAgo: 6000, seaStartMi: 15, seaNowMi: 300, seed: 1, fixSeed: false, clearChars: true, farmLag: 0.35, originKm: 3000,
+  growth: 0.9, minComm: 0.5, settleFull: 0.55, settlePasses: 4, driftBase: 0.03, driftRiver: 0.09, driftCoast: 0.06, driftMin: 4, fightMax: 0.9, fightLoss: 0.8,
+  townHex: 1500, townDraw: 0.04, tradeDraw: 0.012, tradeKm: 1500, tradeTries: 3,
+  shiftBelow: 0.25, shiftRate: 0.07, shiftKin: 1.5, shiftConq: 0.15, shiftTown: 0.5, aggressive: 0.75, conqShare: 0.5,
+  deathHexes: 3, deathShare: 0.4, pieceHexes: 20, pieceShare: 0.04,
+  wCity: 25000, wTown: 0.3, wFarmYears: 1500, wChance: 0.25, wBigLand: 1500, wBigCity: 0.6, wFarInv: 2500, wFarWrit: 1200, wPasses: 5, wSeaTries: 8, wFade: 0.5,
+  wInspired: 0.25, wConq: 0.3, wNew: 0.3, wLangMin: 0.1};
 const TEMPER = [["Peaceful", 0.1], ["Wary", 0.35], ["Bold", 0.6], ["Aggressive", 0.9]];
 const SEAFARING = [["None", 0], ["A little", 0.5], ["Some", 1], ["Great", 2]];
 const HARDY = [["Soft", 0.5], ["Average", 1], ["Hardy", 1.5], ["Very hardy", 2]];
@@ -7449,15 +7468,17 @@ const llS = v => `${latS(M.clat[v])} ${lonS(M.clon[v])}`;
 function genBounds(S, D){ const b = [S.span, Math.min(S.splitAgo, S.span - 100)]; for (let g = 3; g <= D; g++) b.push(Math.round(b[1] * Math.pow((D - g) / Math.max(1, D - 2), 1.4))); return b; }
 
 // ---------- the run ----------
-const WCITY = 25000; // people in a hex and its neighbours for a city that could invent writing
 async function worldRun(clearRoster){
   if (HS.run) return;
   if (!M) return alert("The map is still loading; try again in a moment.");
   const cfg = histCfg(), S = cfg.settings, P = {...HL_DEFAULTS, ...hlForm}, peoples = histPeoples(), NP = peoples.length;
   if (!NP) return alert("Add a lineage first: each lineage's species are the peoples of the History generator.");
-  const status = t => { HS.run = t; const el = $("#worldStatus"); if (el) el.textContent = t; };
+  const status = (t, f) => { HS.run = t; if (f != null) HS.prog = f; const el = $("#worldStatus"); if (el) el.textContent = t;
+    const pb = $("#mapProg"); if (pb){ pb.hidden = false; pb.querySelector("i").style.width = Math.round((HS.prog || 0) * 100) + "%"; pb.querySelector("span").textContent = `${t} · ${Math.round((HS.prog || 0) * 100)}%`; } };
+  // a new seed each run unless it is fixed
+  if (!histCfg().settings.fixSeed){ histCfg().settings.seed = 1 + Math.floor(Math.random() * 99999); saveWorld(); }
   try {
-    status("Preparing the land…"); renderWorldPanel(); await tick();
+    HS.prog = 0; status("Preparing the land…", 0.01); renderWorldPanel(); await tick();
     const N = M.N, F = routeFactors(), rnd = mulberry(S.seed * 7919 + 17), area = 510064472 / N, L = id => M.layerById[id];
     const D = Math.max(3, Math.min(8, Math.round(P.generations))), bounds = genBounds(S, D);
     const people = L("people"), life = L("life").data, fw = L("farmWatered"), fr = L("farmRain"), upw = L("upwelling"), sd = seaDist();
@@ -7470,7 +7491,7 @@ async function worldRun(clearRoster){
       if (coast) coastal.push(i);
       Kfarm[i] = (realValue(people, v) * 0.1 + fish) * area; Kf[i] = Math.min(Math.max(Kfarm[i], 0.02 * area), (0.06 + 0.4 * fish) * area); Kfarm[i] = Math.max(Kfarm[i], Kf[i]);
       farmable[i] = life[v] === 1 || life[v] === 2 || realValue(fw, v) + realValue(fr, v) > 0.03 ? 1 : 0;
-      corridor[i] = 0.03 + (M.riverAt[v] >= 0 ? 0.09 : 0) + (coast ? 0.06 : 0); } // how freely people move through: rivers and coasts most
+      corridor[i] = S.driftBase + (M.riverAt[v] >= 0 ? S.driftRiver : 0) + (coast ? S.driftCoast : 0); } // how freely people move through: rivers and coasts most
     const temper = peoples.map(p => spSet(p.id).temper), sea = peoples.map(p => spSet(p.id).sea), hardy = peoples.map(p => spSet(p.id).hardy);
     const suitBy = {}; for (const h of new Set(hardy)){ const a = new Float32Array(nL); for (let i = 0; i < nL; i++) a[i] = Math.pow(F.foot[landList[i]], 1 / h); suitBy[h] = a; }
     const suit = peoples.map((p, i) => suitBy[hardy[i]]);
@@ -7502,7 +7523,7 @@ async function worldRun(clearRoster){
     for (const ln of lineages){ const c = cfg.origins[ln.id]; if (c != null && F.foot[c]) origins[ln.id] = c; }
     const autoCand = landList.filter(v => compSize.get(F.comp[v]) >= 3000).map(v => [Kf[li[v]] / area * F.foot[v] * (0.5 + rnd()), v]).sort((a, b) => b[0] - a[0]);
     for (const ln of lineages){ if (origins[ln.id] != null) continue;
-      const pick = autoCand.find(([, v]) => Object.values(origins).every(o => arcKm(o, v) > 3000)) || autoCand.find(([, v]) => Object.values(origins).every(o => arcKm(o, v) > 1200)) || autoCand[0];
+      const pick = autoCand.find(([, v]) => Object.values(origins).every(o => arcKm(o, v) > S.originKm)) || autoCand.find(([, v]) => Object.values(origins).every(o => arcKm(o, v) > 1200)) || autoCand[0];
       origins[ln.id] = pick[1]; }
     const cpOf = v => [M.CP[v * 3], M.CP[v * 3 + 1], M.CP[v * 3 + 2]];
     const arcU = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 6371 / 250; // the tree's distance unit: 250 km
@@ -7520,14 +7541,14 @@ async function worldRun(clearRoster){
     // writing: the communities of a hex write in one script (an index into wscripts) or not at all. It is invented in the
     // first cities, carried between dense farmland along rivers and coasts (trade), and imposed by conquerors.
     const W = new Int16Array(nL).fill(-1), wscripts = [], wKey = new Map(), pScript = new Int32Array(NP).fill(-1), totW = new Float32Array(nL), wImpose = [], wImposed = new Set();
-    const CITY = WCITY, TOWN = 0.3 * WCITY; // people in a hex and its six neighbours
+    const CITY = S.wCity, TOWN = S.wTown * S.wCity; // people in a hex and its six neighbours
     const catchOf = i => { let c = totW[i]; for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w >= 0) c += totW[w]; } return c; };
     const newScript = o => { wscripts.push(o); return wscripts.length - 1; };
     // the script people q writes when writing reaches them: their own if they have one, else a form of the one that came
     const adoptScript = (mi, i, ago, q = domPeople(i), dj = domComm(i)) => {
       const src = wscripts[mi]; if (q < 0 || src.people === q) return mi; if (pScript[q] >= 0) return pScript[q];
       const key = mi + ":" + q; if (wKey.has(key)) return wKey.get(key);
-      const how = rnd() < 0.25 ? "inspired" : "borrowed";
+      const how = rnd() < S.wInspired ? "inspired" : "borrowed";
       const ni = newScript({people: q, node: LG[dj], parent: mi, how, ago, cell: landList[i]}); wKey.set(key, ni); pScript[q] = ni;
       ev(ago, "writreach", {p: q, q: src.people, how, cell: landList[i]}); return ni;
     };
@@ -7538,7 +7559,7 @@ async function worldRun(clearRoster){
       const lp = new Map();
       for (let i = 0; i < nL; i++) for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (!SP[j]) continue;
         let e = lp.get(LG[j]); if (!e){ e = {pop: 0, w: new Map()}; lp.set(LG[j], e); } e.pop += PP[j]; if (WS[j] >= 0) e.w.set(WS[j], (e.w.get(WS[j]) || 0) + PP[j]); }
-      lp.forEach((e, l) => { if (nodes[l]) nodes[l].wr = [...e.w].filter(([, x]) => x >= 0.1 * e.pop).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]); });
+      lp.forEach((e, l) => { if (nodes[l]) nodes[l].wr = [...e.w].filter(([, x]) => x >= S.wLangMin * e.pop).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]); });
     };
 
     // the end of a generation: every living language divides into the areas it is spoken in
@@ -7553,7 +7574,7 @@ async function worldRun(clearRoster){
       const majCount = new Map(), domL = new Int32Array(nL).fill(-1);
       for (let i = 0; i < nL; i++){ const lp = new Map(); for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (SP[j]) lp.set(LG[j], (lp.get(LG[j]) || 0) + PP[j]); }
         let bl = -1, bp = 0; lp.forEach((x, l) => { if (x > bp){ bp = x; bl = l; } }); domL[i] = bl; if (bl >= 0) majCount.set(bl, (majCount.get(bl) || 0) + 1); }
-      const dying = new Set([...live.keys()].filter(l => { const m = majCount.get(l) || 0; return m < 3 || m < 0.4 * (nodes[l].cells || 0); }));
+      const dying = new Set([...live.keys()].filter(l => { const m = majCount.get(l) || 0; return m < S.deathHexes || m < S.deathShare * (nodes[l].cells || 0); }));
       if (dying.size >= live.size) dying.clear();
       dying.forEach(l => { live.delete(l); const n = nodes[l]; n.gone = true; n.died = ago; });
       const target = g === D ? Math.max(1, Math.round(P.living)) : Math.round(live.size * Math.pow(Math.max(1, P.living) / Math.max(1, live.size), 1 / (D - g + 1)));
@@ -7564,7 +7585,7 @@ async function worldRun(clearRoster){
         const comps = []; for (const i0 of e.cells){ if (mark[i0] !== 0) continue; const c = [i0]; mark[i0] = comps.length + 1;
           for (let q = 0; q < c.length; q++){ const u = c[q]; for (let k = 0; k < 6; k++){ const w = nb[u * 6 + k]; if (w >= 0 && mark[w] === 0){ mark[w] = comps.length + 1; c.push(w); } } } comps.push(c); }
         comps.sort((a, b) => b.length - a.length);
-        const big = comps.filter(c => c.length >= Math.max(20, 0.04 * e.cells.length));
+        const big = comps.filter(c => c.length >= Math.max(S.pieceHexes, S.pieceShare * e.cells.length));
         plan.push({l, e, n, comps, big, w: Math.pow(e.cells.length, 0.75) * Math.pow(rateOf(n.sp.life), 0.3)});
       }
       const wsum = plan.reduce((t, x) => t + x.w, 0) || 1;
@@ -7657,13 +7678,13 @@ async function worldRun(clearRoster){
         }
       }
       // generations end
-      while (nextBound < D && ago <= bounds[nextBound]){ status(`Languages divide (${eraOfGen(nextBound + 1, D)})…`); await tick(); boundary(nextBound + 1, bounds[nextBound]); nextBound++; }
+      while (nextBound < D && ago <= bounds[nextBound]){ status(`Languages divide (${eraOfGen(nextBound + 1, D)})…`, 0.02 + 0.73 * (s + 1) / nSteps); await tick(); boundary(nextBound + 1, bounds[nextBound]); nextBound++; }
       // farming begins at one hearth per lineage (the best farmland its peoples hold, near its origin) and spreads
       if (!farmT && ago <= S.farmingAgo){
         const hearths = [];
         for (const ln of lineages){ const ps = new Set(peoples.map((q, j) => q.lineage === ln.id ? j + 1 : 0).filter(Boolean)); let best = -1, bs = 0;
           for (let i = 0; i < nL; i++){ if (!farmable[i] || !ps.has(SP[i * WSLOTS]) && !ps.has(domPeople(i) + 1)) continue; const sc = Kfarm[i] / area * (M.riverAt[landList[i]] >= 0 ? 1.5 : 1) / (1 + arcKm(landList[i], origins[ln.id]) / 3000); if (sc > bs){ bs = sc; best = i; } }
-          if (best >= 0){ hearths.push({cell: landList[best], start: hearths.length ? Math.round(rnd() * 0.35 * S.farmingAgo) : 0}); ev(ago - (hearths[hearths.length - 1].start), "farming", {p: domPeople(best), cell: landList[best]}); } }
+          if (best >= 0){ hearths.push({cell: landList[best], start: hearths.length ? Math.round(rnd() * S.farmLag * S.farmingAgo) : 0}); ev(ago - (hearths[hearths.length - 1].start), "farming", {p: domPeople(best), cell: landList[best]}); } }
         HS.hearths = hearths;
         const fl = settleFields(hearths, S.farmingAgo, S.seaNowMi); farmT = new Float32Array(nL); for (let i = 0; i < nL; i++) farmT[i] = fl.age[landList[i]] > 0 ? S.farmingAgo - fl.age[landList[i]] : -1;
       }
@@ -7672,44 +7693,44 @@ async function worldRun(clearRoster){
       // (everyone in a hex shares what it feeds, set by the people best suited to it: a town feeds its newcomers too)
       for (let i = 0; i < nL; i++){ const t = tot(i); if (!t) continue; let kp = 0;
         for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (SP[j]) kp = Math.max(kp, Kp(i, SP[j] - 1)); }
-        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j]) continue; PP[j] += 0.9 * PP[j] * (1 - t / kp); if (PP[j] < 0.5) clear(j); } }
+        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j]) continue; PP[j] += S.growth * PP[j] * (1 - t / kp); if (PP[j] < S.minComm) clear(j); } }
       // pioneers: a full hex settles an empty neighbour (about a hex a generation of 25 years on open ground)
-      for (let pass = 0; pass < 4; pass++){
+      for (let pass = 0; pass < S.settlePasses; pass++){
         const off = Math.floor(rnd() * nL);
-        for (let ii = 0; ii < nL; ii++){ const i = perm[(ii + off) % nL]; if (stamp[i] === s * 4 + pass) continue; const t = tot(i); if (!t || t < 0.55 * Kb(i)) continue;
+        for (let ii = 0; ii < nL; ii++){ const i = perm[(ii + off) % nL]; if (stamp[i] === s * 16 + pass) continue; const t = tot(i); if (!t || t < S.settleFull * Kb(i)) continue;
           let w = -1; const n0 = Math.floor(rnd() * 6); for (let k = 0; k < 6; k++){ const u = nb[i * 6 + (n0 + k) % 6]; if (u >= 0 && !tot(u)){ w = u; break; } }
           let j = -1, bp = 0; for (let k = 0; k < WSLOTS; k++){ const jj = i * WSLOTS + k; if (SP[jj] && PP[jj] > bp){ bp = PP[jj]; j = jj; } }
           const p = SP[j] - 1;
-          if (!pass && temper[p] >= 0.75 && t >= 0.8 * Kb(i)){ // a crowded aggressive people raids across its frontier, open land or not
+          if (!pass && temper[p] >= S.aggressive && t >= 0.8 * Kb(i)){ // a crowded aggressive people raids across its frontier, open land or not
             const u = nb[i * 6 + Math.floor(rnd() * 6)], du = u >= 0 ? domPeople(u) : -1;
             if (du >= 0 && du !== p && !link[p * NP + du] && rnd() < temper[p] - 0.5){ addPop(u, p, LG[j], 0.3 * Kp(u, p), -1, WS[j]); PP[j] *= 0.9; continue; } }
           if (w < 0){ // no open land: an aggressive people sends a war band into a neighbour's land
-            if (temper[p] < 0.75 || pass) continue; const u = nb[i * 6 + n0]; if (u < 0) continue; const du = domPeople(u); if (du < 0 || du === p || link[p * NP + du]) continue;
+            if (temper[p] < S.aggressive || pass) continue; const u = nb[i * 6 + n0]; if (u < 0) continue; const du = domPeople(u); if (du < 0 || du === p || link[p * NP + du]) continue;
             if (rnd() < (temper[p] - 0.5) * 0.5){ addPop(u, p, LG[j], 0.3 * Kp(u, p), -1, WS[j]); PP[j] *= 0.9; } continue; }
           if (rnd() >= 0.25 + 0.7 * suit[p][w]) continue;
-          addPop(w, p, LG[j], 0.5 * Kp(w, p), -1, WS[j]); PP[j] *= 0.9; stamp[w] = s * 4 + pass + 1; }
+          addPop(w, p, LG[j], 0.5 * Kp(w, p), -1, WS[j]); PP[j] *= 0.9; stamp[w] = s * 16 + pass + 1; }
       }
       // drift between neighbouring hexes: people move most along rivers and coasts, so those mix
       inc.i.length = inc.p.length = inc.l.length = inc.a.length = inc.w.length = 0;
       for (let i = 0; i < nL; i++) domArr[i] = domPeople(i);
       for (let i = 0; i < nL; i++){ if (!tot(i)) continue; const mu = corridor[i];
         const occ = []; for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w >= 0 && tot(w) > 0) occ.push(w); } if (!occ.length) continue;
-        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j] || PP[j] < 4) continue; const out = PP[j] * mu, each = out / occ.length; PP[j] -= out;
+        for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j] || PP[j] < S.driftMin) continue; const out = PP[j] * mu, each = out / occ.length; PP[j] -= out;
           for (const w of occ){ const dw = domArr[w], p = SP[j] - 1, other = dw >= 0 && dw !== p && !link[p * NP + dw]; // wary peoples keep to their own land
             const m = Math.min(1, (corridor[w] + mu) * 6) * (other ? (temper[p] < 0.5 ? 1 - 1.4 * temper[p] : 0.4 + temper[p]) : 1); inc.i.push(w); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(each * m); inc.w.push(WS[j]); PP[j] += each * (1 - m); } }
       }
       for (let x = 0; x < inc.i.length; x++) addPop(inc.i[x], inc.p[x], inc.l[x], inc.a[x], -1, inc.w[x]);
       // towns draw people in from the languages around them, who keep their own language there for generations
-      const TOWNHEX = 0.06 * WCITY; // a market town's people in one hex inc.i.length = inc.p.length = inc.l.length = inc.a.length = inc.w.length = 0;
+      const TOWNHEX = S.townHex; // a market town's people in one hex inc.i.length = inc.p.length = inc.l.length = inc.a.length = inc.w.length = 0;
       for (let i = 0; i < nL; i++){ const t = tot(i); if (t < TOWNHEX || !farmedNow[i]) continue; const dc = domComm(i), dl = LG[dc];
         for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w < 0) continue;
-          for (let q = 0; q < WSLOTS; q++){ const j = w * WSLOTS + q; if (!SP[j] || LG[j] === dl || PP[j] < 4) continue; const amt = PP[j] * 0.04 * Math.min(2, t / TOWNHEX); PP[j] -= amt;
+          for (let q = 0; q < WSLOTS; q++){ const j = w * WSLOTS + q; if (!SP[j] || LG[j] === dl || PP[j] < S.driftMin) continue; const amt = PP[j] * S.townDraw * Math.min(2, t / TOWNHEX); PP[j] -= amt;
             inc.i.push(i); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(amt); inc.w.push(WS[j]); } } }
       // and from other towns along trade, up to about 1,500 km away: merchants, craftsmen and settlers in their own quarters
       const towns = []; for (let i = 0; i < nL; i++) if (farmedNow[i] && tot(i) >= TOWNHEX) towns.push(i);
       if (towns.length > 1) for (const i of towns){ const dl = LG[domComm(i)];
-        for (let k = 0; k < 3; k++){ const o = towns[Math.floor(rnd() * towns.length)]; if (o === i || arcKm(landList[i], landList[o]) > 1500) continue;
-          const j = domComm(o); if (j < 0 || LG[j] === dl) continue; const amt = PP[j] * 0.012; PP[j] -= amt;
+        for (let k = 0; k < S.tradeTries; k++){ const o = towns[Math.floor(rnd() * towns.length)]; if (o === i || arcKm(landList[i], landList[o]) > S.tradeKm) continue;
+          const j = domComm(o); if (j < 0 || LG[j] === dl) continue; const amt = PP[j] * S.tradeDraw; PP[j] -= amt;
           inc.i.push(i); inc.p.push(SP[j] - 1); inc.l.push(LG[j]); inc.a.push(amt); inc.w.push(WS[j]); } }
       for (let x = 0; x < inc.i.length; x++) addPop(inc.i[x], inc.p[x], inc.l[x], inc.a[x], -1, inc.w[x]);
       // meeting: peoples that tend to merge, or peaceful ones, live side by side; the aggressive drive others out
@@ -7721,9 +7742,9 @@ async function worldRun(clearRoster){
           if (!firstContact[key] && PP[ja] >= PP[jb]){ firstContact[key] = 1; ev(ago, "contact", {p: pa, q: pb, cell: landList[i]}); }
           const hostile = link[pa * NP + pb] ? 0 : Math.max(0, temper[pa] - 0.5) / 0.4; // peaceful and wary peoples share land; bold ones fight a little, aggressive ones hard
           if (!hostile) continue;
-          const loss = PP[jb] * Math.min(0.9, 0.8 * hostile * PP[ja] / (PP[ja] + PP[jb]));
+          const loss = PP[jb] * Math.min(S.fightMax, S.fightLoss * hostile * PP[ja] / (PP[ja] + PP[jb]));
           PP[jb] -= loss; PP[ja] += 0.3 * loss; pLastBy[pb] = pa; lastCause[LG[jb]] = {kind: "war", p: pa};
-          if (PP[jb] < 0.5) clear(jb); }
+          if (PP[jb] < S.minComm) clear(jb); }
       }
       // language shift: a community outnumbered by speakers of another language slowly takes it up
       for (let i = 0; i < nL; i++){
@@ -7732,10 +7753,10 @@ async function worldRun(clearRoster){
         const domP = (() => { let b = -1, bp = 0; for (let kk = 0; kk < WSLOTS; kk++){ const jj = i * WSLOTS + kk; if (SP[jj] && LG[jj] === dl && PP[jj] > bp){ bp = PP[jj]; b = SP[jj] - 1; } } return b; })();
         for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (!SP[j] || LG[j] === dl) continue; const p = SP[j] - 1;
           // conquered: an aggressive people that holds a hex imposes its language on the others there
-          const conq = domP >= 0 && domP !== p && !link[p * NP + domP] && temper[domP] >= 0.75 && share >= 0.5;
+          const conq = domP >= 0 && domP !== p && !link[p * NP + domP] && temper[domP] >= S.aggressive && share >= S.conqShare;
           // a community speaks both for generations before it gives up its own; slower in towns, where minorities keep together
-          if (!conq && lp.get(LG[j]) / t > 0.25) continue;
-          const r = (conq ? 0.15 : 0.07 * share * (domP === p || link[p * NP + domP] ? 1.5 : 1)) * (t >= 0.06 * WCITY ? 0.5 : 1), amt = PP[j] * r, from = LG[j];
+          if (!conq && lp.get(LG[j]) / t > S.shiftBelow) continue;
+          const r = (conq ? S.shiftConq : S.shiftRate * share * (domP === p || link[p * NP + domP] ? S.shiftKin : 1)) * (t >= S.townHex ? S.shiftTown : 1), amt = PP[j] * r, from = LG[j];
           PP[j] -= amt; if (conq){ lastCause[from] = {kind: "war", p: domP}; wImpose.push([i, domP, p]); } else if (!lastCause[from] || lastCause[from].kind !== "war") lastCause[from] = {kind: "shift", l: dl}; addPop(i, p, dl, amt, from, WS[j]); if (PP[j] < 0.5) clear(j); }
       }
       // writing
@@ -7743,32 +7764,32 @@ async function worldRun(clearRoster){
         for (let i = 0; i < nL; i++) totW[i] = tot(i);
         // invented: in the densest long-farmed hex on a river or coast, on a landmass without writing if there is one (else far
         // from any writing), up to the set number of times
-        if (wscripts.filter(m => m.how === "invented").length < Math.round(P.inventions) && rnd() < 0.25){
+        if (wscripts.filter(m => m.how === "invented").length < Math.round(P.inventions) && rnd() < S.wChance){
           // a large landmass without writing, once it farms, waits for its own invention (its cities may be a little smaller)
           const wComp = new Set(); for (let i = 0; i < nL; i++) if (W[i] >= 0) wComp.add(F.comp[landList[i]]);
-          const open = i => !wComp.has(F.comp[landList[i]]) && compSize.get(F.comp[landList[i]]) >= 1500;
+          const open = i => !wComp.has(F.comp[landList[i]]) && compSize.get(F.comp[landList[i]]) >= S.wBigLand;
           let waiting = false; const cand = [];
           for (let i = 0; i < nL; i++){ if (!farmedNow[i] || W[i] >= 0) continue; const o = open(i); if (o) waiting = true;
-            if (ago > farmT[i] - 1500 || corridor[i] < 0.05) continue; const c = catchOf(i); if (c >= (o ? 0.6 : 1) * CITY) cand.push([c, i, o]); }
+            if (ago > farmT[i] - S.wFarmYears || corridor[i] < 0.05) continue; const c = catchOf(i); if (c >= (o ? S.wBigCity : 1) * CITY) cand.push([c, i, o]); }
           cand.sort((a, b) => b[0] - a[0]);
           const inv = wscripts.filter(m => m.how === "invented").map(m => m.cell), writ = []; for (let i = 0; i < nL; i++) if (W[i] >= 0) writ.push(landList[i]);
-          const far = v => inv.every(c => arcKm(c, v) > 2500) && writ.every(c => arcKm(c, v) > 1200);
+          const far = v => inv.every(c => arcKm(c, v) > S.wFarInv) && writ.every(c => arcKm(c, v) > S.wFarWrit);
           const hit = cand.find(x => x[2]) || (!waiting && cand.slice(0, 40).find(([, i]) => far(landList[i]))); // a landmass without writing first
           if (hit){ const i = hit[1], dj = domComm(i), p = SP[dj] - 1, mi = newScript({people: p, node: LG[dj], parent: -1, how: "invented", ago, cell: landList[i], river: M.riverAt[landList[i]] >= 0});
             W[i] = mi; if (pScript[p] < 0) pScript[p] = mi; WS[dj] = mi; writeHex(i, ago); ev(ago, "writinvent", {p, l: LG[dj], cell: landList[i]}); }
         }
         if (wscripts.length){
           // carried along the trade between dense farmland: fastest along rivers and coasts; it fades where people thin out
-          for (let pass = 0; pass < 5; pass++){ // about five hexes a century along the best routes
+          for (let pass = 0; pass < S.wPasses; pass++){ // about five hexes a century along the best routes
           const nw = [];
-          for (let i = 0; i < nL; i++){ if (W[i] < 0) continue; if (!pass && catchOf(i) < 0.5 * TOWN){ W[i] = -1; for (let q = 0; q < WSLOTS; q++) WS[i * WSLOTS + q] = -1; continue; }
+          for (let i = 0; i < nL; i++){ if (W[i] < 0) continue; if (!pass && catchOf(i) < S.wFade * TOWN){ W[i] = -1; for (let q = 0; q < WSLOTS; q++) WS[i * WSLOTS + q] = -1; continue; }
             for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w < 0 || W[w] >= 0 || !farmedNow[w]) continue;
               const pr = (0.25 + 3 * Math.max(0, corridor[i] + corridor[w] - 0.06)) * P.spread; if (rnd() < pr && catchOf(w) >= TOWN) nw.push(w, W[i]); } }
           for (let x = 0; x < nw.length; x += 2){ const w = nw[x]; if (W[w] < 0){ W[w] = adoptScript(nw[x + 1], w, ago); writeHex(w, ago); } }
           }
           // and by sea, from written coasts to dense coasts within the boats' reach
           const cw = coastal.filter(i => W[i] >= 0), Hs = seaHops(S.seaStartMi + (S.seaNowMi - S.seaStartMi) * frac * frac);
-          for (let tries = 0; Hs && cw.length && tries < 8; tries++){
+          for (let tries = 0; Hs && cw.length && tries < S.wSeaTries; tries++){
             if (rnd() > 0.6 * P.spread) continue;
             const i = cw[Math.floor(rnd() * cw.length)], v = landList[i], qd = [], seen = new Set([v]), landings = []; let qi = 0;
             for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (!M.land[w] && sd[w] <= Hs){ seen.add(w); qd.push([w, 1]); } }
@@ -7783,9 +7804,9 @@ async function worldRun(clearRoster){
         for (const [i, cp, q] of wImpose){ const ms = pScript[cp]; if (ms < 0 || W[i] === ms || (W[i] < 0 && catchOf(i) < TOWN)) continue;
           W[i] = ms; const key = cp + ":" + q; if (!wImposed.has(key)){ wImposed.add(key); ev(ago, "writimpose", {p: cp, q, cell: landList[i]}); }
           // the conquered often keep their own script beside the conquerors' for a while (digraphia); the unwritten take theirs
-          for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (SP[j] - 1 === q && (WS[j] < 0 || rnd() < 0.3)) WS[j] = ms; } }
+          for (let k = 0; k < WSLOTS; k++){ const j = i * WSLOTS + k; if (SP[j] - 1 === q && (WS[j] < 0 || rnd() < S.wConq)) WS[j] = ms; } }
         // newcomers to a written place slowly take up writing there; written newcomers keep their own
-        for (let i = 0; i < nL; i++) if (W[i] >= 0) writeHex(i, ago, 0.3);
+        for (let i = 0; i < nL; i++) if (W[i] >= 0) writeHex(i, ago, S.wNew);
       }
       wImpose.length = 0;
       // voyages: from a crowded coast, across open sea as far as this people's boats reach by now
@@ -7811,14 +7832,14 @@ async function worldRun(clearRoster){
         for (let p = 0; p < NP; p++) if (founded[p] && !pExtinct[p] && !pc[p]){ pExtinct[p] = 1; ev(ago, "extinct", {p, by: pLastBy[p]}); }
         nodes.forEach((n, ix) => { if (n.gone || n.kids.length || n.died) return; if (!lc.has(ix)){ n.gone = true; n.died = ago; const c = lastCause[ix] || {}; ev(ago, "langdeath", {l: ix, ...(c.kind === "war" ? {by: c.p} : c.kind === "shift" ? {to: c.l} : {})}); } });
       }
-      if (performance.now() - t0 > 40){ status(`Simulating… ${agoS(ago)}`); await tick(); t0 = performance.now(); }
+      if (performance.now() - t0 > 40){ status(`Simulating… ${agoS(ago)}`, 0.02 + 0.73 * (s + 1) / nSteps); await tick(); t0 = performance.now(); }
     }
     // the present: the modern languages are the areas each language is spoken in now
-    if (nextBound < D){ status("Languages divide (modern)…"); await tick(); boundary(D, 0); }
+    if (nextBound < D){ status("Languages divide (modern)…", 0.77); await tick(); boundary(D, 0); }
     measureWriting();
     // language deaths in the final generation (a language spoken until just now has no modern area) are gone above
     // ---------- towns, cities and trade ----------
-    status("Founding towns and cities…"); await tick();
+    status("Founding towns and cities…", 0.8); await tick();
     const lived = new Uint8Array(M.N); for (let i = 0; i < nL; i++) if (tot(i) > 0) lived[landList[i]] = 1;
     const sim = await settleBuild({seed: S.seed, years: S.farmingAgo, seaMi: S.seaNowMi}, HS.hearths || [], status, lived);
     // each settlement takes the mix of peoples around it; trade hubs, cities and ports draw from further away
@@ -7840,7 +7861,7 @@ async function worldRun(clearRoster){
       s.mix = [...mix].filter(([, x]) => x >= 0.02).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, x]) => [Math.floor(k / 65536), k % 65536, Math.round(x * 100)]);
     });
     // ---------- the languages' sounds, words and writing ----------
-    status("Giving the languages their sounds and words…"); await tick();
+    status("Giving the languages their sounds and words…", 0.86); await tick();
     nodes.forEach(n => { n.x = 0; n.y = 0; });
     const res = runHistory(P, clearRoster, {nodes, D, wscripts: wscripts.map(m => ({...m, node: nodes[m.node] || null}))});
     // characters speak the language of their people at home
@@ -7860,11 +7881,11 @@ async function worldRun(clearRoster){
       landCount: nL, langs, events, hex: await bytesPack(pack),
       writing: {scripts: wscripts.map(m => ({people: m.people, how: m.how, parent: m.parent, ago: m.ago, cell: m.cell, l: m.node})), hex: await bytesPack(Uint8Array.from(W, x => x + 1)), slots: await bytesPack(Uint8Array.from(WS, x => x + 1))}};
     HS.report = res;
-    status("Saving…"); await tick();
+    status("Saving…", 0.97); await tick();
     saveWorld(); SS.sim = null;
     await histSave(out);
   } catch (e){ console.error(e); alert("The History run failed: " + (e.message || e)); }
-  finally { HS.run = null; renderMapSide(); mapDraw(); renderLibEditor(); renderWorldPanel(); renderLibraryCountsOnly(); renderRosterView(); }
+  finally { HS.run = null; HS.prog = 0; const pb = $("#mapProg"); if (pb) pb.hidden = true; renderMapSide(); mapDraw(); renderLibEditor(); renderWorldPanel(); renderLibraryCountsOnly(); renderRosterView(); }
 }
 
 // ---------- saving and loading world/history.json ----------
@@ -8051,62 +8072,104 @@ function renderWorldPanel(){
   const name = new Map(peoples.map(x => [x.id, x.name]));
   const addMenu = a => `<select class="selsm" data-hlmrgadd="${esc(a.id)}" aria-label="Add a people ${esc(a.name)} tends to merge with"><option value="">+ add</option>${histLineages().map(ln =>
     `<optgroup label="${esc(ln.name || "Unnamed")}">${peoples.filter(b => b.lineage === ln.id && b.id !== a.id && !(MM[a.id] || []).includes(b.id)).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
-  const died = r ? r.events.filter(e => e.kind === "extinct" || e.kind === "langdeath") : [];
+  const W = (k, label, min, max, step, tip) => `<label class="f"${tip ? ` data-tip="${esc(tip)}"` : ""}>${esc(label)}<input type="number" data-wset="${k}" min="${min}" max="${max}" step="${step}" value="${esc(S[k])}"></label>`;
+  const H = (k, label, o) => `<label class="f"${o.tip ? ` data-tip="${esc(o.tip)}"` : ""}>${esc(label)}<input type="number" data-hl="${k}" min="${o.min}" max="${o.max}" step="${o.step || 1}" value="${esc(F[k])}"></label>`;
+  const orth = HL_FIELDS.find(([h]) => h === "Orthographies")[1], of = k => orth.find(f => f[0] === k);
+  const col = (title, body, note) => `<div class="craft-grid wcol"><h4>${esc(title)}</h4>${note ? `<p class="wnote">${esc(note)}</p>` : ""}${body}</div>`;
   el.innerHTML = `<div class="hlpanel">
-    <p class="note" style="margin:0 0 10px">Grows the world's peoples, languages, orthographies, towns and trade on the map, from each lineage's origin over ${S.span.toLocaleString()} years. Running it replaces every language and orthography (from ${esc(pl ? "Proto-" + (pl.name || "Unnamed") : protoLang().name)}) and every simulated settlement; places you added stay. Characters keep everything but their languages and orthographies, and each then speaks the language of their people at home.</p>
     ${HS.placing ? `<p class="hplace">Click the map to set the ${esc((lib.lineages.find(l => l.id === HS.placing) || {}).name || "")} origin. <button class="linkbtn" data-hcancel>Cancel</button></p>` : ""}
-    <details class="wsec" data-wsec="origins" ${isOpen("origins", true) || HS.placing ? "open" : ""}><summary>Origins</summary>
-      <ol class="mstops worig">${histLineages().map(ln => { const c = cfg.origins[ln.id], used = r && r.origins[ln.id], col = (peoples.find(p => p.lineage === ln.id && p.core) || {}).color || [128, 128, 128];
-        return `<li><b style="background:rgb(${col.join(",")})"></b><span class="horig-n">${esc(ln.name || "Unnamed lineage")}</span>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(llS(c))}</button>` : `<span class="faint">${used != null ? "the last run chose " + esc(llS(used)) : "the run chooses"}</span>`}
-          <button class="linkbtn" data-hplace="${esc(ln.id)}">${c != null ? "Move" : "Place on the map"}</button>${c != null ? `<button class="skrow-x" data-hunplace="${esc(ln.id)}" aria-label="Let the run choose">×</button>` : ""}</li>`; }).join("")}
-        <li class="faint">${esc(pl ? pl.name || "Unnamed" : "Primordial")}: the proto-language's lineage, with no homeland</li></ol>
-      <p class="faint" style="font-size:12px;margin:4px 0 0">Every species of a lineage branches off from its lineage's land at the species split. Farming starts at one hearth per lineage, the best farmland its peoples hold near the origin.</p></details>
-    <details class="wsec" data-wsec="peoples" ${isOpen("peoples", false) ? "open" : ""}><summary>Peoples</summary>
-      <div class="hllin"><table><thead><tr><th>Species</th><th data-tip="How they treat other peoples on shared land: peaceful peoples live side by side with anyone; aggressive ones drive others out or kill them, unless they tend to merge">Temper</th><th data-tip="How far their boats reach across open sea, on top of the boats setting">Seafaring</th><th data-tip="How well they live in mountains, desert and ice">Hard land</th><th data-tip="These peoples live side by side without fighting, mix more, and shift languages more readily. Twice as strong when both name each other (↔)">Tends to merge with</th></tr></thead><tbody>
-      ${peoples.map(p => { const st = spSet(p.id), m = MM[p.id] || [];
-        return `<tr><td><span class="wsw" style="background:rgb(${p.color.join(",")})"></span>${esc(p.name)}${p.core ? ` <span class="faint">${esc(p.lineageName)} lineage</span>` : ""}</td>
-          <td>${optSel(TEMPER, st.temper, `data-hsp="${esc(p.id)}" data-hk="temper"`)}</td><td>${optSel(SEAFARING, st.sea, `data-hsp="${esc(p.id)}" data-hk="sea"`)}</td><td>${optSel(HARDY, st.hardy, `data-hsp="${esc(p.id)}" data-hk="hardy"`)}</td>
-          <td><div class="mrg">${m.map(b => { const both = (MM[b] || []).includes(p.id); return `<span class="ochip lang"${both ? ` data-tip="Both ways: twice as strong"` : ""}>${esc(name.get(b) || b)}${both ? " ↔" : ""}<button class="skrow-x" data-hlmrgdel="${esc(p.id)}:${esc(b)}" aria-label="Remove ${esc(name.get(b) || b)}">×</button></span>`; }).join("")}${addMenu(p)}</div></td></tr>`; }).join("")}
-      </tbody></table></div></details>
-    <details class="wsec" data-wsec="settings" ${isOpen("settings", false) ? "open" : ""}><summary>Settings</summary>
-      <div class="hlgrid">
-        <div class="hlgrp"><h4>World</h4>
-          ${num("span", "History spans, years", {min: 2000, max: 100000, step: 1000})}
-          ${num("splitAgo", "Species split, years ago", {min: 0, max: 100000, step: 500, tip: "When each lineage's species branch off from its land"})}
-          ${num("farmingAgo", "Farming began, years ago", {min: 0, max: 100000, step: 500})}
-          ${num("seaStartMi", "Boats cross at the start, mi", {min: 0, max: 3000, step: 5, tip: "Open sea a people with 'Some' seafaring can cross; following coasts is always possible"})}
-          ${num("seaNowMi", "…and by now, mi", {min: 0, max: 3000, step: 10, tip: "Also the reach of sea trade"})}</div>
-        <div class="hlgrp"><h4>Languages</h4>
-          ${field(["protoLineage", "Proto-language lineage", "lineage", {tip: "The lineage of the unattested common ancestor. It starts no family and has no homeland"}])}
-          ${num("generations", "Generations", {min: 3, max: 8, tip: "From the first languages to the modern ones; each ends with every language dividing into the areas it is spoken in"}, "hl")}
-          ${num("living", "Living languages (aim)", {min: 1, max: 400, tip: "How finely languages divide; geography decides the rest (separate lands always part, and languages die)"}, "hl")}
-          ${num("signed", "Living signed languages", {min: 0, max: 50}, "hl")}
-          ${num("contact", "Contact frequency ×", {min: 0, max: 3, step: .1}, "hl")}
-          ${num("drift", "Drift pace ×", {min: .2, max: 3, step: .1}, "hl")}
-          ${field(["lifespanDrift", "Long-lived peoples change slower", "check", {}])}</div>
-        <div class="hlgrp"><h4>Writing</h4>${HL_FIELDS.find(([h]) => h === "Orthographies")[1].filter(f => f[0] !== "writtenMin" && f[0] !== "writtenMax")
-          .map(f => f[0] === "inventions" ? ["inventions", "Independent inventions, at most", "num", {min: 0, max: 10, tip: "Writing is invented in the first cities: the densest long-farmed land on a river or coast, far from other writing"}] : f[0] === "spread" ? ["spread", "Spread along trade ×", "num", {min: 0, max: 3, step: .1, tip: "How fast writing travels between dense farmland, fastest along rivers and coasts"}] : f).map(field).join("")}</div>
-      </div>
-      <div class="hllin"><table><thead><tr><th>Family (lineage)</th><th data-tip="How fast its languages change, on top of the overall pace">Drift ×</th><th data-tip="How often its languages borrow from neighbours, on top of the overall frequency">Contact ×</th></tr></thead><tbody>
-        ${histLineages().map(ln => { const s = LS[ln.id], id = esc(ln.id); return `<tr><td>${esc(ln.name || "Unnamed")}</td><td><input type="number" data-hll="${id}:drift" min=".2" max="3" step=".1" value="${esc(s.drift)}"></td><td><input type="number" data-hll="${id}:contact" min="0" max="3" step=".1" value="${esc(s.contact)}"></td></tr>`; }).join("")}
-      </tbody></table></div></details>
     <div class="hlrun"><label>Seed<input type="number" data-wset="seed" value="${esc(S.seed)}" min="1"></label>
-      <button class="btn small" id="worldDice" title="A new random seed">New seed</button>
+      <label class="hlc" data-tip="Keep this seed for the next run; otherwise every run picks a new one"><input type="checkbox" data-wset="fixSeed" ${S.fixSeed ? "checked" : ""}> Fix seed</label>
       <span class="spacer"></span>
-      <label class="hlc"><input type="checkbox" id="worldClear"> Also delete all characters</label>
+      <label class="hlc"><input type="checkbox" data-wset="clearChars" ${S.clearChars !== false ? "checked" : ""} id="worldClear"> Delete all characters</label>
       <button class="btn primary" id="worldRun" ${HS.run ? "disabled" : ""}>${HS.run ? "Running…" : "Run the History generator"}</button></div>
     <div class="mleg-note" id="worldStatus">${esc(HS.run || "")}</div>
-    ${r ? `<div class="hlreport"><dl class="stats">
-        <dt>Last run</dt><dd>${esc(r.made)}, seed ${esc(r.settings.seed)}</dd>
-        ${HS.report ? Object.entries(HS.report.report).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") : ""}
-        <dt>Died out</dt><dd>${died.length ? died.map(e => esc(histEventText(e)) + ` (${esc(agoS(e.y))})`).join(" · ") : "nobody"}</dd></dl>
-        ${HS.report ? HS.report.warnings.map(x => `<p class="warn">${esc(x)}</p>`).join("") : ""}
-        <details class="wsec" data-wsec="chronicle" ${isOpen("chronicle", false) ? "open" : ""}><summary>Chronicle</summary><ol class="hevents">${r.events.slice().sort((a, b) => b.y - a.y).map(e => `<li class="${e.kind === "extinct" || e.kind === "langdeath" ? "hbad" : ""}"><span class="faint">${esc(agoS(e.y))}</span> ${e.cell != null ? `<button class="linkbtn" data-hgo="${e.cell}">${esc(histEventText(e))}</button>` : esc(histEventText(e))}</li>`).join("")}</ol></details></div>` : `<p class="faint" style="margin:8px 0 0;font-size:12.5px">${HS.loading ? "Loading the last run…" : "No run yet."}</p>`}
+    <div class="craft wcraft"><div class="wcols">
+      ${col("Time and place", `
+        ${W("span", "History spans, years", 2000, 100000, 1000)}
+        ${W("splitAgo", "Species split, years ago", 0, 100000, 500, "When each lineage's species branch off from its land")}
+        ${W("farmingAgo", "Farming began, years ago", 0, 100000, 500)}
+        ${W("farmLag", "Other hearths start up to, share of that", 0, 1, .05, "Each lineage farms from its own hearth; all but the first start later, by up to this share of the farming time")}
+        ${W("seaStartMi", "Boats cross at the start, mi", 0, 3000, 5, "Open sea a people with 'Some' seafaring can cross; following coasts is always possible")}
+        ${W("seaNowMi", "…and by now, mi", 0, 3000, 10, "Also the reach of sea trade")}
+        ${W("originKm", "Origins at least this far apart, km", 0, 20000, 100, "For origins the run chooses")}
+        <div class="wsub">Origins</div>
+        <ol class="mstops worig">${histLineages().map(ln => { const c = cfg.origins[ln.id], used = r && r.origins[ln.id], colr = (peoples.find(p => p.lineage === ln.id && p.core) || {}).color || [128, 128, 128];
+          return `<li><b style="background:rgb(${colr.join(",")})"></b><span class="horig-n">${esc(ln.name || "Unnamed lineage")}</span>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(llS(c))}</button>` : `<span class="faint">${used != null ? "last run: " + esc(llS(used)) : "the run chooses"}</span>`}
+            <button class="linkbtn" data-hplace="${esc(ln.id)}">${c != null ? "Move" : "Place"}</button>${c != null ? `<button class="skrow-x" data-hunplace="${esc(ln.id)}" aria-label="Let the run choose">×</button>` : ""}</li>`; }).join("")}</ol>`)}
+      ${col("Population", `
+        ${W("growth", "Growth per century, share of the room left", .05, 1, .05, "How fast communities grow toward what their hex feeds (everyone in a hex shares it)")}
+        ${W("minComm", "Smallest community kept, people", 0, 100, .5)}
+        <p class="wnote">Fixed: up to 4 communities per hex; a newcomer to a full hex replaces the smallest. Peoples' temper, seafaring and hard land are under Anthropology → Culture.</p>`)}
+      ${col("Movement", `
+        ${W("settleFull", "Settlers leave a hex this full", .05, 1, .05, "Share of what the hex feeds")}
+        ${W("settlePasses", "Settling rounds per century", 1, 10, 1)}
+        ${W("driftBase", "Drift to neighbours per century", 0, .3, .01, "Share of each community that moves to neighbouring hexes")}
+        ${W("driftRiver", "…extra along rivers", 0, .3, .01)}
+        ${W("driftCoast", "…extra along coasts", 0, .3, .01)}
+        ${W("driftMin", "Smallest community that moves, people", 0, 100, 1)}
+        ${W("fightLoss", "Fighting strength", 0, 3, .05, "How hard bold and aggressive peoples hit the peoples they share land with")}
+        ${W("fightMax", "Most a fight kills, share of the weaker side", 0, 1, .05)}`)}
+      ${col("Towns and trade", `
+        ${W("townHex", "A market town, people in one hex", 100, 50000, 100)}
+        ${W("townDraw", "Draw from neighbouring languages per century", 0, .3, .005, "Share of each neighbouring community of another language that moves into the town")}
+        ${W("tradeDraw", "Draw from other towns per century", 0, .1, .002, "Share of another town's main community that moves in, keeping its language and script")}
+        ${W("tradeKm", "Trade reach, km", 0, 20000, 100)}
+        ${W("tradeTries", "Trading towns per town per century", 0, 10, 1)}`)}
+      ${col("Language shift", `
+        ${W("shiftBelow", "A minority starts switching below, share", 0, 1, .05, "A community whose language is under this share of its hex starts taking up the main language; above it, it keeps both")}
+        ${W("shiftRate", "Switch rate per century", 0, 1, .01)}
+        ${W("shiftKin", "…times this between related peoples", 0, 5, .1)}
+        ${W("shiftConq", "Switch rate when conquered", 0, 1, .01)}
+        ${W("shiftTown", "…times this in towns", 0, 3, .05)}
+        ${W("aggressive", "Aggressive from temper", 0, 1, .05, "Peoples at or above this temper raid, send war bands and impose their language and writing")}
+        ${W("conqShare", "Conquerors hold at least, share of a hex", 0, 1, .05)}`)}
+      ${col("Languages", `
+        <label class="f" data-tip="The lineage of the unattested common ancestor. It starts no family and has no homeland">Proto-language lineage<select data-hl="protoLineage">${lib.lineages.map(ln => `<option value="${esc(ln.id)}" ${pl === ln ? "selected" : ""}>${esc(ln.name || "Unnamed")}</option>`).join("")}</select></label>
+        ${H("generations", "Generations", {min: 3, max: 8, tip: "Each ends with every language dividing into the areas it is spoken in"})}
+        ${H("living", "Living languages (aim)", {min: 1, max: 400, tip: "How finely languages divide; geography decides the rest"})}
+        ${H("signed", "Living signed languages", {min: 0, max: 50})}
+        ${H("contact", "Contact frequency ×", {min: 0, max: 3, step: .1})}
+        ${H("drift", "Drift pace ×", {min: .2, max: 3, step: .1})}
+        <label class="hlc"><input type="checkbox" data-hl="lifespanDrift" ${F.lifespanDrift ? "checked" : ""}> Long-lived peoples change slower</label>
+        ${W("deathHexes", "A language dies when main in fewer hexes than", 0, 100, 1)}
+        ${W("deathShare", "…or under this share of the hexes it began with", 0, 1, .05)}
+        ${W("pieceHexes", "A daughter language needs at least, hexes", 1, 1000, 1)}
+        ${W("pieceShare", "…or this share of its parent's area", 0, 1, .01)}
+        <div class="wsub">By family</div>
+        <table class="wfam"><thead><tr><th>Family</th><th data-tip="How fast its languages change, on top of the overall pace">Drift ×</th><th data-tip="How often its languages borrow, on top of the overall frequency">Contact ×</th></tr></thead><tbody>
+          ${histLineages().map(ln => { const x = LS[ln.id], id = esc(ln.id); return `<tr><td>${esc(ln.name || "Unnamed")}</td><td><input type="number" data-hll="${id}:drift" min=".2" max="3" step=".1" value="${esc(x.drift)}"></td><td><input type="number" data-hll="${id}:contact" min="0" max="3" step=".1" value="${esc(x.contact)}"></td></tr>`; }).join("")}
+        </tbody></table>`)}
+      ${col("Writing: invention", `
+        ${H("inventions", "Independent inventions, at most", {min: 0, max: 10})}
+        ${W("wCity", "A city that can invent it, people", 1000, 1000000, 1000, "People in a hex and its six neighbours")}
+        ${W("wFarmYears", "Farmed for at least, years", 0, 20000, 100)}
+        ${W("wChance", "Chance per century once a city qualifies", 0, 1, .05)}
+        ${W("wBigLand", "A landmass this big waits for its own, hexes", 0, 200000, 100)}
+        ${W("wBigCity", "…its cities may be this share as big", 0, 1, .05)}
+        ${W("wFarInv", "Else at least this far from other inventions, km", 0, 20000, 100)}
+        ${W("wFarWrit", "…and from any writing, km", 0, 20000, 100)}`)}
+      ${col("Writing: spread", `
+        ${H("spread", "Spread along trade ×", {min: 0, max: 3, step: .1})}
+        ${W("wTown", "A town it reaches, share of a city", 0, 1, .05)}
+        ${W("wPasses", "Spread rounds per century", 0, 20, 1, "About one hex per round along the best routes")}
+        ${W("wSeaTries", "Sea crossings tried per century", 0, 50, 1)}
+        ${W("wFade", "It fades below this share of a town", 0, 2, .05)}
+        ${W("wInspired", "Peoples who invent their own from the idea, share", 0, 1, .05)}
+        ${W("wConq", "Conquered take the conquerors' script, chance", 0, 1, .05)}
+        ${W("wNew", "Newcomers take up writing, per century", 0, 1, .05)}
+        ${W("wLangMin", "A language counts a script used by, share", 0, 1, .01, "Of its speakers; at most two scripts per language")}`)}
+      ${col("Orthography forms", `
+        <label class="f">Tendency toward<select data-hl="tendency">${of("tendency")[3].opts.map(([v, n]) => `<option value="${esc(v)}" ${F.tendency === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        ${H("phonetic", "Pace toward sound-writing ×", {min: 0, max: 3, step: .1})}
+        ${H("diversity", "Local forms (script variety) ×", {min: 0, max: 3, step: .1})}
+        ${H("consolidate", "Modern consolidation ×", {min: 0, max: 3, step: .1})}`, "Only shapes each script's form and type; who writes comes from the map.")}
+    </div></div>
   </div>`;
 }
 function worldPanelClick(e){
   const t = e.target, cfg = histCfg();
-  if (t.closest("#worldRun")){ const clear = $("#worldClear").checked;
+  if (t.closest("#worldRun")){ const clear = histCfg().settings.clearChars !== false;
     if (!confirm(`Run the History generator? It replaces all ${lib.languages.length} languages and ${lib.scripts.length} orthographies, and the simulated towns, cities and trade (places you added stay).${clear ? " Every character will be deleted." : roster.length ? " Characters keep everything except their languages and orthographies." : ""}`)) return;
     worldRun(clear); return; }
   if (t.closest("#worldDice")){ cfg.settings.seed = 1 + Math.floor(Math.random() * 99999); saveWorld(); renderWorldPanel(); return; }
@@ -8119,13 +8182,32 @@ function worldPanelClick(e){
 function worldSetMerge(a, b, on){
   const sp = {...(hlForm.species || {})}, cur = (sp[a] && sp[a].merges) || [];
   sp[a] = {...(sp[a] || {}), merges: on ? [...new Set([...cur, b])] : cur.filter(x => x !== b)};
-  hlForm.species = sp; store.set("histLingForm", hlForm); renderWorldPanel();
+  hlForm.species = sp; store.set("histLingForm", hlForm); renderWorldPanel(); renderCulture();
+}
+// Anthropology → Culture: how each people behaves in the History generator (for now set per species; cultures will
+// take this over)
+function renderCulture(){
+  const el = $("#cultureView"); if (!el) return; el.hidden = libView !== "culture"; if (el.hidden) return;
+  if (!world){ el.innerHTML = `<h2>Culture</h2><p class="faint">Loading the world…</p>`; return; }
+  const peoples = histPeoples(), MM = hlMergeMap(hlForm), name = new Map(peoples.map(x => [x.id, x.name]));
+  const addMenu = a => `<select class="selsm" data-hlmrgadd="${esc(a.id)}" aria-label="Add a people ${esc(a.name)} tends to merge with"><option value="">+ add</option>${histLineages().map(ln =>
+    `<optgroup label="${esc(ln.name || "Unnamed")}">${peoples.filter(b => b.lineage === ln.id && b.id !== a.id && !(MM[a.id] || []).includes(b.id)).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  el.innerHTML = `<div class="linmap-head"><h2>Culture</h2></div>
+    <p class="note" style="margin:0 0 10px">How each people behaves in the History generator. For now these are set per species; cultures that form where peoples meet will take them over.</p>
+    <div class="hllin"><table><thead><tr><th>Species</th><th data-tip="How they treat other peoples on shared land: peaceful peoples live side by side with anyone; aggressive ones drive others out or kill them, unless they tend to merge">Temper</th><th data-tip="How far their boats reach across open sea, on top of the boats setting">Seafaring</th><th data-tip="How well they live in mountains, desert and ice">Hard land</th><th data-tip="These peoples live side by side without fighting, mix more, and shift languages more readily. Twice as strong when both name each other (↔)">Tends to merge with</th></tr></thead><tbody>
+    ${peoples.map(p => { const st = spSet(p.id), m = MM[p.id] || [];
+      return `<tr><td><span class="wsw" style="background:rgb(${p.color.join(",")})"></span>${esc(p.name)}${p.core ? ` <span class="faint">${esc(p.lineageName)} lineage</span>` : ""}</td>
+        <td>${optSel(TEMPER, st.temper, `data-hsp="${esc(p.id)}" data-hk="temper"`)}</td><td>${optSel(SEAFARING, st.sea, `data-hsp="${esc(p.id)}" data-hk="sea"`)}</td><td>${optSel(HARDY, st.hardy, `data-hsp="${esc(p.id)}" data-hk="hardy"`)}</td>
+        <td><div class="mrg">${m.map(b => { const both = (MM[b] || []).includes(p.id); return `<span class="ochip lang"${both ? ` data-tip="Both ways: twice as strong"` : ""}>${esc(name.get(b) || b)}${both ? " ↔" : ""}<button class="skrow-x" data-hlmrgdel="${esc(p.id)}:${esc(b)}" aria-label="Remove ${esc(name.get(b) || b)}">×</button></span>`; }).join("")}${addMenu(p)}</div></td></tr>`; }).join("")}
+    </tbody></table></div>`;
 }
 function worldPanelChange(e){
   const t = e.target, cfg = histCfg();
   if (t.dataset.hlmrgadd !== undefined){ if (t.value) worldSetMerge(t.dataset.hlmrgadd, t.value, true); return; }
   if (t.dataset.hsp){ cfg.species[t.dataset.hsp] = {...spSet(t.dataset.hsp), [t.dataset.hk]: +t.value}; saveWorld(); return; }
-  if (t.dataset.wset){ const k = t.dataset.wset, x = Math.round(+t.value); if (isFinite(x) && x >= 0) cfg.settings[k] = k === "seed" ? Math.max(1, x) : x; saveWorld(); return; }
+  if (t.dataset.wset){ const k = t.dataset.wset;
+    if (t.type === "checkbox"){ cfg.settings[k] = t.checked; saveWorld(); return; }
+    const x = +t.value; if (isFinite(x) && x >= 0) cfg.settings[k] = k === "seed" ? Math.max(1, Math.round(x)) : x; saveWorld(); return; }
   if (t.dataset.hll){ const [id, key] = t.dataset.hll.split(":"), s = {...hlLineageSettings(hlForm)[id]}; s[key] = +t.value; hlForm.lineages = {...(hlForm.lineages || {}), [id]: s}; store.set("histLingForm", hlForm); return; }
   const k = t.dataset.hl; if (!k) return;
   hlForm[k] = t.type === "checkbox" ? t.checked : t.tagName === "SELECT" ? t.value : +t.value; store.set("histLingForm", hlForm);
