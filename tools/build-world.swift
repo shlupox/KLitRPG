@@ -487,7 +487,7 @@ payload.append(contentsOf: riverCells.map { UInt8(1 + min(254, max(0, Int(((log1
 
 let compressed = try (payload as NSData).compressed(using: .zlib) as Data   // raw DEFLATE (RFC 1951)
 let header: [String: Any] = [
-  "format": "klitrpg-world-cells", "version": 1, "source": "World Orogen, seed 69, the moment at 890 Myr",
+  "format": "klitrpg-world-cells", "version": 1, "source": "World Orogen, seed 69, the moment at 1960 Myr",
   "f": F_FINE, "coarseF": F_COARSE, "nearSea": NEAR_SEA, "cells": N, "landCells": landCells.count, "nearSeaCells": nearSea.count,
   "farSeaCells": farSea.count, "coarseCells": coarseCells.count, "rivers": riverCells.count, "riverFlowLog10": [lfMin, lfMax],
   "payloadBytes": payload.count, "compression": "deflate-raw", "layers": layerMeta,

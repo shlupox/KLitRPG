@@ -6199,7 +6199,8 @@ function mapWorkerMain(){
 }
 
 // ---------- state ----------
-const MAP_DATA_URL = "world/cells-f180.bin", MAP_SAT_URL = "maps/satellite-4096.jpg", WORLD_URL = "world/world.json";
+// MAP_VER changes whenever the map files are rebuilt, so browsers fetch the new ones instead of a cached copy.
+const MAP_VER = "?1960", MAP_DATA_URL = "world/cells-f180.bin" + MAP_VER, MAP_SAT_URL = "maps/satellite-4096.jpg" + MAP_VER, MAP_SAT_HD_URL = "maps/satellite-8192.jpg" + MAP_VER, WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
 const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true},
   store.get("mapView", {}));
@@ -6442,6 +6443,11 @@ function mapInitGL(){
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1024, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(1024 * rows * 4));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   MGL = {gl, canvas, P, V, tex, colT, rows, colLayer: null, n: {fillG: g.fillG.length, lineG: g.edgesG.length, fillF: g.fillF.length, lineF: g.edgesF.length}, poleA: g.poleA, poleB: g.poleB};
+  // The 4096 satellite shows at once; the full 8192 one replaces it when it has loaded, if the graphics card takes a texture that size.
+  if (gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192){
+    const hd = new Image(); hd.decoding = "async"; hd.src = MAP_SAT_HD_URL;
+    hd.decode().then(() => { if (!MGL || MGL.gl !== gl) return; gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hd); gl.generateMipmap(gl.TEXTURE_2D); M.satHD = true; mapDraw(); }).catch(() => {});
+  }
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); MGL = null; mapErr = "The graphics card reset the map. Reload the page to see it again."; renderMapStatus(); });
 }
 function mapUploadColors(){

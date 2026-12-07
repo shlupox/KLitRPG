@@ -14,7 +14,7 @@ A worldbuilding workbench for a LitRPG magic system. Roll characters from nine l
 | `tools/` | Runs the Historical Linguistics generator headless (`node tools/run-simulation.js [seed] [--set key=value]`; needs Playwright). Rerunning replaces every language and orthography and deletes every character. |
 | `tools/grid-lab.html` | Grid lab: tries hex grid sizes on the world map, on a flat map and a globe, with what each size costs. Open it at https://shlupox.github.io/KLitRPG/tools/grid-lab.html (it needs a web server, not a file opened from disk). |
 | `world/` | The world map's data: `cells-f180.bin` (every layer for each of the 324,002 hexes, built from the Orogen export by `tools/build-world.swift`) and `world.json` (places added by hand on the Library's Map tab). |
-| `maps/` | Images from the World Orogen export (seed 69, 890 Myr), shrunk to 4096 × 2048: the satellite view and the land mask. |
+| `maps/` | Images from the World Orogen export (seed 69, 1960 Myr): the satellite view at full size (8192 × 4096) and shrunk to 4096 × 2048 for quick loading, and the land mask. |
 | `CLAUDE.md` | Working notes for Claude sessions on this repo. |
 
 ## Using it

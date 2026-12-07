@@ -425,7 +425,7 @@ How the app applies it: rolling and rerolling current values stay under the cap;
 
 This section is the map and planet session's (the "other session" named above). It supersedes the proposed World tab draft: the Map tab will be built fresh, reusing ideas from it where they fit.
 
-The world is the planet from a World Orogen export (seed 69, the moment at 890 Myr; Earth-sized, 6,371 km radius). The plan is a **Map** tab, first in the Library (then Lineages, Languages, Orthographies…), and a whole-world history simulation run on it.
+The world is the planet from a World Orogen export (seed 69, the moment at 1960 Myr since 2026-12-06, before that 890 Myr; Earth-sized, 6,371 km radius). The plan is a **Map** tab, first in the Library (then Lineages, Languages, Orthographies…), and a whole-world history simulation run on it.
 
 Decided:
 - **The Historical Linguistics generator is now called the History generator.** It will simulate peoples, settlements, trade, languages and orthographies on the map's geography instead of an abstract plane. Rerunning it (replacing every language and orthography) is expected.
@@ -534,6 +534,8 @@ How step 2 works:
      - The map: the Languages fill blends a hex's languages by share, and when zoomed in a second language of 15% or more is a dot, a second script a dotted ring. Popups list each orthography's share, and the unwritten share.
 3. Species rules move to each species on the Anthropology page (temper, seafaring, hard land, merging), with new ones for monsters: the largest society it can form (e.g. Sektin colonies of at most 1,000, never a nation), a fixed temper that culture can't change, being easy to dominate by larger numbers, and raiding the countryside rather than threatening cities.
 4. Cultures (proposed; the owner will propose value categories and how they change): the goal is mixed societies, diverse peoples under one cultural banner, so that peoples of one species can fight each other when their cultures differ and both are aggressive. Cultures form where peoples meet and hold values (temper and the like) in place of the species' fixed setting; values drift over time and with events, within the bounds the species allows. Dials for how often cultures form and how fast values change.
+
+- **New map (2026-12-06):** the owner supplied a new export, `KLitWorld.zip` (the same seed 69 world at 1960 Myr), as the map's base. `world/cells-f180.bin` was rebuilt from it with `tools/build-world.swift` (123,856 land hexes; 24,929 river hexes). **The satellite is kept at the full 8192 × 4096** so the map stays as crisp as the export allows when zoomed in (about 5 km a pixel): the app shows the 4096 copy at once and swaps in the 8192 one (`maps/satellite-8192.jpg`, about 8 MB) once it has loaded, if the graphics card takes a texture that size. The map files' URLs carry a version (`MAP_VER`) so browsers don't keep a cached copy of the old map. Histories made on the old map are ignored (the land count differs); the History generator has to be run again, which replaces the languages and orthographies.
 
 Next steps: the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
