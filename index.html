@@ -892,8 +892,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .cg-bar{height:5px;border-radius:3px;background:var(--line)}
 .cg-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .cg-ent{font-size:12px}
-.cg-drift{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:4px}
-.cg-drift input{flex:1}
+.cg-fx{font-size:12.5px;line-height:1.4;color:var(--muted);margin-top:2px}
 .cg-sup{grid-column:span 2}
 .cg-suprow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .cg-suprow:first-of-type{border-top:0}
@@ -3507,18 +3506,42 @@ function renderLibEditorView(){
   libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on Spells, Linguistics on Languages
 }));
 // ---------- Culture: the culture generator (2026-12-06) ----------
-// A culture holds its values on circular continuums, like clock faces: each value's attributes share the face in equal
-// slices, the last wrapping round to the first. Near the middle of a slice a belief is entrenched; near a border it is
-// weakly held, between two. Each value drifts (degrees a century, + is clockwise), so cultures change over time.
+// A culture holds its values on six clock faces, each answering one question, with four beliefs in equal slices; the
+// last wraps round to the first, and opposite slices are opposites. Near the middle of a slice a belief is entrenched;
+// near a border it is weakly held, between two. Over time each value drifts at random, and entrenchment slows it.
+// Each belief says what it will do in the History generator (fx); the generator is being rebuilt to use them.
 // Superstitions are four things the culture loves, likes, dislikes and hates. Saved cultures live in lib.cultures.
 const CULTURE_AXES = [
-  {id: "resources", name: "Resources", q: "How resources are shared throughout society", poles: ["Socialist", "Individualist"]},
-  {id: "reciprocity", name: "Reciprocity", q: "How the culture values gift-giving, trade, favours and obligation", poles: ["Emotional", "Stoic"]},
-  {id: "organization", name: "Organization", q: "How the culture creates structure", poles: ["Open Egalitarian", "Banishment Egalitarian", "Strict Hierarchical", "Dynamic Hierarchical"]},
-  {id: "behavior", name: "Behavior", q: "How the culture values general behaviour in its people", poles: ["Boldness", "Intimacy", "Humility", "Exhibitionism"]},
-  {id: "outlook", name: "Outlook", q: "Where the culture looks to seek glory", poles: ["Inward", "Outward"]},
-  {id: "identity", name: "Identity", q: "What the culture builds itself around", poles: ["Trade", "Military", "Population"]},
-  {id: "outsiders", name: "Outsiders", q: "How the culture approaches foreigners", poles: ["Curious", "Xenophobic"]},
+  {id: "wealth", name: "Wealth", q: "How wealth is made, held and shared", fx: "Sets trade, how hard the land is worked, and inequality.", poles: [
+    ["Communal", "Shares food and land. Tends the land, so hexes wear out slowly. Trades little, and few towns grow rich."],
+    ["Gift", "Gives to bind others. Gifts make alliances and debts between peoples, so peace holds longer between partners. Trades a fair amount."],
+    ["Market", "Buys and sells. Builds trade routes and market towns. Wealth gathers in few hands, and the land is used up faster."],
+    ["Tribute", "Takes from those below. Draws wealth from subject and conquered peoples to feed armies and capitals. Subjects are likelier to revolt."]]},
+  {id: "authority", name: "Authority", q: "Who leads, and why people accept it", fx: "Sets how large a society grows before it splits, how stable it is, and how succession goes.", poles: [
+    ["Council", "Leads by consensus. Peaceful within, but can't grow large: a society splits once it outgrows its councils."],
+    ["Exile", "Keeps everyone equal by casting out the ambitious. Exiled groups break away, migrate and found new settlements."],
+    ["Lineage", "Rules by birth. Grows into large, steady kingdoms, until a line fails and the succession is fought over."],
+    ["Contest", "Rules by merit or strength. Rises fast and adapts, but every succession is a fight, so civil wars are frequent."]]},
+  {id: "pursuit", name: "Pursuit", q: "What the culture strives for", fx: "Sets population growth, trade, how far and often it migrates, and whether it starts wars.", poles: [
+    ["Hearth", "Seeks a full house. Grows its population faster and fills its land before moving on."],
+    ["Commerce", "Seeks profit. Builds and travels trade routes, settles along them, and carries goods, words and writing."],
+    ["Wandering", "Seeks new land. Migrates farther and more often: nomads and explorers, first to cross the sea."],
+    ["Conquest", "Seeks victory. Starts wars and raids, and expands by taking land from others."]]},
+  {id: "strangers", name: "Strangers", q: "What the culture does with the foreigners it meets", fx: "Sets mixing and assimilation, language contact, treaties, isolation and subjugation.", poles: [
+    ["Absorb", "Welcomes and assimilates foreigners. Peoples mix and merge, languages borrow and blend, and the conquered join the culture."],
+    ["Bargain", "Deals at arm's length. Makes treaties and trading posts; peoples live side by side but stay distinct."],
+    ["Shun", "Keeps apart. Little contact or mixing, so its language changes little; strangers are turned away."],
+    ["Dominate", "Rules over foreigners. Subjugates rather than expels, takes tribute and slaves; the ruled keep their ways but resent it."]]},
+  {id: "truth", name: "Truth", q: "How the culture knows the world", fx: "Sets how fast the culture changes, and how writing and magic are found and spread.", poles: [
+    ["Tradition", "Knows by ancestral custom. Changes slowly, adopts new things late, and keeps old scripts and lore."],
+    ["Faith", "Knows by revelation. A priesthood keeps writing and lore, so sacred scripts outlive their spoken language."],
+    ["Inquiry", "Knows by study. Changes fast, invents and spreads writing, and discovers spells and shares them."],
+    ["Mystery", "Knows by hidden insight. Discovers spells but keeps them secret within its orders, so magic spreads slowly."]]},
+  {id: "virtue", name: "Virtue", q: "What the culture admires in a person", fx: "Sets raiding and quarrels, loyalty under conquest, and monuments; and colours its characters.", poles: [
+    ["Boldness", "Admires courage. Raids and fights duels of honour, and is quick to turn quarrels into fights."],
+    ["Intimacy", "Admires loyalty and closeness. Tight kin bonds; resists conquest and assimilation."],
+    ["Humility", "Admires restraint. Settles quarrels peacefully and accepts outside rule more easily."],
+    ["Display", "Admires splendour. Builds monuments and famous cities that draw migrants, envy and rivals."]]},
 ];
 const CULTURE_SUP = [
   {id: "loves", name: "Loves", q: "What this culture loves to see; it inspires greatness"},
@@ -3535,14 +3558,13 @@ const SUPERSTITIONS = ["Ravens", "Owls", "Cats", "Wolves", "Horses", "Snakes", "
   "Eggs", "Milk", "Honey", "Smoke", "Ash", "Caves", "Mountaintops", "The sea", "Rivers in flood", "Strangers at the door", "Newborns", "The dead",
   "Graves", "Boasting", "Debts left unpaid", "Gifts refused", "Burning bread", "Cut hair", "Wells", "Doorways facing west", "Thunder at a birth",
   "Sleeping under the open sky", "Counting aloud", "Uneven tables", "Odd footsteps", "Hearth fires going out", "Blood on a blade"];
-const CULTURE_DRIFT = 6; // the fastest a value turns, degrees a century
-const CULTURE_HUES = [262, 28, 160, 340, 205, 95, 50];
 const cgSlice = ax => 360 / ax.poles.length;
+const cgHue = (ax, k) => 270 + 90 * k / Math.max(1, ax.poles.length - 1); // slices run from purple to red
 const cgWrap = a => ((a % 360) + 360) % 360;
 // where a value sits: its attribute, how entrenched (1 = the middle of its slice, 0 = a border) and the neighbour it leans to
 function cgRead(ax, a){
   const w = cgSlice(ax), n = ax.poles.length, k = Math.floor(cgWrap(a) / w) % n, off = cgWrap(a) - (k + 0.5) * w;
-  return {k, pole: ax.poles[k], strength: 1 - Math.abs(off) / (w / 2), next: ax.poles[(k + (off >= 0 ? 1 : n - 1)) % n]};
+  return {k, pole: ax.poles[k][0], fx: ax.poles[k][1], strength: 1 - Math.abs(off) / (w / 2), next: ax.poles[(k + (off >= 0 ? 1 : n - 1)) % n][0]};
 }
 function cgWords(ax, a){
   const r = cgRead(ax, a);
@@ -3550,23 +3572,17 @@ function cgWords(ax, a){
   if (r.strength >= 0.33) return `${r.pole}, leaning ${r.next}`;
   return `Torn between ${r.pole} and ${r.next}`;
 }
-function cgDriftWords(ax, a, d){
-  if (!d) return "Holding still";
-  const w = cgSlice(ax), n = ax.poles.length, k = Math.floor(cgWrap(a) / w) % n, to = ax.poles[(k + (d > 0 ? 1 : n - 1)) % n];
-  return `Turning toward ${to}, ${Math.abs(d)}° a century`;
-}
 const CG_SYL = ["ka", "ru", "mel", "tha", "or", "vin", "sa", "dor", "el", "ish", "ta", "nor", "bri", "an", "ko", "lu", "ves", "ra", "um", "zen", "ae", "gal", "ith", "mo"];
 function cgName(){ let s = ""; const n = 2 + (Math.random() < 0.4 ? 1 : 0); for (let i = 0; i < n; i++) s += CG_SYL[Math.floor(Math.random() * CG_SYL.length)]; return s[0].toUpperCase() + s.slice(1); }
-const cgDrift = () => Math.round((Math.random() * 2 - 1) * 3 * 10) / 10; // a starting drift of up to 3° a century
-function cgBlank(){ return {id: null, name: cgName(), years: 0, axes: Object.fromEntries(CULTURE_AXES.map(ax => [ax.id, {a: Math.round(Math.random() * 360), d: cgDrift()}])), sup: cgSupRoll({}, {}), locks: {}}; }
+function cgBlank(){ return {id: null, name: cgName(), years: 0, axes: Object.fromEntries(CULTURE_AXES.map(ax => [ax.id, {a: Math.round(Math.random() * 360)}])), sup: cgSupRoll({}, {}), locks: {}}; }
 function cgSupRoll(sup, locks){
   const out = {...sup}, used = new Set(CULTURE_SUP.filter(s => locks[s.id] && out[s.id]).map(s => out[s.id]));
   for (const s of CULTURE_SUP){ if (locks[s.id] && out[s.id]) continue; const pool = SUPERSTITIONS.filter(x => !used.has(x)); out[s.id] = pool[Math.floor(Math.random() * pool.length)]; used.add(out[s.id]); }
   return out;
 }
 function cgNorm(c){ // fill anything missing (axes added later get a random value)
-  c = c && typeof c === "object" ? c : cgBlank(); c.axes = c.axes || {}; c.sup = c.sup || {}; c.locks = c.locks || {}; c.years = c.years || 0;
-  CULTURE_AXES.forEach(ax => { const v = c.axes[ax.id]; if (!v || !isFinite(v.a)) c.axes[ax.id] = {a: Math.round(Math.random() * 360), d: cgDrift()}; });
+  c = c && typeof c === "object" ? c : cgBlank(); c.axes = Object.fromEntries(CULTURE_AXES.filter(ax => c.axes && c.axes[ax.id]).map(ax => [ax.id, {a: c.axes[ax.id].a}])); c.sup = c.sup || {}; c.locks = c.locks || {}; c.years = c.years || 0;
+  CULTURE_AXES.forEach(ax => { const v = c.axes[ax.id]; if (!v || !isFinite(v.a)) c.axes[ax.id] = {a: Math.round(Math.random() * 360)}; });
   c.sup = cgSupRoll(c.sup, Object.fromEntries(CULTURE_SUP.filter(s => c.sup[s.id]).map(s => [s.id, true])));
   if (!c.name) c.name = cgName();
   return c;
@@ -3576,30 +3592,23 @@ const cgSave = () => store.set("cultureDraft", cgCur);
 function cgRoll(){
   const L = cgCur.locks;
   if (!L.name) cgCur.name = cgName();
-  CULTURE_AXES.forEach(ax => { if (!L[ax.id]) cgCur.axes[ax.id] = {a: Math.round(Math.random() * 360), d: cgDrift()}; });
+  CULTURE_AXES.forEach(ax => { if (!L[ax.id]) cgCur.axes[ax.id] = {a: Math.round(Math.random() * 360)}; });
   cgCur.sup = cgSupRoll(cgCur.sup, L); cgCur.years = 0; cgSave(); renderCulture();
 }
-// How time moves a culture, each century (settings on the page, kept in this browser):
-//   the drift gets a random kick and loses part of itself, so a value wanders back and forth instead of spinning one way;
-//   entrenchment holds a value back (a centred belief barely moves, one at a border moves freely);
-//   a settling pull draws a value toward the middle of its slice. It is zero at the middle and at the border, so a
-//   border is a tipping point: a value that crosses falls into the next belief and entrenches there.
-// Every 500 years each superstition may change. Locked values and superstitions hold still.
-const CG_TIME_DEFAULT = {kick: 2, fade: 0.05, hold: 0.5, settle: 0.6, sup: 0.3}; // tuned so a value changes belief about 1.5–3 times in 20,000 years and averages about 62% entrenched
+// How time moves a culture, each century (settings on the page, kept in this browser): each value is kicked a random
+// amount, up to the drift amount, either way; entrenchment dampens the kick (a centred belief moves least, one at a
+// border moves freely). Every 500 years each superstition may change. Locked values and superstitions hold still.
+const CG_TIME_DEFAULT = {drift: 10, dampen: 0.8, sup: 0.3}; // a value changes belief about 3 times in 20,000 years and averages about 69% entrenched
 const CG_TIME_INFO = {
-  kick: ["Drift kick", "The largest random change to a value's drift each century, degrees a century", 0, 6, 0.1],
-  fade: ["Drift fade", "Share of its drift a value loses each century, so drifts don't run on forever", 0, 1, 0.01],
-  hold: ["Entrenchment hold", "How much entrenchment slows a value: 0 not at all, 1 a centred belief doesn't move", 0, 1, 0.05],
-  settle: ["Settling pull", "The strongest pull toward the middle of a value's slice, degrees a century; it makes borders tipping points", 0, 10, 0.1],
+  drift: ["Drift amount", "The most a value can move in a century, degrees, in a random direction", 0, 90, 1],
+  dampen: ["Dampen", "How much entrenchment slows the drift: 0 not at all, 1 a belief at the middle of its slice doesn't move", 0, 1, 0.05],
   sup: ["Superstition change", "Chance each superstition changes every 500 years", 0, 1, 0.05],
 };
-let cgTime = {...CG_TIME_DEFAULT, ...store.get("cultureTime", {})};
+let cgTime = {...CG_TIME_DEFAULT, ...store.get("cultureTime2", {})};
 function cgStep(){ // one century
   const T = cgTime, before = cgCur.years;
-  CULTURE_AXES.forEach(ax => { if (cgCur.locks[ax.id]) return; const v = cgCur.axes[ax.id], w = cgSlice(ax), r = cgRead(ax, v.a), off = cgWrap(v.a) - ((r.k + 0.5) * w);
-    v.d = Math.max(-CULTURE_DRIFT, Math.min(CULTURE_DRIFT, Math.round((v.d * (1 - T.fade) + (Math.random() * 2 - 1) * T.kick) * 10) / 10));
-    const move = v.d * (1 - T.hold * r.strength) - T.settle * Math.sin(Math.PI * off / (w / 2));
-    v.a = Math.round(cgWrap(v.a + move) * 10) / 10; });
+  CULTURE_AXES.forEach(ax => { if (cgCur.locks[ax.id]) return; const v = cgCur.axes[ax.id], r = cgRead(ax, v.a);
+    v.a = Math.round(cgWrap(v.a + (Math.random() * 2 - 1) * T.drift * (1 - T.dampen * r.strength)) * 10) / 10; });
   cgCur.years += 100;
   if (Math.floor(cgCur.years / 500) > Math.floor(before / 500)){
     const L = {...cgCur.locks}; CULTURE_SUP.forEach(x => { if (Math.random() >= T.sup) L[x.id] = true; });
@@ -3622,40 +3631,36 @@ function cgPlay(on){
 }
 // the clock face: slices, labels, the hand at the value and an arrow for its drift
 function cgClock(ax, i){
-  const v = cgCur.axes[ax.id], w = cgSlice(ax), R = 84, hue = CULTURE_HUES[i % CULTURE_HUES.length], r = cgRead(ax, v.a);
+  const v = cgCur.axes[ax.id], w = cgSlice(ax), R = 84, r = cgRead(ax, v.a);
   const pt = (deg, rad) => { const t = (deg - 90) * Math.PI / 180; return [(rad * Math.cos(t)).toFixed(2), (rad * Math.sin(t)).toFixed(2)]; };
   let h = "";
-  ax.poles.forEach((p, k) => {
+  ax.poles.forEach(([p, fx], k) => {
     const a0 = k * w, a1 = (k + 1) * w, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), on = k === r.k;
-    h += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 ${w > 180 ? 1 : 0} 1 ${x1} ${y1}Z" fill="hsl(${(hue + k * 360 / ax.poles.length) % 360} 55% 55% / ${on ? 0.42 : 0.16})" stroke="var(--panel)" stroke-width="1.5"/>`;
+    h += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 ${w > 180 ? 1 : 0} 1 ${x1} ${y1}Z" fill="hsl(${cgHue(ax, k)} 62% 55% / ${on ? 0.6 : 0.22})" stroke="var(--panel)" stroke-width="1.5" data-tip="${esc(p + ": " + fx)}"/>`;
     const [lx, ly] = pt((k + 0.5) * w, R * 0.58), words = p.split(" ");
     h += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" class="cg-lab${on ? " on" : ""}">${words.map((wd, j) => `<tspan x="${lx}" dy="${j ? "1.15em" : (words.length > 1 ? "-0.55em" : "0")}">${esc(wd)}</tspan>`).join("")}</text>`;
   });
   h += `<circle r="${R}" fill="none" stroke="var(--line2)"/>`;
-  // drift arrow just outside the rim, exaggerated ten times so it reads
-  if (v.d){ const span = v.d * 10, [ax0, ay0] = pt(v.a, R + 8), [ax1, ay1] = pt(v.a + span, R + 8), [hx, hy] = pt(v.a + span + Math.sign(span) * 6, R + 8), [bx, by] = pt(v.a + span, R + 3), [cx, cy] = pt(v.a + span, R + 13);
-    h += `<path d="M${ax0} ${ay0}A${R + 8} ${R + 8} 0 0 ${span > 0 ? 1 : 0} ${ax1} ${ay1}" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M${bx} ${by}L${hx} ${hy}L${cx} ${cy}Z" fill="var(--accent)"/>`; }
   const [nx, ny] = pt(v.a, R - 4);
-  h += `<line x1="0" y1="0" x2="${nx}" y2="${ny}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${nx}" cy="${ny}" r="5" fill="var(--ink)"/><circle r="4" fill="var(--ink)"/>`;
+  h += `<line x1="0" y1="0" x2="${nx}" y2="${ny}" style="pointer-events:none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${nx}" cy="${ny}" r="5" fill="var(--ink)"/><circle r="4" fill="var(--ink)"/>`;
   return `<svg class="cg-clock" viewBox="-100 -100 200 200" data-cgdial="${ax.id}" role="slider" aria-label="${esc(ax.name)}" aria-valuetext="${esc(cgWords(ax, v.a))}" tabindex="0">${h}</svg>`;
 }
 const cgLock = (k, label) => { const on = !!cgCur.locks[k]; return `<button class="lock ${on ? "on" : ""}" data-cglock="${k}" title="${on ? "Unlock" : "Lock"} ${esc(label)}" aria-pressed="${on}">${on ? LOCK_ON : LOCK_OFF}</button>`; };
 function cgCardHTML(ax, i){
   const v = cgCur.axes[ax.id], r = cgRead(ax, v.a);
   return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span>${cgLock(ax.id, ax.name)}</div>
-    <div class="cg-q faint">${esc(ax.q)}</div>
+    <div class="cg-q faint" data-tip="${esc("In the History generator: " + ax.fx + " Hover a slice for what each belief does.")}">${esc(ax.q)}</div>
     ${cgClock(ax, i)}
     <div class="cg-read">${esc(cgWords(ax, v.a))}</div>
-    <div class="cg-bar" title="How entrenched: full in the middle of a slice, empty at a border"><i style="width:${Math.round(r.strength * 100)}%"></i></div>
+    <div class="cg-bar" data-tip="How entrenched: full at the middle of a slice, empty at a border. Entrenchment dampens drift, so entrenched beliefs change slowly."><i style="width:${Math.round(r.strength * 100)}%"></i></div>
     <div class="cg-ent faint">Entrenched ${Math.round(r.strength * 100)}%</div>
-    <label class="cg-drift"><span>Drift</span><input type="range" min="${-CULTURE_DRIFT}" max="${CULTURE_DRIFT}" step="0.1" value="${v.d}" data-cgdrift="${ax.id}" aria-label="${esc(ax.name)} drift, degrees a century"></label>
-    <div class="cg-ent faint">${esc(cgDriftWords(ax, v.a, v.d))}</div>`;
+    <div class="cg-fx">${esc(r.fx)}</div>`;
 }
 function renderCulture(){
   const el = $("#cultureView"); if (!el) return; el.hidden = libView !== "culture"; if (el.hidden) return;
   const saved = lib.cultures || [];
   el.innerHTML = `<div class="linmap-head"><h2>Culture</h2></div>
-    <p class="note" style="margin:0 0 10px">A culture holds its values on clock faces. Near the middle of a slice a belief is entrenched; near a border it is weakly held. Each value drifts over time (the arrow, drawn ten times its real speed). Drag a hand to set it, lock what you want to keep, and roll the rest.</p>
+    <p class="note" style="margin:0 0 10px">A culture holds its values on clock faces. Near the middle of a slice a belief is entrenched; near a border it is weakly held. Over time each value drifts at random; entrenchment slows it. Hover a slice to see what that belief will do in the History generator. Drag a hand to set it, lock what you want to keep, and roll the rest.</p>
     <div class="cg-bar-top">
       <input class="cg-name" data-cgname value="${esc(cgCur.name)}" aria-label="Culture name">${cgLock("name", "name")}
       <button class="btn primary" data-cgroll>Roll</button>
@@ -3668,7 +3673,7 @@ function renderCulture(){
       <button class="btn" data-cgsave>${cgCur.id && saved.some(c => c.id === cgCur.id) ? "Save changes" : "Save culture"}</button>
     </div>
     <details class="cg-time"><summary>How time moves a culture</summary>
-      <p class="faint" style="margin:6px 0">Each century a value's drift gets a random kick and fades a little, so values wander back and forth. Entrenchment holds a value back, and a settling pull draws it toward the middle of its slice, so a border is a tipping point. Every 500 years each superstition may change. Locked values and superstitions hold still.</p>
+      <p class="faint" style="margin:6px 0">Each century every value moves a random amount, up to the drift amount, either way. Entrenchment dampens the move: a belief at the middle of its slice moves least, one at a border moves freely. Every 500 years each superstition may change. Locked values and superstitions hold still.</p>
       <div class="cg-tset">${Object.entries(CG_TIME_INFO).map(([k, [n, tip, lo, hi, st]]) => `<label title="${esc(tip)}"><span>${esc(n)}</span><input type="number" min="${lo}" max="${hi}" step="${st}" value="${cgTime[k]}" data-cgtime="${k}"></label>`).join("")}
         <button class="btn small" data-cgtimereset>Defaults</button></div>
     </details>
@@ -3699,7 +3704,7 @@ function cgInit(){
     const t = e.target;
     if (t.closest("[data-cgroll]")) return cgRoll();
     if (t.closest("[data-cgplay]")) return cgPlay(!cgTimer);
-    if (t.closest("[data-cgtimereset]")){ cgTime = {...CG_TIME_DEFAULT}; store.set("cultureTime", cgTime); return renderCulture(); }
+    if (t.closest("[data-cgtimereset]")){ cgTime = {...CG_TIME_DEFAULT}; store.set("cultureTime2", cgTime); return renderCulture(); }
     const ag = t.closest("[data-cgage]"); if (ag) return cgAge(+ag.dataset.cgage);
     if (t.closest("[data-cgunlock]")){ cgCur.locks = {}; cgSave(); return renderCulture(); }
     const lk = t.closest("[data-cglock]"); if (lk){ const k = lk.dataset.cglock; cgCur.locks[k] = !cgCur.locks[k]; cgSave(); return renderCulture(); }
@@ -3716,9 +3721,7 @@ function cgInit(){
   el.addEventListener("input", e => {
     const t = e.target;
     if (t.dataset.cgname !== undefined){ cgCur.name = t.value; cgSave(); return; }
-    if (t.dataset.cgtime){ const [, , lo, hi] = CG_TIME_INFO[t.dataset.cgtime], x = +t.value; if (t.value !== "" && isFinite(x)){ cgTime[t.dataset.cgtime] = Math.max(lo, Math.min(hi, x)); store.set("cultureTime", cgTime); } return; }
-    if (t.dataset.cgdrift){ cgCur.axes[t.dataset.cgdrift].d = +t.value; cgSave(); const card = t.closest(".cg-card"); card.lastElementChild.textContent = cgDriftWords(CULTURE_AXES.find(ax => ax.id === t.dataset.cgdrift), cgCur.axes[t.dataset.cgdrift].a, +t.value);
-      const svg = card.querySelector("svg"), i = CULTURE_AXES.findIndex(ax => ax.id === t.dataset.cgdrift); svg.outerHTML = cgClock(CULTURE_AXES[i], i); }
+    if (t.dataset.cgtime){ const [, , lo, hi] = CG_TIME_INFO[t.dataset.cgtime], x = +t.value; if (t.value !== "" && isFinite(x)){ cgTime[t.dataset.cgtime] = Math.max(lo, Math.min(hi, x)); store.set("cultureTime2", cgTime); } return; }
   });
   el.addEventListener("change", e => { const t = e.target; if (t.dataset.cgsup){ cgCur.sup[t.dataset.cgsup] = t.value; cgSave(); } });
   el.addEventListener("pointerdown", e => {
