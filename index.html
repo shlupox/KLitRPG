@@ -896,7 +896,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .wsec{margin:8px 0;border-top:1px solid var(--line);padding-top:8px}.wsec > summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink)}
 .wsec .hllin{margin-top:8px}.wsec .hllin td{vertical-align:top}.wsec .selsm{padding:3px 5px;font-size:12px}
 .worig{margin-top:8px}.wsw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.wmixes{display:flex;flex-direction:column;gap:2px}.minfo-wr{margin-top:4px}.wmix{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.wmix i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.wmixes{display:flex;flex-direction:column;gap:2px}.minfo-wr{margin-top:4px}.mleg-sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}.wmix{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.wmix i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
 .shhome{margin-top:10px;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .htime{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.htime input{flex:1;min-width:60px}.htime b{font-size:12px;white-space:nowrap;min-width:110px;text-align:right}
 .hlegend{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px}.hlegend > span{display:inline-flex;align-items:center;gap:4px}
@@ -6193,7 +6193,7 @@ const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, riv
   store.get("mapView", {}));
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, view: mapSt.view});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript});
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -6559,6 +6559,7 @@ function mapRenderOverlay(cellPx){
       ctx.stroke();
     }
   }
+  if (mapSt.vScript && HS.res && HS.res.W && HS.landIx) drawScriptEdges(ctx, pj, cellPx, inView);
   settleDraw(ctx, pj, cellPx);
   // places
   if (mapSt.places && world){
@@ -6626,7 +6627,7 @@ function renderMapSide(){
   const tog = (k, label) => `<label class="mtog"><span>${label}</span><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}></label>`;
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${world && world.sim ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
-    ${HS.res ? `<label class="mtog"><span>Languages</span><input type="checkbox" data-mview="lang" ${mapSt.view === "lang" ? "checked" : ""}></label>${HS.res.W ? `<label class="mtog"><span>Orthographies</span><input type="checkbox" data-mview="script" ${mapSt.view === "script" ? "checked" : ""}></label>` : ""}` : ""}
+    ${HS.res ? tog("vLang", "Languages") + (HS.res.W ? tog("vScript", "Orthographies") : "") : ""}
     ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
   if (MAP_RAW){ h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Raw data layers</div>
     <label class="mlay ${cur ? "" : "on"}"><input type="radio" name="mlay" value="" ${cur ? "" : "checked"}> Nothing</label>`;
@@ -6645,7 +6646,7 @@ function renderMapLegend(){
   const el = $("#mapLegend"); if (!el) return;
   if (HS.placing){ el.textContent = "Click a land hex to set the origin."; return; }
   const r = HS.res; if (!r){ el.innerHTML = ""; return; }
-  if (mapSt.view && mapViewColouring()){ el.innerHTML = mapViewLegend(); return; }
+  if ((mapSt.vLang || mapSt.vScript) && HS.landIx){ el.innerHTML = mapViewLegend(); return; }
   const n = new Map(); (world.sim ? world.sim.settlements : []).forEach(x => { if (x.mix && x.mix[0]) n.set(x.mix[0][0], (n.get(x.mix[0][0]) || 0) + 1); });
   el.innerHTML = r.peoples.map((pe, i) => [pe, i]).filter(([, i]) => n.get(i)).sort((a, b) => n.get(b[1]) - n.get(a[1]))
     .map(([pe, i]) => `<span title="${esc(pe.name)}: the largest people in ${n.get(i)} settlement${n.get(i) === 1 ? "" : "s"}"><i style="background:rgb(${pe.color.join(",")})"></i>${esc(pe.name)}</span>`).join("");
@@ -6719,9 +6720,8 @@ function mapBindEvents(){
   $("#mapSide").addEventListener("change", e => {
     const t = e.target;
     if (t.name === "mlay"){ mapSt.layer = t.value; saveMapSt(); renderMapSide(); mapDraw(); return; }
-    if (t.dataset.mview){ mapSt.view = t.checked ? t.dataset.mview : ""; saveMapSt(); renderMapSide(); mapDraw(); return; } // one view at a time
     const k = t.dataset.mopt; if (!k) return;
-    if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); mapDraw(); }
+    if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); if (k === "vLang" || k === "vScript") renderMapLegend(); mapDraw(); }
     else if (t.type === "range"){ mapSt[k] = +t.value; saveMapSt(); }
   });
   $("#mapSide").addEventListener("input", e => { const t = e.target, k = t.dataset.mopt; if (t.type !== "range" || !k) return; mapSt[k] = +t.value; if (k === "fadeLat") t.nextElementSibling.textContent = `past ${t.value}°`; mapDraw(); });
@@ -7907,24 +7907,48 @@ const hsl2rgb = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12, a =
 const langRoot = L => { let x = L, k = 0; while (x && x.parentId && k++ < 50){ const p = langById(x.parentId); if (!p) break; x = p; } return x || L; };
 const langRGB = L => { const h = (hashHue(langRoot(L).id) + (hashHue(L.id) / 360 - .5) * 50 + 360) % 360; return hsl2rgb(h, .55 + (hashHue(L.id + "s") / 360) * .3, .42 + (hashHue(L.id + "l") / 360) * .22); };
 const scriptRGB = S => hsl2rgb(hashHue(S.id), .65, .5);
-function mapViewItem(v){ // the language or orthography that colours hex v, or null
-  const mix = hexMix(v); if (!mix.length) return null; const L = histLang(mix[0].l); if (!L) return null;
-  if (mapSt.view === "lang") return L;
-  if (!hexWritten(v)) return null; return langScripts(L)[0] || null;
-}
+const hexLang = v => { const mix = hexMix(v); return mix.length ? histLang(mix[0].l) : null; }; // the language of a hex's largest community
+const hexScript = v => { if (!hexWritten(v)) return null; const L = hexLang(v); return L ? langScripts(L)[0] || null : null; };
+// Languages fill the hexes lightly, so the land shows through; orthographies are drawn as dotted borders on top
 function mapViewColouring(){
-  if (!mapSt.view || !HS.res || !HS.landIx || (mapSt.view === "script" && !HS.res.W)) return null;
-  const rgb = mapSt.view === "lang" ? langRGB : scriptRGB, cache = new Map();
-  return {key: `view:${mapSt.view}:${HS.rev}:${lib.languages.length}:${lib.scripts.length}`, alpha: 0.7, color: v => { const it = mapViewItem(v); if (!it) return [0, 0, 0, 0];
-    let c = cache.get(it.id); if (!c){ c = rgb(it); cache.set(it.id, c); } return [c[0], c[1], c[2], 255]; }};
+  if (!mapSt.vLang || !HS.res || !HS.landIx) return null;
+  const cache = new Map();
+  return {key: `view:lang:${HS.rev}:${lib.languages.length}`, alpha: 0.38, color: v => { const L = hexLang(v); if (!L) return [0, 0, 0, 0];
+    let c = cache.get(L.id); if (!c){ c = langRGB(L); cache.set(L.id, c); } return [c[0], c[1], c[2], 255]; }};
+}
+let scriptEdges = null; // {key, list: [v, w, rgb]}: hex v's side of each border of an orthography's area
+function mapScriptEdges(){
+  const key = `${HS.rev}:${lib.languages.length}:${lib.scripts.length}`; if (scriptEdges && scriptEdges.key === key) return scriptEdges.list;
+  const at = new Map(), list = [];
+  for (let v = 0; v < M.N; v++){ if (!M.land[v]) continue; const S = hexScript(v); if (S) at.set(v, S); }
+  for (const [v, S] of at){ const c = scriptRGB(S); for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k], T = at.get(w); if (!T || T.id !== S.id) list.push(v, w, c); } }
+  scriptEdges = {key, list}; return list;
+}
+function drawScriptEdges(ctx, pj, cellPx, inView){
+  const E = mapScriptEdges(), d = mapDpr; if (!E.length) return;
+  ctx.lineWidth = Math.max(1.2, Math.min(2.4, cellPx / 6)) * d; ctx.setLineDash([Math.max(2, cellPx / 5) * d, Math.max(2, cellPx / 5) * d]); ctx.lineCap = "butt";
+  const groups = new Map(); for (let x = 0; x < E.length; x += 3){ const k = E[x + 2].join(","); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(E[x], E[x + 1]); }
+  for (const [col, g] of groups){
+    ctx.strokeStyle = `rgb(${col})`; ctx.beginPath();
+    for (let x = 0; x < g.length; x += 2){
+      const P = cellCentreScreen(pj, g[x]), Q = cellCentreScreen(pj, g[x + 1]);
+      for (let c = 0; c < P.length && c < Q.length; c++){ const p = P[c], q = Q[c]; if (!inView(p)) continue;
+        const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); if (!L || L > 80 * d * Math.max(1, cellPx)) continue;
+        const h = L / (2 * Math.sqrt(3)), nx = -dy / L * h, ny = dx / L * h, mx = p[0] + dx * .44, my = p[1] + dy * .44; // the shared edge, just inside hex v
+        ctx.moveTo(mx - nx, my - ny); ctx.lineTo(mx + nx, my + ny); }
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
 }
 function mapViewLegend(){
-  const n = new Map(), items = new Map();
-  for (let v = 0; v < M.N; v++){ const it = mapViewItem(v); if (!it) continue; items.set(it.id, it); n.set(it.id, (n.get(it.id) || 0) + 1); }
-  const rgb = mapSt.view === "lang" ? langRGB : scriptRGB, top = [...items.values()].sort((a, b) => n.get(b.id) - n.get(a.id)), shown = top.slice(0, 30);
-  if (!top.length) return `<span class="faint">${mapSt.view === "lang" ? "No languages on the map yet" : "No writing on the map yet"}</span>`;
-  return shown.map(it => `<span title="${esc(it.name || "Unnamed")}: the main ${mapSt.view === "lang" ? "language" : "orthography"} in ${n.get(it.id)} hex${n.get(it.id) === 1 ? "" : "es"}"><i style="background:rgb(${rgb(it).join(",")})"></i>${esc(it.name || "Unnamed")}</span>`).join("")
-    + (top.length > shown.length ? `<span class="faint">and ${top.length - shown.length} more</span>` : "");
+  const part = (on, item, rgb, dotted) => { if (!on) return "";
+    const n = new Map(), items = new Map(); for (let v = 0; v < M.N; v++){ if (!M.land[v]) continue; const it = item(v); if (!it) continue; items.set(it.id, it); n.set(it.id, (n.get(it.id) || 0) + 1); }
+    const top = [...items.values()].sort((a, b) => n.get(b.id) - n.get(a.id)), shown = top.slice(0, dotted ? 30 : 20);
+    if (!top.length) return `<span class="faint">${dotted ? "No writing on the map yet" : "No languages on the map yet"}</span>`;
+    return shown.map(it => `<span title="${esc(it.name || "Unnamed")}: the main ${dotted ? "orthography" : "language"} in ${n.get(it.id)} hex${n.get(it.id) === 1 ? "" : "es"}"><i style="${dotted ? `background:none;border:2px dotted rgb(${rgb(it).join(",")})` : `background:rgb(${rgb(it).join(",")})`}"></i>${esc(it.name || "Unnamed")}</span>`).join("")
+      + (top.length > shown.length ? `<span class="faint">and ${top.length - shown.length} more</span>` : ""); };
+  return part(mapSt.vLang, hexLang, langRGB, false) + (mapSt.vLang && mapSt.vScript ? `<span class="mleg-sep"></span>` : "") + part(mapSt.vScript && HS.res.W, hexScript, scriptRGB, true);
 }
 const langLink = ix => { const l = histLang(ix); return l ? `<button class="linkbtn" data-wlang="${esc(l.id)}">${esc(l.name || "Unnamed")}</button>` : `<span class="faint">a lost language</span>`; };
 function mixHTML(list){ // list of [people, lang, share %]
