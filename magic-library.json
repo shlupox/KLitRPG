@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:21:47.725Z",
+  "savedAt": "2026-12-07T17:22:00.341Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5346,7 +5346,8 @@
           "desc": "",
           "size": "Tiny",
           "climate": "tropical",
-          "terrain": "mountainous"
+          "terrain": "mountainous",
+          "temp": "hot"
         },
         {
           "id": "goblin",
@@ -5354,13 +5355,15 @@
           "desc": "",
           "lifespan": 40,
           "climate": "temperate",
-          "terrain": "hilly"
+          "terrain": "hilly",
+          "temp": "mild"
         },
         {
           "id": "shelvet",
           "name": "Shelvet",
           "desc": "",
-          "lifespan": 30
+          "lifespan": 30,
+          "temp": "mild"
         }
       ],
       "lifespan": 260,
