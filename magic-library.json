@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:25:36.211Z",
+  "savedAt": "2026-12-07T17:25:51.776Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5232,7 +5232,7 @@
   "cultureDials": [
     {
       "id": "dial-mxdjjz58i03",
-      "name": "New dial",
+      "name": "Settling",
       "q": "",
       "features": [
         {
