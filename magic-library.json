@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T21:00:56.042Z",
+  "savedAt": "2026-12-07T22:26:51.200Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5282,14 +5282,16 @@
       ]
     }
   ],
-  "monsters": [],
-  "lineages": [
+  "monsters": [
     {
-      "id": "lin-primordial",
-      "name": "Primordial",
-      "desc": "",
-      "species": []
-    },
+      "id": "monster-mxdubdw92ay",
+      "name": "",
+      "size": "Medium",
+      "tier": 0,
+      "desc": ""
+    }
+  ],
+  "lineages": [
     {
       "id": "lin-human",
       "name": "Human",
