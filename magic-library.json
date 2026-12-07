@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:20:24.307Z",
+  "savedAt": "2026-12-07T00:23:07.439Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20563,9 +20563,15 @@
         "greed",
         "gluttony"
       ],
-      "attained": {},
+      "attained": {
+        "adjuration": {
+          "palladium": 0
+        }
+      },
       "skills": {},
-      "spells": {},
+      "spells": {
+        "spell-mxch0yut1cr": 0
+      },
       "saved": 1796592442369,
       "home": 166329,
       "languages": {
