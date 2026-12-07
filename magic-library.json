@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:22:55.458Z",
+  "savedAt": "2026-12-07T17:23:11.206Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5431,7 +5431,8 @@
           "id": "ogre",
           "name": "Ogre",
           "desc": "",
-          "temp": "cold"
+          "temp": "cold",
+          "precip": "medium"
         },
         {
           "id": "theerkin",
@@ -5440,7 +5441,9 @@
           "lifespan": 80,
           "size": "Medium",
           "climate": "temperate",
-          "terrain": "hilly"
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "medium"
         }
       ],
       "lifespan": 60,
