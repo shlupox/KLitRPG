@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:23:14.506Z",
+  "savedAt": "2026-12-07T00:24:10.150Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20565,21 +20565,22 @@
       ],
       "attained": {
         "adjuration": {
-          "palladium": 0,
-          "primordials": 0
+          "palladium": 0
         }
       },
       "skills": {},
       "spells": {
-        "spell-mxch0yut1cr": 0,
-        "spell-gen03wry4": 0
+        "spell-mxch0yut1cr": 0
       },
       "saved": 1796592442369,
       "home": 166329,
       "languages": {
         "lang-mxcgcxtgoy9": 4
       },
-      "scripts": {}
+      "scripts": {},
+      "prog": {
+        "spell": {}
+      }
     },
     {
       "id": "char-mxccr4mf2oi",
