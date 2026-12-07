@@ -3596,7 +3596,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["peakForage", "moistFull", "river", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
+const HG_LINKABLE = ["peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -8747,17 +8747,22 @@ const HG_SECTIONS = [
     ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross to settle land beyond it. Static: it doesn't change over time.", 0, 2000, 10, 100],
     ["seed", "Seed", "", "Fixes the dice: the same seed and settings give the same run", 1, 999999, 1, 1],
   ]},
-  {name: "Food", note: "What a hex feeds per km², before a species' habitat multipliers. People whose culture forages get foraging + the coast bonus. People whose culture farms get farming in full, foraging on the hex's land that isn't farmland, and the coast bonus. Never less than the least food.", fields: [
-    "Foraging: wild plants, game and fish, from the map's climate",
-    ["peakForage", "Peak forage density", "people per km²", "What the richest wild land feeds: a growing season all year, with enough water. Foraging = this × (growing season months ÷ 12) × moisture, plus the river bonus.", 0, 10, 0.01, 0.3],
-    ["moistFull", "Moisture for full forage", "rain ÷ evaporation", "How wet land must be to forage fully, as the map's aridity (yearly rain over what could evaporate). Moisture = aridity ÷ this, at most 1: drier land feeds proportionally less.", 0.05, 5, 0.05, 0.65],
-    ["river", "River bonus", "people per km²", "More food in a hex a river runs through: fish, water and the life along its banks", 0, 10, 0.01, 0.1],
+  {name: "Food", note: "What a hex feeds per km², before a species' habitat multipliers. People whose culture forages get gathering + hunting + fishing. People whose culture farms get farming in full, gathering and hunting on the hex's land that isn't farmland (fields displace wild plants and game), and all the fishing. Never less than the least food.", fields: [
+    "Gathering and hunting: wild plants and game, from the map's climate",
+    ["peakGather", "Peak gathering", "people per km²", "What wild plants feed on the richest land: a growing season all year, with enough water. Gathering = this × (growing season months ÷ 12) × moisture.", 0, 10, 0.01, 0.2],
+    ["peakGame", "Peak game", "people per km²", "What land game feeds on the richest land. Hunting = this × √(growing season months ÷ 12) × moisture: the square root lets short-season land such as tundra still feed real herds.", 0, 10, 0.01, 0.1],
+    ["moistFull", "Moisture for full yield", "rain ÷ evaporation", "How wet land must be for full gathering and hunting, as the map's aridity (yearly rain over what could evaporate). Moisture = aridity ÷ this, at most 1: drier land feeds proportionally less.", 0.05, 5, 0.05, 0.65],
+    "Fishing: rivers, lakes and the sea. Everyone gets it, whether their culture forages or farms.",
+    ["streamFish", "Stream fishing", "people per km²", "In a hex a stream runs through", 0, 10, 0.01, 0.05],
+    ["riverFish", "River fishing", "people per km²", "In a hex a river runs through", 0, 10, 0.01, 0.1],
+    ["greatFish", "Great river fishing", "people per km²", "In a hex a great river runs through", 0, 10, 0.01, 0.2],
+    ["lakeFish", "Lake fishing", "people per km²", "In a hex with a lake in it or beside it", 0, 10, 0.01, 0.15],
+    ["fish", "Sea fishing", "people per km²", "On a sea coast: this × (1 + upwelling, up to 1) × (1 − sea ice), from the richest sea hex alongside. Up to twice this where the sea wells up; nothing where it is frozen all year.", 0, 10, 0.01, 0.15],
     "Farming: crops and herds, from the map's farmland. Farming is a discovery of cultures: a culture farms once it discovers farming or the forced year comes, and a culture born from a farming culture's people keeps it.",
     ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map, 75 is the richest 3% of land; 50, the richest 10%.", 0, 1000, 1, 75],
     ["farmForce", "Force farming from year", "", "From this year every culture farms, whether or not it has discovered farming", 0, 200000, 100, 10000],
     "Everywhere",
-    ["fish", "Coast bonus", "people per km²", "More food on a sea coast; twice this where the sea wells up. Fishing: everyone on a coast gets it, whether their culture forages or farms.", 0, 10, 0.01, 0.15],
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
   ]},
   {name: "Population growth", fields: [
@@ -8840,15 +8845,17 @@ async function hgRun(){
     const nb = new Int32Array(nL * 6).fill(-1), base = new Float32Array(nL), coast = new Uint8Array(nL);
     const pe = M.layerById.people, up = M.layerById.upwelling, peA = new Float32Array(nL), fz = new Float32Array(nL); // fz: the coast bonus's factor (0 inland)
     const fl = new Float32Array(nL), FW = M.layerById.farmWatered, FR = M.layerById.farmRain; // fl: the hex's share of farmland
-    const gro = new Float32Array(nL), ari = new Float32Array(nL), riv = new Uint8Array(nL), GR = M.layerById.growing, AR = M.layerById.aridity;
+    const sgro = new Float32Array(nL), gro = new Float32Array(nL), ari = new Float32Array(nL), riv = new Uint8Array(nL), lake = new Uint8Array(nL), LK = M.layerById.lake, ICE = M.layerById.seaice, GR = M.layerById.growing, AR = M.layerById.aridity;
     // food per km² in hex i under settings q: (1 − a) × foraging + a × farming + coast, at least the least food; a: the farmed share
     // food per km² in hex i under settings q, for a species that farms or not: farmers farm the farmland and forage the rest
-    const foodAt = (q, i, farms) => { const forage = q.peakForage * gro[i] * Math.min(1, ari[i] / q.moistFull) + q.river * riv[i];
-      return Math.max(q.foodMin, (farms ? forage * (1 - fl[i]) + peA[i] * q.farmScale : forage) + q.fish * fz[i]); };
+    const foodAt = (q, i, farms) => { const m = Math.min(1, ari[i] / q.moistFull), wild = q.peakGather * gro[i] * m + q.peakGame * sgro[i] * m;
+      const fishing = (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
+      return Math.max(q.foodMin, (farms ? wild * (1 - fl[i]) + peA[i] * q.farmScale : wild) + fishing); };
     for (let i = 0; i < nL; i++){ const v = landList[i]; let fish = 0;
-      for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (li[w] >= 0) nb[i * 6 + k] = li[w]; else if (!M.land[w]){ coast[i] = 1; fish = Math.max(fish, Math.max(C.fish, 1e-9) * (1 + Math.min(1, realValue(up, w)))); } }
-      peA[i] = realValue(pe, v) || 0; fl[i] = Math.max(0, Math.min(1, Math.max(realValue(FW, v) || 0, realValue(FR, v) || 0))); fz[i] = fish ? fish / Math.max(C.fish, 1e-9) : 0;
-      gro[i] = Math.max(0, Math.min(12, realValue(GR, v) || 0)) / 12; ari[i] = Math.max(0, realValue(AR, v) || 0); riv[i] = M.riverAt[v] >= 0 ? 1 : 0;
+      for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (li[w] >= 0) nb[i * 6 + k] = li[w]; else if (!M.land[w]){ coast[i] = 1; fish = Math.max(fish, (1 + Math.min(1, realValue(up, w) || 0)) * (1 - Math.min(1, realValue(ICE, w) || 0))); }
+        if (LK.data[w] >= 50) lake[i] = 1; }
+      peA[i] = realValue(pe, v) || 0; fl[i] = Math.max(0, Math.min(1, Math.max(realValue(FW, v) || 0, realValue(FR, v) || 0))); fz[i] = fish; if ((realValue(LK, v) || 0) >= 0.05) lake[i] = 1;
+      gro[i] = Math.max(0, Math.min(12, realValue(GR, v) || 0)) / 12; sgro[i] = Math.sqrt(gro[i]); ari[i] = Math.max(0, realValue(AR, v) || 0); const ri = M.riverAt[v]; riv[i] = ri < 0 ? 0 : M.rivers.size[ri] >= 170 ? 3 : M.rivers.size[ri] >= 90 ? 2 : 1; // the popup's stream, river and great river
       base[i] = foodAt(C, i, false) * area; }
     // what each species' preferences make of each hex
     const cls = HAB_DIMS.map(d => { const a = new Uint8Array(nL), ids = d.list.map(x => x[0]); for (let i = 0; i < nL; i++) a[i] = ids.indexOf(d.of(landList[i])) + 1; return a; });
