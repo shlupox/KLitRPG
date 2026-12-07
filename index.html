@@ -908,8 +908,16 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .habtab td{padding:3px 6px}
 .habtab .selsm{width:auto}
 .hab-mult{width:7ch}
-.hab-row{flex-wrap:wrap}
+.hab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr) 90px);gap:8px 10px;align-items:end}
 .hab-x{flex:0 0 auto}
+.cg-dialbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 12px}
+.cg-effects{font-size:13px;color:var(--muted)}
+.cg-effects b{color:var(--ink);font-weight:600}
+.cg-builder{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.cg-btab{border-collapse:collapse}
+.cg-btab th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:2px 6px}
+.cg-btab td{padding:3px 6px}
+.cg-sw{display:inline-block;width:12px;height:12px;border-radius:3px}
 .cg-savedh{margin:18px 0 8px;font-size:15px}
 .cg-saved{display:flex;flex-wrap:wrap;gap:8px}
 .cg-chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px}
@@ -2329,6 +2337,8 @@ function cleanLib(){
   if (!Array.isArray(lib.cultures)) lib.cultures = [];
   // monsters (the Bestiary, 2026-12-06): not people, no culture, never assimilate: {id, name, size, tier, desc}
   if (!Array.isArray(lib.monsters)) lib.monsters = [];
+  // culture dials the owner builds (2026-12-07): {id, name, q, features: [{name, param, mult}]} (2–8 features)
+  if (!Array.isArray(lib.cultureDials)) lib.cultureDials = [];
   // languages from before baking (v2): drift there ran one step gentler, so map the old names onto the new scale
   lib.languages.forEach(l => { if (l.v !== 2){ l.strength = {light:"light", moderate:"light", heavy:"moderate"}[l.strength] || "light"; delete l.baked; l.v = 2; } });
   lib.lineages.forEach(ln => {
@@ -2973,59 +2983,61 @@ function renderLibrary(){
   renderLibEditor(); renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz();
 }
 // ---------- habitat: where a species prefers to settle (2026-12-07) ----------
-// Each lineage, and any sub-species overriding it, may prefer one of five climates (the Köppen groups) and one of three
-// elevations, each with a multiplier. In the History generator, a hex that matches a preference multiplies the food it
-// gives that species (that species only); when both match, both multipliers apply.
-const CLIMATES = [
-  ["tropical", "Tropical", "Köppen A: hot all year, wet or with a wet season (rainforest, monsoon, savanna)"],
-  ["arid", "Arid", "Köppen B: deserts and steppes, where evaporation outruns rain"],
-  ["temperate", "Temperate", "Köppen C: mild winters (oceanic, Mediterranean, humid subtropical, subtropical highland)"],
-  ["continental", "Continental", "Köppen D: hot or warm summers and freezing winters, up to the subarctic"],
-  ["polar", "Polar", "Köppen E: tundra and ice cap"],
-];
+// Each lineage, and any sub-species overriding it, may prefer one class of each of four map measures: climate (the five
+// Köppen groups), elevation, temperature and precipitation, each with a multiplier. In the History generator, a hex that
+// matches a preference multiplies the food it gives that species (that species only); every match applies.
 const HAB_RELIEF_HILLY = 300, HAB_RELIEF_MOUNTAIN = 1000, HAB_ELEV_MOUNTAIN = 2500; // metres
-const TERRAINS = [
-  ["flat", "Flat", `Less than ${HAB_RELIEF_HILLY} m between the lowest and highest ground in the hex`],
-  ["hilly", "Hilly", `${HAB_RELIEF_HILLY}–${HAB_RELIEF_MOUNTAIN} m between the lowest and highest ground in the hex`],
-  ["mountainous", "Mountainous", `${HAB_RELIEF_MOUNTAIN} m or more between the lowest and highest ground in the hex, or ground above ${HAB_ELEV_MOUNTAIN} m`],
+const HAB_TEMP_MILD = 8, HAB_TEMP_HOT = 20; // °C, the year's mean
+const HAB_RAIN_MED = 30, HAB_RAIN_HIGH = 80; // mm a month, the year's mean
+const HAB_DIMS = [
+  {key: "climate", mult: "climateMult", layer: "climate5", name: "Climate", layerName: "Climate (five groups)", list: [
+    ["tropical", "Tropical", "Köppen A: hot all year, wet or with a wet season (rainforest, monsoon, savanna)"],
+    ["arid", "Arid", "Köppen B: deserts and steppes, where evaporation outruns rain"],
+    ["temperate", "Temperate", "Köppen C: mild winters (oceanic, Mediterranean, humid subtropical, subtropical highland)"],
+    ["continental", "Continental", "Köppen D: hot or warm summers and freezing winters, up to the subarctic"],
+    ["polar", "Polar", "Köppen E: tundra and ice cap"]],
+    of: v => { const m = M.layerById.koppen, g = ((m.cats[m.data[v]] || "").match(/\(([A-E])/) || [])[1]; return {A: "tropical", B: "arid", C: "temperate", D: "continental", E: "polar"}[g] || ""; }},
+  {key: "terrain", mult: "terrainMult", layer: "terrain3", name: "Elevation", layerName: "Elevation (flat, hilly, mountainous)", list: [
+    ["flat", "Flat", `Less than ${HAB_RELIEF_HILLY} m between the lowest and highest ground in the hex`],
+    ["hilly", "Hilly", `${HAB_RELIEF_HILLY}–${HAB_RELIEF_MOUNTAIN} m between the lowest and highest ground in the hex`],
+    ["mountainous", "Mountainous", `${HAB_RELIEF_MOUNTAIN} m or more between the lowest and highest ground in the hex, or ground above ${HAB_ELEV_MOUNTAIN} m`]],
+    of: v => { const rel = realValue(M.layerById.relief, v), el = realValue(M.layerById.elev, v); return rel >= HAB_RELIEF_MOUNTAIN || el >= HAB_ELEV_MOUNTAIN ? "mountainous" : rel >= HAB_RELIEF_HILLY ? "hilly" : "flat"; }},
+  {key: "temp", mult: "tempMult", layer: "temp3", name: "Temperature", layerName: "Temperature (cold, mild, hot)", list: [
+    ["cold", "Cold", `A yearly mean under ${HAB_TEMP_MILD} °C`],
+    ["mild", "Mild", `A yearly mean of ${HAB_TEMP_MILD}–${HAB_TEMP_HOT} °C`],
+    ["hot", "Hot", `A yearly mean of ${HAB_TEMP_HOT} °C or more`]],
+    of: v => { const t = realValue(M.layerById.temp, v); return t >= HAB_TEMP_HOT ? "hot" : t >= HAB_TEMP_MILD ? "mild" : "cold"; }},
+  {key: "precip", mult: "precipMult", layer: "precip3", name: "Precipitation", layerName: "Precipitation (low, medium, high)", list: [
+    ["low", "Low", `Under ${HAB_RAIN_MED} mm of rain and snow a month, on average (about ${HAB_RAIN_MED * 12} mm a year)`],
+    ["medium", "Medium", `${HAB_RAIN_MED}–${HAB_RAIN_HIGH} mm a month, on average`],
+    ["high", "High", `${HAB_RAIN_HIGH} mm a month or more, on average (about ${HAB_RAIN_HIGH * 12} mm a year)`]],
+    of: v => { const p = realValue(M.layerById.precip, v); return p >= HAB_RAIN_HIGH ? "high" : p >= HAB_RAIN_MED ? "medium" : "low"; }},
 ];
 const HAB_MULT = 1.5; // a preference's multiplier until one is set
-const HAB_KEYS = ["climate", "climateMult", "terrain", "terrainMult"], HAB_NUM = new Set(["climateMult", "terrainMult"]);
+const HAB_KEYS = HAB_DIMS.flatMap(h => [h.key, h.mult]), HAB_NUM = new Set(HAB_DIMS.map(h => h.mult));
 const habName = (list, k) => (list.find(x => x[0] === k) || [, ""])[1];
-// a species' habitat, inherited from its lineage where it sets nothing
+// a species' habitat, inherited from its lineage where it sets nothing: {climate, climateMult, terrain, …}
 function speciesHabitat(id){
   const i = speciesInfo(id); if (!i) return null;
   const ln = i.lineage, sp = i.species || {}, get = k => (sp[k] != null && sp[k] !== "" ? sp[k] : ln[k] != null && ln[k] !== "" ? ln[k] : null);
-  const climate = get("climate") || "", terrain = get("terrain") || "";
-  return {climate, climateMult: climate ? numOrNull(get("climateMult")) ?? HAB_MULT : 1, terrain, terrainMult: terrain ? numOrNull(get("terrainMult")) ?? HAB_MULT : 1};
+  const h = {}; HAB_DIMS.forEach(d => { h[d.key] = get(d.key) || ""; h[d.mult] = h[d.key] ? numOrNull(get(d.mult)) ?? HAB_MULT : 1; });
+  return h;
 }
-function hexClimate(v){ // the hex's Köppen class folded into the five groups
-  const m = M.layerById.koppen; if (!m || !M.land[v]) return "";
-  const g = ((m.cats[m.data[v]] || "").match(/\(([A-E])/) || [])[1];
-  return {A: "tropical", B: "arid", C: "temperate", D: "continental", E: "polar"}[g] || "";
-}
-function hexTerrain(v){ // from the heightmap: the relief inside the hex, and its elevation
-  if (!M.land[v]) return "";
-  const rel = realValue(M.layerById.relief, v), el = realValue(M.layerById.elev, v);
-  return rel >= HAB_RELIEF_MOUNTAIN || el >= HAB_ELEV_MOUNTAIN ? "mountainous" : rel >= HAB_RELIEF_HILLY ? "hilly" : "flat";
-}
-// the multiplier on the food a hex gives this species: its climate's and its elevation's, when they match
+const hexHabitat = (d, v) => M.land[v] ? d.of(v) : ""; // a hex's class on one measure
+// the multiplier on the food a hex gives this species: the product of every preference the hex matches
 function speciesFoodMult(id, v){
   const h = speciesHabitat(id); if (!h) return 1;
-  return (h.climate && h.climate === hexClimate(v) ? h.climateMult : 1) * (h.terrain && h.terrain === hexTerrain(v) ? h.terrainMult : 1);
+  return HAB_DIMS.reduce((x, d) => x * (h[d.key] && h[d.key] === hexHabitat(d, v) ? h[d.mult] : 1), 1);
 }
 // form controls, shared by the Species table and the lineage page. own: the record's values; inh: the lineage's, for a
 // sub-species (blank inherits), or null for a lineage. attr(k) gives the data attributes that say where a value goes.
 function habControls(own, inh, attr, compact){
-  const sel = (k, list, label) => `<select class="selsm" ${attr(k)} aria-label="${label}">${inh
-      ? `<option value="" class="inh">Inherit (${esc(habName(list, inh[k]) || "none")})</option>`
-      : `<option value="">No preference</option>`}${list.map(([id, nm, tip]) => `<option value="${id}" title="${esc(tip)}"${own[k] === id ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select>`;
-  const num = (k, label) => `<input type="number" class="hab-mult" min="0" step="0.05" ${attr(k)} value="${own[k] ?? ""}" placeholder="${inh ? (inh[k] ?? HAB_MULT) : HAB_MULT}" aria-label="${label}" data-tip="${esc(label)}: multiplies the food a matching hex gives this species. Blank: ${inh ? "inherit" : HAB_MULT}.">`;
-  if (compact) return {climate: sel("climate", CLIMATES, "Climate preference"), climateMult: num("climateMult", "Climate multiplier"), terrain: sel("terrain", TERRAINS, "Elevation preference"), terrainMult: num("terrainMult", "Elevation multiplier")};
-  return `<div class="ed-row hab-row">
-      <label class="f">Climate preference${sel("climate", CLIMATES, "Climate preference")}</label><label class="f hab-x">Food ×${num("climateMult", "Climate multiplier")}</label>
-      <label class="f">Elevation preference${sel("terrain", TERRAINS, "Elevation preference")}</label><label class="f hab-x">Food ×${num("terrainMult", "Elevation multiplier")}</label>
-    </div>`;
+  const sel = d => `<select class="selsm" ${attr(d.key)} aria-label="${d.name} preference">${inh
+      ? `<option value="" class="inh">Inherit (${esc(habName(d.list, inh[d.key]) || "none")})</option>`
+      : `<option value="">No preference</option>`}${d.list.map(([id, nm, tip]) => `<option value="${id}" title="${esc(tip)}"${own[d.key] === id ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select>`;
+  const num = d => `<input type="number" class="hab-mult" min="0" step="0.05" ${attr(d.mult)} value="${own[d.mult] ?? ""}" placeholder="${inh ? (inh[d.mult] ?? HAB_MULT) : HAB_MULT}" aria-label="${d.name} multiplier" data-tip="${esc(d.name)} multiplier: multiplies the food a matching hex gives this species. Blank: ${inh ? "inherit" : HAB_MULT}.">`;
+  if (compact) return HAB_DIMS.map(d => `<td>${sel(d)}</td><td>${num(d)}</td>`).join("");
+  return `<div class="hab-grid">${HAB_DIMS.map(d => `<label class="f">${d.name}${sel(d)}</label><label class="f hab-x">Food ×${num(d)}</label>`).join("")}</div>`;
 }
 function setHab(obj, k, v){ const x = HAB_NUM.has(k) ? numOrNull(v) : v; if (x == null || x === "") delete obj[k]; else obj[k] = x; }
 // The Species table: every lineage and sub-species with its habitat, editable in place. A lineage's row sets what its
@@ -3042,15 +3054,14 @@ function renderLinMap(){
   const newBtn = `<button class="btn small primary" id="vzNewLineage">+ New lineage</button>`;
   if (!rows.length){ el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div><div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
   const body = rows.map(r => {
-    const own = r.sp || r.ln, attr = k => `data-hab="${esc(r.ln.id)}" data-habsp="${r.sp ? esc(r.sp.id) : ""}" data-habk="${k}"`;
-    const c = habControls(own, r.sp ? r.ln : null, attr, true), sel = libSel.lineages === r.ln.id;
+    const own = r.sp || r.ln, attr = k => `data-hab="${esc(r.ln.id)}" data-habsp="${r.sp ? esc(r.sp.id) : ""}" data-habk="${k}"`, sel = libSel.lineages === r.ln.id;
     const label = r.sp ? esc(r.name) : `${esc(r.name)} <span class="faint">${r.head ? "lineage: its sub-species inherit this" : "lineage, no sub-species"}</span>`;
     return `<tr class="${r.sp ? "sub" : r.head ? "lhead" : "lin"} ${sel ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}" ${r.sp ? `data-map-sp="${esc(r.sp.id)}"` : ""}>
-      <th class="rn" title="Open ${r.sp ? esc(r.name) : "the " + esc(r.name) + " lineage"}">${label}</th><td>${c.climate}</td><td>${c.climateMult}</td><td>${c.terrain}</td><td>${c.terrainMult}</td></tr>`;
+      <th class="rn" title="Open ${r.sp ? esc(r.name) : "the " + esc(r.name) + " lineage"}">${label}</th>${habControls(own, r.sp ? r.ln : null, attr, true)}</tr>`;
   }).join("");
   el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div>
-    <p class="note">Where each species prefers to settle. In the History generator, a hex in its preferred climate or at its preferred elevation multiplies the food it gives that species (that species only); when both match, both multipliers apply. Climates are the five Köppen groups; elevation comes from the heightmap. A sub-species left blank inherits its lineage's value. Click a name to open its page below.</p>
-    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th><th data-tip="${esc(CLIMATES.map(c => c[1] + ": " + c[2]).join(" · "))}">Climate</th><th>Food ×</th><th data-tip="${esc(TERRAINS.map(c => c[1] + ": " + c[2]).join(" · "))}">Elevation</th><th>Food ×</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    <p class="note">Where each species prefers to settle. In the History generator, a hex that matches a preference multiplies the food it gives that species (that species only); every match applies. Each measure is read from the map: hover a heading for its classes, and see them under Map → Layers → Habitat. A sub-species left blank inherits its lineage's value. Click a name to open its page below.</p>
+    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th>${HAB_DIMS.map(d => `<th data-tip="${esc(d.list.map(c => c[1] + ": " + c[2]).join(" · "))}">${d.name}</th><th>Food ×</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 $("#linMap").addEventListener("change", e => {
   const t = e.target, d = t.dataset; if (!d.hab) return;
@@ -3143,9 +3154,9 @@ function updateInherited(ln){
   const ed = $("#libEditor");
   ed.querySelectorAll('[data-o="lifespan"]').forEach(x => x.placeholder = ln.lifespan ?? "Not set");
   ed.querySelectorAll('[data-o="size"] option.inh').forEach(x => x.textContent = `Inherit (${ln.size || "not set"})`);
-  ed.querySelectorAll('[data-o="climate"] option.inh').forEach(x => x.textContent = `Inherit (${habName(CLIMATES, ln.climate) || "none"})`);
-  ed.querySelectorAll('[data-o="terrain"] option.inh').forEach(x => x.textContent = `Inherit (${habName(TERRAINS, ln.terrain) || "none"})`);
-  ed.querySelectorAll('[data-o="climateMult"], [data-o="terrainMult"]').forEach(x => x.placeholder = ln[x.dataset.o] ?? HAB_MULT);
+  HAB_DIMS.forEach(d => {
+    ed.querySelectorAll(`[data-o="${d.key}"] option.inh`).forEach(x => x.textContent = `Inherit (${habName(d.list, ln[d.key]) || "none"})`);
+    ed.querySelectorAll(`[data-o="${d.mult}"]`).forEach(x => x.placeholder = ln[d.mult] ?? HAB_MULT); });
   ln.species.forEach((sp,i) => { const c = ed.querySelectorAll(".ovr .ovrn")[i]; if (c){ const n = overrideCount(sp); c.textContent = n ? n + " set" : "none, inherits everything"; } });
 }
 $("#libEditor").addEventListener("toggle", e => {
@@ -3479,7 +3490,7 @@ function renderLibEditorView(){
         <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-lp="lifespan" value="${ln.lifespan ?? ""}" placeholder="Not set"></label>
         <label class="f">Size<select data-lp="size"><option value="">Not set</option>${SIZES.map(z=>`<option ${ln.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
       </div>
-      <h4>Habitat <span class="sub">a hex that matches a preference multiplies the food it gives this species in the History generator; both apply when both match</span></h4>
+      <h4>Habitat <span class="sub">a hex that matches a preference multiplies the food it gives this species in the History generator; every match applies</span></h4>
       ${habControls(ln, null, k => `data-lp="${k}"`)}
       <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
       ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ return `<div class="spcard">
@@ -3542,44 +3553,33 @@ function renderLibEditorView(){
   const b = e.target.closest("[data-libview]"); if (!b) return;
   libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on Spells, Linguistics on Languages
 }));
-// ---------- Culture: the culture generator (2026-12-06) ----------
-// A culture holds its values on six clock faces, each answering one question, with four beliefs in equal slices; the
-// last wraps round to the first, and opposite slices are opposites. Near the middle of a slice a belief is entrenched;
-// near a border it is weakly held, between two. Over time each value drifts at random, and entrenchment slows it.
-// Each belief says what it will do in the History generator (fx); the generator is being rebuilt to use them.
-// Superstitions are four things the culture loves, likes, dislikes and hates. Saved cultures live in lib.cultures.
-const CULTURE_AXES = [
-  {id: "wealth", name: "Wealth", q: "How wealth is made, held and shared", fx: "Sets trade, how hard the land is worked, and inequality.", poles: [
-    ["Communal", "Shares food and land. Tends the land, so hexes wear out slowly. Trades little, and few towns grow rich."],
-    ["Gift", "Gives to bind others. Gifts make alliances and debts between peoples, so peace holds longer between partners. Trades a fair amount."],
-    ["Market", "Buys and sells. Builds trade routes and market towns. Wealth gathers in few hands, and the land is used up faster."],
-    ["Tribute", "Takes from those below. Draws wealth from subject and conquered peoples to feed armies and capitals. Subjects are likelier to revolt."]]},
-  {id: "authority", name: "Authority", q: "Who leads, and why people accept it", fx: "Sets how large a society grows before it splits, how stable it is, and how succession goes.", poles: [
-    ["Council", "Leads by consensus. Peaceful within, but can't grow large: a society splits once it outgrows its councils."],
-    ["Exile", "Keeps everyone equal by casting out the ambitious. Exiled groups break away, migrate and found new settlements."],
-    ["Lineage", "Rules by birth. Grows into large, steady kingdoms, until a line fails and the succession is fought over."],
-    ["Contest", "Rules by merit or strength. Rises fast and adapts, but every succession is a fight, so civil wars are frequent."]]},
-  {id: "pursuit", name: "Pursuit", q: "What the culture strives for", fx: "Sets population growth, trade, how far and often it migrates, and whether it starts wars.", poles: [
-    ["Hearth", "Seeks a full house. Grows its population faster and fills its land before moving on."],
-    ["Commerce", "Seeks profit. Builds and travels trade routes, settles along them, and carries goods, words and writing."],
-    ["Wandering", "Seeks new land. Migrates farther and more often: nomads and explorers, first to cross the sea."],
-    ["Conquest", "Seeks victory. Starts wars and raids, and expands by taking land from others."]]},
-  {id: "strangers", name: "Strangers", q: "What the culture does with the foreigners it meets", fx: "Sets mixing and assimilation, language contact, treaties, isolation and subjugation.", poles: [
-    ["Absorb", "Welcomes and assimilates foreigners. Peoples mix and merge, languages borrow and blend, and the conquered join the culture."],
-    ["Bargain", "Deals at arm's length. Makes treaties and trading posts; peoples live side by side but stay distinct."],
-    ["Shun", "Keeps apart. Little contact or mixing, so its language changes little; strangers are turned away."],
-    ["Dominate", "Rules over foreigners. Subjugates rather than expels, takes tribute and slaves; the ruled keep their ways but resent it."]]},
-  {id: "truth", name: "Truth", q: "How the culture knows the world", fx: "Sets how fast the culture changes, and how writing and magic are found and spread.", poles: [
-    ["Tradition", "Knows by ancestral custom. Changes slowly, adopts new things late, and keeps old scripts and lore."],
-    ["Faith", "Knows by revelation. A priesthood keeps writing and lore, so sacred scripts outlive their spoken language."],
-    ["Inquiry", "Knows by study. Changes fast, invents and spreads writing, and discovers spells and shares them."],
-    ["Mystery", "Knows by hidden insight. Discovers spells but keeps them secret within its orders, so magic spreads slowly."]]},
-  {id: "virtue", name: "Virtue", q: "What the culture admires in a person", fx: "Sets raiding and quarrels, loyalty under conquest, and monuments; and colours its characters.", poles: [
-    ["Boldness", "Admires courage. Raids and fights duels of honour, and is quick to turn quarrels into fights."],
-    ["Intimacy", "Admires loyalty and closeness. Tight kin bonds; resists conquest and assimilation."],
-    ["Humility", "Admires restraint. Settles quarrels peacefully and accepts outside rule more easily."],
-    ["Display", "Admires splendour. Builds monuments and famous cities that draw migrants, envy and rivals."]]},
+// ---------- Culture: the culture generator (2026-12-06; dial builder 2026-12-07) ----------
+// A culture holds its values on clock-face dials. The owner builds the dials (lib.cultureDials): each has 2–8 features
+// in equal slices, the last wrapping round to the first. Near the middle of a slice a belief is entrenched; near a
+// border it is weakly held. Each feature may drive one simulation parameter by a multiplier, scaled by entrenchment:
+// at full entrenchment the whole multiplier applies, at a border none of it. Over time each value drifts at random,
+// and entrenchment slows it. Superstitions are four things the culture loves, likes, dislikes and hates.
+// Saved cultures live in lib.cultures; a dial's value in a culture is axes[dialId].a, degrees clockwise from 12.
+// The simulation parameters a feature can drive. Only these two drive the History generator for now (owner,
+// 2026-12-07); the list grows as the generator is rebuilt.
+const SIM_PARAMS = [
+  {id: "growth", name: "Population growth", tip: "How fast a people fills the food its land gives: its growth rate each century. ×1.2 grows 20% faster; it doesn't raise how many the land can feed."},
+  {id: "expansion", name: "Outward expansion", tip: "How readily a people settles new land: the share of a full hex that leaves each century to settle open land nearby, and how crowded a hex gets before anyone leaves. ×1.2 sends out 20% more settlers and leaves sooner."},
 ];
+const simParam = id => SIM_PARAMS.find(p => p.id === id);
+const CG_FEATURES_MIN = 2, CG_FEATURES_MAX = 8;
+const featureMult = f => numOrNull(f.mult) ?? 1;
+const featureFx = f => { const p = f.param && simParam(f.param); return p ? `${p.name} ×${featureMult(f)} at full entrenchment` : "Drives nothing yet"; };
+// the dials as clocks: {id, name, q, poles: [[feature name, effect text]], features}
+function cgAxes(){ return (lib.cultureDials || []).filter(d => Array.isArray(d.features) && d.features.length >= CG_FEATURES_MIN)
+  .map(d => ({id: d.id, name: d.name || "Unnamed dial", q: d.q || "", features: d.features, poles: d.features.map(f => [f.name || "Unnamed", featureFx(f)])})); }
+// what a culture does to each simulation parameter now: the product over dials of 1 + (multiplier − 1) × entrenchment
+function cultureParams(c){
+  const out = Object.fromEntries(SIM_PARAMS.map(p => [p.id, 1]));
+  cgAxes().forEach(ax => { const v = c.axes[ax.id]; if (!v) return; const r = cgRead(ax, v.a), f = ax.features[r.k];
+    if (f && f.param && out[f.param] != null) out[f.param] *= 1 + (featureMult(f) - 1) * r.strength; });
+  return out;
+}
 const CULTURE_SUP = [
   {id: "loves", name: "Loves", q: "What this culture loves to see; it inspires greatness"},
   {id: "likes", name: "Likes", q: "What this culture likes; it brings happiness"},
@@ -3611,25 +3611,30 @@ function cgWords(ax, a){
 }
 const CG_SYL = ["ka", "ru", "mel", "tha", "or", "vin", "sa", "dor", "el", "ish", "ta", "nor", "bri", "an", "ko", "lu", "ves", "ra", "um", "zen", "ae", "gal", "ith", "mo"];
 function cgName(){ let s = ""; const n = 2 + (Math.random() < 0.4 ? 1 : 0); for (let i = 0; i < n; i++) s += CG_SYL[Math.floor(Math.random() * CG_SYL.length)]; return s[0].toUpperCase() + s.slice(1); }
-function cgBlank(){ return {id: null, name: cgName(), years: 0, axes: Object.fromEntries(CULTURE_AXES.map(ax => [ax.id, {a: Math.round(Math.random() * 360)}])), sup: cgSupRoll({}, {}), locks: {}}; }
+function cgBlank(){ return {id: null, name: cgName(), years: 0, axes: Object.fromEntries(cgAxes().map(ax => [ax.id, {a: Math.round(Math.random() * 360)}])), sup: cgSupRoll({}, {}), locks: {}}; }
 function cgSupRoll(sup, locks){
   const out = {...sup}, used = new Set(CULTURE_SUP.filter(s => locks[s.id] && out[s.id]).map(s => out[s.id]));
   for (const s of CULTURE_SUP){ if (locks[s.id] && out[s.id]) continue; const pool = SUPERSTITIONS.filter(x => !used.has(x)); out[s.id] = pool[Math.floor(Math.random() * pool.length)]; used.add(out[s.id]); }
   return out;
 }
 function cgNorm(c){ // fill anything missing (axes added later get a random value)
-  c = c && typeof c === "object" ? c : cgBlank(); c.axes = Object.fromEntries(CULTURE_AXES.filter(ax => c.axes && c.axes[ax.id]).map(ax => [ax.id, {a: c.axes[ax.id].a}])); c.sup = c.sup || {}; c.locks = c.locks || {}; c.years = c.years || 0;
-  CULTURE_AXES.forEach(ax => { const v = c.axes[ax.id]; if (!v || !isFinite(v.a)) c.axes[ax.id] = {a: Math.round(Math.random() * 360)}; });
+  c = c && typeof c === "object" ? c : cgBlank(); c.axes = c.axes && typeof c.axes === "object" ? c.axes : {}; c.sup = c.sup || {}; c.locks = c.locks || {}; c.years = c.years || 0;
+  cgFill(c);
   c.sup = cgSupRoll(c.sup, Object.fromEntries(CULTURE_SUP.filter(s => c.sup[s.id]).map(s => [s.id, true])));
   if (!c.name) c.name = cgName();
   return c;
 }
-let cgCur = cgNorm(store.get("cultureDraft", null));
+function cgFill(c){ // every dial gets a value (a new dial starts anywhere); values of deleted dials are dropped
+  const ids = new Set(cgAxes().map(ax => ax.id));
+  Object.keys(c.axes).forEach(k => { if (!ids.has(k)) delete c.axes[k]; });
+  ids.forEach(id => { const v = c.axes[id]; if (!v || !isFinite(v.a)) c.axes[id] = {a: Math.round(Math.random() * 360)}; });
+}
+let cgCur = cgNorm(store.get("cultureDraft", null)), cgEdit = null; // cgEdit: the dial open in the builder
 const cgSave = () => store.set("cultureDraft", cgCur);
 function cgRoll(){
   const L = cgCur.locks;
   if (!L.name) cgCur.name = cgName();
-  CULTURE_AXES.forEach(ax => { if (!L[ax.id]) cgCur.axes[ax.id] = {a: Math.round(Math.random() * 360)}; });
+  cgAxes().forEach(ax => { if (!L[ax.id]) cgCur.axes[ax.id] = {a: Math.round(Math.random() * 360)}; });
   cgCur.sup = cgSupRoll(cgCur.sup, L); cgCur.years = 0; cgSave(); renderCulture();
 }
 // How time moves a culture, each century (settings on the page, kept in this browser): each value is kicked a random
@@ -3644,7 +3649,7 @@ const CG_TIME_INFO = {
 let cgTime = {...CG_TIME_DEFAULT, ...store.get("cultureTime2", {})};
 function cgStep(){ // one century
   const T = cgTime, before = cgCur.years;
-  CULTURE_AXES.forEach(ax => { if (cgCur.locks[ax.id]) return; const v = cgCur.axes[ax.id], r = cgRead(ax, v.a);
+  cgAxes().forEach(ax => { if (cgCur.locks[ax.id]) return; const v = cgCur.axes[ax.id], r = cgRead(ax, v.a);
     v.a = Math.round(cgWrap(v.a + (Math.random() * 2 - 1) * T.drift * (1 - T.dampen * r.strength)) * 10) / 10; });
   cgCur.years += 100;
   if (Math.floor(cgCur.years / 500) > Math.floor(before / 500)){
@@ -3656,7 +3661,7 @@ function cgAge(years){ for (let t = 0; t < years / 100; t++) cgStep(); cgSave();
 // redraw what time changes, leaving the rest of the page (and whatever has focus) alone
 function cgRefresh(){
   if (!$("#cultureView .cg-grid")) return renderCulture();
-  CULTURE_AXES.forEach(ax => cgRedrawCard(ax.id));
+  cgAxes().forEach(ax => cgRedrawCard(ax.id));
   CULTURE_SUP.forEach(x => { const sel = document.querySelector(`#cultureView [data-cgsup="${x.id}"]`); if (sel) sel.value = cgCur.sup[x.id]; });
   const y = $("#cgYears"); if (y) y.textContent = cgCur.years ? `${fmt(cgCur.years)} years on` : "";
 }
@@ -3686,20 +3691,21 @@ function cgClock(ax, i){
 }
 const cgLock = (k, label) => { const on = !!cgCur.locks[k]; return `<button class="lock ${on ? "on" : ""}" data-cglock="${k}" title="${on ? "Unlock" : "Lock"} ${esc(label)}" aria-pressed="${on}">${on ? LOCK_ON : LOCK_OFF}</button>`; };
 function cgCardHTML(ax, i){
-  const v = cgCur.axes[ax.id], r = cgRead(ax, v.a);
-  return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span>${cgLock(ax.id, ax.name)}</div>
-    <div class="cg-q faint" data-tip="${esc("In the History generator: " + ax.fx + " Hover a slice for what each belief does.")}">${esc(ax.q)}</div>
+  const v = cgCur.axes[ax.id], r = cgRead(ax, v.a), f = ax.features[r.k], p = f.param && simParam(f.param);
+  const now = p ? 1 + (featureMult(f) - 1) * r.strength : 1;
+  return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span><button class="mico" data-cgedit="${esc(ax.id)}" title="Edit this dial" aria-label="Edit ${esc(ax.name)}">✎</button>${cgLock(ax.id, ax.name)}</div>
+    ${ax.q ? `<div class="cg-q faint">${esc(ax.q)}</div>` : ""}
     ${cgClock(ax, i)}
     <div class="cg-read">${esc(cgWords(ax, v.a))}</div>
     <div class="cg-bar" data-tip="How entrenched: full at the middle of a slice, empty at a border. Entrenchment dampens drift, so entrenched beliefs change slowly."><i style="width:${Math.round(r.strength * 100)}%"></i></div>
     <div class="cg-ent faint">Entrenched ${Math.round(r.strength * 100)}%</div>
-    <div class="cg-fx">${esc(r.fx)}</div>`;
+    <div class="cg-fx" ${p ? `data-tip="${esc(p.tip)}"` : ""}>${p ? `${esc(p.name)} ×${now.toFixed(2)} now <span class="faint">(×${featureMult(f)} at full entrenchment)</span>` : `<span class="faint">${esc(f.name || "This feature")} drives nothing yet</span>`}</div>`;
 }
 function renderCulture(){
   const el = $("#cultureView"); if (!el) return; el.hidden = libView !== "culture"; if (el.hidden) return;
-  const saved = lib.cultures || [];
+  const saved = lib.cultures || []; cgFill(cgCur);
   el.innerHTML = `<div class="linmap-head"><h2>Culture</h2></div>
-    <p class="note" style="margin:0 0 10px">A culture holds its values on clock faces. Near the middle of a slice a belief is entrenched; near a border it is weakly held. Over time each value drifts at random; entrenchment slows it. Hover a slice to see what that belief will do in the History generator. Drag a hand to set it, lock what you want to keep, and roll the rest.</p>
+    <p class="note" style="margin:0 0 10px">A culture holds its values on dials you build. Each dial has 2 to 8 features, and each feature can drive a simulation parameter by a multiplier: in full when the culture is entrenched at the middle of that feature, not at all at its border. Over time each value drifts at random; entrenchment slows it. Drag a hand to set it, lock what you want to keep, and roll the rest.</p>
     <div class="cg-bar-top">
       <input class="cg-name" data-cgname value="${esc(cgCur.name)}" aria-label="Culture name">${cgLock("name", "name")}
       <button class="btn primary" data-cgroll>Roll</button>
@@ -3716,8 +3722,12 @@ function renderCulture(){
       <div class="cg-tset">${Object.entries(CG_TIME_INFO).map(([k, [n, tip, lo, hi, st]]) => `<label title="${esc(tip)}"><span>${esc(n)}</span><input type="number" min="${lo}" max="${hi}" step="${st}" value="${cgTime[k]}" data-cgtime="${k}"></label>`).join("")}
         <button class="btn small" data-cgtimereset>Defaults</button></div>
     </details>
+    <div class="cg-dialbar"><button class="btn small primary" data-cgnew>+ New dial</button>
+      <span class="cg-effects" id="cgEffects">${cgEffectsHTML()}</span></div>
+    ${cgEdit ? cgBuilderHTML() : ""}
+    ${cgAxes().length ? "" : `<p class="faint">No dials yet. Build one: give it 2 to 8 features and link each to a simulation parameter.</p>`}
     <div class="cg-grid">
-      ${CULTURE_AXES.map((ax, i) => `<div class="cg-card${cgCur.locks[ax.id] ? " locked" : ""}" data-cgcard="${ax.id}">${cgCardHTML(ax, i)}</div>`).join("")}
+      ${cgAxes().map((ax, i) => `<div class="cg-card${cgCur.locks[ax.id] ? " locked" : ""}" data-cgcard="${ax.id}">${cgCardHTML(ax, i)}</div>`).join("")}
       <div class="cg-card cg-sup"><div class="cg-h"><b>Superstitions</b></div>
         ${CULTURE_SUP.map(s => `<div class="cg-suprow${cgCur.locks[s.id] ? " locked" : ""}"><div><div class="cg-supk">${esc(s.name)}</div><div class="cg-q faint">${esc(s.q)}</div></div>
           <select class="selsm" data-cgsup="${s.id}" aria-label="${esc(s.name)}">${SUPERSTITIONS.map(x => `<option${x === cgCur.sup[s.id] ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>${cgLock(s.id, s.name)}</div>`).join("")}
@@ -3727,9 +3737,32 @@ function renderCulture(){
     ${saved.length ? `<div class="cg-saved">${saved.map(c => `<div class="cg-chip${c.id === cgCur.id ? " on" : ""}"><button class="cg-open" data-cgopen="${esc(c.id)}">${esc(c.name || "Unnamed")}</button><button class="mico" data-cgdel="${esc(c.id)}" title="Delete ${esc(c.name || "this culture")}" aria-label="Delete ${esc(c.name || "this culture")}">×</button></div>`).join("")}</div>`
       : `<p class="faint">None yet. Roll one you like and save it.</p>`}`;
 }
+function cgEffectsHTML(){
+  const pr = cultureParams(cgCur);
+  return `<b>This culture in the simulation:</b> ${SIM_PARAMS.map(p => `<span data-tip="${esc(p.tip)}">${esc(p.name)} ×${pr[p.id].toFixed(2)}</span>`).join(" · ")}`;
+}
+// the dial builder: a name, a question, and 2–8 features, each linked to a simulation parameter by a multiplier
+function cgBuilderHTML(){
+  const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (!d){ cgEdit = null; return ""; }
+  const n = d.features.length;
+  return `<div class="cg-builder" data-cgb="${esc(d.id)}">
+    <div class="cg-h"><b>Dial builder</b><span class="spacer"></span><button class="btn small ghost" data-cgbdel>Delete dial</button><button class="btn small primary" data-cgbdone>Done</button></div>
+    <div class="ed-row"><label class="f">Name<input data-cgbf="name" value="${esc(d.name || "")}" placeholder="Dial name"></label>
+      <label class="f" style="flex:2">Question it answers<input data-cgbf="q" value="${esc(d.q || "")}" placeholder="e.g. How the culture treats outsiders"></label></div>
+    <table class="cg-btab"><thead><tr><th></th><th>Feature</th><th>Drives</th><th data-tip="Applied in full when the culture is entrenched at the middle of this feature's slice, not at all at its border">Multiplier</th><th></th></tr></thead><tbody>
+      ${d.features.map((f, i) => `<tr><td><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, n - 1)} 65% 52%)"></i></td>
+        <td><input data-cgff="name" data-i="${i}" value="${esc(f.name || "")}" placeholder="Feature ${i + 1}" aria-label="Feature ${i + 1} name"></td>
+        <td><select class="selsm" data-cgff="param" data-i="${i}" aria-label="Feature ${i + 1} drives"><option value="">Nothing</option>${SIM_PARAMS.map(p => `<option value="${p.id}"${f.param === p.id ? " selected" : ""} title="${esc(p.tip)}">${esc(p.name)}</option>`).join("")}</select></td>
+        <td><input type="number" class="hab-mult" min="0" step="0.05" data-cgff="mult" data-i="${i}" value="${f.mult ?? ""}" placeholder="1" aria-label="Feature ${i + 1} multiplier"></td>
+        <td><button class="mico" data-cgfrm="${i}" ${n <= CG_FEATURES_MIN ? "disabled" : ""} title="Remove this feature" aria-label="Remove feature ${i + 1}">×</button></td></tr>`).join("")}
+    </tbody></table>
+    <button class="btn small" data-cgfadd ${n >= CG_FEATURES_MAX ? "disabled" : ""}>+ Feature</button> <span class="faint" style="font-size:12px">${n} of ${CG_FEATURES_MAX}; features run clockwise from 12 o'clock</span>
+  </div>`;
+}
 function cgRedrawCard(id){
-  const card = document.querySelector(`#cultureView [data-cgcard="${id}"]`), i = CULTURE_AXES.findIndex(ax => ax.id === id);
-  if (card && i >= 0) card.innerHTML = cgCardHTML(CULTURE_AXES[i], i);
+  const axes = cgAxes(), card = document.querySelector(`#cultureView [data-cgcard="${id}"]`), i = axes.findIndex(ax => ax.id === id);
+  if (card && i >= 0) card.innerHTML = cgCardHTML(axes[i], i);
+  const fx = $("#cgEffects"); if (fx) fx.innerHTML = cgEffectsHTML();
 }
 let cgDrag = null;
 function cgDialAngle(e, id){
@@ -3742,6 +3775,15 @@ function cgInit(){
   el.addEventListener("click", e => {
     const t = e.target;
     if (t.closest("[data-cgroll]")) return cgRoll();
+    const dials = () => lib.cultureDials || (lib.cultureDials = []), cur = () => dials().find(x => x.id === cgEdit);
+    if (t.closest("[data-cgnew]")){ const d = {id: uid("dial"), name: "New dial", q: "", features: [{name: "Feature 1", param: "", mult: 1}, {name: "Feature 2", param: "", mult: 1}]};
+      dials().push(d); cgEdit = d.id; saveLib(); renderCulture(); const x = $("#cultureView [data-cgbf=name]"); if (x){ x.focus(); x.select(); } return; }
+    const ed = t.closest("[data-cgedit]"); if (ed){ cgEdit = cgEdit === ed.dataset.cgedit ? null : ed.dataset.cgedit; renderCulture(); return; }
+    if (t.closest("[data-cgbdone]")){ cgEdit = null; renderCulture(); return; }
+    if (t.closest("[data-cgbdel]")){ const d = cur(); if (!d || !confirm(`Delete the dial ${d.name || "Unnamed"}? Every culture loses its value on it.`)) return;
+      lib.cultureDials = dials().filter(x => x !== d); (lib.cultures || []).forEach(c => { if (c.axes) delete c.axes[d.id]; }); cgEdit = null; saveLib(); renderCulture(); return; }
+    if (t.closest("[data-cgfadd]")){ const d = cur(); if (!d || d.features.length >= CG_FEATURES_MAX) return; d.features.push({name: `Feature ${d.features.length + 1}`, param: "", mult: 1}); saveLib(); renderCulture(); return; }
+    const fr = t.closest("[data-cgfrm]"); if (fr){ const d = cur(); if (!d || d.features.length <= CG_FEATURES_MIN) return; d.features.splice(+fr.dataset.cgfrm, 1); saveLib(); renderCulture(); return; }
     if (t.closest("[data-cgplay]")) return cgPlay(!cgTimer);
     if (t.closest("[data-cgtimereset]")){ cgTime = {...CG_TIME_DEFAULT}; store.set("cultureTime2", cgTime); return renderCulture(); }
     const ag = t.closest("[data-cgage]"); if (ag) return cgAge(+ag.dataset.cgage);
@@ -3760,9 +3802,14 @@ function cgInit(){
   el.addEventListener("input", e => {
     const t = e.target;
     if (t.dataset.cgname !== undefined){ cgCur.name = t.value; cgSave(); return; }
+    if (t.dataset.cgbf || t.dataset.cgff){ const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (!d) return;
+      if (t.dataset.cgbf) d[t.dataset.cgbf] = t.value;
+      else { const f = d.features[+t.dataset.i]; if (!f) return; f[t.dataset.cgff] = t.dataset.cgff === "mult" ? numOrNull(t.value) : t.value; }
+      saveLib(); cgRedrawCard(d.id); return; }
     if (t.dataset.cgtime){ const [, , lo, hi] = CG_TIME_INFO[t.dataset.cgtime], x = +t.value; if (t.value !== "" && isFinite(x)){ cgTime[t.dataset.cgtime] = Math.max(lo, Math.min(hi, x)); store.set("cultureTime2", cgTime); } return; }
   });
-  el.addEventListener("change", e => { const t = e.target; if (t.dataset.cgsup){ cgCur.sup[t.dataset.cgsup] = t.value; cgSave(); } });
+  el.addEventListener("change", e => { const t = e.target; if (t.dataset.cgsup){ cgCur.sup[t.dataset.cgsup] = t.value; cgSave(); }
+    if (t.dataset.cgbf === "name") renderCulture(); }); // the dial's name shows on its card
   el.addEventListener("pointerdown", e => {
     const svg = e.target.closest("[data-cgdial]"); if (!svg) return;
     e.preventDefault(); cgDrag = svg.dataset.cgdial; const a = cgDialAngle(e, cgDrag); if (a != null){ cgCur.axes[cgDrag].a = a; cgRedrawCard(cgDrag); }
@@ -6080,6 +6127,7 @@ function snapshot(){
     spells:lib.spells,
     colleges:lib.colleges,
     cultures:lib.cultures,
+    cultureDials:lib.cultureDials,
     monsters:lib.monsters,
     lineages:lib.lineages,
     languages:lib.languages,
@@ -6104,6 +6152,7 @@ function applySnapshot(d){
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
+    lib.cultureDials = Array.isArray(d.cultureDials) ? d.cultureDials : [];
     lib.monsters = Array.isArray(d.monsters) ? d.monsters : [];
     if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || ""), ...(d.proto.lineage ? {lineage:String(d.proto.lineage)} : {})};
     if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
@@ -6555,7 +6604,7 @@ let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
 // The raw Orogen layers only help build the data; users see the map's own views (History, settlements). Add ?raw to the
 // address to colour hexes by any raw layer, to check the data.
 const MAP_RAW = /[?&]raw\b/.test(location.search);
-const HAB_LAYERS = ["climate5", "terrain3"]; // offered in the Layers panel to everyone, beside the raw layers of ?raw
+const HAB_LAYERS = HAB_DIMS.map(d => d.layer); // offered in the Layers panel to everyone, beside the raw layers of ?raw
 const mapLayer = id => M && (MAP_RAW || HAB_LAYERS.includes(id)) && M.layerById[id] || null;
 function mapColouring(){ // what colours the hexes now: {key, color(v) → [r,g,b,a], alpha}, or null
   const vw = mapViewColouring(); if (vw) return vw;
@@ -6668,11 +6717,11 @@ function addDerivedLayers(){
   const m = {id: "landsea", name: "Land, sea and lakes", group: "Terrain", domain: "all", kind: "cat", cats: ["", "Sea", "Land", "Lake"], data: ls, derived: true};
   M.layerMeta.splice(0, 0, m); M.layerById.landsea = m;
   // the habitat classes species prefer: the five climates and three elevations
-  const cl = new Uint8Array(N), tr = new Uint8Array(N), ci = Object.fromEntries(CLIMATES.map((c, i) => [c[0], i + 1])), ti = Object.fromEntries(TERRAINS.map((c, i) => [c[0], i + 1]));
-  for (let v = 0; v < N; v++) if (M.land[v]){ cl[v] = ci[hexClimate(v)] || 0; tr[v] = ti[hexTerrain(v)] || 0; }
-  const mc = {id: "climate5", name: "Climate (five groups)", group: "Climate", domain: "land", kind: "cat", cats: ["", ...CLIMATES.map(c => c[1])], data: cl, derived: true};
-  const mt = {id: "terrain3", name: "Elevation (flat, hilly, mountainous)", group: "Terrain", domain: "land", kind: "cat", cats: ["", ...TERRAINS.map(c => c[1])], data: tr, derived: true};
-  M.layerMeta.push(mc, mt); M.layerById.climate5 = mc; M.layerById.terrain3 = mt;
+  HAB_DIMS.forEach(d => {
+    const data = new Uint8Array(N), ix = Object.fromEntries(d.list.map((c, i) => [c[0], i + 1]));
+    for (let v = 0; v < N; v++) if (M.land[v]) data[v] = ix[d.of(v)] || 0;
+    const m = {id: d.layer, name: d.layerName, group: "Habitat", domain: "land", kind: "cat", cats: ["", ...d.list.map(c => c[1])], data, derived: true};
+    M.layerMeta.push(m); M.layerById[d.layer] = m; });
 }
 
 // ---------- values and units (miles first) ----------
@@ -6718,6 +6767,8 @@ const CAT_COL = {
   // the species habitat classes, shown on every map (not only ?raw)
   climate5: ["#000000", "#1f9e5a", "#e0a43a", "#86c95c", "#5b8fd0", "#dfe8f0"],
   terrain3: ["#000000", "#a9d27c", "#d9b45a", "#9c6b4e"],
+  temp3: ["#000000", "#6fa8dc", "#9fd48a", "#e0763a"],
+  precip3: ["#000000", "#e4c27a", "#7fbf9a", "#3f7fc4"],
   koppen: ["#000000", "#0000fe", "#0077ff", "#46aafa", "#fe0000", "#fe9695", "#f5a500", "#ffdc64", "#c8ff50", "#66ff33", "#32c800", "#ffff00", "#c8c800", "#969600",
     "#96ff96", "#64c864", "#329632", "#00ffff", "#37c8ff", "#007e7d", "#00465f", "#ff00fe", "#c800c8", "#963296", "#966496", "#abb1ff", "#5a77db", "#4b50b4", "#320087", "#b2b2b2", "#686868"],
   rock: ["#000000", "#e8dcb5", "#e0b46c", "#9c8a6e", "#bcd6e6", "#f2f2f2", "#3d3d4d", "#a0525a", "#e88a8a", "#7c8fa3", "#b07cc6", "#8c4f7a", "#4f8f5a", "#2f6b6b"],
@@ -7013,7 +7064,7 @@ function renderMapSide(){
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
       <label class="mlay ${mapLayer(cur) ? "" : "on"}"><input type="radio" name="mlay" value="" ${mapLayer(cur) ? "" : "checked"}> Nothing</label>
-      ${HAB_LAYERS.map(id => { const m = M.layerById[id]; return m ? `<label class="mlay ${id === cur ? "on" : ""}"><input type="radio" name="mlay" value="${id}" ${id === cur ? "checked" : ""}> ${id === "climate5" ? "Climate" : "Elevation"}</label>` : ""; }).join("")}</div>`;
+      ${HAB_LAYERS.map(id => { const m = M.layerById[id]; return m ? `<label class="mlay ${id === cur ? "on" : ""}"><input type="radio" name="mlay" value="${id}" ${id === cur ? "checked" : ""}> ${esc(HAB_DIMS.find(d => d.layer === id).name)}</label>` : ""; }).join("")}</div>`;
     const m = mapLayer(cur);
     if (m) h += `<div class="mside-sec"><div class="mside-h">Opacity</div><input type="range" min="0.1" max="1" step="0.05" value="${mapSt.opacity}" data-mopt="opacity" aria-label="Layer opacity"></div>
       <div class="mside-sec"><div class="mside-h">${esc(m.name)}</div>${mapLegend(m)}</div>`;
