@@ -6307,12 +6307,14 @@ function mapLoad(){
     wk.terminate(); URL.revokeObjectURL(url);
     if (d.type === "error"){ mapErr = d.message; mapLoading = false; renderMapStatus(); return; }
     try { await sat.decode(); } catch (err){ mapErr = "Couldn't load the satellite image."; mapLoading = false; renderMapStatus(); return; }
+    try {
     M = d; M.sat = sat; M.layerMeta = d.header.layers; M.layerById = {};
     M.layerMeta.forEach((m, i) => { m.data = d.layers[i]; M.layerById[m.id] = m; });
     addDerivedLayers();
     M.riverAt = new Int32Array(M.N).fill(-1); M.rivers.cell.forEach((c, i) => M.riverAt[c] = i);
     mapLoading = false; mapProgress = "";
     mapInitGL(); renderMapViz(); renderLibEditor();
+    } catch (err){ console.error(err); mapErr = "The map failed to start: " + (err.message || err); mapLoading = false; renderMapStatus(); }
   };
   wk.onerror = e => { mapErr = "The map worker failed: " + (e.message || "unknown error"); mapLoading = false; renderMapStatus(); };
   wk.postMessage({url: new URL(MAP_DATA_URL, location.href).href});
@@ -6633,6 +6635,8 @@ function mapCentreOn(v){
 
 // ---------- the panel ----------
 const latS = v => `${Math.abs(v).toFixed(1)}°${v >= 0 ? "N" : "S"}`, lonS = v => `${Math.abs(v).toFixed(1)}°${v >= 0 ? "E" : "W"}`;
+// any uncaught error while the map hasn't started shows on the map instead of a silent "Loading the world…"
+window.addEventListener("error", e => { if (!M && libView === "map" && $("#mapBusy")){ mapErr = "Something went wrong: " + (e.message || "unknown error"); renderMapStatus(); } });
 function renderMapStatus(){
   const b = $("#mapBusy"); if (!b) return;
   b.hidden = !!M && !mapErr; b.textContent = mapErr || mapProgress || "Loading the world…"; b.classList.toggle("err", !!mapErr);
@@ -6720,7 +6724,7 @@ function renderMapViz(){
     new ResizeObserver(mapResize).observe($("#mapStage"));
   }
   document.querySelectorAll("#mapMode button").forEach(b => b.classList.toggle("on", b.dataset.mmode === mapSt.mode));
-  renderWorldPanel();
+  try { renderWorldPanel(); } catch (e){ console.error(e); } // the panel must never stop the map loading
   renderMapStatus();
   if (!M){ mapLoad(); return; }
   renderMapCell();
