@@ -603,7 +603,7 @@ How step 2 works:
     - A culture rolled at a sub-species' birth keeps its parent culture's discoveries, so farming carries over (my choice).
     - With auto-picked hearths and the default threshold, origin species found farming within 100–700 years of their birth. Raise the threshold to make farming rarer (150 is about the richest 0.2%).
     - The Cultures table shows each culture's farming year and where it was discovered, forced or kept from its parent culture.
-    - The **coast bonus** (0.15, doubled with upwelling) goes to everyone, and the **least food** (0.01) is the floor.
+    - The **coast bonus** (0.15, doubled with upwelling) goes to everyone, and the **least food** (0.01) is the floor. The coast bonus sits under **Everywhere** in the Food section, beside least food (owner, 2026-12-07): it is fishing, and farming cultures get it too.
     - Every food setting except "farming from year" can be linked to drivers.
     - Results stay in the browser tab until the next run. A **Year** slider under the map steps through 21 snapshots. Hexes are coloured by their largest species, stronger when fuller. The hex popup lists each species' numbers then.
 - **Rivers blend in (2026-12-07, owner):** the bright blue river lines looked uncanny on the satellite image; they are now a muted water colour, partly see-through and thinner.

@@ -8752,12 +8752,12 @@ const HG_SECTIONS = [
     ["peakForage", "Peak forage density", "people per km²", "What the richest wild land feeds: a growing season all year, with enough water. Foraging = this × (growing season months ÷ 12) × moisture, plus the river bonus.", 0, 10, 0.01, 0.3],
     ["moistFull", "Moisture for full forage", "rain ÷ evaporation", "How wet land must be to forage fully, as the map's aridity (yearly rain over what could evaporate). Moisture = aridity ÷ this, at most 1: drier land feeds proportionally less.", 0.05, 5, 0.05, 0.65],
     ["river", "River bonus", "people per km²", "More food in a hex a river runs through: fish, water and the life along its banks", 0, 10, 0.01, 0.1],
-    ["fish", "Coast bonus", "people per km²", "More food on a sea coast; twice this where the sea wells up. Foragers and farmers both get it.", 0, 10, 0.01, 0.15],
     "Farming: crops and herds, from the map's farmland. Farming is a discovery of cultures: a culture farms once it discovers farming or the forced year comes, and a culture born from a farming culture's people keeps it.",
     ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map, 75 is the richest 3% of land; 50, the richest 10%.", 0, 1000, 1, 75],
     ["farmForce", "Force farming from year", "", "From this year every culture farms, whether or not it has discovered farming", 0, 200000, 100, 10000],
     "Everywhere",
+    ["fish", "Coast bonus", "people per km²", "More food on a sea coast; twice this where the sea wells up. Fishing: everyone on a coast gets it, whether their culture forages or farms.", 0, 10, 0.01, 0.15],
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
   ]},
   {name: "Population growth", fields: [
