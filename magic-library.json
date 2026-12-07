@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:56:21.306Z",
+  "savedAt": "2026-12-07T17:20:15.177Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5229,6 +5229,7 @@
     }
   ],
   "cultures": [],
+  "cultureDials": [],
   "monsters": [],
   "lineages": [
     {
@@ -5273,7 +5274,8 @@
         }
       ],
       "lifespan": 80,
-      "size": "Medium"
+      "size": "Medium",
+      "temp": "mild"
     },
     {
       "id": "lin-elf",
