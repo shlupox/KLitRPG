@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:24:37.854Z",
+  "savedAt": "2026-12-07T00:24:50.883Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20570,7 +20570,7 @@
       },
       "skills": {},
       "spells": {
-        "spell-gen009co6": 0
+        "spell-gen009co6": 4
       },
       "saved": 1796592442369,
       "home": 166329,
