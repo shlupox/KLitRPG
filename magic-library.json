@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:25:07.457Z",
+  "savedAt": "2026-12-07T17:25:22.445Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5470,7 +5470,11 @@
       "climate": "polar",
       "terrain": "mountainous",
       "temp": "cold",
-      "precip": "low"
+      "precip": "low",
+      "climateMult": 1.1,
+      "terrainMult": 1.1,
+      "tempMult": 1.1,
+      "precipMult": 1.1
     }
   ],
   "languages": [
