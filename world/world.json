@@ -176,7 +176,8 @@
     "divEvery": 100,
     "newSeed": true,
     "force": {
-      "teufel": 0
+      "teufel": 2000,
+      "forod": 0
     },
     "hearths": {},
     "peakForage": 0.3,
