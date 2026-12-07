@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:25:51.776Z",
+  "savedAt": "2026-12-07T17:26:26.310Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5232,16 +5232,16 @@
   "cultureDials": [
     {
       "id": "dial-mxdjjz58i03",
-      "name": "Settling",
+      "name": "Growth",
       "q": "",
       "features": [
         {
-          "name": "Feature 1",
+          "name": "Outward",
           "param": "",
           "mult": 1
         },
         {
-          "name": "Feature 2",
+          "name": "Inward",
           "param": "",
           "mult": 1
         }
