@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:55:05.676Z",
+  "savedAt": "2026-12-07T16:55:27.475Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5338,7 +5338,8 @@
           "name": "Goblin",
           "desc": "",
           "lifespan": 40,
-          "climate": "temperate"
+          "climate": "temperate",
+          "terrain": "hilly"
         },
         {
           "id": "shelvet",
@@ -5385,7 +5386,9 @@
         }
       ],
       "lifespan": 120,
-      "size": "Small"
+      "size": "Small",
+      "climate": "continental",
+      "terrain": "mountainous"
     },
     {
       "id": "lin-ogre",
