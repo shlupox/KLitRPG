@@ -514,6 +514,13 @@ How step 2 works:
 - **"Every type in modern use" is removed** (owner, 2026-12-06: they always turned it off). Which types exist now comes only from how scripts change as they pass between languages.
 - The run saves each hex's script (`writing` in the map's history) for the map and settlement popups later.
 
+**Development plan (owner, 2026-12-06):**
+- **Library tabs, renamed and combined:** Anthropology (was Lineages), Map, Linguistics (Languages and Orthographies as tabs), Magic (opens on Spells, with a Schools tab), Skills (last).
+1. Each hex's languages and orthographies in its popup.
+2. Map views for languages and orthographies.
+3. Species rules move to each species on the Anthropology page (temper, seafaring, hard land, merging), with new ones for monsters: the largest society it can form (e.g. Sektin colonies of at most 1,000, never a nation), a fixed temper that culture can't change, being easy to dominate by larger numbers, and raiding the countryside rather than threatening cities.
+4. Cultures (proposed): cultures form where peoples meet and hold values (temper and the like) in place of the species' fixed setting; values drift over time and with events, within the bounds the species allows. Dials for how often cultures form and how fast values change.
+
 Next steps: the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
