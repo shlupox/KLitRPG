@@ -7436,12 +7436,13 @@ const WORLD_DEFAULT = {span: 20000, splitAgo: 16000, farmingAgo: 6000, seaStartM
   shiftBelow: 0.25, shiftRate: 0.07, shiftKin: 1.5, shiftConq: 0.15, shiftTown: 0.5, aggressive: 0.75, conqShare: 0.5,
   deathHexes: 3, deathShare: 0.4, pieceHexes: 20, pieceShare: 0.04,
   wCity: 25000, wTown: 0.3, wFarmYears: 1500, wChance: 0.25, wBigLand: 1500, wBigCity: 0.6, wFarInv: 2500, wFarWrit: 1200, wPasses: 5, wSeaTries: 8, wFade: 0.5,
-  wInspired: 0.25, wConq: 0.3, wNew: 0.3, wLangMin: 0.1};
+  wInspired: 0.25, wConq: 0.3, wNew: 0.3, wLangMin: 0.1, slots: 4};
 const TEMPER = [["Peaceful", 0.1], ["Wary", 0.35], ["Bold", 0.6], ["Aggressive", 0.9]];
 const SEAFARING = [["None", 0], ["A little", 0.5], ["Some", 1], ["Great", 2]];
 const HARDY = [["Soft", 0.5], ["Average", 1], ["Hardy", 1.5], ["Very hardy", 2]];
 const SPECIES_DEFAULT = {temper: 0.35, sea: 1, hardy: 1};
-const HIST_URL = "world/history.json", WSTEP = 100, WSLOTS = 4;
+const HIST_URL = "world/history.json", WSTEP = 100;
+let WSLOTS = 4; // communities a hex can hold: a setting for each run, saved with it
 const HS = {res: null, run: null, placing: null, loading: false, landIx: null, open: store.get("worldOpen", false), report: null};
 const LINEAGE_HUES = [28, 140, 275, 0, 205, 52, 320, 175, 95, 240];
 function hsl(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)]; }
@@ -7478,7 +7479,7 @@ async function worldRun(clearRoster){
   // a new seed each run unless it is fixed
   if (!histCfg().settings.fixSeed){ histCfg().settings.seed = 1 + Math.floor(Math.random() * 99999); saveWorld(); }
   try {
-    HS.prog = 0; status("Preparing the land…", 0.01); renderWorldPanel(); await tick();
+    WSLOTS = Math.max(1, Math.min(12, Math.round(S.slots || 4))); HS.prog = 0; status("Preparing the land…", 0.01); renderWorldPanel(); await tick();
     const N = M.N, F = routeFactors(), rnd = mulberry(S.seed * 7919 + 17), area = 510064472 / N, L = id => M.layerById[id];
     const D = Math.max(3, Math.min(8, Math.round(P.generations))), bounds = genBounds(S, D);
     const people = L("people"), life = L("life").data, fw = L("farmWatered"), fr = L("farmRain"), upw = L("upwelling"), sd = seaDist();
@@ -7878,7 +7879,7 @@ async function worldRun(clearRoster){
     world.sim = sim; world.sim.hearths = HS.hearths || [];
     const out = {format: "klitrpg-history", version: 2, made: new Date().toISOString().slice(0, 10), settings: {...S}, generations: D, bounds,
       species: JSON.parse(JSON.stringify(cfg.species)), peoples: peoples.map(p => ({id: p.id, name: p.name, lineage: p.lineage, core: p.core, color: p.color})), origins,
-      landCount: nL, langs, events, hex: await bytesPack(pack),
+      landCount: nL, slots: WSLOTS, langs, events, hex: await bytesPack(pack),
       writing: {scripts: wscripts.map(m => ({people: m.people, how: m.how, parent: m.parent, ago: m.ago, cell: m.cell, l: m.node})), hex: await bytesPack(Uint8Array.from(W, x => x + 1)), slots: await bytesPack(Uint8Array.from(WS, x => x + 1))}};
     HS.report = res;
     status("Saving…", 0.97); await tick();
@@ -7919,6 +7920,7 @@ async function histUse(file){
   if (!file || file.format !== "klitrpg-history" || file.version !== 2 || !file.hex) return;
   const F = routeFactors(), lix = new Int32Array(M.N).fill(-1); let n = 0; for (let v = 0; v < M.N; v++) if (F.foot[v]) lix[v] = n++;
   if (n !== file.landCount){ console.warn("The history file was made on different map data."); return; }
+  WSLOTS = file.slots || 4;
   const b = await bytesUnpack(file.hex), m = n * WSLOTS, SP = b.subarray(0, m), LG = new Int32Array(m), PP = new Float32Array(m);
   for (let j = 0; j < m; j++){ LG[j] = ((b[m + j * 2] << 8) | b[m + j * 2 + 1]) - 1; PP[j] = ((b[m * 3 + j * 2] << 8) | b[m * 3 + j * 2 + 1]) * 10; }
   let W = null, WS = null; if (file.writing && file.writing.hex){ const w = await bytesUnpack(file.writing.hex); W = Int16Array.from(w, x => x - 1); }
@@ -8100,7 +8102,8 @@ function renderWorldPanel(){
       ${col("Population", `
         ${W("growth", "Growth per century, share of the room left", .05, 1, .05, "How fast communities grow toward what their hex feeds (everyone in a hex shares it)")}
         ${W("minComm", "Smallest community kept, people", 0, 100, .5)}
-        <p class="wnote">Fixed: up to 4 communities per hex; a newcomer to a full hex replaces the smallest. Peoples' temper, seafaring and hard land are under Anthropology → Culture.</p>`)}
+        ${W("slots", "Communities a hex can hold", 1, 12, 1, "Each is a people speaking one language and writing one script. A newcomer to a full hex replaces the smallest, so more room means more mixing (and a slower run)")}
+        <p class="wnote">Peoples' temper, seafaring and hard land are under Anthropology → Culture.</p>`)}
       ${col("Movement", `
         ${W("settleFull", "Settlers leave a hex this full", .05, 1, .05, "Share of what the hex feeds")}
         ${W("settlePasses", "Settling rounds per century", 1, 10, 1)}

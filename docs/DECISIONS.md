@@ -515,7 +515,7 @@ How step 2 works:
 - The run saves each hex's script (`writing` in the map's history) for the map and settlement popups later.
 
 **History generator settings (owner, 2026-12-06):**
-- Every number the run uses is now a setting, laid out in columns like the spell crafter (no collapsible sections): Time and place (with the origins), Population, Movement, Towns and trade, Language shift, Languages (with the per-family table), Writing: invention, Writing: spread, Orthography forms. Each has a tooltip. Fixed: 4 communities per hex and the 100-year step.
+- Every number the run uses is now a setting, laid out in columns like the spell crafter (no collapsible sections): Time and place (with the origins), Population, Movement, Towns and trade, Language shift, Languages (with the per-family table), Writing: invention, Writing: spread, Orthography forms. Each has a tooltip. Communities a hex can hold (default 4, up to 12) is a setting too, saved with each run (owner: breaking saved histories is fine while iterating). Only the 100-year step is fixed, because every rate is per century.
 - Peoples moved to **Anthropology → Culture** (temper, seafaring, hard land, tends to merge with). Anthropology's main tab, the gain/decay map, is now **Species**.
 - **Every run picks a new seed** unless **Fix seed** is ticked, and **deletes all characters** by default (a box to keep them).
 - A **progress bar** over the top of the map shows the stage and percent while it runs.
