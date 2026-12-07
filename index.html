@@ -916,6 +916,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-note{margin:0 0 6px;font-size:12.5px}.hg-h5{margin:10px 0 4px;font-size:13px}.hg-h5 .faint{font-weight:400;font-size:12px}
 .hg-fields{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:6px}.hg-fields .f{width:13.5em;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:12.5px}.hg-fields .f input[type=number],.hg-fields .f select{width:100%;box-sizing:border-box}.hg-fields .hlc{display:flex;align-items:center;gap:5px}
 .hg-warn{color:#d9822b}
+.hg-sub{width:100%;margin:6px 0 0;color:var(--muted);font-weight:600}
 .hg-drv{display:block;color:var(--accent);font-size:11.5px}
 .drv-tab input[data-drvname]{width:100%;min-width:10em;box-sizing:border-box}
 .drv-link{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;padding:1px 2px 1px 1px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;white-space:nowrap}
@@ -3595,7 +3596,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["forage", "foodMin", "fish", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
+const HG_LINKABLE = ["peakForage", "moistFull", "river", "fish", "farmScale", "farmShare", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -3788,7 +3789,7 @@ function driversHTML(){
   let secs = []; try { secs = HG_SECTIONS; } catch (e){}
   const addSel = p => { const have = new Set((p.links || []).map(l => l.param));
     return `<select class="selsm" data-drvadd="${esc(p.id)}" aria-label="Link a generator setting to ${esc(p.name || "this driver")}"><option value="">+ Link a setting</option>${secs.map(sec => {
-      const o = sec.fields.filter(f => HG_LINKABLE.includes(f[0]) && !have.has(f[0])); return o.length ? `<optgroup label="${esc(sec.name)}">${o.map(f => `<option value="${f[0]}" title="${esc(f[3])}">${esc(f[1])}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>`; };
+      const o = sec.fields.filter(f => Array.isArray(f) && HG_LINKABLE.includes(f[0]) && !have.has(f[0])); return o.length ? `<optgroup label="${esc(sec.name)}">${o.map(f => `<option value="${f[0]}" title="${esc(f[3])}">${esc(f[1])}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>`; };
   return `<section class="cg-sec">
       <div class="cg-h"><h3>Drivers <span class="faint">what a dial's features can drive</span></h3><span class="spacer"></span><button class="btn small primary" data-drvnew>+ New driver</button></div>
       <p class="faint" style="margin:4px 0 6px">A driver links History generator settings to culture. A species' multiplier for a driver is the product over its dials of 1 + (feature multiplier − 1) × entrenchment. Each linked setting is multiplied (×) or divided (÷) by it, for that species only. Click × or ÷ to switch it.</p>
@@ -8746,10 +8747,18 @@ const HG_SECTIONS = [
     ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross to settle land beyond it. Static: it doesn't change over time.", 0, 2000, 10, 100],
     ["seed", "Seed", "", "Fixes the dice: the same seed and settings give the same run", 1, 999999, 1, 1],
   ]},
-  {name: "Food", note: "What a hex feeds, before a species' habitat multipliers.", fields: [
-    ["forage", "Foragers per farmer", "", "People a km² feeds for each farmer per km² on the map's People layer (the land's farming potential)", 0, 10, 0.005, 0.02],
+  {name: "Food", note: "What a hex feeds per km², before a species' habitat multipliers: (1 − farmed share) × foraging + farmed share × farming, plus the coast bonus, and never less than the least food.", fields: [
+    "Foraging: wild plants, game and fish, from the map's climate",
+    ["peakForage", "Peak forage density", "people per km²", "What the richest wild land feeds: a growing season all year, with enough water. Foraging = this × (growing season months ÷ 12) × moisture, plus the river bonus.", 0, 10, 0.01, 0.3],
+    ["moistFull", "Moisture for full forage", "rain ÷ evaporation", "How wet land must be to forage fully, as the map's aridity (yearly rain over what could evaporate). Moisture = aridity ÷ this, at most 1: drier land feeds proportionally less.", 0.05, 5, 0.05, 0.65],
+    ["river", "River bonus", "people per km²", "More food in a hex a river runs through: fish, water and the life along its banks", 0, 10, 0.01, 0.1],
+    ["fish", "Coast bonus", "people per km²", "More food on a sea coast; twice this where the sea wells up. Foragers and farmers both get it.", 0, 10, 0.01, 0.15],
+    "Farming: crops and herds, from the map's farmland",
+    ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
+    ["farmShare", "Farmed share of land", "%", "How much of a hex's land a people farms; the rest it forages. 0 keeps everyone foraging.", 0, 100, 1, 0],
+    ["farmFrom", "Farming from year", "", "The year farming becomes possible; before it, everyone forages", 0, 200000, 100, 0],
+    "Everywhere",
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
-    ["fish", "Coast bonus", "people per km²", "More food on a coast; twice this where the sea wells up", 0, 10, 0.01, 0.15],
   ]},
   {name: "Population growth", fields: [
     ["growth", "Growth rate", "per century", "Logistic growth. Each step a species grows by its people × (e^(rate × culture multiplier × step ÷ 100) − 1) × (1 − everyone in the hex ÷ what the hex feeds it). At 1, a species in empty land multiplies by e (2.72) a century, about 1% a year; the growth fades to nothing as the hex fills.", 0, 10, 0.05, 1],
@@ -8774,7 +8783,7 @@ const HG_SECTIONS = [
     ["divEvery", "Check every", "years", "How often each unborn sub-species looks for a hex", 10, 5000, 10, 100],
   ]},
 ];
-const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.map(f => [f[0], f])));
+const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
 const HG = {res: null, at: 0, show: true, rev: 0, view: null};
 function hgCfg(){
@@ -8830,10 +8839,15 @@ async function hgRun(){
     const nL = landList.length, li = new Int32Array(N).fill(-1); landList.forEach((v, i) => li[v] = i);
     const nb = new Int32Array(nL * 6).fill(-1), base = new Float32Array(nL), coast = new Uint8Array(nL);
     const pe = M.layerById.people, up = M.layerById.upwelling, peA = new Float32Array(nL), fz = new Float32Array(nL); // fz: the coast bonus's factor (0 inland)
+    const gro = new Float32Array(nL), ari = new Float32Array(nL), riv = new Uint8Array(nL), GR = M.layerById.growing, AR = M.layerById.aridity;
+    // food per km² in hex i under settings q: (1 − a) × foraging + a × farming + coast, at least the least food; a: the farmed share
+    const foodAt = (q, i, on) => { const a = on ? q.farmShare / 100 : 0, forage = q.peakForage * gro[i] * Math.min(1, ari[i] / q.moistFull) + q.river * riv[i];
+      return Math.max(q.foodMin, (1 - a) * forage + a * peA[i] * q.farmScale + q.fish * fz[i]); };
     for (let i = 0; i < nL; i++){ const v = landList[i]; let fish = 0;
       for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (li[w] >= 0) nb[i * 6 + k] = li[w]; else if (!M.land[w]){ coast[i] = 1; fish = Math.max(fish, Math.max(C.fish, 1e-9) * (1 + Math.min(1, realValue(up, w)))); } }
-      peA[i] = realValue(pe, v); fz[i] = fish ? fish / Math.max(C.fish, 1e-9) : 0;
-      base[i] = (Math.max(C.foodMin, peA[i] * C.forage) + fish) * area; }
+      peA[i] = realValue(pe, v) || 0; fz[i] = fish ? fish / Math.max(C.fish, 1e-9) : 0;
+      gro[i] = Math.max(0, Math.min(12, realValue(GR, v) || 0)) / 12; ari[i] = Math.max(0, realValue(AR, v) || 0); riv[i] = M.riverAt[v] >= 0 ? 1 : 0;
+      base[i] = foodAt(C, i, C.farmFrom <= 0 ? 1 : 0) * area; }
     // what each species' preferences make of each hex
     const cls = HAB_DIMS.map(d => { const a = new Uint8Array(nL), ids = d.list.map(x => x[0]); for (let i = 0; i < nL; i++) a[i] = ids.indexOf(d.of(landList[i])) + 1; return a; });
     const prefs = peoples.map(p => hgPrefs(p.id)), hab = peoples.map(p => speciesHabitat(p.id) || {});
@@ -8877,11 +8891,12 @@ async function hgRun(){
     const born = new Array(NS).fill(null), bornAt = new Array(NS).fill(-1), cult = new Array(NS).fill(null), par = peoples.map(() => ({growth: 1, expansion: 1}));
     const events = [], snaps = [];
     // each species' own settings: the generator's, with every driver its culture has multiplying or dividing the linked ones
-    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare"];
+    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["farmShare", "threshold", "share", "shareMax", "room", "falloff", "divShare"];
     const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k]); LINKS.forEach(([d, k, op]) => { const x = m[d] ?? 1; o[k] = op === "div" ? (x > 0 ? o[k] / x : o[k]) : o[k] * x; });
       PCT.forEach(k => o[k] = Math.min(100, o[k])); o.keep = 1 - o.falloff / 100; return o; };
     const ps = peoples.map(() => eff({}));
-    const Kf = (s, i) => { const q = ps[s]; return (Math.max(q.foodMin, peA[i] * q.forage) + q.fish * fz[i]) * area * fm[s][i]; }; // what hex i feeds species s
+    let farmOn = C.farmFrom <= 0 ? 1 : 0;
+    const Kf = (s, i) => foodAt(ps[s], i, farmOn) * area * fm[s][i]; // what hex i feeds species s
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; cult[s] = hgRollCulture(rnd); par[s] = cultureParams(cult[s]); ps[s] = eff(par[s]);
       P[i * NS + s] += n; T[i] += n; setBit(i, s); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, cell: landList[i], from: peoples[s].core ? -1 : peoples[s].origin}); };
     const start = peoples.map(p => Math.max(0, +cfg.hearthStart[p.id] || 0));
@@ -8895,6 +8910,7 @@ async function hgRun(){
     const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [];
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
+      if (y >= C.farmFrom) farmOn = 1;
       // hearths whose start year has come
       origins.forEach(s => { if (born[s] == null && hearths[s] != null && start[s] <= y) birth(s, li[hearths[s]], C.startPop, y); });
       // growth this step for each species, when its hex is empty: e^(rate × culture × years / 100) − 1
@@ -8996,7 +9012,7 @@ function renderWorldPanel(){
   const field = ([k, n, unit, tip, lo, hi, st, , opts]) => `<label class="f" data-tip="${esc(tip)}">${esc(n)}${unit ? ` <span class="faint">(${esc(unit)})</span>` : ""}${drv(k).length ? `<span class="hg-drv">${esc(drv(k).join(", "))}</span>` : ""}${opts
       ? `<select data-hgset="${k}">${opts.map(([v, t]) => `<option value="${v}"${cfg[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`
       : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}${k === "seed" ? `<span class="hlc" style="margin-top:4px"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span>` : ""}</label>`;
-  const sec = (i, extra = "") => { const S = HG_SECTIONS[i]; return `<section class="hg-sec"><h4 class="hg-h">${esc(S.name)}</h4>${S.note ? `<p class="faint hg-note">${esc(S.note)}</p>` : ""}<div class="hg-fields">${S.fields.map(field).join("")}</div>${extra}</section>`; };
+  const sec = (i, extra = "") => { const S = HG_SECTIONS[i]; return `<section class="hg-sec"><h4 class="hg-h">${esc(S.name)}</h4>${S.note ? `<p class="faint hg-note">${esc(S.note)}</p>` : ""}<div class="hg-fields">${S.fields.map(f => Array.isArray(f) ? field(f) : `<h5 class="hg-h5 hg-sub">${esc(f)}</h5>`).join("")}</div>${extra}</section>`; };
   const origins = peoples.filter(p => p.core), subs = peoples.filter(p => !p.core);
   const hearthRow = p => { const c = cfg.hearths[p.id], placing = HS.placing === p.id;
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i> ${esc(p.name)}${p.name !== p.lineageName ? ` <span class="faint">${esc(p.lineageName)}</span>` : ""}</th>
