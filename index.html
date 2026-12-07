@@ -6555,7 +6555,8 @@ let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
 // The raw Orogen layers only help build the data; users see the map's own views (History, settlements). Add ?raw to the
 // address to colour hexes by any raw layer, to check the data.
 const MAP_RAW = /[?&]raw\b/.test(location.search);
-const mapLayer = id => MAP_RAW && M && M.layerById[id] || null;
+const HAB_LAYERS = ["climate5", "terrain3"]; // offered in the Layers panel to everyone, beside the raw layers of ?raw
+const mapLayer = id => M && (MAP_RAW || HAB_LAYERS.includes(id)) && M.layerById[id] || null;
 function mapColouring(){ // what colours the hexes now: {key, color(v) → [r,g,b,a], alpha}, or null
   const vw = mapViewColouring(); if (vw) return vw;
   const m = mapLayer(mapSt.layer); return m ? {key: "raw:" + m.id, color: v => layerColor(m, v), alpha: mapSt.opacity} : null;
@@ -6714,6 +6715,9 @@ const RAMP_OF = {temp: "div", trange: "heat", precip: "wet", aridity: "wet", rai
 const SQRT_OF = new Set(["precip", "people", "relief", "upwelling"]);
 const RES_COL = {"Metals": "#e8743b", "Fuel": "#7a4a2a", "Stone Age": "#8f8f8f", "Bronze Age": "#c9893a", "Iron Age": "#b5452a", "Gems": "#c23ba8", "Building stone": "#d4b26a"};
 const CAT_COL = {
+  // the species habitat classes, shown on every map (not only ?raw)
+  climate5: ["#000000", "#1f9e5a", "#e0a43a", "#86c95c", "#5b8fd0", "#dfe8f0"],
+  terrain3: ["#000000", "#a9d27c", "#d9b45a", "#9c6b4e"],
   koppen: ["#000000", "#0000fe", "#0077ff", "#46aafa", "#fe0000", "#fe9695", "#f5a500", "#ffdc64", "#c8ff50", "#66ff33", "#32c800", "#ffff00", "#c8c800", "#969600",
     "#96ff96", "#64c864", "#329632", "#00ffff", "#37c8ff", "#007e7d", "#00465f", "#ff00fe", "#c800c8", "#963296", "#966496", "#abb1ff", "#5a77db", "#4b50b4", "#320087", "#b2b2b2", "#686868"],
   rock: ["#000000", "#e8dcb5", "#e0b46c", "#9c8a6e", "#bcd6e6", "#f2f2f2", "#3d3d4d", "#a0525a", "#e88a8a", "#7c8fa3", "#b07cc6", "#8c4f7a", "#4f8f5a", "#2f6b6b"],
@@ -6909,8 +6913,8 @@ function mapRenderOverlay(cellPx){
   // rivers: from a cell's centre to its downstream neighbour's; small ones only when zoomed in
   if (mapSt.rivers){
     const minSize = cellPx >= 10 ? 0 : cellPx >= 5 ? 60 : cellPx >= 2.5 ? 110 : 160;
-    ctx.lineCap = "round"; ctx.strokeStyle = "rgba(88,160,235,.95)";
-    const R = M.rivers, classes = [[0, 90, 1], [90, 170, 1.8], [170, 256, 2.8]];
+    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(62,108,152,.72)"; // a muted water colour that sits into the satellite instead of glowing on it
+    const R = M.rivers, classes = [[0, 90, 0.8], [90, 170, 1.4], [170, 256, 2.1]];
     for (const [a, b, wpx] of classes){
       if (b <= minSize) continue;
       ctx.lineWidth = wpx * d * Math.max(0.7, Math.min(1.6, cellPx / 12)); ctx.beginPath(); let c = 0;
@@ -7006,6 +7010,14 @@ function renderMapSide(){
     ${tog("sat", "Satellite")}${simReady() ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
     ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
     ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
+  if (!MAP_RAW){ // species habitat: the five climates and three elevations
+    h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
+      <label class="mlay ${mapLayer(cur) ? "" : "on"}"><input type="radio" name="mlay" value="" ${mapLayer(cur) ? "" : "checked"}> Nothing</label>
+      ${HAB_LAYERS.map(id => { const m = M.layerById[id]; return m ? `<label class="mlay ${id === cur ? "on" : ""}"><input type="radio" name="mlay" value="${id}" ${id === cur ? "checked" : ""}> ${id === "climate5" ? "Climate" : "Elevation"}</label>` : ""; }).join("")}</div>`;
+    const m = mapLayer(cur);
+    if (m) h += `<div class="mside-sec"><div class="mside-h">Opacity</div><input type="range" min="0.1" max="1" step="0.05" value="${mapSt.opacity}" data-mopt="opacity" aria-label="Layer opacity"></div>
+      <div class="mside-sec"><div class="mside-h">${esc(m.name)}</div>${mapLegend(m)}</div>`;
+  }
   if (MAP_RAW){ h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Raw data layers</div>
     <label class="mlay ${cur ? "" : "on"}"><input type="radio" name="mlay" value="" ${cur ? "" : "checked"}> Nothing</label>`;
     for (const [g, list] of groups){
