@@ -1,17 +1,7 @@
 {
   "format": "klitrpg-world",
   "version": 1,
-  "places": [
-    {
-      "id": "place-mxc7iu0tdn3",
-      "name": "Fart",
-      "type": "City",
-      "cell": 292147,
-      "notes": "",
-      "links": [],
-      "manual": true
-    }
-  ],
+  "places": [],
   "history": {
     "settings": {
       "span": 20000,
@@ -135,7 +125,7 @@
       {"cell":321642,"start":528}
     ],
     "settlements": [
-      {"cell":292147,"pop":379,"kind":"City","place":"place-mxc7iu0tdn3","exp":["gems"],"imp":["copper","tin","salt","wood","gold"],"mix":[[10,92,50],[10,78,34],[10,91,16]]},
+      {"cell":292147,"pop":379,"kind":"City","exp":["gems"],"imp":["copper","tin","salt","wood","gold"],"mix":[[10,92,50],[10,78,34],[10,91,16]]},
       {"cell":168897,"pop":25649,"kind":"City","exp":[],"imp":["copper","tin","salt","gold","silver","gems"],"mix":[[3,102,100]]},
       {"cell":225257,"pop":24406,"kind":"City","exp":[],"imp":["copper","tin","salt","gold","silver","gems"],"mix":[[0,82,97]]},
       {"cell":169507,"pop":11345,"kind":"City","exp":[],"imp":["copper","tin","salt","gold","silver","gems"],"mix":[[3,102,100]]},

@@ -877,6 +877,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mres{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .mres:hover{border-color:var(--accent)}
 .mres b{font-weight:400;color:var(--accent);letter-spacing:-1px}
+.mpoi-row{display:flex;align-items:center;gap:8px;padding:4px 0}
 .mplace{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .mplace .edhead{align-items:center}
 .mplace .edhead{display:flex;gap:8px}
@@ -6242,9 +6243,15 @@ async function worldFetchRepo(){
   try { const d = await ghApi("GET", `/contents/world/world.json?ref=${GH.branch}`); return {sha: d.sha, data: normWorld(JSON.parse(b64decode(d.content || (await ghApi("GET", `/git/blobs/${d.sha}`)).content)))}; }
   catch (e){ if (e.status === 404) return {sha: "", data: null}; throw e; }
 }
-function mergeWorlds(mine, theirs){ // places: union by id, this device's version wins
-  const ids = new Set(mine.places.map(p => p.id));
-  return {...theirs, ...mine, places: [...mine.places, ...theirs.places.filter(p => !ids.has(p.id))]};
+function mergeWorlds(mine, theirs){ // places: union by id, this device's version wins; places removed here stay removed
+  const ids = new Set(mine.places.map(p => p.id)), gone = new Set(store.get("placesGone", []));
+  return {...theirs, ...mine, places: [...mine.places, ...theirs.places.filter(p => !ids.has(p.id) && !gone.has(p.id))]};
+}
+function placeRemove(p){
+  world.places = world.places.filter(x => x !== p);
+  if (world.sim) world.sim.settlements.forEach(s => { if (s.place === p.id) delete s.place; });
+  store.set("placesGone", [...store.get("placesGone", []), p.id].slice(-500));
+  saveWorld(); mapDraw(); renderLibraryCountsOnly();
 }
 async function worldPush(){
   clearTimeout(ghw.timer); ghw.timer = null;
@@ -6728,6 +6735,7 @@ function mapBindEvents(){
   $("#mapRoute").addEventListener("change", e => { if (mapSt.tool === "route") routeSideChange(e); });
   const popClick = e => { const t = e.target;
     if (t.closest("[data-iclose]")){ mapSelect(mapSel); return; }
+    const pd = t.closest("[data-pdel]"); if (pd){ const p = world.places.find(x => x.id === pd.dataset.pdel); if (!p || !confirm(`Remove ${p.name || "this " + p.type.toLowerCase()} from the map?`)) return; placeRemove(p); renderMapCell(); return; }
     const tb = t.closest("[data-itab]"); if (tb){ mapInfoTab = tb.dataset.itab; renderMapCell(); return; }
     if (t.closest("[data-mroute]")){ const st = routeSt(); st.stops = [mapSel]; st.min = false; mapSt.tool = "route"; saveMapSt(); renderMapViz(); renderMapCell(); mapDraw(); return; }
     const cp = t.closest("[data-mcopy]"); if (cp){ const url = location.origin + location.pathname + "#map/" + mapSel; navigator.clipboard && navigator.clipboard.writeText(url); cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1200); return; }
@@ -6867,7 +6875,7 @@ function renderMapCell(el){
   // a point of interest: a settlement or a place of your own (to be designed)
   const poiName = here.length ? here.map(x => x.name || x.type).join(", ") : sett ? sett.kind : "";
   if (poiName){ poi.className = "mwin mpop"; poi.hidden = false;
-    poi.innerHTML = `<div class="mwin-h"><span>${esc(poiName)}</span><span class="spacer"></span><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div><div class="mwin-b"></div>`; }
+    poi.innerHTML = `<div class="mwin-h"><span>${esc(poiName)}</span><span class="spacer"></span><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div><div class="mwin-b">${here.map(x => `<div class="mpoi-row"><span>${esc(x.name || x.type)} <span class="faint">${esc(x.type)}</span></span><span class="spacer"></span><button class="btn small" data-pdel="${esc(x.id)}">Remove</button></div>`).join("")}</div>`; }
   else poi.hidden = true;
   mapPlacePopups();
 }
@@ -6891,7 +6899,7 @@ $("#libEditor").addEventListener("click", e => {
   if (settleEditorClick(t)) return;
   const card = t.closest("[data-place]"); if (!card) return;
   const p = world.places.find(x => x.id === card.dataset.place); if (!p) return;
-  if (t.closest("[data-prm]")){ if (!confirm(`Remove ${p.name || "this " + p.type.toLowerCase()} from the map?`)) return; world.places = world.places.filter(x => x !== p); saveWorld(); renderLibEditor(); mapDraw(); renderLibraryCountsOnly(); return; }
+  if (t.closest("[data-prm]")){ if (!confirm(`Remove ${p.name || "this " + p.type.toLowerCase()} from the map?`)) return; placeRemove(p); renderLibEditor(); return; }
   const rm = t.closest("[data-plrm]"); if (rm){ p.links.splice(+rm.dataset.plrm, 1); saveWorld(); renderLibEditor(); return; }
   const op = t.closest("[data-plopen]"); if (op){ openLinked(p.links[+op.dataset.plopen]); return; }
 });
