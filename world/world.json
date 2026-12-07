@@ -169,7 +169,7 @@
     "seaWeight": 0.5,
     "startPop": 50,
     "hearthLand": 2000,
-    "hearthGap": 500,
+    "hearthGap": 2500,
     "minDiv": 100,
     "divType": "add",
     "divShare": 50,
