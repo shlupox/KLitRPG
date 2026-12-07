@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:51:20.994Z",
+  "savedAt": "2026-12-07T16:51:53.410Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5258,7 +5258,8 @@
           "id": "forod",
           "name": "Forod",
           "desc": "",
-          "lifespan": 130
+          "lifespan": 130,
+          "climate": "temperate"
         },
         {
           "id": "varnal",
