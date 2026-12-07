@@ -536,6 +536,11 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **The absolute effects:** ending a life outright is Necromancy, stopping time is Primordials, unmaking is Adjuration.
   - **Void spaces scale by size** as well as duration; the crafter treats size as the spell's magnitude. **Revised again (2026-12-06):** storage space should be incredibly difficult: it is effectively unmaking matter with the power to bring it back. It caps at a wardrobe's worth at SSS, with F a pocket. Proposed: a 4-point effect, with steps F pocket, D purse, C satchel, B backpack, A duffel bag, S chest, SS trunk, SSS wardrobe. Unmaking keeps the larger volume scale (pocket to warehouse, proposed).
 
+## Spellbooks
+
+- **Decided (2026-12-07):** each character keeps a spellbook of the spells they know, and can personalize any of them. A personal variation is stored on that character only and keeps a link to the original. It may change the wording (name, description, names and effects by tier) and make **trade-offs within the same tier**: crafter settings can change, but the variation is constrained to within a certain number of points of the original at every tier. Its base tier is the original's. A personalized spell shows an asterisk on the character's page. Links elsewhere on the site go to the original; from the character's page they go to the variation, which links to the original.
+- **Proposed (2026-12-07):** the limit is **1 point either way at every tier, and never a stronger tier than the original's at that tier.** A variation outside it is flagged, not blocked, so a trade-off can be made in either order.
+
 ## Health
 
 - **Health doesn't grow with level** (2026-12-06). A sword to the vitals is as deadly to a beginner as to an SSS warrior.

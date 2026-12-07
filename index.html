@@ -602,6 +602,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .usedby{font-size:12.5px;color:var(--muted)}
 .scal{display:flex;flex-direction:column;gap:6px}
 .spview .spv-name{flex:1;margin:0;font-family:ui-serif,Georgia,serif;font-size:21px;font-weight:600}
+.personal-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 12px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));font-size:13px}
+.personal-bar > div:nth-child(2){flex:1 1 320px}
+.personal-bar.bad{border-color:var(--danger)}
+.personal-acts{display:flex;gap:6px}
+.pers-mark{color:var(--accent);font-weight:700;margin-left:2px}
+.skrow-edit{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 3px;opacity:.55}
+.lname:hover .skrow-edit,.skrow-edit:focus{opacity:1}
+.skrow-edit:hover{color:var(--accent)}
 .spv-summary{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:0 0 14px}
 .spv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .spv-left .spv-facts{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
@@ -1630,13 +1638,16 @@ const diffShade = (d, k) => { const [b, st] = DIFF_SHADE[d.level.id], h = Math.m
   return {cls:`dl dl-${d.level.id}${h >= 62 ? " deep" : ""}`, style:`--h:${h}%`}; };
 const groupHead = (key, label, n) => `<div class="lgrp">${foldBtn(key, label)}<span>${esc(label)}</span><span class="faint">${n}</span></div>`;
 
-function spellRow(c, sp){
+function spellRow(c, parent){
+  const sp = spellOf(c, parent), mine = isPersonalized(c, parent);
   const k = c.spells[sp.id], pr = progOf(c, "spell", sp.id); let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--;
   const eff = scaleText(sp, ek), act = i => `data-lv-kind="spell" data-lv-id="${esc(sp.id)}" data-lv-set="${i}"`;
   const stages = TIERS.map((T, i) => i < sp.tier ? {label:"", cls:"off", tip:`${T}: below its base tier`}
     : {label:T, cls: i <= k ? "nat" : "", g: i <= k ? 100 : i === k + 1 ? pr * 100 / STEPS : 0, act: act(i),
        tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
-  return stageRow({child:true, name: sp.name || "Untitled spell", link: "spells|" + sp.id, stages,
+  return stageRow({child:true, name: spellNameAt(sp, k) || "Untitled spell", link: "spells|" + sp.id + (mine ? "|" + c.id : ""), stages,
+    badge: (mine ? `<span class="pers-mark" title="Personalized: ${esc(c.name || "this character")}'s own variation of ${esc(parent.name || "the spell")}">*</span>` : "")
+      + `<button class="skrow-edit" data-ks-edit="${esc(sp.id)}" title="Personalize this spell in ${esc(c.name || "this character")}'s spellbook" aria-label="Personalize ${esc(sp.name || "spell")}">✎</button>`,
     tip: eff ? `At ${TIERS[ek]}: ${eff}` : (sp.desc || "No effect written yet"),
     remove: `<button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button>`,
     ticks: levelTicks("spell", sp.id, `rank ${TIERS[k]}`, k, pr, sp.tier, 7, TIERS[k + 1])});
@@ -1768,10 +1779,17 @@ $("#sheet").addEventListener("click", e => {
   if (f){ const k = f.dataset.sfold; if (sheetFold.has(k)) sheetFold.delete(k); else sheetFold.add(k); store.set("sheetFold", [...sheetFold]); renderSheet(c); return; }
   const ol = e.target.closest("[data-open-lib]");
   if (ol){ // a spell, language or orthography name opens its library page
-    const [view, id] = ol.dataset.openLib.split("|");
+    const [view, id, who] = ol.dataset.openLib.split("|");
     libView = view; store.set("libView", view); libSel[view] = id;
+    clearPersonal(); if (view === "spells" && who === c.id) openPersonal(c, id, false);
     if (view === "spells"){ libFilter.q = ""; libFilter.school = ""; libFilter.tier = ""; }
     if (view === "languages"){ langContactPick = false; revealLang(id); }
+    document.querySelector('nav.tabs button[data-tab="lib"]').click(); window.scrollTo(0, 0); return;
+  }
+  const ke = e.target.closest("[data-ks-edit]");
+  if (ke){ // open this character's own variation of the spell in the crafter
+    const id = ke.dataset.ksEdit; libView = "spells"; store.set("libView", "spells"); libSel.spells = id;
+    libFilter.q = ""; libFilter.school = ""; libFilter.tier = ""; openPersonal(c, id, true);
     document.querySelector('nav.tabs button[data-tab="lib"]').click(); window.scrollTo(0, 0); return;
   }
   const rm = e.target.closest("[data-ks-rm]");
@@ -2311,7 +2329,7 @@ function cleanLib(){
   lib.version = 2;
 }
 cleanLib();
-function saveLib(){ store.set("library", lib); }
+function saveLib(){ if (typeof personalOn === "function" && personalOn()){ commitPersonal(); return; } store.set("library", lib); }
 const uid = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
 // A character's species is a sub-species id, or a lineage id when that lineage has no sub-species.
 function speciesInfo(id){
@@ -2814,7 +2832,68 @@ let spellEditId = null; // the spell open for editing; every other spell opens a
 const libFilter = {q:"", school:"", tier:"", college:""};
 const NOUN = {spells:"spell", skills:"skill", lineages:"lineage", languages:"language family", scripts:"orthography"};
 const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
-const curSpell = () => lib.spells.find(x=>x.id===libSel.spells);
+// A character's spellbook: a personal variation of a library spell, kept on the character (c.spellMods[spellId]) as only
+// what differs from the original. Opened from the character's sheet, the Library shows and edits that variation instead.
+let personal = null; // {charId, spellId, proxy}: the variation being viewed or edited
+const SPELLBOOK_SLACK = 1; // a variation stays within this many points of the original at every tier, and never a tier stronger
+const personalChar = () => personal && roster.find(x => x.id === personal.charId);
+const personalOn = () => !!(personal && libView === "spells" && libSel.spells === personal.spellId && personalChar() && lib.spells.some(x => x.id === personal.spellId));
+function effectiveSpell(sp, m){
+  const e = JSON.parse(JSON.stringify(sp)); if (!m) return e;
+  if (m.name != null) e.name = m.name;
+  if (m.desc != null) e.desc = m.desc;
+  for (const key of ["names", "scaling"]) if (m[key]){ e[key] = Object.assign({}, e[key]); for (const [k, v] of Object.entries(m[key])){ if (v === "") delete e[key][k]; else e[key][k] = v; } }
+  if (m.craft) e.craft = Object.assign({}, sp.craft || {}, m.craft);
+  return e;
+}
+const spellOf = (c, sp) => effectiveSpell(sp, ((c && c.spellMods) || {})[sp.id]);
+const isPersonalized = (c, sp) => !!(c && c.spellMods && c.spellMods[sp.id]);
+function openPersonal(c, id, edit){
+  const sp = lib.spells.find(x => x.id === id); if (!sp) return;
+  const proxy = spellOf(c, sp); proxy._personal = true;
+  personal = {charId:c.id, spellId:id, proxy}; spellEditId = edit ? id : null;
+  craftViewTier = spellViewTier = {id, k:sp.tier};
+}
+function clearPersonal(){ if (!personal) return; if (spellEditId === personal.spellId) spellEditId = null; personal = null; }
+// store only what the variation changes from the original
+function commitPersonal(){
+  const c = personalChar(), sp = lib.spells.find(x => x.id === personal.spellId), px = personal.proxy; if (!c || !sp) return;
+  px.tier = sp.tier; px.schoolId = sp.schoolId; px.systemId = sp.systemId; px.collegeId = sp.collegeId;
+  const m = {};
+  if ((px.name || "") !== (sp.name || "")) m.name = px.name || "";
+  if ((px.desc || "") !== (sp.desc || "")) m.desc = px.desc || "";
+  for (const key of ["names", "scaling"]){ const a = sp[key] || {}, b = px[key] || {}, d = {};
+    new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { const x = (a[k] || "").trim(), y = (b[k] || "").trim(); if (x !== y) d[k] = y; });
+    if (Object.keys(d).length) m[key] = d; }
+  if (px.craft){ const a = craftOf(sp), b = craftOf(px), d = {};
+    Object.keys(b).forEach(k => { if (k === "grow" ? JSON.stringify(a.grow) !== JSON.stringify(b.grow) : a[k] !== b[k]) d[k] = b[k]; });
+    if (Object.keys(d).length) m.craft = d; }
+  c.spellMods = c.spellMods || {};
+  if (Object.keys(m).length) c.spellMods[sp.id] = m; else delete c.spellMods[sp.id];
+  if (!Object.keys(c.spellMods).length) delete c.spellMods;
+  saveRoster();
+}
+// where a variation strays from its original: more than SPELLBOOK_SLACK points either way, or a stronger tier, at any tier
+function personalBounds(px){
+  const sp = lib.spells.find(x => x.id === px.id); if (!sp || !sp.craft) return [];
+  const a = craftOf(sp), b = craftOf(px), out = [];
+  for (let k = sp.tier; k < TIERS.length; k++){
+    const P = craftPoints(craftAtTier(a, sp.tier, k)), Q = craftPoints(craftAtTier(b, sp.tier, k)), d = Q.total - P.total;
+    if (Math.abs(d) > SPELLBOOK_SLACK || Q.tier > P.tier) out.push({k, d, stronger:Q.tier > P.tier});
+  }
+  return out;
+}
+function personalBarHTML(sp){
+  const c = personalChar(), parent = lib.spells.find(x => x.id === sp.id), oob = personalBounds(sp), changed = isPersonalized(c, parent);
+  return `<div class="personal-bar ${oob.length ? "bad" : ""}">
+    <div><b>${esc(c.name || "Unnamed")}'s spellbook</b> <span class="faint">${changed ? "a personal variation of" : "not yet personalized; changes here become a variation of"}</span> <button class="linkbtn" data-personal-parent>${esc(parent.name || "Untitled spell")}</button></div>
+    <div class="faint">${!parent.craft ? "The original has no crafter settings, so only its wording can be personalized."
+      : oob.length ? `<span class="craft-over">Out of bounds at ${oob.map(o => `${TIERS[o.k]} (${o.stronger ? "a stronger tier" : craftSigned(o.d) + " points"})`).join(", ")}.</span> A variation must stay within ${SPELLBOOK_SLACK} point of the original at every tier, and never a tier stronger.`
+      : `Trade-offs stay within ${SPELLBOOK_SLACK} point of the original at every tier, and never a tier stronger.`}</div>
+    <div class="personal-acts">${changed ? `<button class="btn small" data-personal-reset>Reset to the original</button>` : ""}<button class="btn small" data-personal-back>Back to ${esc(c.name || "the character")}</button></div>
+  </div>`;
+}
+const curSpell = () => personalOn() ? personal.proxy : lib.spells.find(x=>x.id===libSel.spells);
 const curSkill = () => lib.skills.find(x=>x.id===libSel.skills);
 
 let genStale = false;
@@ -3179,8 +3258,9 @@ function craftHTML(sp, powerRows){
   const effNote = !sc ? "" : isCommon(c.effect) ? `common in ${esc(scName)}` : `uncommon in ${esc(scName)}${usedBy.length ? "; most common in " + esc(usedBy.join(", ")) : ""}`;
   const magHint = c.effect === "harm" ? "the damage's tier (a sword blow is about C)" : c.effect === "mend" ? "closes wounds of this tier or below" : c.effect === "ward" ? "stops hits of this tier; halves those one tier above" : c.effect === "void" ? "how much space it opens; duration says how long it stays open" : c.effect === "unmake" ? "how much matter it unmakes" : "how strong the effect is";
   // the growth path, every tier from F: below the base, a button makes that tier the base; above it, each tier picks its improvements
+  const orig = sp._personal ? lib.spells.find(x => x.id === sp.id) : null, origC = orig && orig.craft ? craftOf(orig) : null;
   const ladder = TIERS.map((t, k) => k).map(k => {
-    if (k < sp.tier) return `<tr class="below"><td><span class="tierb">${TIERS[k]}</span></td><td colspan="3"><button class="linkbtn" data-craft-settier="${k}">Make ${TIERS[k]} its base tier</button></td></tr>`;
+    if (k < sp.tier) return `<tr class="below"><td><span class="tierb">${TIERS[k]}</span></td><td colspan="3">${sp._personal ? `<span class="faint">below its base tier</span>` : `<button class="linkbtn" data-craft-settier="${k}">Make ${TIERS[k]} its base tier</button>`}</td></tr>`;
     const ck = craftAtTier(c, sp.tier, k), pts = craftPoints(ck).total, max = craftTierMax(k), prev = craftAtTier(c, sp.tier, k - 1);
     const fit = pts > max ? `<span class="craft-over">too strong: reads as ${TIERS[craftPoints(ck).tier]}</span>` : pts < CRAFT_TIER_MIN[k] ? `<span class="craft-under">needs ${CRAFT_TIER_MIN[k] - pts} more for ${TIERS[k]}</span>` : max - pts > 0 && max !== Infinity ? `<span class="faint">fits ${TIERS[k]}; room for ${max - pts} more</span>` : `<span class="faint">fits ${TIERS[k]}</span>`;
     let picks = "";
@@ -3196,14 +3276,14 @@ function craftHTML(sp, powerRows){
         return `<option value="${g[0]}">${esc(craftStepName(g[0], walk))} (${craftSigned(craftPoints(t).total - craftPoints(walk).total)})</option>`; }).join("");
       picks = `<div class="craft-picks">${chips || `<span class="faint">no change from ${TIERS[k - 1]}</span>`}${opts ? `<select class="selsm" data-craft-grow="${k}"><option value="">+ improve…</option>${opts}</select>` : ""}</div>`;
     } else picks = `<div class="craft-picks"><b>Base tier</b></div>`;
-    return `<tr class="${k === sp.tier ? "base" : ""} ${k === fk ? "focus" : ""}" data-craft-focus="${k}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div><div class="craft-sum faint">${esc(craftLangAt(ck, k))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
+    return `<tr class="${k === sp.tier ? "base" : ""} ${k === fk ? "focus" : ""}" data-craft-focus="${k}"><td><span class="tierb">${TIERS[k]}</span></td><td>${picks}<div class="craft-sum">${esc(craftSummary(ck))}</div><div class="craft-sum faint">${esc(craftLangAt(ck, k))}</div></td><td class="n">${pts}</td><td class="craft-fit">${fit}${origC ? (() => { const op = craftPoints(craftAtTier(origC, sp.tier, k)), dd = pts - op.total, bad = Math.abs(dd) > SPELLBOOK_SLACK || craftPoints(ck).tier > op.tier; return `<div class="${bad ? "craft-over" : "faint"}">original ${op.total}${dd ? ` (${craftSigned(dd)})` : ""}</div>`; })() : ""}<div class="faint">strain ${Math.pow(2, k)}</div></td></tr>`; }).join("");
   return `<div class="craft">
     <div class="craft-top">
       <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[fk]} <span class="sw dash"></span>at SSS</div></div>
       <div class="craft-summary">
         <div class="craft-showing"><span class="faint">Showing</span> <b>${esc(spellNameAt(sp, fk))}</b> <span class="tierb">${TIERS[fk]}</span> ${fk === sp.tier ? `<span class="faint">its base tier; click any tier on this page to see the spell at it</span>` : `<span class="faint">cast at ${TIERS[fk]}</span> <button class="linkbtn" data-craft-focus-base>Back to its base tier, ${TIERS[sp.tier]}</button>`}</div>
         ${fk === sp.tier ? `<div class="craft-est"><span class="faint">Estimated tier</span> <span class="tierb big">${TIERS[est]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}</span>
-          ${est !== sp.tier ? `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<span class="good-t">matches its base tier</span>`}</div>`
+          ${est !== sp.tier ? (sp._personal ? `<span class="faint">its base tier is ${TIERS[sp.tier]}</span>` : `<button class="btn small" data-craft-settier="${est}">Make ${TIERS[est]} its base tier</button><span class="faint">its base tier is ${TIERS[sp.tier]}</span>`) : `<span class="good-t">matches its base tier</span>`}</div>`
           : `<div class="craft-est"><span class="faint">At ${TIERS[fk]}</span> <span class="tierb big">${TIERS[Pk.tier]}</span> <span class="faint">${Pk.total} point${Pk.total === 1 ? "" : "s"}</span> ${Pk.tier > fk ? `<span class="craft-over">too strong for ${TIERS[fk]}</span>` : Pk.tier < fk ? `<span class="craft-under">needs ${CRAFT_TIER_MIN[fk] - Pk.total} more for ${TIERS[fk]}</span>` : `<span class="good-t">fits ${TIERS[fk]}</span>`}</div>`}
         ${craftBarSVG(Pk, fk, sp.tier)}
         <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(ck, fk))} <span class="faint">at ${TIERS[fk]}. A signed language counts like a spoken one; speaking and signing at once halves the casting time.</span></div>
@@ -3228,7 +3308,7 @@ function craftHTML(sp, powerRows){
         <label class="craft-chk"><input type="checkbox" data-craft="focus" ${c.focus ? "checked" : ""}> Needs sustained focus (−1)</label>
       </div>
       <div class="craft-grow">
-        <h4>How it grows <span class="sub">pick its base tier, then what each tier above it improves</span></h4>
+        <h4>How it grows <span class="sub">${sp._personal ? "its base tier is the original's; each tier shows the original's points beside its own" : "pick its base tier, then what each tier above it improves"}</span></h4>
         <table class="craft-ladder">${ladder}</table>
       </div>
       <div class="craft-power">
@@ -3321,7 +3401,8 @@ function renderLibEditorView(){
   if (libView === "spells"){
     const sp = curSpell();
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
-    if (spellEditId !== sp.id){ el.innerHTML = spellViewHTML(sp); return; }
+    const pbar = sp._personal ? personalBarHTML(sp) : "";
+    if (spellEditId !== sp.id){ el.innerHTML = pbar + spellViewHTML(sp); return; }
     const sys1 = curSystem(), schoolOpts = sys1.schools.map(sc=>`<option value="${esc(sys1.id)}|${esc(sc.id)}" ${sp.systemId===sys1.id&&sp.schoolId===sc.id?"selected":""}>${esc(sc.name)}</option>`).join("");
     const fk1 = craftFocusOf(sp);
     const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""} ${k===fk1?"focus":""}" data-craft-focus="${k}">
@@ -3329,13 +3410,13 @@ function renderLibEditorView(){
         <div class="sccol">${k > sp.tier ? `<input class="scname" data-spname="${k}" value="${esc((sp.names||{})[k]||"")}" placeholder="Name at ${TIERS[k]}: ${esc(spellNameAt(sp, k - 1))}" aria-label="Name at ${TIERS[k]}">` : `<div class="scname-base">${esc(sp.name || "Untitled spell")}</div>`}
         <textarea data-scal="${k}" placeholder="${k===sp.tier ? "Effect at its base tier" : "How the effect grows at " + TIERS[k]}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea></div>
       </div>`).join("");
-    el.innerHTML = `<div class="ed">
-      <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name"><button class="btn small ghost" data-del-spell>Delete</button><button class="btn small primary" data-spell-done>Done</button></div>
-      <div class="ed-row">
+    el.innerHTML = pbar + `<div class="ed">
+      <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name">${sp._personal ? "" : `<button class="btn small ghost" data-del-spell>Delete</button>`}<button class="btn small primary" data-spell-done>Done</button></div>
+      ${sp._personal ? "" : `<div class="ed-row">
         <label class="f">School<select data-sp="school"><option value="">Choose a school</option>${schoolOpts}</select></label>
         <label class="f" data-tip="Colleges only organize spells within a school; they play no part in mastery">College<select data-sp="college" ${sp.schoolId ? "" : "disabled"}><option value="">No college</option>${collegesOf(sp.systemId, sp.schoolId).map(c => `<option value="${esc(c.id)}" ${sp.collegeId === c.id ? "selected" : ""}>${esc(c.name || "Unnamed college")}</option>`).join("")}${sp.schoolId ? `<option value="__new">+ New college…</option>` : ""}</select></label>
-      </div>
-      ${spellCollege(sp) ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}${spellCollege(sp).desc ? ". " + esc(spellCollege(sp).desc) : ""}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
+      </div>`}
+      ${spellCollege(sp) && !sp._personal ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}${spellCollege(sp).desc ? ". " + esc(spellCollege(sp).desc) : ""}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
       <h4>Spell crafter <span class="sub">estimates its power from what it does; see docs/spell-power.md</span></h4>
       ${craftHTML(sp, rows)}
@@ -3512,6 +3593,16 @@ $("#libEditor").addEventListener("click", e => {
       lib.colleges = lib.colleges.filter(x => x !== c);
     }
     renderRosterView();
+  } else if (d.personalParent != null || d.personalBack != null || d.personalReset != null){
+    if (!personalOn()) return;
+    const c = personalChar(), id = personal.spellId;
+    if (d.personalReset != null){
+      if (!confirm("Drop this character's changes and go back to the original spell?")) return;
+      if (c.spellMods){ delete c.spellMods[id]; if (!Object.keys(c.spellMods).length) delete c.spellMods; } saveRoster();
+      openPersonal(c, id, false); renderLibrary(); return;
+    }
+    if (d.personalParent != null){ clearPersonal(); spellViewTier = craftViewTier = {id, k:0}; renderLibrary(); return; }
+    clearPersonal(); setOpen(c.id); renderLibrary(); document.querySelector('nav.tabs button[data-tab="roster"]').click(); window.scrollTo(0, 0); return;
   } else if (d.craftFocusBase != null){
     const sp = curSpell(); if (!sp) return;
     craftViewTier = {id:sp.id, k:sp.tier}; renderLibEditor(); return;
@@ -3528,6 +3619,7 @@ $("#libEditor").addEventListener("click", e => {
     sp.craft = c; saveLib(); renderLibEditor(); return;
   } else if (d.craftSettier != null || d.craftDraft != null){
     const sp = curSpell(); if (!sp) return;
+    if (sp._personal && d.craftSettier != null) return;
     if (d.craftSettier != null){ sp.tier = +d.craftSettier; }
     else {
       const c = craftOf(sp); sp.scaling = sp.scaling || {}; let n = 0;
@@ -5512,6 +5604,8 @@ function renderSpellSchool(el, bar, schools, i){
     <div class="spv"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.name)} spells by tier">${cols}${heads}${rows}</svg></div>`;
 }
 // clicking the open spell (or the chart's background) closes it
+$("#spellViz").addEventListener("click", () => clearPersonal(), true);
+$("#spellViz").addEventListener("change", () => clearPersonal(), true);
 function openSpell(id, toggle){
   libSel.spells = toggle && libSel.spells === id ? null : id; renderLibrary(); // no scrolling, as on the other charts
 }
