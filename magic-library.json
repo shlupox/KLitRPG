@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:55:27.475Z",
+  "savedAt": "2026-12-07T16:55:38.592Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5368,7 +5368,9 @@
           "name": "Orc",
           "desc": "",
           "size": "Medium",
-          "lifespan": 60
+          "lifespan": 60,
+          "climate": "arid",
+          "terrain": "hilly"
         },
         {
           "id": "darug",
