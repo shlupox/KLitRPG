@@ -186,7 +186,9 @@
       "goblin": 4000,
       "shelvet": 3000,
       "orc": 3000,
-      "darug": 0
+      "darug": 4000,
+      "sektin": 5000,
+      "theerkin": 0
     },
     "hearths": {},
     "peakForage": 0.3,
