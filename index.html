@@ -377,6 +377,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .seg{display:inline-flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:14px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600}
 .seg button.on{background:var(--ink);color:var(--bg)}
+#libSeg{margin-bottom:6px}
+.libsub{display:flex;width:max-content;font-size:.92em}
+.libsub[hidden]{display:none}
 .seg .n{font-size:11px;opacity:.7;margin-left:6px;font-weight:500}
 .lib-layout{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:16px;align-items:start}
 .lib-layout.solo{grid-template-columns:minmax(0,1fr)}
@@ -1162,13 +1165,17 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
   <section id="tab-lib" hidden>
     <div class="panel libbar" id="libBar"></div>
     <div class="seg" id="libSeg" role="tablist">
-      <button data-libview="lineages">Lineages<span class="n"></span></button>
+      <button data-libview="lineages">Anthropology<span class="n"></span></button>
       <button data-libview="map">Map<span class="n"></span></button>
-      <button data-libview="languages">Languages<span class="n"></span></button>
-      <button data-libview="scripts">Orthographies<span class="n"></span></button>
+      <button data-libview="languages" data-group="languages scripts">Linguistics</button>
+      <button data-libview="spells" data-group="spells schools">Magic</button>
       <button data-libview="skills">Skills<span class="n"></span></button>
-      <button data-libview="schools">Schools<span class="n"></span></button>
-      <button data-libview="spells">Spells<span class="n"></span></button>
+    </div>
+    <div class="seg libsub" id="libSub" role="tablist">
+      <button data-libview="languages" data-in="languages scripts">Languages<span class="n"></span></button>
+      <button data-libview="scripts" data-in="languages scripts">Orthographies<span class="n"></span></button>
+      <button data-libview="spells" data-in="spells schools">Spells<span class="n"></span></button>
+      <button data-libview="schools" data-in="spells schools">Schools<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="panel vizpanel mapviz" id="mapViz" hidden></div>
@@ -2902,9 +2909,14 @@ function refreshSpeciesUI(){
   renderRosterView();
 }
 function renderLibrary(){
-  document.querySelectorAll("#libSeg button").forEach(b => {
-    b.classList.toggle("on", b.dataset.libview===libView);
-    b.querySelector(".n").textContent = b.dataset.libview === "schools" ? curSystem().schools.length : b.dataset.libview === "map" ? (world ? world.places.length : "") : lib[b.dataset.libview].length;
+  // Linguistics and Magic each hold two views, switched by the tabs below them
+  const grp = document.querySelector(`#libSeg button[data-group~="${libView}"]`);
+  $("#libSub").hidden = !grp;
+  document.querySelectorAll("#libSub button").forEach(b => b.hidden = !grp || b.dataset.in !== grp.dataset.group);
+  document.querySelectorAll("#libSeg button, #libSub button").forEach(b => {
+    b.classList.toggle("on", b.dataset.group ? b === grp : b.dataset.libview===libView);
+    const n = b.querySelector(".n"); if (!n) return;
+    n.textContent = b.dataset.libview === "schools" ? curSystem().schools.length : b.dataset.libview === "map" ? (world ? world.places.length : "") : lib[b.dataset.libview].length;
   });
   // languages, orthographies and skills are shown as charts, with the selected one's page below instead of a list
   const solo = true; // every view is a chart with the selected item's page below; the side list is kept only for its markup
@@ -3444,10 +3456,10 @@ function renderLibEditorView(){
     </div>`;
   }
 }
-$("#libSeg").addEventListener("click", e => {
+["#libSeg", "#libSub"].forEach(id => $(id).addEventListener("click", e => {
   const b = e.target.closest("[data-libview]"); if (!b) return;
-  libView = b.dataset.libview; store.set("libView", libView); renderLibrary();
-});
+  libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on Spells, Linguistics on Languages
+}));
 $("#libListHead").addEventListener("input", e => {
   if (e.target.id === "fQ") libFilter.q = e.target.value;
   else if (e.target.id === "fSchool"){ libFilter.school = e.target.value; renderLibHead(); }

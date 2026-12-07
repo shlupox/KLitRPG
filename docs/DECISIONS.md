@@ -515,11 +515,11 @@ How step 2 works:
 - The run saves each hex's script (`writing` in the map's history) for the map and settlement popups later.
 
 **Development plan (owner, 2026-12-06):**
-- **Library tabs, renamed and combined:** Anthropology (was Lineages), Map, Linguistics (Languages and Orthographies as tabs), Magic (opens on Spells, with a Schools tab), Skills (last).
+- **Library tabs, renamed and combined (done 2026-12-06):** Anthropology (was Lineages), Map, Linguistics (Languages and Orthographies as tabs), Magic (opens on Spells, with a Schools tab), Skills (last).
 1. Each hex's languages and orthographies in its popup.
 2. Map views for languages and orthographies.
 3. Species rules move to each species on the Anthropology page (temper, seafaring, hard land, merging), with new ones for monsters: the largest society it can form (e.g. Sektin colonies of at most 1,000, never a nation), a fixed temper that culture can't change, being easy to dominate by larger numbers, and raiding the countryside rather than threatening cities.
-4. Cultures (proposed): cultures form where peoples meet and hold values (temper and the like) in place of the species' fixed setting; values drift over time and with events, within the bounds the species allows. Dials for how often cultures form and how fast values change.
+4. Cultures (proposed; the owner will propose value categories and how they change): the goal is mixed societies, diverse peoples under one cultural banner, so that peoples of one species can fight each other when their cultures differ and both are aggressive. Cultures form where peoples meet and hold values (temper and the like) in place of the species' fixed setting; values drift over time and with events, within the bounds the species allows. Dials for how often cultures form and how fast values change.
 
 Next steps: the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
