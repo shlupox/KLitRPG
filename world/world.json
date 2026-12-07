@@ -177,7 +177,9 @@
     "newSeed": true,
     "force": {
       "teufel": 2000,
-      "forod": 0
+      "forod": 2000,
+      "varnal": 4000,
+      "elohin": 0
     },
     "hearths": {},
     "peakForage": 0.3,
