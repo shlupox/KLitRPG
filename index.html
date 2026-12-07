@@ -807,7 +807,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 8px}
 .mtabs button{border:0;background:none;padding:6px 7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .mtabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
-.mtab-b .mres-g{display:block;margin:0 0 6px}.mtab-b .mres-gn{display:block;margin-bottom:3px}.mtab-b .mres{margin:0 3px 3px 0}
+.mres-list{display:flex;flex-wrap:wrap;gap:4px}
 .mmodes{display:flex;gap:4px;margin:0 0 10px}
 .mmode{flex:1;border:1px solid var(--line2);background:none;border-radius:10px;padding:6px 4px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px}
 .mmode b{font-size:16px;line-height:1.2}
@@ -6656,8 +6656,7 @@ function renderMapCell(el){
   }
   // resources
   const res = land ? M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x) : [];
-  const byGroup = new Map(); res.forEach(r => { const g = r.m.group.replace("Resources: ", ""); if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(r); });
-  const resHTML = res.length ? [...byGroup].map(([g, list]) => `<div class="mres-g"><span class="mres-gn">${esc(g)}</span>${list.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>`).join("") : `<p class="faint" style="margin:0">${land ? "None found here." : "Open water."}</p>`;
+  const resHTML = res.length ? `<div class="mres-list">${res.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>` : `<p class="faint" style="margin:0">${land ? "None found here." : "Open water."}</p>`;
   // the other tabs, condensed
   const pair = (a, b) => [a, b].filter(x => x && x !== "—").join(" · ");
   const suf = (id, t) => { const x = val(id); return x && x !== "—" ? x + t : ""; };
@@ -6692,7 +6691,7 @@ function mapPlacePopups(){
   const pts = cellCentreScreen(mapProjector(), mapSel).map(p => [p[0] / mapDpr, p[1] / mapDpr]);
   let p = pts.sort((a, b) => Math.hypot(a[0] - mapW / 2, a[1] - mapH / 2) - Math.hypot(b[0] - mapW / 2, b[1] - mapH / 2))[0];
   if (!p) p = [mapW / 2, mapH / 2];
-  const gap = 16, clampY = (el, y) => Math.max(10, Math.min(mapH - el.offsetHeight - 10, y));
+  const gap = Math.max(90, Math.min(140, mapCellPx() * 3)), clampY = (el, y) => Math.max(10, Math.min(mapH - el.offsetHeight - 10, y));
   info.style.left = Math.max(10, p[0] - gap - info.offsetWidth) + "px"; info.style.top = clampY(info, p[1] - 40) + "px";
   if (!poi.hidden){ poi.style.left = Math.min(mapW - poi.offsetWidth - 10, p[0] + gap) + "px"; poi.style.top = clampY(poi, p[1] - 40) + "px"; }
 }

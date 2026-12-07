@@ -501,6 +501,7 @@ How step 2 works:
 - **General Info** (left of the hex): who lives there (about how many people, each people's share and the languages they speak), then tabs. **Resources** opens first on every hex, with no key for the dots (hover a resource for poor, moderate or rich). The other tabs are **Food & People** (Sea on water), **Climate** and **Terrain**, condensed to what matters. It also has Route from here, Copy link and close.
 - **Point of Interest** (right of the hex): appears only when the hex has a settlement or a place, and is empty for now, until POIs are designed. Until then, adding and editing places, a settlement's trade details and "Keep as a place" are not shown anywhere.
 - Popups follow the hex as the map moves; × or Esc closes them, and they stay hidden while routing.
+- Round two (2026-12-06): Resources is one plain list with no group headings. The popups stand well clear of the hex (about 90–140px, more when zoomed in) so the land around it stays visible.
 
 Next steps: writing (invented in early cities, spreading along trade and conquest), then the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
