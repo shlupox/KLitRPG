@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T18:55:20.460Z",
+  "savedAt": "2026-12-07T18:55:46.028Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5434,7 +5434,7 @@
           "desc": "",
           "size": "Large",
           "lifespan": 70,
-          "climate": "temperate",
+          "climate": "continental",
           "terrain": "flat",
           "precip": "high"
         },
