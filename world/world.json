@@ -220,7 +220,7 @@
     "farmFind": 75,
     "farmForce": 6000,
     "foodYield": 1,
-    "crowd": 1,
+    "crowd": 0.9,
     "mix": 10,
     "hearthPick": 100,
     "hearthAuto": {
