@@ -886,8 +886,9 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .cg-q{font-size:12px;line-height:1.35}
 .cg-clock{width:100%;max-width:210px;align-self:center;margin:4px 0;touch-action:none;cursor:grab;overflow:visible}
 .cg-clock:focus-visible{outline:2px solid var(--accent);border-radius:50%}
-.cg-lab{font-size:10.5px;fill:var(--muted);pointer-events:none}
+.cg-lab{font-size:10.5px;fill:var(--muted);pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}
 .cg-lab.on{fill:var(--ink);font-weight:700}
+.cg-lines{stroke:#8b6fd6;stroke-width:1;pointer-events:none}
 .cg-read{font-weight:600}
 .cg-bar{height:5px;border-radius:3px;background:var(--line)}
 .cg-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
@@ -3633,14 +3634,16 @@ function cgPlay(on){
 function cgClock(ax, i){
   const v = cgCur.axes[ax.id], w = cgSlice(ax), R = 84, r = cgRead(ax, v.a);
   const pt = (deg, rad) => { const t = (deg - 90) * Math.PI / 180; return [(rad * Math.cos(t)).toFixed(2), (rad * Math.sin(t)).toFixed(2)]; };
-  let h = "";
+  // a plain face on the page colour: only the slice the hand is in lights up, more opaque the more entrenched the belief
+  let h = "", lines = "", labs = "";
   ax.poles.forEach(([p, fx], k) => {
     const a0 = k * w, a1 = (k + 1) * w, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), on = k === r.k;
-    h += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 ${w > 180 ? 1 : 0} 1 ${x1} ${y1}Z" fill="hsl(${cgHue(ax, k)} 62% 55% / ${on ? 0.6 : 0.22})" stroke="var(--panel)" stroke-width="1.5" data-tip="${esc(p + ": " + fx)}"/>`;
+    h += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 ${w > 180 ? 1 : 0} 1 ${x1} ${y1}Z" fill="${on ? `hsl(${cgHue(ax, k)} 65% 52% / ${(0.1 + 0.7 * r.strength).toFixed(2)})` : "transparent"}" data-tip="${esc(p + ": " + fx)}"/>`;
+    lines += `<line x1="0" y1="0" x2="${x0}" y2="${y0}"/>`;
     const [lx, ly] = pt((k + 0.5) * w, R * 0.58), words = p.split(" ");
-    h += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" class="cg-lab${on ? " on" : ""}">${words.map((wd, j) => `<tspan x="${lx}" dy="${j ? "1.15em" : (words.length > 1 ? "-0.55em" : "0")}">${esc(wd)}</tspan>`).join("")}</text>`;
+    labs += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" class="cg-lab${on ? " on" : ""}">${words.map((wd, j) => `<tspan x="${lx}" dy="${j ? "1.15em" : (words.length > 1 ? "-0.55em" : "0")}">${esc(wd)}</tspan>`).join("")}</text>`;
   });
-  h += `<circle r="${R}" fill="none" stroke="var(--line2)"/>`;
+  h += `<g class="cg-lines">${lines}<circle r="${R}" fill="none"/></g>${labs}`;
   const [nx, ny] = pt(v.a, R - 4);
   h += `<line x1="0" y1="0" x2="${nx}" y2="${ny}" style="pointer-events:none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${nx}" cy="${ny}" r="5" fill="var(--ink)"/><circle r="4" fill="var(--ink)"/>`;
   return `<svg class="cg-clock" viewBox="-100 -100 200 200" data-cgdial="${ax.id}" role="slider" aria-label="${esc(ax.name)}" aria-valuetext="${esc(cgWords(ax, v.a))}" tabindex="0">${h}</svg>`;
