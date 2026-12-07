@@ -602,6 +602,10 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .usedby{font-size:12.5px;color:var(--muted)}
 .scal{display:flex;flex-direction:column;gap:6px}
 .spview .spv-name{flex:1;margin:0;font-family:ui-serif,Georgia,serif;font-size:21px;font-weight:600}
+.spv-summary{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:0 0 14px}
+.spv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.spv-left .spv-facts{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+@media (max-width:900px){.spv-cols{grid-template-columns:1fr}}
 .spv-meta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:2px 0 8px}
 .spv-desc{white-space:pre-wrap;margin:0 0 10px;line-height:1.5}
 .spv-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;margin:0 0 10px}
@@ -3258,14 +3262,29 @@ function spellViewHTML(sp){
   let last = "";
   const tiers = TIERS.map((t, j) => j).filter(j => j >= sp.tier).map(j => { const txt = scaleText(sp, j); if (txt) last = TIERS[j];
     return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${j > sp.tier && ((sp.names || {})[j] || "").trim() ? `<b>${esc(sp.names[j].trim())}</b> · ` : ""}${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
+  // the crafter's summary, for the tier being viewed: the shape of the spell and its points against the tier bands
+  const summary = ck ? `<div class="craft-top spv-summary">
+      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[k]} <span class="sw dash"></span>at SSS</div></div>
+      <div class="craft-summary">
+        <div class="craft-est"><span class="faint">${k === sp.tier ? "At its base tier" : "Cast at " + TIERS[k]}</span> <span class="tierb big">${TIERS[k]}</span> <span class="faint">${P.total} point${P.total === 1 ? "" : "s"}, which estimates ${TIERS[P.tier]}</span>${P.tier > k ? ` <span class="craft-over">too strong for ${TIERS[k]}</span>` : P.tier < k ? ` <span class="craft-under">needs ${CRAFT_TIER_MIN[k] - P.total} more for ${TIERS[k]}</span>` : ""}</div>
+        ${craftBarSVG(P, k, sp.tier)}
+        <div class="faint" style="font-size:12px">Click a tier on the bar or in Power by tier to see the spell at it.</div>
+      </div></div>` : "";
   return `<div class="ed spview">
     <div class="edhead"><h3 class="spv-name">${esc(spellNameAt(sp, k))}${spellNameAt(sp, k) !== (sp.name || "Untitled spell") ? ` <span class="spv-basename">${esc(sp.name || "")} at ${TIERS[sp.tier]}</span>` : ""}</h3><button class="btn small" data-spell-edit>Edit</button></div>
     <div class="spv-meta"><span class="tierb">${TIERS[k]}</span> <span>${k === sp.tier ? "base tier" : `cast at ${TIERS[k]}; base tier ${TIERS[sp.tier]}`} · ${esc(sc ? sc.name || "Unnamed school" : "No school")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
-    ${sp.desc ? `<p class="spv-desc">${esc(sp.desc)}</p>` : `<p class="faint">No description yet.</p>`}
-    <div class="spv-now"><b>At ${TIERS[k]}</b> ${effectNow}</div>
-    <dl class="spv-facts">${facts}</dl>
-    ${craft}
-    <h4>Power by tier <span class="sub">click a tier to see the spell as cast at it</span></h4><div class="spv-tiers">${tiers}</div>
+    ${summary}
+    <div class="spv-cols">
+      <div class="spv-left">
+        ${sp.desc ? `<p class="spv-desc">${esc(sp.desc)}</p>` : `<p class="faint">No description yet.</p>`}
+        <div class="spv-now"><b>At ${TIERS[k]}</b> ${effectNow}</div>
+        <dl class="spv-facts">${facts}</dl>
+        ${craft}
+      </div>
+      <div class="spv-right">
+        <h4 style="margin-top:0">Power by tier <span class="sub">click a tier to see the spell as cast at it</span></h4><div class="spv-tiers">${tiers}</div>
+      </div>
+    </div>
   </div>`;
 }
 function renderLibEditor(){ renderLibEditorView(); addMapLinksToEditor(); }
@@ -3458,7 +3477,7 @@ $("#libEditor").addEventListener("click", e => {
   if (libView !== "spells") return;
   const f = e.target.closest("[data-craft-focus]"); if (!f || e.target.closest("select, textarea, input, button, a, summary")) return;
   const sp = curSpell(); if (!sp) return;
-  craftViewTier = {id:sp.id, k:+f.dataset.craftFocus}; renderLibEditor();
+  craftViewTier = {id:sp.id, k:+f.dataset.craftFocus}; spellViewTier = {id:sp.id, k:+f.dataset.craftFocus}; renderLibEditor();
 });
 $("#libEditor").addEventListener("click", e => {
   if (libView === "languages" || libView === "scripts") return;
@@ -3497,7 +3516,7 @@ $("#libEditor").addEventListener("click", e => {
     craftViewTier = {id:sp.id, k:sp.tier}; renderLibEditor(); return;
   } else if (d.spellTier != null){
     const sp = curSpell(); if (!sp) return;
-    spellViewTier = {id:sp.id, k:+d.spellTier}; renderLibEditor(); return;
+    spellViewTier = {id:sp.id, k:+d.spellTier}; craftViewTier = {id:sp.id, k:+d.spellTier}; renderLibEditor(); return;
   } else if (d.spellEdit != null || d.spellDone != null){
     const sp = curSpell(); if (!sp) return;
     spellEditId = d.spellEdit != null ? sp.id : null; renderLibEditor(); return;
