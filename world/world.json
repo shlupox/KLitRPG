@@ -156,7 +156,7 @@
     "step": 50,
     "snaps": 21,
     "waterMi": 750,
-    "seed": 656456,
+    "seed": 90554,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -220,7 +220,7 @@
     "farmFind": 75,
     "farmForce": 6000,
     "foodYield": 1,
-    "crowd": 0.9,
+    "crowd": 0.7,
     "mix": 10,
     "hearthPick": 100,
     "hearthAuto": {
