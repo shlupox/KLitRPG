@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:54:47.591Z",
+  "savedAt": "2026-12-07T16:54:53.943Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5329,7 +5329,8 @@
           "id": "hune",
           "name": "Hune",
           "desc": "",
-          "size": "Tiny"
+          "size": "Tiny",
+          "climate": "tropical"
         },
         {
           "id": "goblin",
