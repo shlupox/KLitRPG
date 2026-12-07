@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:46:33.922Z",
+  "savedAt": "2026-12-07T00:47:07.102Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20577,9 +20577,12 @@
       "languages": {
         "lang-mxcgcxtgoy9": 4
       },
-      "scripts": {},
+      "scripts": {
+        "script-mxcgcxtumo3": 1
+      },
       "prog": {
-        "spell": {}
+        "spell": {},
+        "script": {}
       },
       "spellMods": {
         "spell-gen009co6": {
