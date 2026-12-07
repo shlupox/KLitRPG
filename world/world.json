@@ -185,7 +185,10 @@
     "farmFrom": 0,
     "falloff": 25,
     "hearthStart": {
-      "elf": 100
+      "elf": 100,
+      "ddokin": 200,
+      "dwarf": 500,
+      "ogre": 1000
     },
     "peakGather": 0.2,
     "peakGame": 0.1,
