@@ -191,7 +191,12 @@
       "theerkin": 5000
     },
     "hearths": {
-      "lin-primordial": 158826
+      "lin-primordial": 158826,
+      "human": 158826,
+      "elf": 30975,
+      "ddokin": 285073,
+      "dwarf": 229919,
+      "ogre": 306848
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
