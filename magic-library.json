@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:54:14.825Z",
+  "savedAt": "2026-12-07T16:54:26.390Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5245,7 +5245,8 @@
         {
           "id": "human",
           "name": "Human",
-          "desc": ""
+          "desc": "",
+          "terrain": "flat"
         },
         {
           "id": "teufel",
