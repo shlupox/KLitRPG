@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T20:29:03.964Z",
+  "savedAt": "2026-12-07T20:51:37.271Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5255,6 +5255,10 @@
       "links": [
         {
           "param": "growth",
+          "op": "mul"
+        },
+        {
+          "param": "farmScale",
           "op": "mul"
         }
       ]
