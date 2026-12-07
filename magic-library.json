@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:51:12.044Z",
+  "savedAt": "2026-12-07T16:51:20.994Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5252,7 +5252,7 @@
           "name": "Teufel",
           "desc": "",
           "lifespan": 160,
-          "climate": "arid"
+          "terrain": "mountainous"
         },
         {
           "id": "forod",
