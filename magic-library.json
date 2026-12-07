@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:55:50.708Z",
+  "savedAt": "2026-12-07T16:55:57.691Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5386,7 +5386,8 @@
           "name": "Sektin",
           "desc": "",
           "size": "Medium",
-          "lifespan": 40
+          "lifespan": 40,
+          "climate": "tropical"
         }
       ],
       "lifespan": 120,
