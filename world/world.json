@@ -183,7 +183,8 @@
       "guenir": 3000,
       "mapokante": 4000,
       "hune": 500,
-      "goblin": 0
+      "goblin": 4000,
+      "shelvet": 0
     },
     "hearths": {},
     "peakForage": 0.3,
