@@ -196,7 +196,7 @@
       "elf": 28056,
       "ddokin": 191057,
       "dwarf": 273023,
-      "ogre": 94314
+      "ogre": 160524
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -223,9 +223,7 @@
     "crowd": 0.7,
     "mix": 10,
     "hearthPick": 100,
-    "hearthAuto": {
-      "ogre": true
-    },
+    "hearthAuto": {},
     "scoutMi": 75
   },
   "sim": {
