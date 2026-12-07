@@ -8747,6 +8747,7 @@ const HG_SECTIONS = [
     ["step", "Step", "years", "Years between turns. A band of settlers moves one hex (about 26 miles) or one water crossing a turn, so a shorter step lets the frontier move faster; the run takes longer.", 10, 500, 10, 50],
     ["snaps", "Snapshots", "", "How many points in time the Year slider under the map holds", 2, 200, 1, 21],
     ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross to settle land beyond it. Static: it doesn't change over time.", 0, 2000, 10, 100],
+    ["scoutMi", "Scout distance", "miles", "How far over land a band looks for a hex to settle, counted in hexes walked over land (any land, settled or not). At one hex's width or less it sees only its neighbours. Hex appeal falloff applies to every hex walked, as across water. Static: it doesn't change over time.", 0, 1000, 5, 75],
     ["seed", "Seed", "", "Fixes the dice: the same seed and settings give the same run", 1, 999999, 1, 1],
   ]},
   {name: "Food", note: "What a hex feeds per km², before a species' habitat multipliers. People whose culture forages get gathering + hunting + fishing. People whose culture farms get farming in full, gathering and hunting on the hex's land that isn't farmland (fields displace wild plants and game), and all the fishing. Never less than the least food.", fields: [
@@ -8871,6 +8872,8 @@ async function hgRun(hearthsOnly){
       prefs[s].forEach(([d, k]) => { const di = HAB_DIMS.indexOf(d), c = d.list.findIndex(x => x[0] === k) + 1, x = hab[s][d.mult];
         for (let i = 0; i < nL; i++) if (cls[di][i] === c){ f[i] *= x; m[i]++; } });
       fm.push(f); match.push(m); });
+    // per hex, the largest habitat multiplier any species gets there, and the largest over the smallest: bounds for settlers' quick checks
+    const fmMax = new Float32Array(nL), fmR = new Float32Array(nL); for (let i = 0; i < nL; i++){ let a = 0, b = Infinity; for (const f of fm){ if (f[i] > a) a = f[i]; if (f[i] < b) b = f[i]; } fmMax[i] = a; fmR[i] = b > 0 ? a / b : 1; }
     status("Charting the sea crossings…", 0.02); await tick();
     // land a band can reach over open water from each coastal hex, within the crossing distance
     const reach = Math.floor(C.waterMi / hgHexMi() + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
@@ -8884,6 +8887,16 @@ async function hgRun(hearthsOnly){
           front = next; } }
       seaS[nL] = seaL.length; } else seaS.fill(0);
     const sea = Int32Array.from(seaL), seaD = Uint8Array.from(seaDL); // seaD: hexes away
+    // land a band can scout from each hex, past its neighbours: every land hex within the scout distance, walking over land
+    status("Scouting the land…", 0.03); await tick();
+    const scout = Math.floor(C.scoutMi / hgHexMi() + 1e-9), scS = new Int32Array(nL + 1), scL = [], scDL = [];
+    if (scout >= 2){ const seen = new Int32Array(nL).fill(-1);
+      for (let i = 0; i < nL; i++){ scS[i] = scL.length; let front = [i]; seen[i] = i;
+        for (let d = 1; d <= scout && front.length; d++){ const next = [];
+          for (const u of front) for (let k = 0; k < 6; k++){ const w = nb[u * 6 + k]; if (w < 0 || seen[w] === i) continue; seen[w] = i; next.push(w); if (d >= 2){ scL.push(w); scDL.push(d); } }
+          front = next; } }
+      scS[nL] = scL.length; } else scS.fill(0);
+    const scH = Int32Array.from(scL), scD = Uint8Array.from(scDL); // scD: hexes walked
     // landmasses, for picking hearths on land big enough to grow on
     const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
       while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
@@ -8935,13 +8948,21 @@ async function hgRun(hearthsOnly){
       each(i, s => { const k = cuOf[s]; if (k >= 0) cs[k] += P[i * NS + s]; });
       each(i, s => { const k = cuOf[s]; if (k < 0 || cs[k] < 0) return; const x = cs[k]; cs[k] = -1; if (x > bx || (x === bx && k === own)){ bx = x; best = k; } });
       each(i, s => { const k = cuOf[s]; if (k >= 0) cs[k] = 0; }); RU[i] = bx >= 1 ? best : -1; };
+    // EK: the most hex i could feed anyone, under any culture now, farming or not: settlers skip hexes that can't beat the best they've found
+    // HK: what a settled hex feeds its own people, on average, this step
+    const EK = new Float32Array(nL), HK = new Float32Array(nL);
+    const FOOD_KEYS = ["peakGather", "peakGame", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "foodYield", "foodMin"];
+    const updEK = () => { const qm = {...base0}; for (const c of CU){ FOOD_KEYS.forEach(k => { if (c.ps[k] > qm[k]) qm[k] = c.ps[k]; }); if (c.ps.moistFull < qm.moistFull) qm.moistFull = c.ps.moistFull; }
+      for (let i = 0; i < nL; i++){ const m = Math.min(1, ari[i] / qm.moistFull), wild = qm.peakGather * gro[i] * m + qm.peakGame * sgro[i] * m;
+        const fishing = (riv[i] === 3 ? qm.greatFish : riv[i] === 2 ? qm.riverFish : riv[i] === 1 ? qm.streamFish : 0) + (lake[i] ? qm.lakeFish : 0) + qm.fish * fz[i];
+        EK[i] = qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale + fishing) * area * fmMax[i] * 1.0001; } };
     const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) RU[i] = -1; else rule(i); } };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
       CU.push({species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
-      P[i * NS + s] += n; T[i] += n; setBit(i, s); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
+      P[i * NS + s] += n; T[i] += n; setBit(i, s); updEK(); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
     const start = peoples.map(p => Math.max(0, +cfg.hearthStart[p.id] || 0));
     origins.forEach(s => { if (hearths[s] != null && start[s] <= 0) birth(s, li[hearths[s]], C.startPop, 0); });
     const force = peoples.map(p => { const y = cfg.force[p.id]; return y != null && isFinite(y) ? +y : null; });
@@ -8969,10 +8990,11 @@ async function hgRun(hearthsOnly){
       const gr = CU.map(c => Math.exp(c.ps.growth * STEP / 100) - 1), gr0 = Math.exp(base0.growth * STEP / 100) - 1;
       // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd; let t = 0;
-        each(i, s => { const j = i * NS + s, K = Kf(s, i); let x = P[j];
+        let hk = 0;
+        each(i, s => { const j = i * NS + s, K = Kf(s, i); let x = P[j]; hk += x * K;
           const x0 = x; x = K > 0 ? x + g * x * (1 - Math.pow(t0 / K, cv)) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; });
-        T[i] = t; }
+        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
       const add = C.divType === "add", cand = new Map(); // origin species → hexes holding at least the minimum of it
       if (passed(y, C.divEvery)) peoples.forEach((p, s) => { if (p.core || born[s] != null) return; const o = p.origin; if (born[o] == null) return;
@@ -8993,10 +9015,12 @@ async function hgRun(hearthsOnly){
         const f = Math.min(q.shareMax, q.share) / 100, band = t * f; if (band < q.bandMin) continue;
         // the most appealing hex in reach: its room for these people (under its ruler, or theirs if empty), less for every hex of distance past the first
         let w = -1, wa = 0;
-        const look = (x, d) => { const kx = RU[x] >= 0 ? RU[x] : k; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * KfR(s, x, kx); Kb /= t;
-          const room = Kb - T[x] - incT[x]; if (room <= band * q.room / 100) return; const a = room * Math.pow(q.keep, d - 1); if (a > wa){ wa = a; w = x; } };
+        const need = band * q.room / 100;
+        const look = (x, d) => { const kp = d > 1 ? Math.pow(q.keep, d - 1) : 1, ub = (T[x] > 0 && HK[x] > 0 ? HK[x] * fmR[x] * 1.0001 : EK[x]) - T[x] - incT[x]; if (ub <= need || ub * kp <= wa) return;
+          const kx = RU[x] >= 0 ? RU[x] : k; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * KfR(s, x, kx); Kb /= t;
+          const room = Kb - T[x] - incT[x]; if (room <= need) return; const a = room * kp; if (a > wa){ wa = a; w = x; } };
         for (let z = 0; z < 6; z++){ const x = nb[i * 6 + z]; if (x >= 0) look(x, 1); }
-        if (q.keep > 0) for (let z = seaS[i]; z < seaS[i + 1]; z++) look(sea[z], seaD[z]);
+        if (q.keep > 0){ for (let z = scS[i]; z < scS[i + 1]; z++) look(scH[z], scD[z]); for (let z = seaS[i]; z < seaS[i + 1]; z++) look(sea[z], seaD[z]); }
         if (w < 0) continue;
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
         T[i] -= band; incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); }
@@ -9016,7 +9040,7 @@ async function hgRun(hearthsOnly){
       for (const w of tl){ touched[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] = Math.max(0, P[w * NS + s] + x); if (x > 0) setBit(w, s); } }
       tl.length = 0;
       // culture drifts each century
-      if (passed(y, 100)) CU.forEach(c => { cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); c.ps = eff(c.par); });
+      if (passed(y, 100)){ CU.forEach(c => { cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); c.ps = eff(c.par); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ status(`Year ${fmt(y)} of ${fmt(span)}…`, 0.05 + 0.95 * y / span); await tick(); }
     }
