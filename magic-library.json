@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:20:15.177Z",
+  "savedAt": "2026-12-07T17:20:22.493Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5275,7 +5275,8 @@
       ],
       "lifespan": 80,
       "size": "Medium",
-      "temp": "mild"
+      "temp": "mild",
+      "precip": "medium"
     },
     {
       "id": "lin-elf",
