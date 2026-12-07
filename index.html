@@ -8785,6 +8785,7 @@ const HG_SECTIONS = [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
     ["hearthLand", "Picked hearth: smallest landmass", "hexes", "A hearth the run picks must be on a landmass at least this big", 1, 100000, 100, 2000],
     ["hearthGap", "Picked hearth: distance from others", "km", "A hearth the run picks must be at least this far from the other hearths", 0, 20000, 100, 2500],
+    ["hearthPick", "Picked hearth: candidates", "hexes", "A picked hearth is chosen at random from this many of the best hexes for the species (food × its habitat preferences) that pass the two rules above. 1 always takes the best.", 1, 2000, 1, 100],
   ]},
   {name: "Divergence", note: "A sub-species splits off in a hex holding at least the minimum of its origin species, one matching all its habitat preferences first. Unless forced, it waits for a matching hex.", fields: [
     ["minDiv", "Minimum divergence population", "people", "A sub-species can only split off in a hex holding at least this many of its origin species", 1, 100000, 10, 100],
@@ -8797,13 +8798,13 @@ const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filte
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
 const HG = {res: null, at: 0, show: true, rev: 0, view: null};
 function hgCfg(){
-  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}};
+  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   for (const [k, f] of Object.entries(HG_FIELDS)){
     if (f[8]){ if (!f[8].some(o => o[0] === h[k])) h[k] = f[7]; continue; }
     if (!(typeof h[k] === "number" && isFinite(h[k]))) h[k] = f[7]; h[k] = Math.max(f[4], Math.min(f[5], h[k])); }
   if (typeof h.newSeed !== "boolean") h.newSeed = true;
-  h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; return h;
+  h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; h.hearthAuto = h.hearthAuto || {}; return h;
 }
 // every species, its lineage's origin species first: {id, name, lineage, lineageName, fam, core, origin (index), color}
 function hgPeoples(){
@@ -8886,19 +8887,24 @@ async function hgRun(hearthsOnly){
     // landmasses, for picking hearths on land big enough to grow on
     const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
       while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
-    // hearths: the owner's, else the hex that feeds the species best on a large landmass, away from the other hearths
     const hearths = {}, auto = {}, origins = peoples.map((p, s) => s).filter(s => peoples[s].core);
     const gcd = (a, b) => { const la = M.clat[a] * MAP_D, lb = M.clat[b] * MAP_D, dl = (M.clon[a] - M.clon[b]) * MAP_D;
       return Math.acos(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl)))) * 6371; };
-    origins.forEach(s => { const c = cfg.hearths[peoples[s].id]; if (c != null && li[c] >= 0) hearths[s] = c; });
+    // hearths: the owner's, else one picked at random from the best candidates on a large landmass, away from the other hearths.
+    // Placing hearths alone (the button) re-picks the ones it picked before, with fresh randomness; a run keeps them.
+    origins.forEach(s => { const id = peoples[s].id, c = cfg.hearths[id]; if (c != null && li[c] >= 0 && !(hearthsOnly && cfg.hearthAuto[id])) hearths[s] = c; });
+    const hr = hearthsOnly ? mulberry(newSeed()) : rnd;
     origins.forEach(s => { if (hearths[s] != null) return;
-      let best = -1, bx = -1; const placed = Object.values(hearths);
-      for (let i = 0; i < nL; i++){ if (compN[comp[i]] < C.hearthLand) continue; const x = base[i] * fm[s][i] * (0.8 + 0.4 * rnd()); if (x <= bx) continue;
-        if (placed.some(c => gcd(c, landList[i]) < C.hearthGap)) continue; bx = x; best = i; }
-      if (best < 0) for (let i = 0; i < nL; i++){ const x = base[i] * fm[s][i]; if (x > bx){ bx = x; best = i; } }
+      let best = -1, bx = -1; const placed = Object.values(hearths), top = []; // [score, land index], best first
+      for (let i = 0; i < nL; i++){ if (compN[comp[i]] < C.hearthLand) continue; const x = base[i] * fm[s][i]; if (!(x > 0)) continue;
+        if (top.length >= C.hearthPick && x <= top[top.length - 1][0]) continue;
+        if (placed.some(c => gcd(c, landList[i]) < C.hearthGap)) continue;
+        let k = top.length; while (k > 0 && top[k - 1][0] < x) k--; top.splice(k, 0, [x, i]); if (top.length > C.hearthPick) top.pop(); }
+      if (top.length) best = top[Math.floor(hr() * top.length)][1];
+      else for (let i = 0; i < nL; i++){ const x = base[i] * fm[s][i]; if (x > bx){ bx = x; best = i; } } // nothing passes the rules: the best hex anywhere
       if (best >= 0){ hearths[s] = landList[best]; auto[s] = true; } });
     // placing hearths only: keep the ones it picked and stop before the run
-    if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
+    if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
     // the run: people per hex and species, with a bitmask of who is there
     const P = new Float32Array(nL * NS), T = new Float32Array(nL), mLo = new Uint32Array(nL), mHi = new Uint32Array(nL);
     const setBit = (i, s) => { if (s < 32) mLo[i] |= 1 << s; else mHi[i] |= 1 << (s - 32); };
@@ -8998,7 +9004,7 @@ async function hgRun(hearthsOnly){
       auto: Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true])), landList, li, base, snaps, events};
     HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true;
     // keep the hearths it chose, so the next run starts from them unless moved
-    Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; }); if (Object.keys(auto).length) saveWorld();
+    Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
   } catch (e){ console.error(e); alert("The History generator stopped: " + (e && e.message || e)); }
   finally { HS.run = null; HS.prog = 0; const pb = $("#mapProg"); if (pb) pb.hidden = true; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); }
 }
@@ -9055,15 +9061,15 @@ function renderWorldPanel(){
   const field = ([k, n, unit, tip, lo, hi, st, , opts]) => `<label class="f" data-tip="${esc(tip)}">${esc(n)}${unit ? ` <span class="faint">(${esc(unit)})</span>` : ""}${drv(k).length ? `<span class="hg-drv">${esc(drv(k).join(", "))}</span>` : ""}${opts
       ? `<select data-hgset="${k}">${opts.map(([v, t]) => `<option value="${v}"${cfg[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`
       : k === "seed" ? `<span class="hg-seed"><input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}"><span class="hlc"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span></span>`
-      : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}</label>${k === "hearthGap" ? hgPlaceBtn() : ""}`;
+      : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}</label>${k === "hearthPick" ? hgPlaceBtn() : ""}`;
   const sec = (i, extra = "") => { const S = HG_SECTIONS[i]; return `<section class="hg-sec"><h4 class="hg-h">${esc(S.name)}</h4>${S.note ? `<p class="faint hg-note">${esc(S.note)}</p>` : ""}<div class="hg-fields">${S.fields.map(f => Array.isArray(f) ? field(f) : `<h5 class="hg-h5 hg-sub">${esc(f)}</h5>`).join("")}</div>${extra}</section>`; };
-  const origins = peoples.filter(p => p.core), subs = peoples.filter(p => !p.core), nAuto = origins.filter(p => cfg.hearths[p.id] == null).length;
-  function hgPlaceBtn(){ return `<div class="f hg-place"><button class="btn small" id="hgPlaceAuto" ${nAuto && !HS.run ? "" : "disabled"} data-tip="Pick a hearth now for every origin species set to Auto, by the same rule the run uses, so you can see and adjust them before running. Hearths you set on the map stay where they are.">Place auto hearths${nAuto ? ` (${nAuto})` : ""}</button></div>`; }
+  const origins = peoples.filter(p => p.core), subs = peoples.filter(p => !p.core), nAuto = origins.filter(p => cfg.hearths[p.id] == null || cfg.hearthAuto[p.id]).length;
+  function hgPlaceBtn(){ return `<div class="f hg-place"><button class="btn small" id="hgPlaceAuto" ${nAuto && !HS.run ? "" : "disabled"} data-tip="Pick a hearth now for every origin species set to Auto, by the same rule the run uses, so you can see them before running. Click again to re-pick the ones it placed. Hearths you set on the map stay where they are.">Place auto hearths${nAuto ? ` (${nAuto})` : ""}</button></div>`; }
   const hearthRow = p => { const c = cfg.hearths[p.id], placing = HS.placing === p.id;
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i> ${esc(p.name)}${p.name !== p.lineageName ? ` <span class="faint">${esc(p.lineageName)}</span>` : ""}</th>
       <td>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(ll(c))}</button>` : `<span class="faint">Picked at the run, from its habitat preferences</span>`}</td>
       <td><label class="hlc" data-tip="The year this origin species is born at its hearth">Starts in year <input type="number" class="hab-mult" style="width:6.5em" data-hgstart="${esc(p.id)}" min="0" step="100" value="${esc(cfg.hearthStart[p.id] || 0)}" aria-label="Year ${esc(p.name)} is born"></label></td>
-      <td><button class="btn small ${placing ? "primary" : ""}" data-hplace="${esc(p.id)}">${placing ? "Click the map…" : "Set on the map"}</button>${c != null ? ` <button class="btn small ghost" data-hunplace="${esc(p.id)}" title="Let the run pick this hearth">Auto</button>` : ""}</td></tr>`; };
+      <td><button class="btn small ${placing ? "primary" : ""}" data-hplace="${esc(p.id)}">${placing ? "Click the map…" : "Set on the map"}</button>${c == null || cfg.hearthAuto[p.id] ? ` <span class="faint" title="Picked by the run or Place auto hearths, and re-picked by Place auto hearths">Auto</span>` : ` <button class="btn small ghost" data-hunplace="${esc(p.id)}" title="Let the run pick this hearth">Auto</button>`}</td></tr>`; };
   const forceRow = p => { const y = cfg.force[p.id], on = y != null, pr = hgPrefs(p.id), own = (speciesInfo(p.id) || {}).species || {}, n = hgMatchCount(p.id);
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i> ${esc(p.name)} <span class="faint">from the ${esc(peoples[p.origin].name)}</span></th>
       <td class="faint">${pr.length ? esc(pr.map(([d, k]) => habName(d.list, k) + (own[d.key] ? "" : ` (from ${p.lineageName})`)).join(", ")) : "No preferences: any hex suits it"}
@@ -9120,7 +9126,7 @@ function worldPanelClick(e){
   if (t.closest("#hgClear")){ HG.res = null; HG.view = null; HG.rev++; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); return; }
   const pl = t.closest("[data-hplace]"); if (pl){ HS.placing = HS.placing === pl.dataset.hplace ? null : pl.dataset.hplace; renderWorldPanel(); renderMapViz(); $("#mapStage").scrollIntoView({block: "nearest"}); return; }
   if (t.closest("[data-hcancel]")){ HS.placing = null; renderWorldPanel(); renderMapViz(); return; }
-  const un = t.closest("[data-hunplace]"); if (un){ delete cfg.hearths[un.dataset.hunplace]; saveWorld(); renderWorldPanel(); mapDraw(); return; }
+  const un = t.closest("[data-hunplace]"); if (un){ delete cfg.hearths[un.dataset.hunplace]; delete cfg.hearthAuto[un.dataset.hunplace]; saveWorld(); renderWorldPanel(); mapDraw(); return; }
   const go = t.closest("[data-hgo]"); if (go){ const v = +go.dataset.hgo; mapCentreOn(v); mapSel = v; mapDraw(); renderLibEditor(); $("#mapStage").scrollIntoView({block: "nearest"}); return; }
 }
 function worldPanelChange(e){
@@ -9136,7 +9142,7 @@ function worldPanelChange(e){
 function histClick(v){ // placing a hearth
   if (!HS.placing) return false;
   if (!hgLand(v)){ alert("A hearth has to be on land."); return true; }
-  hgCfg().hearths[HS.placing] = v; HS.placing = null; saveWorld(); renderWorldPanel(); renderMapViz(); mapDraw(); return true;
+  hgCfg().hearths[HS.placing] = v; delete hgCfg().hearthAuto[HS.placing]; HS.placing = null; saveWorld(); renderWorldPanel(); renderMapViz(); mapDraw(); return true;
 }
 function histDraw(ctx, pj){ // hearth markers, while the panel is open
   if (!HS.open || !world) return;
