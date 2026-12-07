@@ -503,7 +503,17 @@ How step 2 works:
 - Popups follow the hex as the map moves; × or Esc closes them, and they stay hidden while routing.
 - Round two (2026-12-06): Resources is one plain list with no group headings. The popups stand well clear of the hex (about 90–140px, more when zoomed in) so the land around it stays visible.
 
-Next steps: writing (invented in early cities, spreading along trade and conquest), then the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
+**Writing from the map (owner, 2026-12-06):** in a map run, who writes and where writing came from is decided on the map; the orthography engine only gives each script its form.
+- **Invented in the first cities:** the densest land farmed for at least 1,500 years, on a river or coast, with at least 25,000 people in the hex and its neighbours. Up to the set number of **independent inventions** (an upper limit, default 2). A large landmass without writing that farms waits for its own invention (its cities may be 40% smaller) before a second one lands far off on a written continent.
+- **Spreads along trade between dense farmland** (a town of about 7,500 people around it), fastest along rivers and coasts, and by sea to dense coasts within the boats' reach. It fades where people thin out. Foragers and thin land stay unwritten.
+- **Conquerors impose it:** an Aggressive people that takes a hex's language over brings its writing.
+- **Another people that takes it up makes its own form** (refitted to its language, which may change type, sometimes twice); a quarter invent their own from the idea alone ("inspired"). An invented script's first form is an ideogram, and the next generation's form always writes words.
+- **Languages inherit the scripts their speakers use** (any with at least 10% of a language's speakers, at most two).
+- The chronicle records each invention, each people writing reaches, and each imposition.
+- **The written share comes from geography:** the 70–95% target is not used in map runs. "Every type in modern use" and the middle-era peak remain soft targets, met only by redrawing type choices; with about 3,000 years of writing, a world may end with mostly logographies.
+- The run saves each hex's script (`writing` in the map's history) for the map and settlement popups later.
+
+Next steps: the present day (settlements named in their local language, map views for language and orthography, "Where it's spoken" on library pages, and the app's labels renamed to History generator).
 
 Order of work: first settle the grid size (grid lab), then the Map tab (layers, pan and zoom, cell pages with places, links to the map from other pages), then pathing (on foot, mounted, as the crow flies), then the settlement simulation (food, growth, way of life, trade routes), then the History generator on the map.
 

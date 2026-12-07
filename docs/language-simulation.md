@@ -126,6 +126,8 @@ An orthography is named with the word for "writing" in the language it first too
 
 Scripts were simulated on the finished tree, using each language's actual sounds and grammar.
 
+**In a map run (2026-12-06)** who writes, who invented writing and who took it from whom come from the map, not the rules below: writing is invented in the densest long-farmed river or coastal cities, spreads along trade and by sea between dense farmland, and is imposed by conquerors (see "Writing from the map" in `docs/DECISIONS.md`). Each language uses the scripts written by at least 10% of its speakers. The forms, types, names and descriptions still follow the rules below, and the written-share target is not used.
+
 - **Invention:** writing begins as **ideograms**, invented independently in two or three ancient societies, as it was in Mesopotamia, Egypt, China and Mesoamerica. Later independent invention is very rare (2% at generations 2–3).
 - **Inheritance:** a daughter keeps its parent's script.
   - Sometimes it develops a local form instead: more often with heavy drift or a long migration, and much more often for ideograms, because proto-writing is unstable and rarely survives long unchanged.

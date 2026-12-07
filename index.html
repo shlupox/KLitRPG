@@ -4996,6 +4996,7 @@ function simulateHistory(P, given){
       vowels: new Set((st.V || []).map(v => v.normalize("NFD").replace(/[̀́]/g, ""))).size,
       morph: st.morphology, tonal: !!st.tonal}; };
   const tend = t => P.tendency && t === P.tendency ? 3 : 1;
+  const mapWriting = !!(given && given.wscripts);
   function writeHistory(r){
     const scripts = [], out = new Map(); // node -> [script]
     const make = (n, type, parent, how, via) => { const s = {id:uid("script"), name:"", type, desc:how, parentId:parent ? parent.id : null, born:n.lang.id, via, node:n};
@@ -5047,6 +5048,7 @@ function simulateHistory(P, given){
     const byGen = g => nodes.filter(n => n.gen === g);
     // writing is invented independently in a few ancient societies, as an ideogram (a tendency can change that)
     const firstType = P.tendency === "logography" ? "logography" : "ideogram";
+    if (mapWriting) mapWrite(); else {
     const roots = byGen(1), inv = [...roots].sort(() => r() - .5).slice(0, clamp(Math.round(P.inventions), 0, roots.length));
     roots.forEach(n => out.set(n, inv.includes(n) ? [make(n, firstType, null, `Invented by ${n.lang.name} speakers: pictures for ideas${firstType === "ideogram" ? ", with no sound values" : " that soon stood for words"}.`, "invented")] : []));
     for (let g = 2; g <= D; g++){
@@ -5086,6 +5088,45 @@ function simulateHistory(P, given){
       out.set(n, own.slice(0, 2));
       });
     }
+    }
+    // from the map (the History generator): who wrote, and where their writing came from, is decided there; here each
+    // script takes its form. A script's first form is made in the language it was invented in or reached; languages
+    // that inherit it may make local forms; one that takes it up from another language may refit it.
+    function mapWrite(){
+      const WS = given.wscripts, base = new Map(), users = mi => nodes.find(n => (n.wr || []).includes(mi));
+      const baseOf = mi => {
+        if (base.has(mi)) return base.get(mi);
+        const m = WS[mi], host = m.node && m.node.lang ? m.node : users(mi); if (!host){ base.set(mi, null); return null; }
+        scripts.forEach(x => discovered.add(x.type));
+        const par = m.parent >= 0 ? baseOf(m.parent) : null; let S;
+        if (m.how === "invented") S = make(host, firstType, null, `Invented by ${host.lang.name} speakers in one of the first cities${m.river ? ", on a river" : ", on the coast"}: pictures for ideas${firstType === "ideogram" ? ", with no sound values" : " that soon stood for words"}.`, "invented");
+        else if (!par || m.how === "inspired") S = make(host, freshType(host), par, `Invented by ${host.lang.name} speakers who had seen ${par ? `the writing of ${par.node.lang.name}` : "writing"} in use; only the idea of writing was borrowed.`, "inspired");
+        else { // refitted by a new people; sometimes in two steps, as signs borrowed for their sounds lose their pictures
+          const by = m.how === "imposed" ? "conquest" : "trade", how0 = host.lang.name === par.node.lang.name ? `Taken up by another people who spoke ${host.lang.name}, by ${by}.` : `Carried to ${host.lang.name} speakers by ${by} from ${par.node.lang.name}.`, t1 = deriveType(par, host, true);
+          const t2 = t1 !== par.type && r() < .35 ? deriveType({type: t1}, host, true) : t1;
+          S = t2 === t1 ? derive(par, host, true, how0, t1) : make(host, t2, par, `${how0} ${why(par.type, t1, host, feat(host))} ${why(t1, t2, host, feat(host))}`, "borrowed"); }
+        S.mi = mi; base.set(mi, S); return S;
+      };
+      for (let g = 1; g <= D; g++){
+        scripts.forEach(x => discovered.add(x.type));
+        byGen(g).forEach(n => {
+          if (n.signed){ out.set(n, []); return; }
+          const own = [], ps = n.parent ? (out.get(n.parent) || []) : [];
+          for (const mi of (n.wr || [])){
+            const inh = ps.find(x => x.mi === mi);
+            if (inh){ // inherited: kept, or carried on as a local form
+              const pDerive = clamp((.16 + ({light:0, moderate:.07, heavy:.15})[n.strength] + n.move / 150 + (inh.type === "ideogram" ? .2 : 0)) * P.diversity * divMul(g), 0, .98);
+              // proto-writing doesn't outlive the city that made it: the next generation's form writes words
+              if (inh.type !== "ideogram" && r() >= pDerive) own.push(inh); else { const A = derive(inh, n, false); A.mi = mi; own.push(A); }
+            } else { // newly taken up: its first form, or refitted to this language
+              const B = baseOf(mi); if (!B) continue;
+              if (B.node === n || B.type !== "ideogram" && r() < .6) own.push(B); else { const A = derive(B, n, true, `Taken up from ${B.node.lang.name}.`); A.mi = mi; own.push(A); }
+            }
+          }
+          out.set(n, [...new Set(own)].slice(0, 2));
+        });
+      }
+    }
     // consolidation in the modern era: standard scripts spread and local ones fall out of use, as languages
     // take up the script most widely used around them
     if (P.consolidate > 0){
@@ -5111,7 +5152,7 @@ function simulateHistory(P, given){
   const penalty = hist => {
     const cnt = t => modernSpoken.filter(n => hist.out.get(n).some(s => s.type === t)).length;
     const written = modernSpoken.filter(n => hist.out.get(n).length).length * 100 / Math.max(1, modernSpoken.length);
-    let p = Math.max(0, P.writtenMin - written) + Math.max(0, written - P.writtenMax);
+    let p = mapWriting ? 0 : Math.max(0, P.writtenMin - written) + Math.max(0, written - P.writtenMax);
     if (P.everyType && P.inventions > 0) p += HL_TYPES.reduce((a, t) => a + Math.max(0, (t === "ideogram" ? 1 : needEach) - cnt(t)) * 10, 0) // an ancient ideogram may survive in one place
       + (P.tendency === "ideogram" ? 0 : Math.max(0, cnt("ideogram") - Math.ceil(modernSpoken.length * .1)) * 3); // proto-writing rarely lasts
     // more orthographies in the middle eras than at the start, and fewer again in the modern era
@@ -5122,7 +5163,7 @@ function simulateHistory(P, given){
     return p;
   };
   let hist = null, best = Infinity, htries = 0;
-  for (; htries < 3000 && best > 0; htries++){ const h = writeHistory(rs), p = penalty(h); if (p < best){ best = p; hist = h; } }
+  for (; htries < (mapWriting ? 600 : 3000) && best > 0; htries++){ const h = writeHistory(rs), p = penalty(h); if (p < best){ best = p; hist = h; } }
   if (best > 0) warnings.push("The orthographies couldn't meet every target (written share, every type in modern use, or more orthographies in the middle eras than the modern one); this is the closest history.");
   // keep only scripts somebody uses; a dropped intermediate passes its parent on, so the chain of descent stays whole
   const used = new Set(); hist.out.forEach(l => l.forEach(s => used.add(s.id)));
@@ -5150,7 +5191,7 @@ function simulateHistory(P, given){
     "Orthographies": `${scripts.length}: ` + HL_TYPES.map(t => `${scripts.filter(s => s.type === t).length} ${t}`).join(" · "),
     "Orthographies in use, by generation": eraScripts(hist).map((x, i) => `${eraOfGen(i + 1, D)} ${x}`).join(" · "),
     "Modern writing": HL_TYPES.map(t => `${ofType(modernSpoken, t)} ${t}`).join(" · ") + ` · ${modernSpoken.filter(n => !hist.out.get(n).length).length} unwritten`,
-    "Writing invented by": nodes.filter(n => n.gen === 1 && hist.out.get(n).length).map(n => n.lang.name).join(", ") || "nobody",
+    "Writing invented by": (mapWriting ? [...new Set(hist.scripts.filter(x => x.via === "invented").map(x => (nodes.find(n => n.lang.id === x.born) || {lang: {}}).lang.name).filter(Boolean))] : nodes.filter(n => n.gen === 1 && hist.out.get(n).length).map(n => n.lang.name)).join(", ") || "nobody",
   };
   return {languages:lib.languages, scripts, report, warnings};
 }
@@ -7301,6 +7342,7 @@ const llS = v => `${latS(M.clat[v])} ${lonS(M.clon[v])}`;
 function genBounds(S, D){ const b = [S.span, Math.min(S.splitAgo, S.span - 100)]; for (let g = 3; g <= D; g++) b.push(Math.round(b[1] * Math.pow((D - g) / Math.max(1, D - 2), 1.4))); return b; }
 
 // ---------- the run ----------
+const WCITY = 25000; // people in a hex and its neighbours for a city that could invent writing
 async function worldRun(clearRoster){
   if (HS.run) return;
   if (!M) return alert("The map is still loading; try again in a moment.");
@@ -7366,9 +7408,32 @@ async function worldRun(clearRoster){
     const stamp = new Int32Array(nL).fill(-1), mark = new Int32Array(nL).fill(-1), domArr = new Int16Array(nL);
     let markGen = 0, nextBound = 1, t0 = performance.now();
     const domPeople = i => { let b = -1, bp = 0; for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (SP[j] && PP[j] > bp){ bp = PP[j]; b = SP[j] - 1; } } return b; };
+    const domComm = i => { let b = -1, bp = 0; for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (SP[j] && PP[j] > bp){ bp = PP[j]; b = j; } } return b; };
+    // writing: the communities of a hex write in one script (an index into wscripts) or not at all. It is invented in the
+    // first cities, carried between dense farmland along rivers and coasts (trade), and imposed by conquerors.
+    const W = new Int16Array(nL).fill(-1), wscripts = [], wKey = new Map(), pScript = new Int32Array(NP).fill(-1), totW = new Float32Array(nL), wImpose = [], wImposed = new Set();
+    const CITY = WCITY, TOWN = 0.3 * WCITY; // people in a hex and its six neighbours
+    const catchOf = i => { let c = totW[i]; for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w >= 0) c += totW[w]; } return c; };
+    const newScript = o => { wscripts.push(o); return wscripts.length - 1; };
+    // the script people q writes when writing reaches them: their own if they have one, else a form of the one that came
+    const adoptScript = (mi, i, ago) => {
+      const q = domPeople(i), src = wscripts[mi]; if (q < 0 || src.people === q) return mi; if (pScript[q] >= 0) return pScript[q];
+      const key = mi + ":" + q; if (wKey.has(key)) return wKey.get(key);
+      const how = rnd() < 0.25 ? "inspired" : "borrowed", dj = domComm(i);
+      const ni = newScript({people: q, node: LG[dj], parent: mi, how, ago, cell: landList[i]}); wKey.set(key, ni); pScript[q] = ni;
+      ev(ago, "writreach", {p: q, q: src.people, how, cell: landList[i]}); return ni;
+    };
+    // which scripts each language's speakers write, at the end of its life (or now, for the modern ones)
+    const measureWriting = () => {
+      const lp = new Map();
+      for (let i = 0; i < nL; i++) for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (!SP[j]) continue;
+        let e = lp.get(LG[j]); if (!e){ e = {pop: 0, w: new Map()}; lp.set(LG[j], e); } e.pop += PP[j]; if (W[i] >= 0) e.w.set(W[i], (e.w.get(W[i]) || 0) + PP[j]); }
+      lp.forEach((e, l) => { if (nodes[l]) nodes[l].wr = [...e.w].filter(([, x]) => x >= 0.1 * e.pop).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]); });
+    };
 
     // the end of a generation: every living language divides into the areas it is spoken in
     const boundary = (g, ago) => {
+      measureWriting();
       const live = new Map(); // node -> {cells: [], peoplePop: Map}
       for (let i = 0; i < nL; i++) for (let s = 0; s < WSLOTS; s++){ const j = i * WSLOTS + s; if (!SP[j]) continue; const l = LG[j];
         let e = live.get(l); if (!e){ e = {cells: [], pp: new Map(), pop: 0, last: -1}; live.set(l, e); }
@@ -7545,8 +7610,54 @@ async function worldRun(clearRoster){
           const conq = domP >= 0 && domP !== p && !link[p * NP + domP] && temper[domP] >= 0.75 && share >= 0.5;
           if (!conq && lp.get(LG[j]) / t > 0.4) continue;
           const r = conq ? 0.35 : 0.2 * share * (domP === p || link[p * NP + domP] ? 1.5 : 1), amt = PP[j] * r, from = LG[j];
-          PP[j] -= amt; if (conq) lastCause[from] = {kind: "war", p: domP}; else if (!lastCause[from] || lastCause[from].kind !== "war") lastCause[from] = {kind: "shift", l: dl}; addPop(i, p, dl, amt, from); if (PP[j] < 0.5) clear(j); }
+          PP[j] -= amt; if (conq){ lastCause[from] = {kind: "war", p: domP}; wImpose.push([i, domP, p]); } else if (!lastCause[from] || lastCause[from].kind !== "war") lastCause[from] = {kind: "shift", l: dl}; addPop(i, p, dl, amt, from); if (PP[j] < 0.5) clear(j); }
       }
+      // writing
+      if (farmT){
+        for (let i = 0; i < nL; i++) totW[i] = tot(i);
+        // invented: in the densest long-farmed hex on a river or coast, on a landmass without writing if there is one (else far
+        // from any writing), up to the set number of times
+        if (wscripts.filter(m => m.how === "invented").length < Math.round(P.inventions) && rnd() < 0.25){
+          // a large landmass without writing, once it farms, waits for its own invention (its cities may be a little smaller)
+          const wComp = new Set(); for (let i = 0; i < nL; i++) if (W[i] >= 0) wComp.add(F.comp[landList[i]]);
+          const open = i => !wComp.has(F.comp[landList[i]]) && compSize.get(F.comp[landList[i]]) >= 1500;
+          let waiting = false; const cand = [];
+          for (let i = 0; i < nL; i++){ if (!farmedNow[i] || W[i] >= 0) continue; const o = open(i); if (o) waiting = true;
+            if (ago > farmT[i] - 1500 || corridor[i] < 0.05) continue; const c = catchOf(i); if (c >= (o ? 0.6 : 1) * CITY) cand.push([c, i, o]); }
+          cand.sort((a, b) => b[0] - a[0]);
+          const inv = wscripts.filter(m => m.how === "invented").map(m => m.cell), writ = []; for (let i = 0; i < nL; i++) if (W[i] >= 0) writ.push(landList[i]);
+          const far = v => inv.every(c => arcKm(c, v) > 2500) && writ.every(c => arcKm(c, v) > 1200);
+          const hit = cand.find(x => x[2]) || (!waiting && cand.slice(0, 40).find(([, i]) => far(landList[i]))); // a landmass without writing first
+          if (hit){ const i = hit[1], dj = domComm(i), p = SP[dj] - 1, mi = newScript({people: p, node: LG[dj], parent: -1, how: "invented", ago, cell: landList[i], river: M.riverAt[landList[i]] >= 0});
+            W[i] = mi; if (pScript[p] < 0) pScript[p] = mi; ev(ago, "writinvent", {p, l: LG[dj], cell: landList[i]}); }
+        }
+        if (wscripts.length){
+          // carried along the trade between dense farmland: fastest along rivers and coasts; it fades where people thin out
+          for (let pass = 0; pass < 5; pass++){ // about five hexes a century along the best routes
+          const nw = [];
+          for (let i = 0; i < nL; i++){ if (W[i] < 0) continue; if (!pass && catchOf(i) < 0.5 * TOWN){ W[i] = -1; continue; }
+            for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w < 0 || W[w] >= 0 || !farmedNow[w]) continue;
+              const pr = (0.25 + 3 * Math.max(0, corridor[i] + corridor[w] - 0.06)) * P.spread; if (rnd() < pr && catchOf(w) >= TOWN) nw.push(w, W[i]); } }
+          for (let x = 0; x < nw.length; x += 2){ const w = nw[x]; if (W[w] < 0) W[w] = adoptScript(nw[x + 1], w, ago); }
+          }
+          // and by sea, from written coasts to dense coasts within the boats' reach
+          const cw = coastal.filter(i => W[i] >= 0), Hs = seaHops(S.seaStartMi + (S.seaNowMi - S.seaStartMi) * frac * frac);
+          for (let tries = 0; Hs && cw.length && tries < 8; tries++){
+            if (rnd() > 0.6 * P.spread) continue;
+            const i = cw[Math.floor(rnd() * cw.length)], v = landList[i], qd = [], seen = new Set([v]), landings = []; let qi = 0;
+            for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (!M.land[w] && sd[w] <= Hs){ seen.add(w); qd.push([w, 1]); } }
+            while (qi < qd.length && landings.length < 12){ const [u, d] = qd[qi++];
+              for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen.has(w)) continue; seen.add(w);
+                if (F.foot[w]){ const wi = li[w]; if (wi >= 0 && W[wi] < 0 && farmedNow[wi] && catchOf(wi) >= TOWN) landings.push(wi); }
+                else if (!M.land[w] && sd[w] <= Hs && d < 12 + 3 * Hs) qd.push([w, d + 1]); } }
+            if (landings.length){ const wi = landings[Math.floor(rnd() * landings.length)]; W[wi] = adoptScript(W[i], wi, ago); }
+          }
+        }
+        // imposed: conquerors bring their writing to the land they take
+        for (const [i, cp, q] of wImpose){ const ms = pScript[cp]; if (ms < 0 || W[i] === ms || (W[i] < 0 && catchOf(i) < TOWN)) continue;
+          W[i] = ms; const key = cp + ":" + q; if (!wImposed.has(key)){ wImposed.add(key); ev(ago, "writimpose", {p: cp, q, cell: landList[i]}); } }
+      }
+      wImpose.length = 0;
       // voyages: from a crowded coast, across open sea as far as this people's boats reach by now
       for (let p = 0; p < NP; p++){
         if (!founded[p] || pExtinct[p] || !sea[p]) continue; const H = seaHops((S.seaStartMi + (S.seaNowMi - S.seaStartMi) * frac * frac) * sea[p]); if (!H) continue;
@@ -7574,6 +7685,7 @@ async function worldRun(clearRoster){
     }
     // the present: the modern languages are the areas each language is spoken in now
     if (nextBound < D){ status("Languages divide (modern)…"); await tick(); boundary(D, 0); }
+    measureWriting();
     // language deaths in the final generation (a language spoken until just now has no modern area) are gone above
     // ---------- towns, cities and trade ----------
     status("Founding towns and cities…"); await tick();
@@ -7600,7 +7712,7 @@ async function worldRun(clearRoster){
     // ---------- the languages' sounds, words and writing ----------
     status("Giving the languages their sounds and words…"); await tick();
     nodes.forEach(n => { n.x = 0; n.y = 0; });
-    const res = runHistory(P, clearRoster, {nodes, D});
+    const res = runHistory(P, clearRoster, {nodes, D, wscripts: wscripts.map(m => ({...m, node: nodes[m.node] || null}))});
     // characters speak the language of their people at home
     const landIxOf = v => li[v];
     roster.forEach(c => { if (!(c.home >= 0) || li[c.home] < 0) return; const i = li[c.home], pi = peoples.findIndex(p => p.id === c.species); let best = -1, bp = -1;
@@ -7615,7 +7727,8 @@ async function worldRun(clearRoster){
     world.sim = sim; world.sim.hearths = HS.hearths || [];
     const out = {format: "klitrpg-history", version: 2, made: new Date().toISOString().slice(0, 10), settings: {...S}, generations: D, bounds,
       species: JSON.parse(JSON.stringify(cfg.species)), peoples: peoples.map(p => ({id: p.id, name: p.name, lineage: p.lineage, core: p.core, color: p.color})), origins,
-      landCount: nL, langs, events, hex: await bytesPack(pack)};
+      landCount: nL, langs, events, hex: await bytesPack(pack),
+      writing: {scripts: wscripts.map(m => ({people: m.people, how: m.how, parent: m.parent, ago: m.ago, cell: m.cell, l: m.node})), hex: await bytesPack(Uint8Array.from(W, x => x + 1))}};
     HS.report = res;
     status("Saving…"); await tick();
     saveWorld(); SS.sim = null;
@@ -7683,6 +7796,9 @@ function histEventText(e){
     case "landfall": return `The ${p(e.p)} cross the sea to ${e.n >= 3000 ? "a continent" : e.n >= 300 ? "a large island" : "an island"}`;
     case "contact": return `The ${p(e.p)} meet the ${p(e.q)}`;
     case "extinct": return `The ${p(e.p)} die out${e.by >= 0 ? `, the last of them killed by the ${p(e.by)}` : ""}`;
+    case "writinvent": return `Writing is invented by the ${p(e.p)}${e.l >= 0 ? `, in ${langName(e.l)}` : ""}`;
+    case "writreach": return e.how === "inspired" ? `The ${p(e.p)} invent writing of their own, having seen the ${p(e.q)}'s` : `Writing reaches the ${p(e.p)} from the ${p(e.q)}, by trade`;
+    case "writimpose": return `The ${p(e.p)} impose their writing on the ${p(e.q)}`;
     case "langdeath": return `${langName(e.l)} dies out${e.by >= 0 ? `: conquered by the ${p(e.by)}` : e.to != null ? `: its speakers shift to ${langName(e.to)}` : ""}`;
   }
   return e.kind;
@@ -7742,7 +7858,8 @@ function renderWorldPanel(){
           ${num("contact", "Contact frequency ×", {min: 0, max: 3, step: .1}, "hl")}
           ${num("drift", "Drift pace ×", {min: .2, max: 3, step: .1}, "hl")}
           ${field(["lifespanDrift", "Long-lived peoples change slower", "check", {}])}</div>
-        <div class="hlgrp"><h4>Orthographies</h4>${HL_FIELDS.find(([h]) => h === "Orthographies")[1].map(field).join("")}</div>
+        <div class="hlgrp"><h4>Writing</h4>${HL_FIELDS.find(([h]) => h === "Orthographies")[1].filter(f => f[0] !== "writtenMin" && f[0] !== "writtenMax")
+          .map(f => f[0] === "inventions" ? ["inventions", "Independent inventions, at most", "num", {min: 0, max: 10, tip: "Writing is invented in the first cities: the densest long-farmed land on a river or coast, far from other writing"}] : f[0] === "spread" ? ["spread", "Spread along trade ×", "num", {min: 0, max: 3, step: .1, tip: "How fast writing travels between dense farmland, fastest along rivers and coasts"}] : f).map(field).join("")}</div>
       </div>
       <div class="hllin"><table><thead><tr><th>Family (lineage)</th><th data-tip="How fast its languages change, on top of the overall pace">Drift ×</th><th data-tip="How often its languages borrow from neighbours, on top of the overall frequency">Contact ×</th></tr></thead><tbody>
         ${histLineages().map(ln => { const s = LS[ln.id], id = esc(ln.id); return `<tr><td>${esc(ln.name || "Unnamed")}</td><td><input type="number" data-hll="${id}:drift" min=".2" max="3" step=".1" value="${esc(s.drift)}"></td><td><input type="number" data-hll="${id}:contact" min="0" max="3" step=".1" value="${esc(s.contact)}"></td></tr>`; }).join("")}
