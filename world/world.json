@@ -175,7 +175,9 @@
     "divShare": 50,
     "divEvery": 100,
     "newSeed": true,
-    "force": {},
+    "force": {
+      "teufel": 0
+    },
     "hearths": {},
     "peakForage": 0.3,
     "moistFull": 0.65,
