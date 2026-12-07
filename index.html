@@ -917,6 +917,8 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-fields{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:6px}.hg-fields .f{width:13.5em;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:12.5px}.hg-fields .f input[type=number],.hg-fields .f select{width:100%;box-sizing:border-box}.hg-fields .hlc{display:flex;align-items:center;gap:5px}
 .hg-warn{color:#d9822b}
 .hg-sub{width:100%;margin:6px 0 0;color:var(--muted);font-weight:600}
+.hg-page{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:24px 20px}
+.hg-page-in{max-width:1100px;margin:0 auto}.hg-page-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:-24px;background:var(--bg);padding:8px 0;z-index:1}.hg-page-h h2{margin:0}
 .hg-drv{display:block;color:var(--accent);font-size:11.5px}
 .drv-tab input[data-drvname]{width:100%;min-width:10em;box-sizing:border-box}
 .drv-link{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;padding:1px 2px 1px 1px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;white-space:nowrap}
@@ -3596,7 +3598,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -8767,7 +8769,8 @@ const HG_SECTIONS = [
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
   ]},
   {name: "Population growth", fields: [
-    ["growth", "Growth rate", "per century", "Logistic growth. Each step a species grows by its people × (e^(rate × culture multiplier × step ÷ 100) − 1) × (1 − everyone in the hex ÷ what the hex feeds it). At 1, a species in empty land multiplies by e (2.72) a century, about 1% a year; the growth fades to nothing as the hex fills.", 0, 10, 0.05, 1],
+    ["growth", "Growth rate", "per century", "Logistic growth. Each step a species grows by its people × (e^(rate × culture multiplier × step ÷ 100) − 1) × (1 − (everyone in the hex ÷ what the hex feeds it)^crowding curve). At 1, a species in empty land multiplies by e (2.72) a century, about 1% a year; the growth fades to nothing as the hex fills.", 0, 10, 0.05, 1],
+    ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: growth × (1 − (everyone ÷ what the hex feeds)^this). At 1 it slows evenly (half full grows at half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at 75% speed).", 0.05, 5, 0.05, 1],
   ]},
   {name: "Outward expansion", fields: [
     ["threshold", "Settler pressure threshold", "% full", "A species starts sending out settlers once its hex holds this share of what the hex feeds it", 1, 100, 1, 40],
@@ -8776,6 +8779,7 @@ const HG_SECTIONS = [
     ["room", "Room a band needs", "% of the band", "A hex is open to a band only if it has room for at least this share of it", 0, 100, 5, 50],
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
     ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff.", 0, 100, 1, 25],
+    ["mix", "Neighbour mixing", "% per century", "Each century this share of each species in a hex moves to its settled neighbouring hexes, split evenly, room or not, and theirs move back the same way: the slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -8906,7 +8910,7 @@ async function hgRun(){
     // so that a species can later hold several cultures and a culture span several species.
     const CU = [], cuOf = new Int16Array(NS).fill(-1); // cuOf: the culture a species' people hold
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare"];
+    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare", "mix"];
     const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k]); LINKS.forEach(([d, k, op]) => { const x = m[d] ?? 1; o[k] = op === "div" ? (x > 0 ? o[k] / x : o[k]) : o[k] * x; });
       PCT.forEach(k => o[k] = Math.min(100, o[k])); o.keep = 1 - o.falloff / 100; return o; };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
@@ -8939,11 +8943,11 @@ async function hgRun(){
       // hearths whose start year has come
       origins.forEach(s => { if (born[s] == null && hearths[s] != null && start[s] <= y) birth(s, li[hearths[s]], C.startPop, y); });
       // growth this step for each species, when its hex is empty: e^(rate × culture × years / 100) − 1
-      const gr = peoples.map((p, s) => Math.exp(Q(s).growth * STEP / 100) - 1);
+      const gr = peoples.map((p, s) => Math.exp(Q(s).growth * STEP / 100) - 1), cv = peoples.map((p, s) => Q(s).crowd);
       // growth, against everyone in the hex: each species fills toward what the hex feeds it
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i]; let t = 0;
         each(i, s => { const j = i * NS + s, K = Kf(s, i); let x = P[j];
-          const x0 = x; x = K > 0 ? x + gr[s] * x * (1 - t0 / K) : x * 0.5;
+          const x0 = x; x = K > 0 ? x + gr[s] * x * (1 - Math.pow(t0 / K, cv[s])) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; });
         T[i] = t; }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
@@ -8968,6 +8972,12 @@ async function hgRun(){
           if (q.keep > 0) for (let z = seaS[i]; z < seaS[i + 1]; z++) look(sea[z], seaD[z]);
           if (w < 0) return;
           P[j] -= band; T[i] -= band; inc[w * NS + s] += band; incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); } });
+      }
+      // mixing: a share of each hex's people moves to its settled neighbours, room or not, and theirs move back
+      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue;
+        const ns = []; for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x >= 0 && T[x] > 0) ns.push(x); } if (!ns.length) continue;
+        each(i, s => { const m = Q(s).mix; if (!(m > 0)) return; const j = i * NS + s, out = P[j] * Math.min(0.5, m / 100 * STEP / 100); if (out < 0.5) return; const per = out / ns.length;
+          P[j] -= out; T[i] -= out; for (const x of ns){ inc[x * NS + s] += per; incT[x] += per; if (!touched[x]){ touched[x] = 1; tl.push(x); } } });
       }
       for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); } }
       tl.length = 0;
@@ -9059,8 +9069,7 @@ function renderWorldPanel(){
     <section class="hg-sec"><h4 class="hg-h">Culture</h4><p class="faint hg-note">Settings marked with a driver change by culture, for each culture's people; link them under Drivers on Anthropology → Culture. Each species rolls its culture at its birth on the shared dials, and it drifts each century by the settings on Anthropology → Culture: drift amount ${esc(cgTime.drift)}, dampen ${esc(cgTime.dampen)}, superstition change ${esc(cgTime.sup)}.</p></section>
     <div class="hlrun"><button class="btn primary" id="hgRun" ${HS.run ? "disabled" : ""}>${HS.run ? "Running…" : r ? "Run again" : "Run"}</button>
       <span class="faint" id="hgStatus">${esc(HS.run || (r ? `Last run: seed ${r.seed}, ${fmt(r.span)} years, ${r.born.filter(x => x != null).length} of ${r.peoples.length} species born. Drag the year under the map.` : "Nothing run yet."))}</span>
-      ${r ? `<span class="spacer"></span><button class="btn small ghost" id="hgClear">Clear the run</button>` : ""}</div>
-    ${r ? hgSummaryHTML() : ""}
+      ${r ? `<span class="spacer"></span><button class="btn small" id="hgSumOpen">Run summary</button><button class="btn small ghost" id="hgClear">Clear the run</button>` : ""}</div>
   </div>`;
 }
 const hgCultureName = (r, k) => { const c = r.cultures[k]; return `${c.species.map(s => r.peoples[s].name).join(" and ")} culture`; };
@@ -9082,8 +9091,20 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
         : `Year ${fmt(c.farmYear)} ${go(c.farmCell, "Where it discovered farming")}`}</td>
       ${r.drivers.map(d => `<td>${((last.par[k] || {})[d.id] ?? 1).toFixed(2)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="faint">None yet.</p>`}`;
 }
+// the run summary opens on a page of its own, over the app
+function hgSummaryOpen(){
+  if (!HG.res) return; let el = $("#hgSumPage");
+  if (!el){ el = document.createElement("div"); el.id = "hgSumPage"; el.className = "hg-page"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "History run summary"); document.body.appendChild(el);
+    el.addEventListener("click", e => { if (e.target.closest("[data-hgsumclose]")) return hgSummaryClose(); if (e.target.closest("[data-hgo]")){ hgSummaryClose(); worldPanelClick(e); } }); }
+  const r = HG.res;
+  el.innerHTML = `<div class="hg-page-in"><div class="hg-page-h"><h2>History run</h2><span class="faint">seed ${esc(r.seed)} · ${fmt(r.span)} years · ${r.born.filter(x => x != null).length} of ${r.peoples.length} species born · ${r.cultures.length} cultures</span><span class="spacer"></span><button class="btn" data-hgsumclose>Close</button></div>${hgSummaryHTML()}</div>`;
+  el.hidden = false; document.body.style.overflow = "hidden"; el.scrollTop = 0;
+}
+function hgSummaryClose(){ const el = $("#hgSumPage"); if (el) el.hidden = true; document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#hgSumPage") && !$("#hgSumPage").hidden) hgSummaryClose(); });
 function worldPanelClick(e){
   const t = e.target, cfg = hgCfg();
+  if (t.closest("#hgSumOpen")) return hgSummaryOpen();
   if (t.closest("#hgRun")) return hgRun();
   if (t.closest("#hgClear")){ HG.res = null; HG.view = null; HG.rev++; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); return; }
   const pl = t.closest("[data-hplace]"); if (pl){ HS.placing = HS.placing === pl.dataset.hplace ? null : pl.dataset.hplace; renderWorldPanel(); renderMapViz(); $("#mapStage").scrollIntoView({block: "nearest"}); return; }
