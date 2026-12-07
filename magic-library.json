@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:54:53.943Z",
+  "savedAt": "2026-12-07T16:55:05.676Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5330,13 +5330,15 @@
           "name": "Hune",
           "desc": "",
           "size": "Tiny",
-          "climate": "tropical"
+          "climate": "tropical",
+          "terrain": "mountainous"
         },
         {
           "id": "goblin",
           "name": "Goblin",
           "desc": "",
-          "lifespan": 40
+          "lifespan": 40,
+          "climate": "temperate"
         },
         {
           "id": "shelvet",
