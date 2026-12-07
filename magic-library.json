@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:44:10.622Z",
+  "savedAt": "2026-12-07T00:44:16.536Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20580,6 +20580,24 @@
       "scripts": {},
       "prog": {
         "spell": {}
+      },
+      "spellMods": {
+        "spell-gen009co6": {
+          "craft": {
+            "grow": {
+              "1": [
+                "mag",
+                "langHard"
+              ],
+              "3": [
+                "mag"
+              ],
+              "5": [
+                "mag"
+              ]
+            }
+          }
+        }
       }
     },
     {
