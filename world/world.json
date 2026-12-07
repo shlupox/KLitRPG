@@ -195,7 +195,7 @@
       "human": 228861,
       "elf": 28056,
       "ddokin": 191057,
-      "dwarf": 159236,
+      "dwarf": 273023,
       "ogre": 94314
     },
     "peakForage": 0.3,
@@ -224,7 +224,6 @@
     "mix": 10,
     "hearthPick": 100,
     "hearthAuto": {
-      "dwarf": true,
       "ogre": true
     },
     "scoutMi": 75
