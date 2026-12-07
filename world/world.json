@@ -192,11 +192,11 @@
     },
     "hearths": {
       "lin-primordial": 158826,
-      "human": 158723,
-      "elf": 222698,
-      "ddokin": 31942,
-      "dwarf": 280266,
-      "ogre": 43756
+      "human": 286870,
+      "elf": 32247,
+      "ddokin": 163065,
+      "dwarf": 159236,
+      "ogre": 94314
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
