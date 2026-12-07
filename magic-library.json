@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:20:59.225Z",
+  "savedAt": "2026-12-07T17:21:08.358Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5291,7 +5291,9 @@
         {
           "id": "elf",
           "name": "Elf",
-          "desc": ""
+          "desc": "",
+          "temp": "mild",
+          "precip": "medium"
         },
         {
           "id": "elohin",
