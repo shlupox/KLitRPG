@@ -16,7 +16,7 @@
       "originKm": 3000,
       "growth": 0.9,
       "minComm": 0.5,
-      "settleFull": 0.55,
+      "settleFull": 0.5,
       "settlePasses": 4,
       "driftBase": 0.03,
       "driftRiver": 0.09,
