@@ -914,7 +914,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-h{margin:0 0 4px;font-size:14px}
 .hg-sec{border-top:1px solid var(--line);padding:10px 0 8px}.hg-sec:first-of-type{border-top:0;padding-top:0}
 .hg-note{margin:0 0 6px;font-size:12.5px}.hg-h5{margin:10px 0 4px;font-size:13px}.hg-h5 .faint{font-weight:400;font-size:12px}
-.hg-fields{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:6px}.hg-fields .f{width:13.5em;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:12.5px}.hg-fields .f input[type=number],.hg-fields .f select{width:100%;box-sizing:border-box}.hg-fields .hlc{display:flex;align-items:center;gap:5px}
+.hg-fields{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:6px}.hg-fields .f{width:13.5em;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:12.5px}.hg-fields .f input[type=number],.hg-fields .f select{width:100%;box-sizing:border-box}.hg-fields .hlc{display:flex;align-items:center;gap:5px}.hg-fields .f:has(.hg-seed){width:22em}.hg-seed{display:flex;align-items:center;gap:10px}.hg-seed input[type=number]{flex:0 0 8.5em}.hg-seed .hlc{white-space:nowrap}
 .hg-warn{color:#d9822b}
 .hg-sub{width:100%;margin:6px 0 0;color:var(--muted);font-weight:600}
 .hg-page{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:24px 20px}
@@ -8830,7 +8830,7 @@ function hgMatchCount(id){
 }
 const hgPrefs = id => { const h = speciesHabitat(id) || {}; return HAB_DIMS.filter(d => h[d.key]).map(d => [d, h[d.key]]); };
 
-async function hgRun(){
+async function hgRun(hearthsOnly){
   if (HS.run) return;
   if (!M) return alert("The map is still loading; try again in a moment.");
   const cfg = hgCfg(), peoples = hgPeoples(), NS = peoples.length;
@@ -8839,8 +8839,8 @@ async function hgRun(){
   const status = (t, f) => { HS.run = t; HS.prog = f; const el = $("#hgStatus"); if (el) el.textContent = t;
     const pb = $("#mapProg"); if (pb){ pb.hidden = false; pb.querySelector("i").style.width = Math.round(f * 100) + "%"; pb.querySelector("span").textContent = `${t} · ${Math.round(f * 100)}%`; } };
   try {
-    if (cfg.newSeed){ cfg.seed = 1 + Math.floor(Math.random() * 999999); saveWorld(); }
-    status("Preparing the land…", 0); renderWorldPanel(); await tick();
+    if (cfg.newSeed && !hearthsOnly){ cfg.seed = 1 + Math.floor(Math.random() * 999999); saveWorld(); }
+    status(hearthsOnly ? "Placing hearths…" : "Preparing the land…", 0); renderWorldPanel(); await tick();
     const C = {...cfg}, rnd = mulberry(C.seed * 7919 + 17), STEP = C.step;
     const N = M.N, area = 510064472 / N, span = Math.max(STEP, Math.round(C.span / STEP) * STEP);
     const snapEvery = Math.max(STEP, Math.round(span / Math.max(1, C.snaps - 1) / STEP) * STEP);
@@ -8897,6 +8897,8 @@ async function hgRun(){
         if (placed.some(c => gcd(c, landList[i]) < C.hearthGap)) continue; bx = x; best = i; }
       if (best < 0) for (let i = 0; i < nL; i++){ const x = base[i] * fm[s][i]; if (x > bx){ bx = x; best = i; } }
       if (best >= 0){ hearths[s] = landList[best]; auto[s] = true; } });
+    // placing hearths only: keep the ones it picked and stop before the run
+    if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
     // the run: people per hex and species, with a bitmask of who is there
     const P = new Float32Array(nL * NS), T = new Float32Array(nL), mLo = new Uint32Array(nL), mHi = new Uint32Array(nL);
     const setBit = (i, s) => { if (s < 32) mLo[i] |= 1 << s; else mHi[i] |= 1 << (s - 32); };
@@ -9052,9 +9054,11 @@ function renderWorldPanel(){
   const drv = k => simDrivers().flatMap(p => driverLinks(p).filter(l => l.param === k).map(l => `${l.op === "div" ? "÷" : "×"} ${p.name || "Unnamed driver"}`));
   const field = ([k, n, unit, tip, lo, hi, st, , opts]) => `<label class="f" data-tip="${esc(tip)}">${esc(n)}${unit ? ` <span class="faint">(${esc(unit)})</span>` : ""}${drv(k).length ? `<span class="hg-drv">${esc(drv(k).join(", "))}</span>` : ""}${opts
       ? `<select data-hgset="${k}">${opts.map(([v, t]) => `<option value="${v}"${cfg[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`
-      : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}${k === "seed" ? `<span class="hlc" style="margin-top:4px"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span>` : ""}</label>`;
+      : k === "seed" ? `<span class="hg-seed"><input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}"><span class="hlc"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span></span>`
+      : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}</label>${k === "hearthGap" ? hgPlaceBtn() : ""}`;
   const sec = (i, extra = "") => { const S = HG_SECTIONS[i]; return `<section class="hg-sec"><h4 class="hg-h">${esc(S.name)}</h4>${S.note ? `<p class="faint hg-note">${esc(S.note)}</p>` : ""}<div class="hg-fields">${S.fields.map(f => Array.isArray(f) ? field(f) : `<h5 class="hg-h5 hg-sub">${esc(f)}</h5>`).join("")}</div>${extra}</section>`; };
-  const origins = peoples.filter(p => p.core), subs = peoples.filter(p => !p.core);
+  const origins = peoples.filter(p => p.core), subs = peoples.filter(p => !p.core), nAuto = origins.filter(p => cfg.hearths[p.id] == null).length;
+  function hgPlaceBtn(){ return `<div class="f hg-place"><button class="btn small" id="hgPlaceAuto" ${nAuto && !HS.run ? "" : "disabled"} data-tip="Pick a hearth now for every origin species set to Auto, by the same rule the run uses, so you can see and adjust them before running. Hearths you set on the map stay where they are.">Place auto hearths${nAuto ? ` (${nAuto})` : ""}</button></div>`; }
   const hearthRow = p => { const c = cfg.hearths[p.id], placing = HS.placing === p.id;
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i> ${esc(p.name)}${p.name !== p.lineageName ? ` <span class="faint">${esc(p.lineageName)}</span>` : ""}</th>
       <td>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(ll(c))}</button>` : `<span class="faint">Picked at the run, from its habitat preferences</span>`}</td>
@@ -9112,6 +9116,7 @@ function worldPanelClick(e){
   const t = e.target, cfg = hgCfg();
   if (t.closest("#hgSumOpen")) return hgSummaryOpen();
   if (t.closest("#hgRun")) return hgRun();
+  if (t.closest("#hgPlaceAuto")) return hgRun(true);
   if (t.closest("#hgClear")){ HG.res = null; HG.view = null; HG.rev++; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); return; }
   const pl = t.closest("[data-hplace]"); if (pl){ HS.placing = HS.placing === pl.dataset.hplace ? null : pl.dataset.hplace; renderWorldPanel(); renderMapViz(); $("#mapStage").scrollIntoView({block: "nearest"}); return; }
   if (t.closest("[data-hcancel]")){ HS.placing = null; renderWorldPanel(); renderMapViz(); return; }
