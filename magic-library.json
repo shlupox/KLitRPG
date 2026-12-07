@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T00:46:10.336Z",
+  "savedAt": "2026-12-07T00:46:18.452Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -20595,7 +20595,7 @@
               ],
               "5": [
                 "mag",
-                "precision"
+                "mag"
               ]
             }
           }
