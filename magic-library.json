@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:24:57.356Z",
+  "savedAt": "2026-12-07T17:25:07.457Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5468,7 +5468,9 @@
       "lifespan": 60,
       "size": "Huge",
       "climate": "polar",
-      "terrain": "mountainous"
+      "terrain": "mountainous",
+      "temp": "cold",
+      "precip": "low"
     }
   ],
   "languages": [
