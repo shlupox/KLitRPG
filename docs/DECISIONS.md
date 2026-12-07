@@ -596,7 +596,12 @@ How step 2 works:
   - **Food: foraging and farming (2026-12-07, owner):** "foragers per farmer" is gone. It scaled the map's farming potential, so land good for foraging but poor for farming never reached its potential. The Food section now has two sets of settings:
     - **Foraging**, from the map's climate: foraging per km² = **peak forage density** (0.3) × (growing season months ÷ 12) × moisture + **river bonus** (0.1) in hexes a river runs through. Moisture = aridity (rain ÷ evaporation) ÷ **moisture for full forage** (0.65), at most 1. On the 1960 map this gives a median of 0.17 per km², 0.4 at the richest, and about 35 million foragers if every hex were full. (My numbers; real foragers ran about 0.01–1 per km².)
     - **Farming**, from the map's People layer (farmers a km² could feed, from farmland, water, soil, growing season and staples) × **farm yield** (1).
-    - **Farmed share of land** (0%) and **farming from year** (0): a hex feeds (1 − share) × foraging + share × farming. Until the owner turns farming on, everyone forages.
+    - ~~Farmed share of land and farming from year~~ (replaced the same day, owner): **no farmed share**. A species that farms gets farming in full, plus foraging on the hex's land that isn't farmland (the map's watered farmland share) so nothing is counted twice. A species that doesn't farm only forages.
+    - **Farming is per species (owner):** a species farms once it **discovers farming** or the **forced year** comes. **Force farming from year** (10,000, my default) makes every species farm from that year.
+    - Before the forced year, a species discovers farming once it lives in a hex whose farming (the map's farmers per km² × farm yield) reaches the **farming discovery threshold**. The default, 75 farmers per km², is the richest 3% of land on the 1960 map (my number). It is checked each century and can be linked to drivers.
+    - A sub-species born to a farming species farms from its birth (my choice).
+    - With auto-picked hearths and the default threshold, origin species found farming within 100–700 years of their birth. Raise the threshold to make farming rarer (150 is about the richest 0.2%).
+    - The run summary shows each species' farming year and where it started.
     - The **coast bonus** (0.15, doubled with upwelling) goes to everyone, and the **least food** (0.01) is the floor.
     - Every food setting except "farming from year" can be linked to drivers.
     - Results stay in the browser tab until the next run. A **Year** slider under the map steps through 21 snapshots. Hexes are coloured by their largest species, stronger when fuller. The hex popup lists each species' numbers then.
