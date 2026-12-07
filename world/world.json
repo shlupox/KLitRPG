@@ -179,7 +179,9 @@
       "teufel": 2000,
       "forod": 2000,
       "varnal": 4000,
-      "elohin": 0
+      "elohin": 2000,
+      "guenir": 3000,
+      "mapokante": 0
     },
     "hearths": {},
     "peakForage": 0.3,
