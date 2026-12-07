@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T23:57:53.793Z",
+  "savedAt": "2026-12-07T23:58:09.153Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5403,7 +5403,9 @@
           "id": "ddokin",
           "name": "Shelvet",
           "desc": "",
-          "lifespan": 30
+          "lifespan": 30,
+          "temp": "mild",
+          "precip": "high"
         },
         {
           "id": "hune",
@@ -5429,8 +5431,8 @@
           "name": "Gnome",
           "desc": "",
           "lifespan": 260,
-          "temp": "mild",
-          "precip": "high"
+          "temp": "cold",
+          "precip": "medium"
         }
       ],
       "lifespan": 30,
