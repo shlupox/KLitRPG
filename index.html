@@ -8779,7 +8779,7 @@ const HG_SECTIONS = [
     ["room", "Room a band needs", "% of the band", "A hex is open to a band only if it has room for at least this share of it", 0, 100, 5, 50],
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
     ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff.", 0, 100, 1, 25],
-    ["mix", "Neighbour mixing", "% per century", "Each century this share of each species in a hex moves to its settled neighbouring hexes, split evenly, room or not, and theirs move back the same way: the slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
+    ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -8931,7 +8931,7 @@ async function hgRun(){
       snaps.push({y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
         par: CU.map(c => ({...c.par})), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}}))}); };
     snap(0);
-    const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [];
+    const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures: forced on every culture from its year; before that, a culture discovers it
@@ -8973,13 +8973,19 @@ async function hgRun(){
           if (w < 0) return;
           P[j] -= band; T[i] -= band; inc[w * NS + s] += band; incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); } });
       }
-      // mixing: a share of each hex's people moves to its settled neighbours, room or not, and theirs move back
-      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue;
-        const ns = []; for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x >= 0 && T[x] > 0) ns.push(x); } if (!ns.length) continue;
-        each(i, s => { const m = Q(s).mix; if (!(m > 0)) return; const j = i * NS + s, out = P[j] * Math.min(0.5, m / 100 * STEP / 100); if (out < 0.5) return; const per = out / ns.length;
-          P[j] -= out; T[i] -= out; for (const x of ns){ inc[x * NS + s] += per; incT[x] += per; if (!touched[x]){ touched[x] = 1; tl.push(x); } } });
-      }
       for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); } }
+      tl.length = 0;
+      // mixing, a straight swap: each pair of settled neighbours trades the same number of people, so no hex's total ever changes.
+      // Each side offers its people × mix rate ÷ its settled neighbours; the pair swaps the smaller offer, each side sending its own mix of species.
+      for (let i = 0; i < nL; i++){ MT[i] = 0; MN[i] = 0; if (!T[i]) continue;
+        for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x >= 0 && T[x] > 0) MN[i]++; } if (!MN[i]) continue;
+        each(i, s => { const m = Q(s).mix, j = i * NS + s, w = m > 0 ? P[j] * Math.min(0.5, m / 100 * STEP / 100) : 0; MW[j] = w; MT[i] += w; }); }
+      const mixSend = (a, b, amt) => { const f = amt / MT[a]; each(a, s => { const w = MW[a * NS + s]; if (!w) return; const v = w * f; inc[a * NS + s] -= v; inc[b * NS + s] += v; });
+        if (!touched[a]){ touched[a] = 1; tl.push(a); } if (!touched[b]){ touched[b] = 1; tl.push(b); } };
+      for (let i = 0; i < nL; i++){ if (!MT[i]) continue;
+        for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x <= i || !MT[x]) continue;
+          const amt = Math.min(MT[i] / MN[i], MT[x] / MN[x]); if (amt < 0.5) continue; mixSend(i, x, amt); mixSend(x, i, amt); } }
+      for (const w of tl){ touched[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] = Math.max(0, P[w * NS + s] + x); if (x > 0) setBit(w, s); } }
       tl.length = 0;
       // culture drifts each century
       if (passed(y, 100)) CU.forEach(c => { cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); c.ps = eff(c.par); });
