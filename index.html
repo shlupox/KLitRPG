@@ -903,6 +903,12 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .cg-tset{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
 .cg-tset label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
 .cg-tset input{width:8ch}
+.best-wrap{overflow-x:auto}
+.best{width:100%;border-collapse:collapse}
+.best th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px}
+.best td{padding:4px 6px;border-top:1px solid var(--line)}
+.best-name{width:100%;min-width:14ch;font-weight:600}
+.best-desc{width:100%;min-width:20ch}
 .cg-savedh{margin:18px 0 8px;font-size:15px}
 .cg-saved{display:flex;flex-wrap:wrap;gap:8px}
 .cg-chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px}
@@ -1205,15 +1211,16 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
   <section id="tab-lib" hidden>
     <div class="panel libbar" id="libBar"></div>
     <div class="seg" id="libSeg" role="tablist">
-      <button data-libview="lineages" data-group="lineages culture">Anthropology</button>
+      <button data-libview="lineages" data-group="lineages culture monsters">Anthropology</button>
       <button data-libview="map">Map<span class="n"></span></button>
       <button data-libview="languages" data-group="languages scripts">Linguistics</button>
       <button data-libview="spells" data-group="spells schools">Magic</button>
       <button data-libview="skills">Skills<span class="n"></span></button>
     </div>
     <div class="seg libsub" id="libSub" role="tablist">
-      <button data-libview="lineages" data-in="lineages culture">Species<span class="n"></span></button>
-      <button data-libview="culture" data-in="lineages culture">Culture</button>
+      <button data-libview="lineages" data-in="lineages culture monsters">Species<span class="n"></span></button>
+      <button data-libview="culture" data-in="lineages culture monsters">Culture</button>
+      <button data-libview="monsters" data-in="lineages culture monsters">Bestiary<span class="n"></span></button>
       <button data-libview="languages" data-in="languages scripts">Languages<span class="n"></span></button>
       <button data-libview="scripts" data-in="languages scripts">Orthographies<span class="n"></span></button>
       <button data-libview="spells" data-in="spells schools">Spells<span class="n"></span></button>
@@ -1221,6 +1228,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="panel" id="cultureView" hidden></div>
+    <div class="panel" id="bestiaryView" hidden></div>
     <div class="panel vizpanel mapviz" id="mapViz" hidden></div>
     <div class="panel vizpanel" id="langViz" hidden></div>
     <div class="panel vizpanel" id="scriptViz" hidden></div>
@@ -2319,6 +2327,8 @@ function cleanLib(){
   if (!Array.isArray(lib.colleges)) lib.colleges = [];
   // cultures from the culture generator (2026-12-06): {id, name, years, axes: {axisId: {a, d}}, sup: {loves, likes, dislikes, hates}}
   if (!Array.isArray(lib.cultures)) lib.cultures = [];
+  // monsters (the Bestiary, 2026-12-06): not people, no culture, never assimilate: {id, name, size, tier, desc}
+  if (!Array.isArray(lib.monsters)) lib.monsters = [];
   // languages from before baking (v2): drift there ran one step gentler, so map the old names onto the new scale
   lib.languages.forEach(l => { if (l.v !== 2){ l.strength = {light:"light", moderate:"light", heavy:"moderate"}[l.strength] || "light"; delete l.baked; l.v = 2; } });
   lib.lineages.forEach(ln => {
@@ -2966,9 +2976,10 @@ function renderLibrary(){
   // languages, orthographies and skills are shown as charts, with the selected one's page below instead of a list
   const solo = true; // every view is a chart with the selected item's page below; the side list is kept only for its markup
   document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
-  document.querySelector(".lib-layout").hidden = libView === "schools" || libView === "culture"; // the school cards are edited in place
-  renderCulture();
-  if (libView === "schools" || libView === "culture"){ renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); return; }
+  const own = libView === "schools" || libView === "culture" || libView === "monsters"; // these views draw their own panel
+  document.querySelector(".lib-layout").hidden = own; // the school cards are edited in place
+  renderCulture(); renderBestiary();
+  if (own){ renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); return; }
   if (!solo){ renderLibHead(); renderLibItems(); }
   renderLibEditor(); renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz();
 }
@@ -3740,6 +3751,42 @@ function cgInit(){
   });
 }
 cgInit();
+// ---------- Bestiary (2026-12-06) ----------
+// Species are sentient peoples who carry culture. Monsters are not: they will migrate on the map in the History
+// generator but take no part in culture and never assimilate. For now a monster has a name, size, tier and notes;
+// more settings come as the simulations need them.
+const MONSTER_SIZES = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan", "Colossal"];
+function renderBestiary(){
+  const el = $("#bestiaryView"); if (!el) return; el.hidden = libView !== "monsters"; if (el.hidden) return;
+  const ms = lib.monsters || [];
+  el.innerHTML = `<div class="linmap-head"><h2>Bestiary</h2><span class="spacer"></span><button class="btn primary small" data-madd>Add monster</button></div>
+    <p class="note" style="margin:0 0 10px">Monsters are not peoples: they will migrate on the map in the History generator, but take no part in culture and never assimilate. Sentient peoples belong under Species.</p>
+    ${ms.length ? `<div class="best-wrap"><table class="best"><thead><tr><th>Name</th><th>Size</th><th>Tier</th><th>Notes</th><th></th></tr></thead><tbody>
+      ${ms.map(m => `<tr data-mon="${esc(m.id)}">
+        <td><input class="best-name" data-mf="name" value="${esc(m.name || "")}" placeholder="Unnamed" aria-label="Name"></td>
+        <td><select class="selsm" data-mf="size" aria-label="Size">${MONSTER_SIZES.map(z => `<option${z === m.size ? " selected" : ""}>${esc(z)}</option>`).join("")}</select></td>
+        <td><select class="selsm" data-mf="tier" aria-label="Tier">${TIERS.map((t, i) => `<option value="${i}"${i === m.tier ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></td>
+        <td><input class="best-desc" data-mf="desc" value="${esc(m.desc || "")}" placeholder="Notes" aria-label="Notes"></td>
+        <td><button class="mico" data-mdel title="Delete ${esc(m.name || "this monster")}" aria-label="Delete ${esc(m.name || "this monster")}">×</button></td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="faint">No monsters yet.</p>`}`;
+}
+function bestInit(){
+  const el = $("#bestiaryView");
+  el.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest("[data-madd]")){ lib.monsters.push({id: uid("monster"), name: "", size: "Medium", tier: 0, desc: ""}); saveLib(); renderLibrary();
+      const n = el.querySelectorAll(".best-name"); if (n.length) n[n.length - 1].focus(); return; }
+    const d = t.closest("[data-mdel]"); if (d){ const id = d.closest("[data-mon]").dataset.mon, m = lib.monsters.find(x => x.id === id);
+      if (!m || !confirm(`Delete ${m.name || "this monster"}?`)) return; lib.monsters = lib.monsters.filter(x => x !== m); saveLib(); renderLibrary(); }
+  });
+  el.addEventListener("change", e => {
+    const t = e.target, f = t.dataset.mf, row = t.closest("[data-mon]"); if (!f || !row) return;
+    const m = lib.monsters.find(x => x.id === row.dataset.mon); if (!m) return;
+    m[f] = f === "tier" ? +t.value : t.value; saveLib();
+    if (f === "name"){ const b = row.querySelector("[data-mdel]"), lab = `Delete ${m.name || "this monster"}`; b.title = lab; b.setAttribute("aria-label", lab); }
+  });
+}
+bestInit();
 $("#libListHead").addEventListener("input", e => {
   if (e.target.id === "fQ") libFilter.q = e.target.value;
   else if (e.target.id === "fSchool"){ libFilter.school = e.target.value; renderLibHead(); }
@@ -6010,6 +6057,7 @@ function snapshot(){
     spells:lib.spells,
     colleges:lib.colleges,
     cultures:lib.cultures,
+    monsters:lib.monsters,
     lineages:lib.lineages,
     languages:lib.languages,
     scripts:lib.scripts,
@@ -6033,6 +6081,7 @@ function applySnapshot(d){
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
+    lib.monsters = Array.isArray(d.monsters) ? d.monsters : [];
     if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || ""), ...(d.proto.lineage ? {lineage:String(d.proto.lineage)} : {})};
     if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
     langCache.clear();
