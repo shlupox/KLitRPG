@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:55:38.592Z",
+  "savedAt": "2026-12-07T16:55:50.708Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5377,7 +5377,9 @@
           "name": "Darug",
           "desc": "",
           "size": "Large",
-          "lifespan": 70
+          "lifespan": 70,
+          "climate": "temperate",
+          "terrain": "flat"
         },
         {
           "id": "sektin",
