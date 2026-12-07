@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T18:56:08.861Z",
+  "savedAt": "2026-12-07T20:00:13.970Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5246,6 +5246,37 @@
           "mult": 1.5
         }
       ]
+    }
+  ],
+  "simDrivers": [
+    {
+      "id": "growth",
+      "name": "Population growth",
+      "links": [
+        {
+          "param": "growth",
+          "op": "mul"
+        }
+      ]
+    },
+    {
+      "id": "expansion",
+      "name": "Outward expansion",
+      "links": [
+        {
+          "param": "threshold",
+          "op": "div"
+        },
+        {
+          "param": "share",
+          "op": "mul"
+        }
+      ]
+    },
+    {
+      "id": "drv-mxdp2twtu56",
+      "name": "New driver",
+      "links": []
     }
   ],
   "monsters": [],
