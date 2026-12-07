@@ -189,12 +189,14 @@ Decided (2026-12-04):
 - **Lineage parameters, inherited by every sub-species, which can override any of them** (2026-12-04):
   - **Lifespan** (years).
   - **Size:** Tiny, Small, Medium, Large, Huge, Gigantic.
-  - **Gain / decay**, one modifier per latent (2026-12-04; was separate gain and decay sets). A **positive** number is a **gain**: that much easier to train the attribute (less noise per point). A **negative** number is a **decay**: that much harder to keep the attribute trained (points fade faster with neglect).
-  - Modifiers are percentages, 0% by default. A blank sub-species field inherits the lineage value.
-  - **On the character sheet** the modifier appears only in the latent box, as a bare percentage with no label: green for positive, red for negative. Hovering says e.g. "10% easier to train this attribute" or "10% harder to keep this attribute trained". Size and lifespan show under the species.
-  - Earlier data with separate gain and decay values is merged into one per latent (the gain value wins if both were set).
-  - **Gain / decay map** (2026-12-04): the Lineages view opens with a heatmap of every sub-species against the nine latents (grouped Physical / Mental / Emotional), with inherited values filled in. Lineages are only group headings, not rows of their own (so values don't look duplicated); a lineage with no sub-species, like Primordial, gets a row since it is picked as a species: green = gain, red = decay, shade = size relative to the largest value on the map, numbers always shown. A dot marks values set on the sub-species itself; the rest are inherited. Hover for details; click a row to edit it.
-  - Not decided: how decay works over time. The modifiers don't change any numbers yet.
+  - ~~Gain / decay~~ per-latent modifiers (2026-12-04) were **removed** (owner, 2026-12-07: not needed), with their heatmap and the percentages on the character sheet; old values are dropped from the library.
+  - **Habitat** (2026-12-07, owner's decision): where a species prefers to settle, checked against the map.
+    - **Climate preference:** one of five climates, the Köppen groups (my grouping of the map's 30 Köppen classes): **Tropical** (A), **Arid** (B), **Temperate** (C), **Continental** (D), **Polar** (E).
+    - **Elevation preference:** **Flat**, **Hilly** or **Mountainous**, from the heightmap. My thresholds: the relief inside the hex (lowest to highest ground) under 300 m is flat, 300–1,000 m hilly, 1,000 m or more mountainous, and any hex above 2,500 m is mountainous. On the current map that gives about 29% flat, 46% hilly and 24% mountainous land.
+    - **A multiplier beside each.** When a species settles a hex that matches a preference, the food the hex gives *that species only* is multiplied; when both match, both multipliers apply. A set preference without a multiplier uses ×1.5 (my default). The History generator, being rebuilt, will apply these; `speciesFoodMult(species, hex)` gives the number.
+    - Edited in the **Species table** (which replaces the gain/decay map) and on the lineage page below it, under Habitat. A lineage row sets what its sub-species inherit; a blank sub-species value inherits.
+    - The map gains two layers to check them against: "Climate (five groups)" and "Elevation (flat, hilly, mountainous)".
+  - **Selecting a species no longer scrolls** the page down to its details (owner, 2026-12-07).
 - A character's species is one sub-species. A lineage with no sub-species (Primordial, for now) can be picked directly.
 - **Not yet:** features and mechanics for any lineage or sub-species, age ranges by species, and whether species affect latents. Species are picked by hand; rolling keeps the chosen species.
 
