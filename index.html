@@ -3599,7 +3599,7 @@ function cgRoll(){
 // How time moves a culture, each century (settings on the page, kept in this browser): each value is kicked a random
 // amount, up to the drift amount, either way; entrenchment dampens the kick (a centred belief moves least, one at a
 // border moves freely). Every 500 years each superstition may change. Locked values and superstitions hold still.
-const CG_TIME_DEFAULT = {drift: 10, dampen: 0.8, sup: 0.3}; // a value changes belief about 3 times in 20,000 years and averages about 69% entrenched
+const CG_TIME_DEFAULT = {drift: 12, dampen: 0.25, sup: 0.3}; // owner's choice: a value changes belief about 10 times in 20,000 years and averages about 54% entrenched
 const CG_TIME_INFO = {
   drift: ["Drift amount", "The most a value can move in a century, degrees, in a random direction", 0, 90, 1],
   dampen: ["Dampen", "How much entrenchment slows the drift: 0 not at all, 1 a belief at the middle of its slice doesn't move", 0, 1, 0.05],
