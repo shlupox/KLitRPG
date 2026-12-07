@@ -6,7 +6,7 @@
     "settings": {
       "span": 20000,
       "splitAgo": 19000,
-      "farmingAgo": 6000,
+      "farmingAgo": 10000,
       "seaStartMi": 50,
       "seaNowMi": 400,
       "seed": 88899,
@@ -55,7 +55,7 @@
       "wConq": 0.3,
       "wNew": 0.3,
       "wLangMin": 0.1,
-      "slots": 4
+      "slots": 8
     },
     "species": {
       "human": {
