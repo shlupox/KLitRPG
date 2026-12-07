@@ -190,7 +190,14 @@
       "sektin": 5000,
       "theerkin": 5000
     },
-    "hearths": {},
+    "hearths": {
+      "lin-primordial": 158826,
+      "human": 229221,
+      "elf": 285073,
+      "ddokin": 34364,
+      "dwarf": 306848,
+      "ogre": 2415
+    },
     "peakForage": 0.3,
     "moistFull": 0.65,
     "river": 0.1,
