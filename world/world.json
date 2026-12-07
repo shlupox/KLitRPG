@@ -193,10 +193,10 @@
     "hearths": {
       "lin-primordial": 158826,
       "human": 158826,
-      "elf": 30975,
-      "ddokin": 285073,
-      "dwarf": 229919,
-      "ogre": 306848
+      "elf": 223807,
+      "ddokin": 172167,
+      "dwarf": 34936,
+      "ogre": 93848
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -221,7 +221,15 @@
     "farmForce": 6000,
     "foodYield": 1,
     "crowd": 1,
-    "mix": 2
+    "mix": 2,
+    "hearthPick": 100,
+    "hearthAuto": {
+      "human": true,
+      "elf": true,
+      "ddokin": true,
+      "dwarf": true,
+      "ogre": true
+    }
   },
   "sim": {
     "kind": "settlements",
