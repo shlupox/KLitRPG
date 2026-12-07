@@ -155,7 +155,7 @@
     "span": 20000,
     "step": 100,
     "snaps": 21,
-    "waterMi": 500,
+    "waterMi": 750,
     "seed": 1,
     "forage": 0.02,
     "foodMin": 0.01,
