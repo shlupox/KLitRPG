@@ -155,7 +155,7 @@
     "span": 20000,
     "step": 100,
     "snaps": 21,
-    "waterMi": 100,
+    "waterMi": 500,
     "seed": 1,
     "forage": 0.02,
     "foodMin": 0.01,
@@ -176,7 +176,15 @@
     "divEvery": 100,
     "newSeed": true,
     "force": {},
-    "hearths": {}
+    "hearths": {},
+    "peakForage": 0.3,
+    "moistFull": 0.65,
+    "river": 0.1,
+    "farmScale": 1,
+    "farmShare": 0,
+    "farmFrom": 0,
+    "falloff": 25,
+    "hearthStart": {}
   },
   "sim": {
     "kind": "settlements",
