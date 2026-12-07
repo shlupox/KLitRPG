@@ -181,7 +181,9 @@
       "varnal": 4000,
       "elohin": 2000,
       "guenir": 3000,
-      "mapokante": 0
+      "mapokante": 4000,
+      "hune": 500,
+      "goblin": 0
     },
     "hearths": {},
     "peakForage": 0.3,
