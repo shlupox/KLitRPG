@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:54:38.876Z",
+  "savedAt": "2026-12-07T16:54:47.591Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5346,7 +5346,8 @@
       ],
       "lifespan": 260,
       "size": "Small",
-      "climate": "continental"
+      "climate": "continental",
+      "terrain": "hilly"
     },
     {
       "id": "lin-dwarf",
