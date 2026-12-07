@@ -611,6 +611,7 @@ How step 2 works:
     - Moisture = aridity ÷ moisture for full yield (0.65), at most 1, shared by gathering and hunting.
     - **Fishing**, by the water in or beside the hex: stream 0.05, river 0.1, great river 0.2 (the hex popup's classes), lake 0.15. **Sea fishing** (0.15) × (1 + upwelling, up to 1) × (1 − sea ice), from the richest sea hex alongside.
     - A foraging culture gets all of it. A farming culture gets farming in full, gathering and hunting on the land that isn't farmland (fields displace wild plants and game), and all the fishing. Least food is still the floor.
+    - **Food yield (2026-12-07, owner):** ×1, under Everywhere. It multiplies all the food a hex gives a culture's people, whatever the source, the least food included. It can be linked to drivers; the owner plans to hook it to one.
     - On the 1960 map, wild food is a median of 0.18 per km², 0.4 at the 95th percentile and 0.84 at the richest. About 38 million foragers if every hex were full. All of these settings can be linked to drivers.
     - Results stay in the browser tab until the next run. A **Year** slider under the map steps through 21 snapshots. Hexes are coloured by their largest species, stronger when fuller. The hex popup lists each species' numbers then.
 - **Rivers blend in (2026-12-07, owner):** the bright blue river lines looked uncanny on the satellite image; they are now a muted water colour, partly see-through and thinner.

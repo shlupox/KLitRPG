@@ -3596,7 +3596,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
+const HG_LINKABLE = ["foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -8763,6 +8763,7 @@ const HG_SECTIONS = [
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map, 75 is the richest 3% of land; 50, the richest 10%.", 0, 1000, 1, 75],
     ["farmForce", "Force farming from year", "", "From this year every culture farms, whether or not it has discovered farming", 0, 200000, 100, 10000],
     "Everywhere",
+    ["foodYield", "Food yield", "×", "Multiplies all the food a hex gives a culture's people, whatever its source (gathering, hunting, fishing, farming and the least food). Link it to a driver to let culture change it.", 0, 10, 0.05, 1],
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
   ]},
   {name: "Population growth", fields: [
@@ -8850,7 +8851,7 @@ async function hgRun(){
     // food per km² in hex i under settings q, for a species that farms or not: farmers farm the farmland and forage the rest
     const foodAt = (q, i, farms) => { const m = Math.min(1, ari[i] / q.moistFull), wild = q.peakGather * gro[i] * m + q.peakGame * sgro[i] * m;
       const fishing = (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
-      return Math.max(q.foodMin, (farms ? wild * (1 - fl[i]) + peA[i] * q.farmScale : wild) + fishing); };
+      return q.foodYield * Math.max(q.foodMin, (farms ? wild * (1 - fl[i]) + peA[i] * q.farmScale : wild) + fishing); };
     for (let i = 0; i < nL; i++){ const v = landList[i]; let fish = 0;
       for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (li[w] >= 0) nb[i * 6 + k] = li[w]; else if (!M.land[w]){ coast[i] = 1; fish = Math.max(fish, (1 + Math.min(1, realValue(up, w) || 0)) * (1 - Math.min(1, realValue(ICE, w) || 0))); }
         if (LK.data[w] >= 50) lake[i] = 1; }
