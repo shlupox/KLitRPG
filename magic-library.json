@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T20:00:13.970Z",
+  "savedAt": "2026-12-07T20:00:35.787Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5272,11 +5272,6 @@
           "op": "mul"
         }
       ]
-    },
-    {
-      "id": "drv-mxdp2twtu56",
-      "name": "New driver",
-      "links": []
     }
   ],
   "monsters": [],
