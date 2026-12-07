@@ -8706,7 +8706,7 @@ const HG_SECTIONS = [
     ["fish", "Coast bonus", "people per km²", "More food on a coast; twice this where the sea wells up", 0, 10, 0.01, 0.15],
   ]},
   {name: "Population growth", note: "The culture's Population growth multiplier multiplies the growth rate.", fields: [
-    ["growth", "Growth rate", "per century", "Logistic growth: a hex with room grows by up to this share of its people a century (1 = ×2.7 a century while land is empty), slowing to nothing as everyone in the hex together nears what it feeds", 0, 10, 0.05, 1],
+    ["growth", "Growth rate", "per century", "Logistic growth. Each step a species grows by its people × (e^(rate × culture multiplier × step ÷ 100) − 1) × (1 − everyone in the hex ÷ what the hex feeds it). At 1, a species in empty land multiplies by e (2.72) a century, about 1% a year; the growth fades to nothing as the hex fills.", 0, 10, 0.05, 1],
   ]},
   {name: "Outward expansion", note: "The culture's Outward expansion multiplier divides the threshold and multiplies the share.", fields: [
     ["threshold", "Settler pressure threshold", "% full", "A species starts sending out settlers once its hex holds this share of what the hex feeds it", 1, 100, 1, 40],
@@ -8714,7 +8714,7 @@ const HG_SECTIONS = [
     ["shareMax", "Settler share cap", "%", "The most that can leave a hex in one turn, however strong the culture's multiplier", 1, 100, 1, 80],
     ["room", "Room a band needs", "% of the band", "A hex is open to a band only if it has room for at least this share of it", 0, 100, 5, 50],
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
-    ["seaWeight", "Water crossing appeal", "× a walk", "How readily a band picks land across the water over a neighbouring hex with the same room (0 never crosses)", 0, 5, 0.05, 0.5],
+    ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff.", 0, 100, 1, 25],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -8732,13 +8732,13 @@ const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.map(f
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
 const HG = {res: null, at: 0, show: true, rev: 0, view: null};
 function hgCfg(){
-  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}};
+  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   for (const [k, f] of Object.entries(HG_FIELDS)){
     if (f[8]){ if (!f[8].some(o => o[0] === h[k])) h[k] = f[7]; continue; }
     if (!(typeof h[k] === "number" && isFinite(h[k]))) h[k] = f[7]; h[k] = Math.max(f[4], Math.min(f[5], h[k])); }
   if (typeof h.newSeed !== "boolean") h.newSeed = true;
-  h.force = h.force || {}; h.hearths = h.hearths || {}; return h;
+  h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; return h;
 }
 // every species, its lineage's origin species first: {id, name, lineage, lineageName, fam, core, origin (index), color}
 function hgPeoples(){
@@ -8797,17 +8797,17 @@ async function hgRun(){
       fm.push(f); match.push(m); });
     status("Charting the sea crossings…", 0.02); await tick();
     // land a band can reach over open water from each coastal hex, within the crossing distance
-    const reach = Math.floor(C.waterMi / hgHexMi() + 1e-9), seaS = new Int32Array(nL + 1), seaL = [];
+    const reach = Math.floor(C.waterMi / hgHexMi() + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
     if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
       for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
         let front = []; seen[v0] = i; for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; if (!M.land[w] && seen[w] !== i){ seen[w] = i; front.push(w); } }
         const own = new Set(); for (let k = 0; k < 6; k++) if (nb[i * 6 + k] >= 0) own.add(nb[i * 6 + k]);
         for (let d = 1; d <= reach && front.length; d++){ const next = [];
           for (const u of front) for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen[w] === i) continue; seen[w] = i;
-            if (li[w] >= 0){ if (!own.has(li[w])) seaL.push(li[w]); } else if (!M.land[w] && d < reach) next.push(w); }
+            if (li[w] >= 0){ if (!own.has(li[w])){ seaL.push(li[w]); seaDL.push(d + 1); } } else if (!M.land[w] && d < reach) next.push(w); }
           front = next; } }
       seaS[nL] = seaL.length; } else seaS.fill(0);
-    const sea = Int32Array.from(seaL);
+    const sea = Int32Array.from(seaL), seaD = Uint8Array.from(seaDL), keep = 1 - C.falloff / 100; // seaD: hexes away
     // landmasses, for picking hearths on land big enough to grow on
     const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
       while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
@@ -8831,20 +8831,25 @@ async function hgRun(){
     const events = [], snaps = [];
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; cult[s] = hgRollCulture(rnd); par[s] = cultureParams(cult[s]);
       P[i * NS + s] += n; T[i] += n; setBit(i, s); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, cell: landList[i], from: peoples[s].core ? -1 : peoples[s].origin}); };
-    origins.forEach(s => { if (hearths[s] != null) birth(s, li[hearths[s]], C.startPop, 0); });
+    const start = peoples.map(p => Math.max(0, +cfg.hearthStart[p.id] || 0));
+    origins.forEach(s => { if (hearths[s] != null && start[s] <= 0) birth(s, li[hearths[s]], C.startPop, 0); });
     const force = peoples.map(p => { const y = cfg.force[p.id]; return y != null && isFinite(y) ? +y : null; });
     const snap = y => { const cells = [], sp = [], pop = [], tot = new Float64Array(NS);
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; each(i, s => { const x = P[i * NS + s]; if (x >= 1){ cells.push(i); sp.push(s); pop.push(x); tot[s] += x; } }); }
       snaps.push({y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
         par: par.map(x => ({...x})), cult: cult.map(c => c ? {axes: clone(c.axes), sup: {...c.sup}} : null)}); };
     snap(0);
-    const r = C.growth * STEP / 100, G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [];
+    const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [];
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
+      // hearths whose start year has come
+      origins.forEach(s => { if (born[s] == null && hearths[s] != null && start[s] <= y) birth(s, li[hearths[s]], C.startPop, y); });
+      // growth this step for each species, when its hex is empty: e^(rate × culture × years / 100) − 1
+      const gr = par.map(p => Math.exp(C.growth * p.growth * STEP / 100) - 1);
       // growth, against everyone in the hex: each species fills toward what the hex feeds it
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i]; let t = 0;
         each(i, s => { const j = i * NS + s, K = base[i] * fm[s][i]; let x = P[j];
-          const x0 = x; x = K > 0 ? x + r * par[s].growth * x * (1 - t0 / K) : x * 0.5;
+          const x0 = x; x = K > 0 ? x + gr[s] * x * (1 - t0 / K) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; });
         T[i] = t; }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
@@ -8862,12 +8867,12 @@ async function hgRun(){
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue;
         each(i, s => { const j = i * NS + s, K = base[i] * fm[s][i], e = par[s].expansion; if (!(K > 0) || T[i] < Math.min(1, C.threshold / 100 / e) * K) return;
           const band = P[j] * Math.min(C.shareMax / 100, C.share / 100 * e); if (band < C.bandMin) return;
-          let sum = 0; const opts = [];
-          const look = (w, wt) => { const room = base[w] * fm[s][w] - T[w] - incT[w]; if (room > band * C.room / 100 && wt > 0){ opts.push(w, room * wt); sum += room * wt; } };
-          for (let k = 0; k < 6; k++){ const w = nb[i * 6 + k]; if (w >= 0) look(w, 1); }
-          for (let q = seaS[i]; q < seaS[i + 1]; q++) look(sea[q], C.seaWeight);
-          if (!sum) return;
-          let pick = rnd() * sum, w = opts[0]; for (let q = 0; q < opts.length; q += 2){ pick -= opts[q + 1]; if (pick <= 0){ w = opts[q]; break; } }
+          // the most appealing hex in reach: its room for this species, less for every hex of distance past the first
+          let w = -1, wa = 0;
+          const look = (x, d) => { const room = base[x] * fm[s][x] - T[x] - incT[x]; if (room <= band * C.room / 100) return; const a = room * Math.pow(keep, d - 1); if (a > wa){ wa = a; w = x; } };
+          for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x >= 0) look(x, 1); }
+          if (keep > 0) for (let q = seaS[i]; q < seaS[i + 1]; q++) look(sea[q], seaD[q]);
+          if (w < 0) return;
           P[j] -= band; T[i] -= band; inc[w * NS + s] += band; incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); } });
       }
       for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); } }
@@ -8942,6 +8947,7 @@ function renderWorldPanel(){
   const hearthRow = p => { const c = cfg.hearths[p.id], placing = HS.placing === p.id;
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i> ${esc(p.name)}${p.name !== p.lineageName ? ` <span class="faint">${esc(p.lineageName)}</span>` : ""}</th>
       <td>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(ll(c))}</button>` : `<span class="faint">Picked at the run, from its habitat preferences</span>`}</td>
+      <td><label class="hlc" data-tip="The year this origin species is born at its hearth">Starts in year <input type="number" class="hab-mult" style="width:6.5em" data-hgstart="${esc(p.id)}" min="0" step="100" value="${esc(cfg.hearthStart[p.id] || 0)}" aria-label="Year ${esc(p.name)} is born"></label></td>
       <td><button class="btn small ${placing ? "primary" : ""}" data-hplace="${esc(p.id)}">${placing ? "Click the map…" : "Set on the map"}</button>${c != null ? ` <button class="btn small ghost" data-hunplace="${esc(p.id)}" title="Let the run pick this hearth">Auto</button>` : ""}</td></tr>`; };
   const forceRow = p => { const y = cfg.force[p.id], on = y != null, pr = hgPrefs(p.id), own = (speciesInfo(p.id) || {}).species || {}, n = hgMatchCount(p.id);
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i> ${esc(p.name)} <span class="faint">from the ${esc(peoples[p.origin].name)}</span></th>
@@ -8985,6 +8991,7 @@ function worldPanelChange(e){
   if (t.dataset.hgset){ const k = t.dataset.hgset, [, , , , lo, hi, , , opts] = HG_FIELDS[k], x = +t.value;
     if (opts){ cfg[k] = t.value; saveWorld(); renderCulture(); return; }
     if (t.value !== "" && isFinite(x)){ cfg[k] = Math.max(lo, Math.min(hi, x)); saveWorld(); renderCulture(); } t.value = cfg[k]; return; }
+  if (t.dataset.hgstart){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ if (x) cfg.hearthStart[t.dataset.hgstart] = Math.round(x); else delete cfg.hearthStart[t.dataset.hgstart]; saveWorld(); } return; }
   if (t.dataset.hgnewseed !== undefined){ cfg.newSeed = t.checked; saveWorld(); return; }
   if (t.dataset.hgforce){ const id = t.dataset.hgforce; if (t.checked) cfg.force[id] = 0; else delete cfg.force[id]; saveWorld(); renderWorldPanel(); return; }
   if (t.dataset.hgforcey){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ cfg.force[t.dataset.hgforcey] = Math.round(x); saveWorld(); } return; }
