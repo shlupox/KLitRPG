@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:23:29.290Z",
+  "savedAt": "2026-12-07T17:23:51.979Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5283,7 +5283,8 @@
       "temp": "mild",
       "precip": "medium",
       "climate": "temperate",
-      "terrain": "hilly"
+      "terrain": "hilly",
+      "climateMult": 1.1
     },
     {
       "id": "lin-elf",
