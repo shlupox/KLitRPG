@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:53:14.211Z",
+  "savedAt": "2026-12-07T16:53:36.110Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5288,7 +5288,8 @@
           "name": "Elohin",
           "desc": "",
           "lifespan": 180,
-          "climate": "temperate"
+          "climate": "temperate",
+          "terrain": "hilly"
         },
         {
           "id": "guenir",
