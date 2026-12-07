@@ -877,6 +877,33 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mres{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .mres:hover{border-color:var(--accent)}
 .mres b{font-weight:400;color:var(--accent);letter-spacing:-1px}
+.cg-bar-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.cg-name{font-family:ui-serif,Georgia,serif;font-size:18px;font-weight:600;width:14ch}
+.cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cg-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.cg-card.locked{border-color:var(--accent)}
+.cg-h{display:flex;align-items:center;gap:6px}
+.cg-q{font-size:12px;line-height:1.35}
+.cg-clock{width:100%;max-width:210px;align-self:center;margin:4px 0;touch-action:none;cursor:grab;overflow:visible}
+.cg-clock:focus-visible{outline:2px solid var(--accent);border-radius:50%}
+.cg-lab{font-size:10.5px;fill:var(--muted);pointer-events:none}
+.cg-lab.on{fill:var(--ink);font-weight:700}
+.cg-read{font-weight:600}
+.cg-bar{height:5px;border-radius:3px;background:var(--line)}
+.cg-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.cg-ent{font-size:12px}
+.cg-drift{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:4px}
+.cg-drift input{flex:1}
+.cg-sup{grid-column:span 2}
+.cg-suprow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.cg-suprow:first-of-type{border-top:0}
+.cg-supk{font-weight:600}
+.cg-savedh{margin:18px 0 8px;font-size:15px}
+.cg-saved{display:flex;flex-wrap:wrap;gap:8px}
+.cg-chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px}
+.cg-chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.cg-open{border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;padding:2px 4px}
+@media (max-width:560px){.cg-sup{grid-column:auto}}
 .mpoi-row{display:flex;align-items:center;gap:8px;padding:4px 0}
 .mplace{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .mplace .edhead{align-items:center}
@@ -2285,6 +2312,8 @@ function cleanLib(){
   if (!Array.isArray(lib.scripts)) lib.scripts = [];
   // colleges organize spells within a school (2026-12-05); they play no part in mastery
   if (!Array.isArray(lib.colleges)) lib.colleges = [];
+  // cultures from the culture generator (2026-12-06): {id, name, years, axes: {axisId: {a, d}}, sup: {loves, likes, dislikes, hates}}
+  if (!Array.isArray(lib.cultures)) lib.cultures = [];
   // languages from before baking (v2): drift there ran one step gentler, so map the old names onto the new scale
   lib.languages.forEach(l => { if (l.v !== 2){ l.strength = {light:"light", moderate:"light", heavy:"moderate"}[l.strength] || "light"; delete l.baked; l.v = 2; } });
   lib.lineages.forEach(ln => {
@@ -3472,7 +3501,189 @@ function renderLibEditorView(){
   const b = e.target.closest("[data-libview]"); if (!b) return;
   libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on Spells, Linguistics on Languages
 }));
-$("#cultureView").addEventListener("click", e => worldPanelClick(e)); $("#cultureView").addEventListener("change", e => { e.stopPropagation(); worldPanelChange(e); });
+// ---------- Culture: the culture generator (2026-12-06) ----------
+// A culture holds its values on circular continuums, like clock faces: each value's attributes share the face in equal
+// slices, the last wrapping round to the first. Near the middle of a slice a belief is entrenched; near a border it is
+// weakly held, between two. Each value drifts (degrees a century, + is clockwise), so cultures change over time.
+// Superstitions are four things the culture loves, likes, dislikes and hates. Saved cultures live in lib.cultures.
+const CULTURE_AXES = [
+  {id: "resources", name: "Resources", q: "How resources are shared throughout society", poles: ["Socialist", "Individualist"]},
+  {id: "reciprocity", name: "Reciprocity", q: "How the culture values gift-giving, trade, favours and obligation", poles: ["Emotional", "Stoic"]},
+  {id: "organization", name: "Organization", q: "How the culture creates structure", poles: ["Open Egalitarian", "Banishment Egalitarian", "Strict Hierarchical", "Dynamic Hierarchical"]},
+  {id: "behavior", name: "Behavior", q: "How the culture values general behaviour in its people", poles: ["Boldness", "Intimacy", "Humility", "Exhibitionism"]},
+  {id: "outlook", name: "Outlook", q: "Where the culture looks to seek glory", poles: ["Inward", "Outward"]},
+  {id: "identity", name: "Identity", q: "What the culture builds itself around", poles: ["Trade", "Military", "Population"]},
+];
+const CULTURE_SUP = [
+  {id: "loves", name: "Loves", q: "What this culture loves to see; it inspires greatness"},
+  {id: "likes", name: "Likes", q: "What this culture likes; it brings happiness"},
+  {id: "dislikes", name: "Dislikes", q: "What this culture avoids"},
+  {id: "hates", name: "Hates", q: "What this culture cannot stand"},
+];
+const SUPERSTITIONS = ["Ravens", "Owls", "Cats", "Wolves", "Horses", "Snakes", "Spiders", "Bees", "Crows", "Hares", "Goats", "Stags", "Moths", "Toads",
+  "The colour red", "The colour white", "The colour black", "Gold", "The colour blue", "The colour green", "The number three", "The number seven",
+  "The number thirteen", "Even numbers", "The full moon", "The new moon", "Eclipses", "Comets", "Shooting stars", "Thunderstorms", "Fog", "Snowfall",
+  "Rainbows", "Whistling at night", "Mirrors", "Iron", "Salt", "Bread", "Open flame", "Running water", "Crossroads", "Thresholds", "Old trees",
+  "Standing stones", "Twins", "Left-handedness", "Red hair", "Tattoos", "Masks", "Song", "Silence", "Laughter in sacred places", "Spilled wine",
+  "Broken pottery", "Sneezing", "Bells", "Drums", "Feathers", "Bones", "Shells", "Knots", "Keys", "Names spoken aloud", "Dreams", "Dawn", "Dusk",
+  "Eggs", "Milk", "Honey", "Smoke", "Ash", "Caves", "Mountaintops", "The sea", "Rivers in flood", "Strangers at the door", "Newborns", "The dead",
+  "Graves", "Boasting", "Debts left unpaid", "Gifts refused", "Burning bread", "Cut hair", "Wells", "Doorways facing west", "Thunder at a birth",
+  "Sleeping under the open sky", "Counting aloud", "Uneven tables", "Odd footsteps", "Hearth fires going out", "Blood on a blade"];
+const CULTURE_DRIFT = 6; // the fastest a value turns, degrees a century
+const CULTURE_HUES = [262, 28, 160, 340, 205, 95];
+const cgSlice = ax => 360 / ax.poles.length;
+const cgWrap = a => ((a % 360) + 360) % 360;
+// where a value sits: its attribute, how entrenched (1 = the middle of its slice, 0 = a border) and the neighbour it leans to
+function cgRead(ax, a){
+  const w = cgSlice(ax), n = ax.poles.length, k = Math.floor(cgWrap(a) / w) % n, off = cgWrap(a) - (k + 0.5) * w;
+  return {k, pole: ax.poles[k], strength: 1 - Math.abs(off) / (w / 2), next: ax.poles[(k + (off >= 0 ? 1 : n - 1)) % n]};
+}
+function cgWords(ax, a){
+  const r = cgRead(ax, a);
+  if (r.strength >= 0.66) return `Firmly ${r.pole}`;
+  if (r.strength >= 0.33) return `${r.pole}, leaning ${r.next}`;
+  return `Torn between ${r.pole} and ${r.next}`;
+}
+function cgDriftWords(ax, a, d){
+  if (!d) return "Holding still";
+  const w = cgSlice(ax), n = ax.poles.length, k = Math.floor(cgWrap(a) / w) % n, to = ax.poles[(k + (d > 0 ? 1 : n - 1)) % n];
+  return `Turning toward ${to}, ${Math.abs(d)}° a century`;
+}
+const CG_SYL = ["ka", "ru", "mel", "tha", "or", "vin", "sa", "dor", "el", "ish", "ta", "nor", "bri", "an", "ko", "lu", "ves", "ra", "um", "zen", "ae", "gal", "ith", "mo"];
+function cgName(){ let s = ""; const n = 2 + (Math.random() < 0.4 ? 1 : 0); for (let i = 0; i < n; i++) s += CG_SYL[Math.floor(Math.random() * CG_SYL.length)]; return s[0].toUpperCase() + s.slice(1); }
+const cgDrift = () => Math.round((Math.random() * 2 - 1) * CULTURE_DRIFT * 2) / 2;
+function cgBlank(){ return {id: null, name: cgName(), years: 0, axes: Object.fromEntries(CULTURE_AXES.map(ax => [ax.id, {a: Math.round(Math.random() * 360), d: cgDrift()}])), sup: cgSupRoll({}, {}), locks: {}}; }
+function cgSupRoll(sup, locks){
+  const out = {...sup}, used = new Set(CULTURE_SUP.filter(s => locks[s.id] && out[s.id]).map(s => out[s.id]));
+  for (const s of CULTURE_SUP){ if (locks[s.id] && out[s.id]) continue; const pool = SUPERSTITIONS.filter(x => !used.has(x)); out[s.id] = pool[Math.floor(Math.random() * pool.length)]; used.add(out[s.id]); }
+  return out;
+}
+function cgNorm(c){ // fill anything missing (axes added later get a random value)
+  c = c && typeof c === "object" ? c : cgBlank(); c.axes = c.axes || {}; c.sup = c.sup || {}; c.locks = c.locks || {}; c.years = c.years || 0;
+  CULTURE_AXES.forEach(ax => { const v = c.axes[ax.id]; if (!v || !isFinite(v.a)) c.axes[ax.id] = {a: Math.round(Math.random() * 360), d: cgDrift()}; });
+  c.sup = cgSupRoll(c.sup, Object.fromEntries(CULTURE_SUP.filter(s => c.sup[s.id]).map(s => [s.id, true])));
+  if (!c.name) c.name = cgName();
+  return c;
+}
+let cgCur = cgNorm(store.get("cultureDraft", null));
+const cgSave = () => store.set("cultureDraft", cgCur);
+function cgRoll(){
+  const L = cgCur.locks;
+  if (!L.name) cgCur.name = cgName();
+  CULTURE_AXES.forEach(ax => { if (!L[ax.id]) cgCur.axes[ax.id] = {a: Math.round(Math.random() * 360), d: cgDrift()}; });
+  cgCur.sup = cgSupRoll(cgCur.sup, L); cgCur.years = 0; cgSave(); renderCulture();
+}
+function cgAge(years){ // let time pass: each value turns by its drift, and the drift itself wanders a little
+  for (let t = 0; t < years / 100; t++) CULTURE_AXES.forEach(ax => { const v = cgCur.axes[ax.id];
+    v.a = Math.round(cgWrap(v.a + v.d + (Math.random() * 2 - 1)) * 10) / 10;
+    v.d = Math.max(-CULTURE_DRIFT, Math.min(CULTURE_DRIFT, Math.round((v.d + (Math.random() * 2 - 1) * 0.5) * 2) / 2)); });
+  cgCur.years += years; cgSave(); renderCulture();
+}
+// the clock face: slices, labels, the hand at the value and an arrow for its drift
+function cgClock(ax, i){
+  const v = cgCur.axes[ax.id], w = cgSlice(ax), R = 84, hue = CULTURE_HUES[i % CULTURE_HUES.length], r = cgRead(ax, v.a);
+  const pt = (deg, rad) => { const t = (deg - 90) * Math.PI / 180; return [(rad * Math.cos(t)).toFixed(2), (rad * Math.sin(t)).toFixed(2)]; };
+  let h = "";
+  ax.poles.forEach((p, k) => {
+    const a0 = k * w, a1 = (k + 1) * w, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), on = k === r.k;
+    h += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 ${w > 180 ? 1 : 0} 1 ${x1} ${y1}Z" fill="hsl(${(hue + k * 360 / ax.poles.length) % 360} 55% 55% / ${on ? 0.42 : 0.16})" stroke="var(--panel)" stroke-width="1.5"/>`;
+    const [lx, ly] = pt((k + 0.5) * w, R * 0.58), words = p.split(" ");
+    h += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" class="cg-lab${on ? " on" : ""}">${words.map((wd, j) => `<tspan x="${lx}" dy="${j ? "1.15em" : (words.length > 1 ? "-0.55em" : "0")}">${esc(wd)}</tspan>`).join("")}</text>`;
+  });
+  h += `<circle r="${R}" fill="none" stroke="var(--line2)"/>`;
+  // drift arrow just outside the rim, exaggerated ten times so it reads
+  if (v.d){ const span = v.d * 10, [ax0, ay0] = pt(v.a, R + 8), [ax1, ay1] = pt(v.a + span, R + 8), [hx, hy] = pt(v.a + span + Math.sign(span) * 6, R + 8), [bx, by] = pt(v.a + span, R + 3), [cx, cy] = pt(v.a + span, R + 13);
+    h += `<path d="M${ax0} ${ay0}A${R + 8} ${R + 8} 0 0 ${span > 0 ? 1 : 0} ${ax1} ${ay1}" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M${bx} ${by}L${hx} ${hy}L${cx} ${cy}Z" fill="var(--accent)"/>`; }
+  const [nx, ny] = pt(v.a, R - 4);
+  h += `<line x1="0" y1="0" x2="${nx}" y2="${ny}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${nx}" cy="${ny}" r="5" fill="var(--ink)"/><circle r="4" fill="var(--ink)"/>`;
+  return `<svg class="cg-clock" viewBox="-100 -100 200 200" data-cgdial="${ax.id}" role="slider" aria-label="${esc(ax.name)}" aria-valuetext="${esc(cgWords(ax, v.a))}" tabindex="0">${h}</svg>`;
+}
+const cgLock = (k, label) => { const on = !!cgCur.locks[k]; return `<button class="lock ${on ? "on" : ""}" data-cglock="${k}" title="${on ? "Unlock" : "Lock"} ${esc(label)}" aria-pressed="${on}">${on ? LOCK_ON : LOCK_OFF}</button>`; };
+function cgCardHTML(ax, i){
+  const v = cgCur.axes[ax.id], r = cgRead(ax, v.a);
+  return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span>${cgLock(ax.id, ax.name)}</div>
+    <div class="cg-q faint">${esc(ax.q)}</div>
+    ${cgClock(ax, i)}
+    <div class="cg-read">${esc(cgWords(ax, v.a))}</div>
+    <div class="cg-bar" title="How entrenched: full in the middle of a slice, empty at a border"><i style="width:${Math.round(r.strength * 100)}%"></i></div>
+    <div class="cg-ent faint">Entrenched ${Math.round(r.strength * 100)}%</div>
+    <label class="cg-drift"><span>Drift</span><input type="range" min="${-CULTURE_DRIFT}" max="${CULTURE_DRIFT}" step="0.5" value="${v.d}" data-cgdrift="${ax.id}" aria-label="${esc(ax.name)} drift, degrees a century"></label>
+    <div class="cg-ent faint">${esc(cgDriftWords(ax, v.a, v.d))}</div>`;
+}
+function renderCulture(){
+  const el = $("#cultureView"); if (!el) return; el.hidden = libView !== "culture"; if (el.hidden) return;
+  const saved = lib.cultures || [];
+  el.innerHTML = `<div class="linmap-head"><h2>Culture</h2></div>
+    <p class="note" style="margin:0 0 10px">A culture holds its values on clock faces. Near the middle of a slice a belief is entrenched; near a border it is weakly held. Each value drifts over time (the arrow, drawn ten times its real speed). Drag a hand to set it, lock what you want to keep, and roll the rest.</p>
+    <div class="cg-bar-top">
+      <input class="cg-name" data-cgname value="${esc(cgCur.name)}" aria-label="Culture name">${cgLock("name", "name")}
+      <button class="btn primary" data-cgroll>Roll</button>
+      <button class="btn" data-cgage="100" title="Let a century pass: each value turns by its drift">+100 years</button>
+      <button class="btn" data-cgage="1000" title="Let a thousand years pass">+1,000 years</button>
+      <button class="btn" data-cgunlock>Unlock all</button>
+      <span class="spacer"></span>
+      ${cgCur.years ? `<span class="faint">${fmt(cgCur.years)} years on</span>` : ""}
+      <button class="btn" data-cgsave>${cgCur.id && saved.some(c => c.id === cgCur.id) ? "Save changes" : "Save culture"}</button>
+    </div>
+    <div class="cg-grid">
+      ${CULTURE_AXES.map((ax, i) => `<div class="cg-card${cgCur.locks[ax.id] ? " locked" : ""}" data-cgcard="${ax.id}">${cgCardHTML(ax, i)}</div>`).join("")}
+      <div class="cg-card cg-sup"><div class="cg-h"><b>Superstitions</b></div>
+        ${CULTURE_SUP.map(s => `<div class="cg-suprow${cgCur.locks[s.id] ? " locked" : ""}"><div><div class="cg-supk">${esc(s.name)}</div><div class="cg-q faint">${esc(s.q)}</div></div>
+          <select class="selsm" data-cgsup="${s.id}" aria-label="${esc(s.name)}">${SUPERSTITIONS.map(x => `<option${x === cgCur.sup[s.id] ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>${cgLock(s.id, s.name)}</div>`).join("")}
+      </div>
+    </div>
+    <h3 class="cg-savedh">Saved cultures <span class="faint">${saved.length}</span></h3>
+    ${saved.length ? `<div class="cg-saved">${saved.map(c => `<div class="cg-chip${c.id === cgCur.id ? " on" : ""}"><button class="cg-open" data-cgopen="${esc(c.id)}">${esc(c.name || "Unnamed")}</button><button class="mico" data-cgdel="${esc(c.id)}" title="Delete ${esc(c.name || "this culture")}" aria-label="Delete ${esc(c.name || "this culture")}">×</button></div>`).join("")}</div>`
+      : `<p class="faint">None yet. Roll one you like and save it.</p>`}`;
+}
+function cgRedrawCard(id){
+  const card = document.querySelector(`#cultureView [data-cgcard="${id}"]`), i = CULTURE_AXES.findIndex(ax => ax.id === id);
+  if (card && i >= 0) card.innerHTML = cgCardHTML(CULTURE_AXES[i], i);
+}
+let cgDrag = null;
+function cgDialAngle(e, id){
+  const svg = document.querySelector(`#cultureView [data-cgdial="${id}"]`); if (!svg) return null;
+  const b = svg.getBoundingClientRect(), x = e.clientX - (b.left + b.width / 2), y = e.clientY - (b.top + b.height / 2);
+  return Math.round(cgWrap(Math.atan2(y, x) * 180 / Math.PI + 90));
+}
+function cgInit(){
+  const el = $("#cultureView");
+  el.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest("[data-cgroll]")) return cgRoll();
+    const ag = t.closest("[data-cgage]"); if (ag) return cgAge(+ag.dataset.cgage);
+    if (t.closest("[data-cgunlock]")){ cgCur.locks = {}; cgSave(); return renderCulture(); }
+    const lk = t.closest("[data-cglock]"); if (lk){ const k = lk.dataset.cglock; cgCur.locks[k] = !cgCur.locks[k]; cgSave(); return renderCulture(); }
+    if (t.closest("[data-cgsave]")){
+      if (!Array.isArray(lib.cultures)) lib.cultures = [];
+      const {locks, ...rest} = cgCur, rec = clone(rest); if (!rec.id) rec.id = cgCur.id = uid("culture");
+      const i = lib.cultures.findIndex(c => c.id === rec.id); if (i >= 0) lib.cultures[i] = rec; else lib.cultures.push(rec);
+      saveLib(); cgSave(); return renderCulture();
+    }
+    const op = t.closest("[data-cgopen]"); if (op){ const c = (lib.cultures || []).find(x => x.id === op.dataset.cgopen); if (c){ cgCur = cgNorm({...clone(c), locks: {}}); cgSave(); renderCulture(); } return; }
+    const dl = t.closest("[data-cgdel]"); if (dl){ const c = (lib.cultures || []).find(x => x.id === dl.dataset.cgdel); if (!c || !confirm(`Delete the culture ${c.name || "Unnamed"}?`)) return;
+      lib.cultures = lib.cultures.filter(x => x !== c); if (cgCur.id === c.id) cgCur.id = null; saveLib(); cgSave(); return renderCulture(); }
+  });
+  el.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.cgname !== undefined){ cgCur.name = t.value; cgSave(); return; }
+    if (t.dataset.cgdrift){ cgCur.axes[t.dataset.cgdrift].d = +t.value; cgSave(); const card = t.closest(".cg-card"); card.lastElementChild.textContent = cgDriftWords(CULTURE_AXES.find(ax => ax.id === t.dataset.cgdrift), cgCur.axes[t.dataset.cgdrift].a, +t.value);
+      const svg = card.querySelector("svg"), i = CULTURE_AXES.findIndex(ax => ax.id === t.dataset.cgdrift); svg.outerHTML = cgClock(CULTURE_AXES[i], i); }
+  });
+  el.addEventListener("change", e => { const t = e.target; if (t.dataset.cgsup){ cgCur.sup[t.dataset.cgsup] = t.value; cgSave(); } });
+  el.addEventListener("pointerdown", e => {
+    const svg = e.target.closest("[data-cgdial]"); if (!svg) return;
+    e.preventDefault(); cgDrag = svg.dataset.cgdial; const a = cgDialAngle(e, cgDrag); if (a != null){ cgCur.axes[cgDrag].a = a; cgRedrawCard(cgDrag); }
+  });
+  window.addEventListener("pointermove", e => { if (!cgDrag) return; const a = cgDialAngle(e, cgDrag); if (a != null && a !== cgCur.axes[cgDrag].a){ cgCur.axes[cgDrag].a = a; cgRedrawCard(cgDrag); } });
+  window.addEventListener("pointerup", () => { if (cgDrag){ cgDrag = null; cgSave(); } });
+  el.addEventListener("keydown", e => { // arrow keys turn a focused dial
+    const svg = e.target.closest("[data-cgdial]"); if (!svg) return; const st = {ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2}[e.key]; if (!st) return;
+    e.preventDefault(); const id = svg.dataset.cgdial; cgCur.axes[id].a = cgWrap(cgCur.axes[id].a + st * (e.shiftKey ? 5 : 1)); cgSave(); cgRedrawCard(id);
+    const n = document.querySelector(`#cultureView [data-cgdial="${id}"]`); if (n) n.focus();
+  });
+}
+cgInit();
 $("#libListHead").addEventListener("input", e => {
   if (e.target.id === "fQ") libFilter.q = e.target.value;
   else if (e.target.id === "fSchool"){ libFilter.school = e.target.value; renderLibHead(); }
@@ -5742,6 +5953,7 @@ function snapshot(){
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
     colleges:lib.colleges,
+    cultures:lib.cultures,
     lineages:lib.lineages,
     languages:lib.languages,
     scripts:lib.scripts,
@@ -5764,6 +5976,7 @@ function applySnapshot(d){
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
+    lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
     if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || ""), ...(d.proto.lineage ? {lineage:String(d.proto.lineage)} : {})};
     if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
     langCache.clear();
@@ -6656,7 +6869,7 @@ function renderMapSide(){
   const groups = mapLayerGroups(), cur = mapSt.layer;
   const tog = (k, label) => `<label class="mtog"><span>${label}</span><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}></label>`;
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
-    ${tog("sat", "Satellite")}${world && world.sim ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
+    ${tog("sat", "Satellite")}${simReady() ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
     ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
     ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
   if (MAP_RAW){ h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Raw data layers</div>
@@ -6705,7 +6918,7 @@ function renderMapViz(){
     el.innerHTML = `<div class="map-head">
         <h2>Map</h2>
         <span class="spacer"></span>
-        <button class="btn small" id="worldToggle" aria-expanded="false">History generator</button>
+        <button class="btn small" id="worldToggle" aria-expanded="false" ${HISTORY_ON ? "" : "hidden"}>History generator</button>
         <div class="seg mseg" id="mapMode"><button data-mmode="flat">Flat map</button><button data-mmode="globe">Globe</button></div>
       </div>
       <div id="worldPanel" hidden></div>
@@ -7346,7 +7559,7 @@ function decodePath(s){
 }
 // the saved run, ready to draw: per-hex people, settlements by hex, route paths
 function simReady(){
-  const sim = world && world.sim; if (!sim || !M) return null;
+  const sim = HISTORY_ON && world && world.sim; if (!sim || !M) return null;
   if (SS.sim === sim) return sim;
   const fl = settleFields(sim.hearths, sim.settings.years, sim.settings.seaMi || 0);
   SS.P = fl.P; SS.age = fl.age; SS.adopt = fl.adopt; SS.at = new Map(sim.settlements.map((s, i) => [s.cell, i]));
@@ -7461,7 +7674,10 @@ const HARDY = [["Soft", 0.5], ["Average", 1], ["Hardy", 1.5], ["Very hardy", 2]]
 const SPECIES_DEFAULT = {temper: 0.35, sea: 1, hardy: 1};
 const HIST_URL = "world/history.json", WSTEP = 100;
 let WSLOTS = 4; // communities a hex can hold: a setting for each run, saved with it
-const HS = {res: null, run: null, placing: null, loading: false, landIx: null, open: store.get("worldOpen", false), report: null};
+// The History generator is switched off while it is rebuilt step by step (owner, 2026-12-06): culture, migration, trade and
+// resources, conquest, languages and orthographies, magic. Its code stays; the map shows no simulated peoples, towns or trade.
+const HISTORY_ON = false;
+const HS = {res: null, run: null, placing: null, loading: false, landIx: null, open: HISTORY_ON && store.get("worldOpen", false), report: null};
 const LINEAGE_HUES = [28, 140, 275, 0, 205, 52, 320, 175, 95, 240];
 function hsl(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)]; }
 function histCfg(){
@@ -7926,7 +8142,7 @@ async function histSave(file){
   catch (e){ console.warn("Saving the history file to GitHub failed:", e.message || e); }
 }
 async function histEnsure(){ // load the saved run once the map is ready
-  if (HS.res || HS.loading || !M) return; HS.loading = true;
+  if (!HISTORY_ON || HS.res || HS.loading || !M) return; HS.loading = true;
   try {
     let file = store.get("history", null);
     if (!file && gh.token){ try { const d = await ghApi("GET", `/contents/${HIST_URL}?ref=${GH.branch}`); ghh.sha = d.sha; store.set("ghHistSha", d.sha); file = JSON.parse(b64decode(d.content || (await ghApi("GET", `/git/blobs/${d.sha}`)).content)); } catch (e){ if (e.status !== 404) console.warn(e); } }
@@ -8209,21 +8425,6 @@ function worldSetMerge(a, b, on){
 }
 // Anthropology → Culture: how each people behaves in the History generator (for now set per species; cultures will
 // take this over)
-function renderCulture(){
-  const el = $("#cultureView"); if (!el) return; el.hidden = libView !== "culture"; if (el.hidden) return;
-  if (!world){ el.innerHTML = `<h2>Culture</h2><p class="faint">Loading the world…</p>`; return; }
-  const peoples = histPeoples(), MM = hlMergeMap(hlForm), name = new Map(peoples.map(x => [x.id, x.name]));
-  const addMenu = a => `<select class="selsm" data-hlmrgadd="${esc(a.id)}" aria-label="Add a people ${esc(a.name)} tends to merge with"><option value="">+ add</option>${histLineages().map(ln =>
-    `<optgroup label="${esc(ln.name || "Unnamed")}">${peoples.filter(b => b.lineage === ln.id && b.id !== a.id && !(MM[a.id] || []).includes(b.id)).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
-  el.innerHTML = `<div class="linmap-head"><h2>Culture</h2></div>
-    <p class="note" style="margin:0 0 10px">How each people behaves in the History generator. For now these are set per species; cultures that form where peoples meet will take them over.</p>
-    <div class="hllin"><table><thead><tr><th>Species</th><th data-tip="How they treat other peoples on shared land: peaceful peoples live side by side with anyone; aggressive ones drive others out or kill them, unless they tend to merge">Temper</th><th data-tip="How far their boats reach across open sea, on top of the boats setting">Seafaring</th><th data-tip="How well they live in mountains, desert and ice">Hard land</th><th data-tip="These peoples live side by side without fighting, mix more, and shift languages more readily. Twice as strong when both name each other (↔)">Tends to merge with</th></tr></thead><tbody>
-    ${peoples.map(p => { const st = spSet(p.id), m = MM[p.id] || [];
-      return `<tr><td><span class="wsw" style="background:rgb(${p.color.join(",")})"></span>${esc(p.name)}${p.core ? ` <span class="faint">${esc(p.lineageName)} lineage</span>` : ""}</td>
-        <td>${optSel(TEMPER, st.temper, `data-hsp="${esc(p.id)}" data-hk="temper"`)}</td><td>${optSel(SEAFARING, st.sea, `data-hsp="${esc(p.id)}" data-hk="sea"`)}</td><td>${optSel(HARDY, st.hardy, `data-hsp="${esc(p.id)}" data-hk="hardy"`)}</td>
-        <td><div class="mrg">${m.map(b => { const both = (MM[b] || []).includes(p.id); return `<span class="ochip lang"${both ? ` data-tip="Both ways: twice as strong"` : ""}>${esc(name.get(b) || b)}${both ? " ↔" : ""}<button class="skrow-x" data-hlmrgdel="${esc(p.id)}:${esc(b)}" aria-label="Remove ${esc(name.get(b) || b)}">×</button></span>`; }).join("")}${addMenu(p)}</div></td></tr>`; }).join("")}
-    </tbody></table></div>`;
-}
 function worldPanelChange(e){
   const t = e.target, cfg = histCfg();
   if (t.dataset.hlmrgadd !== undefined){ if (t.value) worldSetMerge(t.dataset.hlmrgadd, t.value, true); return; }
