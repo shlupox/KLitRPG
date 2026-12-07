@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:24:48.094Z",
+  "savedAt": "2026-12-07T17:24:57.356Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5417,7 +5417,8 @@
           "size": "Large",
           "lifespan": 70,
           "climate": "temperate",
-          "terrain": "flat"
+          "terrain": "flat",
+          "precip": "high"
         },
         {
           "id": "sektin",
