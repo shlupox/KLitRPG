@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T04:41:37.072Z",
+  "savedAt": "2026-12-07T16:41:42.635Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5228,6 +5228,8 @@
       "desc": "Knowledge of latents, tiers and the system itself."
     }
   ],
+  "cultures": [],
+  "monsters": [],
   "lineages": [
     {
       "id": "lin-primordial",
@@ -5507,6 +5509,15 @@
       },
       "lifespan": 60,
       "size": "Huge"
+    },
+    {
+      "id": "lin-mxdhzj2d150",
+      "name": "New lineage",
+      "desc": "",
+      "lifespan": null,
+      "size": "",
+      "mods": {},
+      "species": []
     }
   ],
   "languages": [
