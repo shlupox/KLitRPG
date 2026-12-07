@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T16:53:57.592Z",
+  "savedAt": "2026-12-07T16:54:08.159Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5310,7 +5310,8 @@
       ],
       "lifespan": 320,
       "size": "Medium",
-      "climate": "continental"
+      "climate": "continental",
+      "terrain": "mountainous"
     },
     {
       "id": "lin-gnome",
