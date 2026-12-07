@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T17:25:22.445Z",
+  "savedAt": "2026-12-07T17:25:36.211Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5229,7 +5229,25 @@
     }
   ],
   "cultures": [],
-  "cultureDials": [],
+  "cultureDials": [
+    {
+      "id": "dial-mxdjjz58i03",
+      "name": "New dial",
+      "q": "",
+      "features": [
+        {
+          "name": "Feature 1",
+          "param": "",
+          "mult": 1
+        },
+        {
+          "name": "Feature 2",
+          "param": "",
+          "mult": 1
+        }
+      ]
+    }
+  ],
   "monsters": [],
   "lineages": [
     {
