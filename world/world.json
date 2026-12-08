@@ -177,23 +177,10 @@
     "newSeed": true,
     "force": {
       "teufel": 1000,
-      "forod": 100,
-      "varnal": 100,
-      "elohin": 100,
-      "guenir": 100,
       "mapokante": 4000,
-      "hune": 100,
-      "goblin": 100,
-      "shelvet": 100,
       "orc": 1000,
       "darug": 1300,
-      "sektin": 100,
-      "theerkin": 1250,
-      "species-mxdxpdy7s67": 100,
-      "species-mxdxu318kpy": 100,
-      "species-mxdxuk337ik": 100,
-      "species-mxe0l26x7e8": 100,
-      "species-mxe0l4mgexx": 100
+      "theerkin": 1250
     },
     "hearths": {
       "lin-primordial": 158826,
