@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:01:25.542Z",
+  "savedAt": "2026-12-08T00:01:56.769Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5542,8 +5542,13 @@
       "species": [
         {
           "id": "species-mxdxoxbmvod",
-          "name": "Bolan",
+          "name": "Peltr",
           "desc": ""
+        },
+        {
+          "id": "species-mxdxpdy7s67",
+          "name": "Bolan",
+          "desc": "Spongy and large folk with four fingers"
         }
       ],
       "climate": "temperate",
