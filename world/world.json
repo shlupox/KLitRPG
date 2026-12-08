@@ -231,7 +231,7 @@
     "mix": 10,
     "hearthPick": 100,
     "hearthAuto": {},
-    "scoutMi": 150,
+    "scoutMi": 75,
     "speciesNorm": 5,
     "normMin": 10
   },
