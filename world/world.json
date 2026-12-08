@@ -187,7 +187,7 @@
       "shelvet": 800,
       "orc": 1000,
       "darug": 1300,
-      "sektin": 1750,
+      "sektin": 950,
       "theerkin": 1250,
       "species-mxdxpdy7s67": 500,
       "species-mxdxu318kpy": 850,
@@ -197,13 +197,15 @@
     },
     "hearths": {
       "lin-primordial": 158826,
-      "human": 172162,
-      "elf": 158920,
-      "ddokin": 291056,
-      "dwarf": 163067,
-      "ogre": 223002,
-      "species-mxdxoxbmvod": 33212,
-      "species-mxdxx3jp2bw": 95197
+      "human": 158395,
+      "elf": 95512,
+      "ddokin": 172426,
+      "dwarf": 31086,
+      "ogre": 237158,
+      "species-mxdxoxbmvod": 306990,
+      "species-mxdxx3jp2bw": 51483,
+      "species-mxe0kzegxfh": 322581,
+      "species-mxe0o5d9w9w": 223901
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -241,7 +243,9 @@
       "dwarf": true,
       "ogre": true,
       "species-mxdxoxbmvod": true,
-      "species-mxdxx3jp2bw": true
+      "species-mxdxx3jp2bw": true,
+      "species-mxe0kzegxfh": true,
+      "species-mxe0o5d9w9w": true
     },
     "scoutMi": 100,
     "speciesNorm": 20,
