@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:41:14.269Z",
+  "savedAt": "2026-12-08T00:41:22.868Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5582,7 +5582,8 @@
           "climate": "tropical",
           "terrain": "flat",
           "temp": "mild",
-          "precip": "medium"
+          "precip": "medium",
+          "birthRate": 0.7
         }
       ],
       "climate": "temperate",
@@ -5615,7 +5616,8 @@
       "climate": "continental",
       "terrain": "mountainous",
       "temp": "mild",
-      "precip": "medium"
+      "precip": "medium",
+      "birthRate": 1
     }
   ],
   "languages": [
