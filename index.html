@@ -911,6 +911,11 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hs-box{flex:1 1 9em;max-width:16em;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2,rgba(255,255,255,.03))}.hs-box.hs-empty{opacity:.65}.hs-box.hs-any{border-style:dashed}
 .hs-bh{display:flex;justify-content:space-between;gap:6px;font-size:12.5px}.hs-bar{height:4px;border-radius:2px;background:rgba(127,127,127,.18);margin:4px 0 5px}.hs-bar i{display:block;height:100%;border-radius:2px;background:var(--accent,#9b87f5)}
 .hs-chips{display:flex;flex-wrap:wrap;gap:4px}.hs-chip{font-size:11.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.hs-chip[draggable]{cursor:grab}.hs-chip.on{outline:2px solid var(--accent,#9b87f5);outline-offset:1px}.hs-dot[draggable]{cursor:grab}
+.hs-tgt.hs-over{outline:2px dashed var(--accent,#9b87f5);outline-offset:-2px}.hs-grid.picking td.hs-tgt{cursor:copy}.hs-grid td.hs-tgt:hover{outline:1px solid var(--accent,#9b87f5);outline-offset:-1px}
+.hs-pal{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.hs-lgrp{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.hs-lin{font-weight:600;margin-right:2px}
+.hs-mults{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0;font-size:13px}.hs-mults label{display:inline-flex;gap:6px;align-items:center}.hs-mults input{width:4.5em}
+.hs-pickbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;margin:6px 0;border:1px solid var(--accent,#9b87f5);border-radius:8px;background:var(--panel,#1c1c22);font-size:13px}
 .hs-grid{border-collapse:collapse;font-size:11.5px}.hs-grid th,.hs-grid td{border:1px solid var(--line);padding:3px 4px}.hs-grid td{width:5.2em;height:2.6em;vertical-align:top;background:rgba(155,135,245,var(--a,0))}
 .hs-grid td.hs-none{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.08) 4px 8px)}.hs-gh{font-weight:600}.hs-sh{font-weight:400;color:var(--faint,#999)}.hs-rh{text-align:left;white-space:nowrap}
 .hs-grid tr.hs-first th,.hs-grid tr.hs-first td{border-top:2px solid var(--line)}.hs-pct{display:block;font-size:10px;opacity:.8}.hs-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}.hs-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
@@ -2381,6 +2386,20 @@ function cleanLib(){
       delete x.mods; delete x.gain; delete x.decay;
     });
   });
+  // habitat (owner, 2026-12-07): preferences live on each species, set by dragging it onto the Habitat slots, with no
+  // inheritance; the food multipliers are one per measure for everyone (lib.habitatMult). Older libraries carried a
+  // multiplier per species: the shared value starts from the most common one. A lineage with sub-species hands its
+  // preferences down to the sub-species that set none, then keeps none itself.
+  { const keys = ["climate", "terrain", "temp", "precip"]; // HAB_DIMS' keys (defined further down; this runs first)
+    if (!lib.habitatMult || typeof lib.habitatMult !== "object"){
+      lib.habitatMult = {};
+      keys.forEach(k => { const n = {}; lib.lineages.forEach(ln => [ln, ...ln.species].forEach(x => { const v = x[k + "Mult"]; if (v != null && v !== "" && isFinite(+v)) n[+v] = (n[v] || 0) + 1; }));
+        const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; lib.habitatMult[k] = top ? +top[0] : 1.5; });
+    }
+    lib.lineages.forEach(ln => {
+      [ln, ...ln.species].forEach(x => keys.forEach(k => delete x[k + "Mult"]));
+      if (ln.species.length) keys.forEach(k => { if (ln[k]){ ln.species.forEach(sp => { if (!sp[k]) sp[k] = ln[k]; }); delete ln[k]; } });
+    }); }
   lib.skills.forEach(sk => { if (sk.group === undefined) sk.group = SKILL_GROUP_OF[sk.id] || "";
     if (!Array.isArray(sk.latents)) sk.latents = [""];
     // skills from before variations (two fixed latents): built-in skills get their named variations; others
@@ -3049,13 +3068,13 @@ const HAB_DIMS = [
     of: v => { const p = realValue(M.layerById.precip, v); return p >= HAB_RAIN_HIGH ? "high" : p >= HAB_RAIN_MED ? "medium" : "low"; }},
 ];
 const HAB_MULT = 1.5; // a preference's multiplier until one is set
-const HAB_KEYS = HAB_DIMS.flatMap(h => [h.key, h.mult]), HAB_NUM = new Set(HAB_DIMS.map(h => h.mult));
+const habMult = d => numOrNull((lib.habitatMult || {})[d.key]) ?? HAB_MULT; // one food multiplier per measure, for everyone
 const habName = (list, k) => (list.find(x => x[0] === k) || [, ""])[1];
-// a species' habitat, inherited from its lineage where it sets nothing: {climate, climateMult, terrain, …}
+// a species' habitat: {climate, climateMult, terrain, …}, its own preferences with the shared multipliers
 function speciesHabitat(id){
   const i = speciesInfo(id); if (!i) return null;
-  const ln = i.lineage, sp = i.species || {}, get = k => (sp[k] != null && sp[k] !== "" ? sp[k] : ln[k] != null && ln[k] !== "" ? ln[k] : null);
-  const h = {}; HAB_DIMS.forEach(d => { h[d.key] = get(d.key) || ""; h[d.mult] = h[d.key] ? numOrNull(get(d.mult)) ?? HAB_MULT : 1; });
+  const own = i.species || i.lineage, h = {};
+  HAB_DIMS.forEach(d => { h[d.key] = own[d.key] || ""; h[d.mult] = h[d.key] ? habMult(d) : 1; });
   return h;
 }
 const hexHabitat = (d, v) => M.land[v] ? d.of(v) : ""; // a hex's class on one measure
@@ -3064,40 +3083,15 @@ function speciesFoodMult(id, v){
   const h = speciesHabitat(id); if (!h) return 1;
   return HAB_DIMS.reduce((x, d) => x * (h[d.key] && h[d.key] === hexHabitat(d, v) ? h[d.mult] : 1), 1);
 }
-// form controls, shared by the Species table and the lineage page. own: the record's values; inh: the lineage's, for a
-// sub-species (blank inherits), or null for a lineage. attr(k) gives the data attributes that say where a value goes.
-function habControls(own, inh, attr, compact){
-  const sel = d => `<select class="selsm" ${attr(d.key)} aria-label="${d.name} preference">${inh
-      ? `<option value="" class="inh">Inherit (${esc(habName(d.list, inh[d.key]) || "none")})</option>`
-      : `<option value="">No preference</option>`}${d.list.map(([id, nm, tip]) => `<option value="${id}" title="${esc(tip)}"${own[d.key] === id ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select>`;
-  const num = d => `<input type="number" class="hab-mult" min="0" step="0.05" ${attr(d.mult)} value="${own[d.mult] ?? ""}" placeholder="${inh ? (inh[d.mult] ?? HAB_MULT) : HAB_MULT}" aria-label="${d.name} multiplier" data-tip="${esc(d.name)} multiplier: multiplies the food a matching hex gives this species. Blank: ${inh ? "inherit" : HAB_MULT}.">`;
-  if (compact) return HAB_DIMS.map(d => `<td>${sel(d)}</td><td>${num(d)}</td>`).join("");
-  return `<div class="hab-grid">${HAB_DIMS.map(d => `<label class="f">${d.name}${sel(d)}</label><label class="f hab-x">Food ×${num(d)}</label>`).join("")}</div>`;
-}
-function setHab(obj, k, v){ const x = HAB_NUM.has(k) ? numOrNull(v) : v; if (x == null || x === "") delete obj[k]; else obj[k] = x; }
-// The Species table: every lineage and sub-species with its habitat, editable in place. A lineage's row sets what its
-// sub-species inherit; a sub-species row may override it. Click a row's name to open its page below.
+// The Species page (owner, 2026-12-07): the Habitat slots, where each species is dragged to the habitat it prefers. The
+// lineages are listed beside it; click one, or a species' chip, to open its page below.
 function renderLinMap(){
   const el = $("#linMap");
   el.hidden = libView !== "lineages";
   if (el.hidden) return;
-  const rows = [];
-  lib.lineages.forEach(ln => {
-    rows.push({ln, sp: null, name: ln.name || "Unnamed lineage", head: !!ln.species.length});
-    ln.species.forEach(sp => rows.push({ln, sp, name: sp.name || "Unnamed"}));
-  });
   const newBtn = `<button class="btn small primary" id="vzNewLineage">+ New lineage</button>`;
-  if (!rows.length){ el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div><div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
-  const body = rows.map(r => {
-    const own = r.sp || r.ln, attr = k => `data-hab="${esc(r.ln.id)}" data-habsp="${r.sp ? esc(r.sp.id) : ""}" data-habk="${k}"`, sel = libSel.lineages === r.ln.id;
-    const label = r.sp ? esc(r.name) : `${esc(r.name)} <span class="faint">${r.head ? "lineage: its sub-species inherit this" : "lineage, no sub-species"}</span>`;
-    return `<tr class="${r.sp ? "sub" : r.head ? "lhead" : "lin"} ${sel ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}" ${r.sp ? `data-map-sp="${esc(r.sp.id)}"` : ""}>
-      <th class="rn" title="Open ${r.sp ? esc(r.name) : "the " + esc(r.name) + " lineage"}">${label}</th>${habControls(own, r.sp ? r.ln : null, attr, true)}
-      <td><input type="number" class="hab-mult" min="0" step="0.1" ${attr("birthRate")} value="${own.birthRate ?? ""}" placeholder="${r.sp ? (r.ln.birthRate ?? 1) : 1}" aria-label="${esc(r.name)} birth rate"></td></tr>`;
-  }).join("");
-  el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div>
-    <p class="note">Where each species prefers to settle. In the History generator, a hex that matches a preference multiplies the food it gives that species (that species only); every match applies. Each measure is read from the map: hover a heading for its classes, and see them under Map → Layers → Habitat. A sub-species left blank inherits its lineage's value. Click a name to open its page below.</p>
-    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th>${HAB_DIMS.map(d => `<th data-tip="${esc(d.list.map(c => c[1] + ": " + c[2]).join(" · "))}">${d.name}</th><th>Food ×</th>`).join("")}<th data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization). 2 against 1 settles a shared hex at two thirds and one third. Blank: inherit, or 1.">Birth rate</th></tr></thead><tbody>${body}</tbody></table></div>${habSlotsHTML()}`;
+  if (!lib.lineages.length){ el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div><div class="empty">No lineages yet. A lineage is an evolutionary path that houses related sub-species.</div>`; return; }
+  el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div>${habSlotsHTML()}`;
 }
 // Habitat slots (owner, 2026-12-07): every class of each measure and who prefers it, then every combination of the four
 // (climate and elevation down, temperature and precipitation across) with the species that match all their preferences
@@ -3111,54 +3105,84 @@ function habLandCounts(){
     if (ok){ combo[idx]++; all++; } }
   return habLand = {combo, per, all, n};
 }
+let hsPick = null; // the species picked by a click, placed by the next click on a box or cell (touch screens can't drag)
 function habSlotsHTML(){
   const peoples = hgPeoples(); if (!peoples.length) return "";
   const hab = Object.fromEntries(peoples.map(p => [p.id, speciesHabitat(p.id) || {}])), L = habLandCounts();
-  const chip = p => `<span class="hs-chip" style="--c:rgb(${p.color.join(",")})" title="${esc(p.name)}${p.name !== p.lineageName ? ` (${esc(p.lineageName)})` : ""}">${esc(p.name)}</span>`;
-  const dot = p => `<i class="hs-dot" style="background:rgb(${p.color.join(",")})" title="${esc(p.name)}"></i>`;
+  const prefs = p => HAB_DIMS.filter(d => hab[p.id][d.key]).map(d => habName(d.list, hab[p.id][d.key])).join(", ") || "no preferences";
+  const chip = p => `<span class="hs-chip${hsPick === p.id ? " on" : ""}" draggable="true" data-hsp="${esc(p.id)}" style="--c:rgb(${p.color.join(",")})" title="${esc(p.name)}${p.name !== p.lineageName ? ` (${esc(p.lineageName)})` : ""}: ${esc(prefs(p))}. Drag onto a box or a cell, or click to pick it">${esc(p.name)}</span>`;
+  const dot = p => `<i class="hs-dot" draggable="true" data-hsp="${esc(p.id)}" style="background:rgb(${p.color.join(",")})" title="${esc(p.name)}"></i>`;
   const pct = (x, all) => all ? (x / all * 100 >= 10 ? Math.round(x / all * 100) : (x / all * 100).toFixed(1)) + "%" : "";
+  // every species, by lineage: the palette to drag from
+  const byLin = lib.lineages.map(ln => [ln, peoples.filter(p => p.lineage === ln.id)]).filter(x => x[1].length);
+  const pal = `<div class="hs-pal">${byLin.map(([ln, ps]) => `<span class="hs-lgrp"><button class="linkbtn hs-lin" data-hsln="${esc(ln.id)}" title="Open the ${esc(ln.name || "Unnamed")} lineage's page">${esc(ln.name || "Unnamed lineage")}</button>${ps.map(chip).join("")}</span>`).join("")}</div>`;
+  const pick = hsPick && peoples.find(p => p.id === hsPick);
+  const bar = pick ? `<div class="hs-pickbar">Placing <b>${esc(pick.name)}</b>: click a cell to set all four, or a box to set one. <button class="btn small" data-hsopen="${esc(pick.id)}">Open its page</button> <button class="btn small ghost" data-hscancel>Cancel</button></div>` : "";
+  const mults = `<div class="hs-mults"><span class="faint">Food × for each match</span>${HAB_DIMS.map(d => `<label>${esc(d.name)}<input type="number" class="hab-mult" min="0" step="0.05" data-hm="${d.key}" value="${habMult(d)}" aria-label="${esc(d.name)} food multiplier"></label>`).join("")}
+    <span class="faint">A hex matching all four: ×${(HAB_DIMS.reduce((x, d) => x * habMult(d), 1)).toFixed(2)}</span></div>`;
   // each measure's classes, and the species that prefer each one
   const rows = HAB_DIMS.map((d, k) => { const any = peoples.filter(p => !hab[p.id][d.key]);
     return `<div class="hs-row"><div class="hs-dim">${esc(d.name)}</div>${d.list.map(([id, nm, tip], c) => { const who = peoples.filter(p => hab[p.id][d.key] === id);
-      return `<div class="hs-box${who.length ? "" : " hs-empty"}" title="${esc(tip)}"><div class="hs-bh"><b>${esc(nm)}</b>${L ? `<span class="faint">${pct(L.per[k][c], L.all)} of land</span>` : ""}</div>
+      return `<div class="hs-box hs-tgt${who.length ? "" : " hs-empty"}" data-hsd="${d.key}" data-hsc="${id}" title="${esc(tip)}"><div class="hs-bh"><b>${esc(nm)}</b>${L ? `<span class="faint">${pct(L.per[k][c], L.all)} of land</span>` : ""}</div>
         ${L ? `<div class="hs-bar"><i style="width:${(L.per[k][c] / L.all * 100).toFixed(1)}%"></i></div>` : ""}<div class="hs-chips">${who.map(chip).join("") || `<span class="faint">No one</span>`}</div></div>`; }).join("")}
-      ${any.length ? `<div class="hs-box hs-any"><div class="hs-bh"><b>No preference</b></div><div class="hs-chips">${any.map(chip).join("")}</div></div>` : ""}</div>`; }).join("");
+      <div class="hs-box hs-tgt hs-any" data-hsd="${d.key}" data-hsc="" title="Drop a species here to clear its ${esc(d.name.toLowerCase())} preference: it then fits every class"><div class="hs-bh"><b>No preference</b></div><div class="hs-chips">${any.map(chip).join("") || `<span class="faint">No one</span>`}</div></div></div>`; }).join("");
   // every combination: climate × elevation down, temperature × precipitation across
   const [C, E, Tm, Pr] = HAB_DIMS, open = peoples.filter(p => HAB_DIMS.every(d => !hab[p.id][d.key])), picky = peoples.filter(p => !open.includes(p));
   const fits = (p, ids) => HAB_DIMS.every((d, k) => !hab[p.id][d.key] || hab[p.id][d.key] === ids[k]);
   const max = L ? Math.max(1, ...L.combo) : 1;
-  const grid = `<table class="hs-grid"><thead><tr><th colspan="2"></th>${Tm.list.map(([, nm]) => `<th colspan="${Pr.list.length}" class="hs-gh">${esc(nm)}</th>`).join("")}</tr>
+  const grid = `<table class="hs-grid${pick ? " picking" : ""}"><thead><tr><th colspan="2"></th>${Tm.list.map(([, nm]) => `<th colspan="${Pr.list.length}" class="hs-gh">${esc(nm)}</th>`).join("")}</tr>
     <tr><th colspan="2"></th>${Tm.list.map(() => Pr.list.map(([, nm]) => `<th class="hs-sh">${esc(nm)} rain</th>`).join("")).join("")}</tr></thead><tbody>
     ${C.list.map(([cid, cnm], ci) => E.list.map(([eid, enm], ei) => `<tr class="${ei === 0 ? "hs-first" : ""}">${ei === 0 ? `<th rowspan="${E.list.length}" class="hs-gh hs-rh">${esc(cnm)}</th>` : ""}<th class="hs-sh hs-rh">${esc(enm)}</th>
       ${Tm.list.map(([tid, tnm], ti) => Pr.list.map(([pid, pnm], pi) => { const ids = [cid, eid, tid, pid], who = picky.filter(p => fits(p, ids));
         const idx = ((ci * E.list.length + ei) * Tm.list.length + ti) * Pr.list.length + pi, x = L ? L.combo[idx] : null;
-        const tip = `${cnm} · ${enm} · ${tnm} · ${pnm} rain${L ? `: ${x ? `${pct(x, L.all)} of land (${fmt(x)} hexes)` : "no land"}` : ""}${who.length ? `. Fits ${who.map(p => p.name).join(", ")}` : ". No species picks this"}`;
-        return `<td class="${L && !x ? "hs-none" : ""}" style="${L && x ? `--a:${(0.08 + 0.5 * Math.sqrt(x / max)).toFixed(2)}` : ""}" title="${esc(tip)}">${L && x ? `<span class="hs-pct">${pct(x, L.all)}</span>` : ""}<span class="hs-dots">${who.map(dot).join("")}</span></td>`; }).join("")).join("")}</tr>`).join("")).join("")}
+        const tip = `${cnm} · ${enm} · ${tnm} · ${pnm} rain${L ? `: ${x ? `${pct(x, L.all)} of land (${fmt(x)} hexes)` : "no land"}` : ""}${who.length ? `. Fits ${who.map(p => p.name).join(", ")}` : ". No species picks this"}. Drop a species here to give it all four`;
+        return `<td class="hs-tgt${L && !x ? " hs-none" : ""}" data-hscell="${ids.join("|")}" style="${L && x ? `--a:${(0.08 + 0.5 * Math.sqrt(x / max)).toFixed(2)}` : ""}" title="${esc(tip)}">${L && x ? `<span class="hs-pct">${pct(x, L.all)}</span>` : ""}<span class="hs-dots">${who.map(dot).join("")}</span></td>`; }).join("")).join("")}</tr>`).join("")).join("")}
     </tbody></table>`;
-  return `<h3 class="hs-title">Habitat slots</h3>
-    <p class="note">Each measure's classes and who prefers them, then every combination of the four. A species shows in a combination when it matches all its preferences there; a measure it leaves blank matches anything. Shading is how much land the combination covers; hover a box or cell for details.${L ? "" : ` <button class="linkbtn" id="hsLoadMap">Load the map</button> to see how much land each covers.`}</p>
-    ${rows}
-    <h4 class="hs-sub">Every combination <span class="faint">climate and elevation down, temperature and precipitation across</span></h4>
+  return `<p class="note">Where each species prefers to settle. Drag a species onto a cell of <b>Every combination</b> to give it all four preferences at once, or onto one measure's box to set just that one; <b>No preference</b> clears it. On a touch screen, tap the species, then the cell or box. In the History generator, every preference a hex matches multiplies the food it gives that species, by the shared multiplier for that measure. Click a lineage's name to open its page.${L ? "" : ` <button class="linkbtn" id="hsLoadMap">Load the map</button> to see how much land each covers.`}</p>
+    ${mults}${pal}${bar}
+    <h4 class="hs-sub">Every combination <span class="faint">climate and elevation down, temperature and precipitation across. Shading is how much land each covers; a dot is a species that fits</span></h4>
     <div style="overflow-x:auto">${grid}</div>
-    ${open.length ? `<p class="faint" style="margin-top:6px">No preferences at all, so they fit every combination: ${open.map(p => esc(p.name)).join(", ")}</p>` : ""}`;
+    ${open.length ? `<p class="faint" style="margin-top:6px">No preferences at all, so they fit every combination: ${open.map(p => esc(p.name)).join(", ")}</p>` : ""}
+    <h4 class="hs-sub">By measure</h4>
+    ${rows}`;
 }
+// set a species' preferences: {climate: "arid", …}, "" clearing one
+function hsPlace(id, set){
+  const i = speciesInfo(id); if (!i) return;
+  const o = i.species || i.lineage;
+  Object.entries(set).forEach(([k, v]) => { if (v) o[k] = v; else delete o[k]; });
+  hsPick = null; saveLib(); renderLinMap(); if (libSel.lineages === i.lineage.id) renderLibEditor();
+}
+function hsTargetSet(t){
+  if (t.dataset.hscell != null){ const ids = t.dataset.hscell.split("|"); return Object.fromEntries(HAB_DIMS.map((d, k) => [d.key, ids[k]])); }
+  return {[t.dataset.hsd]: t.dataset.hsc};
+}
+function hsOpen(lnId, spId){ libSel.lineages = lnId; if (spId) openOvr.add(spId); renderLibItems(); renderLibEditor(); renderLinMap(); }
 $("#linMap").addEventListener("change", e => {
-  const t = e.target, d = t.dataset; if (!d.hab) return;
-  const ln = lib.lineages.find(x => x.id === d.hab); if (!ln) return;
-  const obj = d.habsp ? ln.species.find(x => x.id === d.habsp) : ln; if (!obj) return;
-  if (d.habk === "birthRate"){ const v = numOrNull(t.value); if (v == null || v < 0) delete obj.birthRate; else obj.birthRate = v; } else setHab(obj, d.habk, t.value);
-  saveLib(); renderLinMap(); if (libSel.lineages === ln.id) renderLibEditor();
+  const k = e.target.dataset.hm; if (!k) return;
+  const v = numOrNull(e.target.value); if (!lib.habitatMult) lib.habitatMult = {};
+  if (v == null || v < 0) delete lib.habitatMult[k]; else lib.habitatMult[k] = v;
+  saveLib(); renderLinMap();
 });
+$("#linMap").addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-hsp]"); if (!c) return;
+  e.dataTransfer.setData("text/x-klit-species", c.dataset.hsp); e.dataTransfer.effectAllowed = "move"; });
+$("#linMap").addEventListener("dragover", e => { const t = e.target.closest && e.target.closest(".hs-tgt"); if (!t || !e.dataTransfer.types.includes("text/x-klit-species")) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "move"; document.querySelectorAll(".hs-over").forEach(x => x !== t && x.classList.remove("hs-over")); t.classList.add("hs-over"); });
+$("#linMap").addEventListener("dragleave", e => { const t = e.target.closest && e.target.closest(".hs-tgt"); if (t && !t.contains(e.relatedTarget)) t.classList.remove("hs-over"); });
+$("#linMap").addEventListener("drop", e => { const t = e.target.closest && e.target.closest(".hs-tgt"), id = e.dataTransfer.getData("text/x-klit-species"); if (!t || !id) return;
+  e.preventDefault(); hsPlace(id, hsTargetSet(t)); });
+$("#linMap").addEventListener("dragend", () => document.querySelectorAll(".hs-over").forEach(x => x.classList.remove("hs-over")));
 $("#linMap").addEventListener("click", e => {
   if (e.target.id === "vzNewLineage"){ const ln = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", species:[]};
     lib.lineages.push(ln); libSel.lineages = ln.id; saveLib(); renderLibrary(); refreshSpeciesUI(); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
   if (e.target.id === "hsLoadMap"){ mapLoad(); e.target.textContent = "Loading the map…"; return; }
-  if (e.target.closest("select, input")) return; // editing in the table
-  const tr = e.target.closest("[data-map-lin]"); if (!tr) return;
-  if (libSel.lineages === tr.dataset.mapLin && !tr.dataset.mapSp){ libSel.lineages = null; renderLibItems(); renderLibEditor(); renderLinMap(); return; }
-  libSel.lineages = tr.dataset.mapLin;
-  if (tr.dataset.mapSp) openOvr.add(tr.dataset.mapSp);
-  renderLibItems(); renderLibEditor(); renderLinMap(); // no scrolling: the page opens below the table (owner, 2026-12-07)
+  if (e.target.closest("input")) return;
+  const ln = e.target.closest("[data-hsln]"); if (ln){ hsOpen(ln.dataset.hsln); return; }
+  if (e.target.closest("[data-hscancel]")){ hsPick = null; renderLinMap(); return; }
+  const op = e.target.closest("[data-hsopen]"); if (op){ const i = speciesInfo(op.dataset.hsopen); hsPick = null; if (i) hsOpen(i.lineage.id, i.species && i.species.id); return; }
+  const c = e.target.closest("[data-hsp]"); if (c && (c.classList.contains("hs-chip") || !hsPick)){ // a dot under a pick places the pick in its cell
+    hsPick = hsPick === c.dataset.hsp ? null : c.dataset.hsp; renderLinMap(); return; }
+  const t = e.target.closest(".hs-tgt"); if (t && hsPick) hsPlace(hsPick, hsTargetSet(t));
 });
 function renderLibHead(){
   let h = `<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button>${libView === "spells" && lib.spells.length ? `<button class="btn small danger" id="libDelAllSpells">Delete all spells</button>` : ""}</div>`;
@@ -3216,7 +3240,7 @@ function renderLibItems(){
   }
 }
 const openOvr = new Set(); // sub-species whose overrides are expanded
-function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + (numOrNull(sp.birthRate) != null) + !!sp.size + HAB_KEYS.filter(k => sp[k] != null && sp[k] !== "").length; }
+function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + (numOrNull(sp.birthRate) != null) + !!sp.size; }
 function overridesHTML(ln, sp, i){
   const n = overrideCount(sp);
   return `<details class="ovr" data-ovr="${esc(sp.id)}" ${openOvr.has(sp.id)?"open":""}>
@@ -3227,8 +3251,6 @@ function overridesHTML(ln, sp, i){
       <label class="f" data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization)">Birth rate<input type="number" min="0" step="0.1" data-ss="${i}" data-o="birthRate" value="${sp.birthRate ?? ""}" placeholder="${ln.birthRate ?? 1}"></label>
       <label class="f">Size<select data-ss="${i}" data-o="size"><option value="" class="inh">Inherit (${esc(ln.size || "not set")})</option>${SIZES.map(z=>`<option ${sp.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
     </div>
-    <h4>Habitat</h4>
-    ${habControls(sp, ln, k => `data-ss="${i}" data-o="${k}"`)}
   </details>`;
 }
 // keep sub-species "inherit" hints in step with the lineage without redrawing (so focus stays put)
@@ -3237,9 +3259,6 @@ function updateInherited(ln){
   ed.querySelectorAll('[data-o="lifespan"]').forEach(x => x.placeholder = ln.lifespan ?? "Not set");
   ed.querySelectorAll('[data-o="birthRate"]').forEach(x => x.placeholder = ln.birthRate ?? 1);
   ed.querySelectorAll('[data-o="size"] option.inh').forEach(x => x.textContent = `Inherit (${ln.size || "not set"})`);
-  HAB_DIMS.forEach(d => {
-    ed.querySelectorAll(`[data-o="${d.key}"] option.inh`).forEach(x => x.textContent = `Inherit (${habName(d.list, ln[d.key]) || "none"})`);
-    ed.querySelectorAll(`[data-o="${d.mult}"]`).forEach(x => x.placeholder = ln[d.mult] ?? HAB_MULT); });
   ln.species.forEach((sp,i) => { const c = ed.querySelectorAll(".ovr .ovrn")[i]; if (c){ const n = overrideCount(sp); c.textContent = n ? n + " set" : "none, inherits everything"; } });
 }
 $("#libEditor").addEventListener("toggle", e => {
@@ -3574,8 +3593,6 @@ function renderLibEditorView(){
         <label class="f" data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization). 2 against 1 settles a shared hex at two thirds and one third.">Birth rate<input type="number" min="0" step="0.1" data-lp="birthRate" value="${ln.birthRate ?? ""}" placeholder="1"></label>
         <label class="f">Size<select data-lp="size"><option value="">Not set</option>${SIZES.map(z=>`<option ${ln.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
       </div>
-      <h4>Habitat <span class="sub">a hex that matches a preference multiplies the food it gives this species in the History generator; every match applies</span></h4>
-      ${habControls(ln, null, k => `data-lp="${k}"`)}
       <h4>Sub-species <span class="sub">${ln.species.length || "none yet"}</span></h4>
       ${ln.species.length ? `<div class="subsp">${ln.species.map((sp,i)=>{ return `<div class="spcard">
         <div class="edhead"><input class="sp-name" data-ss="${i}" data-f="name" value="${esc(sp.name||"")}" placeholder="Sub-species name" aria-label="Sub-species name"><button class="btn small ghost" data-rm-ss="${i}">Remove</button></div>
@@ -4031,9 +4048,8 @@ $("#libEditor").addEventListener("input", e => {
     else if (d.lp === "lifespan") ln.lifespan = numOrNull(t.value);
     else if (d.lp === "birthRate"){ const v = numOrNull(t.value); if (v == null) delete ln.birthRate; else ln.birthRate = v; }
     else if (d.lp === "size") ln.size = t.value;
-    else if (HAB_KEYS.includes(d.lp)) setHab(ln, d.lp, t.value);
     else if (d.ss != null && d.f) ln.species[+d.ss][d.f] = t.value;
-    else if (d.ss != null && d.o){ const sp = ln.species[+d.ss]; if (HAB_KEYS.includes(d.o)){ setHab(sp, d.o, t.value); } else { const v = d.o === "lifespan" || d.o === "birthRate" ? numOrNull(t.value) : t.value; if (v == null || v === "") delete sp[d.o]; else sp[d.o] = v; } }
+    else if (d.ss != null && d.o){ const sp = ln.species[+d.ss]; const v = d.o === "lifespan" || d.o === "birthRate" ? numOrNull(t.value) : t.value; if (v == null || v === "") delete sp[d.o]; else sp[d.o] = v; }
     else return;
     updateInherited(ln);
     saveLib(); renderLibItems(); renderLinMap(); refreshSpeciesUI(); return;
