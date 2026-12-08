@@ -164,7 +164,7 @@
     "threshold": 10,
     "share": 20,
     "shareMax": 80,
-    "room": 80,
+    "room": 50,
     "bandMin": 1,
     "seaWeight": 0.5,
     "startPop": 50,
