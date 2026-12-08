@@ -203,7 +203,9 @@
     "falloff": 25,
     "hearthStart": {
       "human": 0,
-      "elf": 0
+      "elf": 0,
+      "dwarf": 1000,
+      "ddokin": 700
     },
     "peakGather": 0.2,
     "peakGame": 0.1,
