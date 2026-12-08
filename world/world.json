@@ -202,7 +202,8 @@
     "farmFrom": 0,
     "falloff": 25,
     "hearthStart": {
-      "human": 300
+      "human": 0,
+      "elf": 0
     },
     "peakGather": 0.2,
     "peakGame": 0.1,
