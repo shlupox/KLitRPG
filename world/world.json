@@ -215,10 +215,6 @@
     "farmFrom": 0,
     "falloff": 25,
     "hearthStart": {
-      "elf": 100,
-      "ddokin": 100,
-      "dwarf": 200,
-      "ogre": 250,
       "species-mxdxoxbmvod": 300,
       "species-mxdxx3jp2bw": 350,
       "species-mxe0kzegxfh": 100,
