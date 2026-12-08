@@ -929,10 +929,10 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-page{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:24px 20px}
 .hg-page-in{max-width:1100px;margin:0 auto}.hg-page-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:-24px;background:var(--bg);padding:8px 0;z-index:1}.hg-page-h h2{margin:0}
 .hg-drv{display:block;color:var(--accent);font-size:11.5px}
-.drv-tab input[data-drvname]{width:100%;min-width:10em;box-sizing:border-box}
 .drv-link{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;padding:1px 2px 1px 1px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;white-space:nowrap}
 .drv-link .mico{color:var(--faint);font-size:11px}
-.drv-op{border:0;background:var(--line);color:var(--ink);border-radius:4px;width:20px;height:20px;cursor:pointer;font-weight:700;padding:0}
+.cg-vars{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:8px 0;font-size:13px}.cg-vars>.faint{margin-right:8px}
+.cg-btab .hab-mult{width:5em}
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
@@ -2369,10 +2369,21 @@ function cleanLib(){
   if (!Array.isArray(lib.cultures)) lib.cultures = [];
   // monsters (the Bestiary, 2026-12-06): not people, no culture, never assimilate: {id, name, size, tier, desc}
   if (!Array.isArray(lib.monsters)) lib.monsters = [];
-  // culture dials the owner builds (2026-12-07): {id, name, q, features: [{name, param, mult}]} (2–8 features)
+  // culture dials the owner builds (2026-12-07): {id, name, q, vars: [History generator setting], features: [{name, mults:
+  // {setting: multiplier}}]} (2–8 features). Each dial drives its own settings, each feature with its own multiplier for each
+  // (owner, 2026-12-08). The shared drivers that came before (lib.simDrivers: {id, name, links: [{param, op}]}, each feature
+  // driving one of them by one multiplier) fold into the dials that used them: a feature's multiplier goes to every setting
+  // its driver linked, inverted where the driver divided.
   if (!Array.isArray(lib.cultureDials)) lib.cultureDials = [];
-  // drivers (2026-12-07): what a dial feature can drive, each linking History generator settings
-  if (!Array.isArray(lib.simDrivers)) lib.simDrivers = simDriversDefault();
+  { const drv = Array.isArray(lib.simDrivers) ? lib.simDrivers : [];
+    lib.cultureDials.forEach(d => { if (!Array.isArray(d.features)) d.features = [];
+      if (!Array.isArray(d.vars)){ d.vars = [];
+        d.features.forEach(f => { const p = drv.find(x => x.id === f.param); (p && p.links || []).forEach(l => { if (!d.vars.includes(l.param)) d.vars.push(l.param); }); }); }
+      d.features.forEach(f => { if (!f.mults || typeof f.mults !== "object"){ f.mults = {};
+          const p = drv.find(x => x.id === f.param), m = f.mult != null && f.mult !== "" && isFinite(+f.mult) ? +f.mult : 1;
+          if (p && m !== 1) (p.links || []).forEach(l => { f.mults[l.param] = l.op === "div" ? (m > 0 ? Math.round(1 / m * 1000) / 1000 : 1) : m; }); }
+        delete f.param; delete f.mult; }); });
+    delete lib.simDrivers; }
   // languages from before baking (v2): drift there ran one step gentler, so map the old names onto the new scale
   lib.languages.forEach(l => { if (l.v !== 2){ l.strength = {light:"light", moderate:"light", heavy:"moderate"}[l.strength] || "light"; delete l.baked; l.v = 2; } });
   lib.lineages.forEach(ln => {
@@ -3646,37 +3657,33 @@ function renderLibEditorView(){
 // The dials are one system shared by every culture (owner, 2026-12-07): each culture has the same dials and differs only
 // in where its hands sit. The History generator rolls a culture for each species at its birth; the Culture page keeps
 // one sample culture to try the dials and the drift on. A dial's value in a culture is axes[dialId].a, degrees clockwise from 12.
-// Drivers: what a dial feature can drive (owner, 2026-12-07). The owner sets which History generator settings each driver
-// changes, and whether the culture's multiplier multiplies or divides each one (lib.simDrivers: {id, name, links:
-// [{param, op: "mul" | "div"}]}). A species' multiplier for a driver is the product over dials of
-// 1 + (feature multiplier − 1) × entrenchment; each linked setting is multiplied or divided by it for that species.
-function simDriversDefault(){ return [
-  {id: "growth", name: "Population growth", links: [{param: "growth", op: "mul"}]},
-  {id: "expansion", name: "Outward expansion", links: [{param: "threshold", op: "div"}, {param: "share", op: "mul"}]}]; }
-const simDrivers = () => lib.simDrivers || [];
-const simParam = id => simDrivers().find(p => p.id === id);
-// the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
+// What a dial drives (owner, 2026-12-08; drivers of their own before): each dial lists the History generator settings it
+// drives (d.vars), and each feature sets its own multiplier for each (f.mults; blank is ×1). A culture's multiplier for a
+// setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
+// the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
 const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
-const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
-const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
-const driverTip = p => { const l = driverLinks(p); return l.length ? l.map(x => `${x.op === "div" ? "Divides" : "Multiplies"} ${(hgField(x.param) || [, x.param])[1]}`).join("; ") : "Changes no generator setting yet"; };
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
-// the History generator's settings a driver acts on, as they are set now (read-only in the dial builder)
-function simBase(id){ const p = simParam(id); if (!p) return ""; let c; try { c = hgCfg(); } catch (e){ return ""; }
-  const l = driverLinks(p); return l.length ? l.map(x => { const f = hgField(x.param); return `${f[1]} ${c[x.param]}${hgUnit(f)} ${x.op === "div" ? "÷" : "×"}`; }).join(", ") : "Changes no generator setting yet"; }
+const varName = k => (hgField(k) || [, k])[1];
+const dialVars = d => (d.vars || []).filter(k => HG_LINKABLE.includes(k));
+// every setting any dial drives, in the generator's order
+function drivenVars(){ const on = new Set((lib.cultureDials || []).flatMap(dialVars)); return HG_LINKABLE.filter(k => on.has(k)); }
+const featMult = (f, k) => { const x = f && f.mults ? f.mults[k] : null; return x != null && x !== "" && isFinite(+x) ? +x : 1; };
+const multTxt = x => `×${+x.toFixed(2)}`;
+// what a feature does at full entrenchment, in words
+const featureFx = (d, f) => { const l = dialVars(d).filter(k => featMult(f, k) !== 1); return l.length ? l.map(k => `${varName(k)} ${multTxt(featMult(f, k))}`).join(", ") : "Changes nothing"; };
+// the generator's value for a setting now, read-only in the dial builder
+function simBaseOf(k){ let c; try { c = hgCfg(); } catch (e){ return ""; } const f = hgField(k); return f ? `${c[k]}${hgUnit(f)}` : ""; }
 const CG_FEATURES_MIN = 2, CG_FEATURES_MAX = 8;
-const featureMult = f => numOrNull(f.mult) ?? 1;
-const featureFx = f => { const p = f.param && simParam(f.param); return p ? `${p.name} ×${featureMult(f)}` : "Drives nothing yet"; };
-// the dials as clocks: {id, name, q, poles: [[feature name, effect text]], features}
+// the dials as clocks: {id, name, q, poles: [[feature name, effect text]], features, vars}
 function cgAxes(){ return (lib.cultureDials || []).filter(d => Array.isArray(d.features) && d.features.length >= CG_FEATURES_MIN)
-  .map(d => ({id: d.id, name: d.name || "Unnamed dial", q: d.q || "", features: d.features, poles: d.features.map(f => [f.name || "Unnamed", featureFx(f)])})); }
-// what a culture does to each simulation parameter now: the product over dials of 1 + (multiplier − 1) × entrenchment
+  .map(d => ({id: d.id, name: d.name || "Unnamed dial", q: d.q || "", features: d.features, vars: dialVars(d), poles: d.features.map(f => [f.name || "Unnamed", featureFx(d, f)])})); }
+// what a culture does to each generator setting now ({setting: multiplier}): the product over dials of 1 + (multiplier − 1) × entrenchment
 function cultureParams(c){
-  const out = Object.fromEntries(simDrivers().map(p => [p.id, 1]));
-  cgAxes().forEach(ax => { const v = c.axes[ax.id]; if (!v) return; const r = cgRead(ax, v.a), f = ax.features[r.k];
-    if (f && f.param && out[f.param] != null) out[f.param] *= 1 + (featureMult(f) - 1) * r.strength; });
+  const out = {};
+  cgAxes().forEach(ax => { const v = c.axes[ax.id]; if (!v) return; const r = cgRead(ax, v.a), f = ax.features[r.k]; if (!f) return;
+    ax.vars.forEach(k => { const m = featMult(f, k); if (m !== 1) out[k] = (out[k] ?? 1) * (1 + (m - 1) * r.strength); }); });
   return out;
 }
 const CULTURE_SUP = [
@@ -3791,32 +3798,31 @@ function cgClock(ax, i){
 }
 const cgLock = (k, label) => { const on = !!cgCur.locks[k]; return `<button class="lock ${on ? "on" : ""}" data-cglock="${k}" title="${on ? "Unlock" : "Lock"} ${esc(label)}" aria-pressed="${on}">${on ? LOCK_ON : LOCK_OFF}</button>`; };
 function cgCardHTML(ax, i){
-  const v = cgCur.axes[ax.id], r = cgRead(ax, v.a), f = ax.features[r.k], p = f.param && simParam(f.param);
-  const now = p ? 1 + (featureMult(f) - 1) * r.strength : 1;
+  const v = cgCur.axes[ax.id], r = cgRead(ax, v.a), f = ax.features[r.k];
+  const now = ax.vars.filter(k => featMult(f, k) !== 1).map(k => `${varName(k)} ${multTxt(1 + (featMult(f, k) - 1) * r.strength)}`);
   return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span>${cgLock(ax.id, ax.name)}</div>
     ${ax.q ? `<div class="cg-q faint">${esc(ax.q)}</div>` : ""}
     ${cgClock(ax, i)}
     <div class="cg-read">${esc(cgWords(ax, v.a))}</div>
     <div class="cg-bar" data-tip="How entrenched: full at the middle of a slice, empty at a border. Entrenchment dampens drift, so entrenched beliefs change slowly."><i style="width:${Math.round(r.strength * 100)}%"></i></div>
     <div class="cg-ent faint">Entrenched ${Math.round(r.strength * 100)}%</div>
-    <div class="cg-fx" ${p ? `data-tip="${esc(driverTip(p))}"` : ""}>${p ? `${esc(p.name)} ×${now.toFixed(2)} now` : `<span class="faint">${esc(f.name || "This feature")} drives nothing yet</span>`}</div>`;
+    <div class="cg-fx">${now.length ? `${esc(now.join(", "))} now` : `<span class="faint">${esc(f.name || "This feature")} changes nothing</span>`}</div>`;
 }
 function renderCulture(){
   const el = $("#cultureView"); if (!el) return; el.hidden = libView !== "culture"; if (el.hidden) return;
   cgFill(cgCur);
   const dials = lib.cultureDials || [];
   el.innerHTML = `<div class="linmap-head"><h2>Culture system</h2></div>
-    <p class="note" style="margin:0 0 10px">These dials are one system that every culture shares. Every culture has the same dials; cultures differ only in where their hands sit. In the History generator each species rolls its own culture at its birth, and its hands drift over time. Each dial has 2 to 8 features, and each feature can drive a simulation parameter by a multiplier: in full when a culture is entrenched at the middle of that feature, not at all at its border.</p>
+    <p class="note" style="margin:0 0 10px">These dials are one system that every culture shares. Every culture has the same dials; cultures differ only in where their hands sit. In the History generator each species rolls its own culture at its birth, and its hands drift over time. Each dial has 2 to 8 features and drives the History generator settings you pick for it; each feature sets its own multiplier for each of them, applied in full when a culture is entrenched at the middle of that feature and not at all at its border.</p>
     <section class="cg-sec">
       <div class="cg-h"><h3>Dials <span class="faint">${dials.length}, shared by every culture</span></h3><span class="spacer"></span><button class="btn small primary" data-cgnew>+ New dial</button></div>
-      ${dials.length ? `<table class="mtab cg-dtab"><thead><tr><th>Dial</th><th>Features, clockwise from 12 o'clock, and what each drives</th><th></th></tr></thead><tbody>
+      ${dials.length ? `<table class="mtab cg-dtab"><thead><tr><th>Dial</th><th>Features, clockwise from 12 o'clock, and what each does at full strength</th><th></th></tr></thead><tbody>
         ${dials.map(d => `<tr class="${d.id === cgEdit ? "sel" : ""}"><th class="rn">${esc(d.name || "Unnamed dial")}${d.q ? `<div class="faint cg-q">${esc(d.q)}</div>` : ""}</th>
-          <td>${(d.features || []).map((f, i, a) => `<span class="cg-fchip"><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, a.length - 1)} 65% 52%)"></i>${esc(f.name || "Unnamed")} <span class="faint">${f.param && simParam(f.param) ? `${esc(simParam(f.param).name)} ×${featureMult(f)}` : "nothing"}</span></span>`).join("")}</td>
+          <td>${(d.features || []).map((f, i, a) => `<span class="cg-fchip"><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, a.length - 1)} 65% 52%)"></i>${esc(f.name || "Unnamed")} <span class="faint">${esc(featureFx(d, f))}</span></span>`).join("")}</td>
           <td><button class="mico" data-cgedit="${esc(d.id)}" title="Edit this dial" aria-label="Edit ${esc(d.name || "Unnamed dial")}">✎</button></td></tr>`).join("")}</tbody></table>`
-        : `<p class="faint">No dials yet. Build one: give it 2 to 8 features and link each to a simulation parameter.</p>`}
+        : `<p class="faint">No dials yet. Build one: pick the settings it drives, then give it 2 to 8 features, each with its multipliers.</p>`}
       ${cgEdit ? cgBuilderHTML() : ""}
     </section>
-    ${driversHTML()}
     <section class="cg-sec">
       <div class="cg-h"><h3>How time moves every culture</h3></div>
       <p class="faint" style="margin:4px 0 6px">Each century every value moves a random amount, up to the drift amount, either way. Entrenchment dampens the move: a belief at the middle of its slice moves least, one at a border moves freely. Every 500 years each superstition may change. These settings apply to every culture.</p>
@@ -3845,43 +3851,29 @@ function renderCulture(){
       </div>
     </section>`;
 }
-function driversHTML(){
-  const drv = simDrivers(), used = id => (lib.cultureDials || []).reduce((n, d) => n + (d.features || []).filter(f => f.param === id).length, 0);
-  let secs = []; try { secs = HG_SECTIONS; } catch (e){}
-  const addSel = p => { const have = new Set((p.links || []).map(l => l.param));
-    return `<select class="selsm" data-drvadd="${esc(p.id)}" aria-label="Link a generator setting to ${esc(p.name || "this driver")}"><option value="">+ Link a setting</option>${secs.map(sec => {
-      const o = sec.fields.filter(f => Array.isArray(f) && HG_LINKABLE.includes(f[0]) && !have.has(f[0])); return o.length ? `<optgroup label="${esc(sec.name)}">${o.map(f => `<option value="${f[0]}" title="${esc(f[3])}">${esc(f[1])}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>`; };
-  return `<section class="cg-sec">
-      <div class="cg-h"><h3>Drivers <span class="faint">what a dial's features can drive</span></h3><span class="spacer"></span><button class="btn small primary" data-drvnew>+ New driver</button></div>
-      <p class="faint" style="margin:4px 0 6px">A driver links History generator settings to culture. A culture's multiplier for a driver is the product over its dials of 1 + (feature multiplier − 1) × entrenchment. Each linked setting is multiplied (×) or divided (÷) by it, for that culture's people only. Click × or ÷ to switch it.</p>
-      ${drv.length ? `<table class="mtab cg-dtab drv-tab"><thead><tr><th>Driver</th><th>Generator settings it changes</th><th>Used by</th><th></th></tr></thead><tbody>
-        ${drv.map(p => `<tr><th class="rn"><input data-drvname="${esc(p.id)}" value="${esc(p.name || "")}" placeholder="Driver name" aria-label="Driver name"></th>
-          <td>${(p.links || []).map((l, i) => { const f = hgField(l.param); return `<span class="drv-link"><button class="drv-op" data-drvop="${esc(p.id)}" data-i="${i}" title="${l.op === "div" ? "Divided: switch to multiplied" : "Multiplied: switch to divided"}" aria-label="Switch multiply or divide">${l.op === "div" ? "÷" : "×"}</button>${esc(f ? f[1] : l.param)}<button class="mico" data-drvrm="${esc(p.id)}" data-i="${i}" title="Unlink" aria-label="Unlink ${esc(f ? f[1] : l.param)}">✕</button></span>`; }).join("")}${addSel(p)}</td>
-          <td class="faint">${used(p.id) ? `${used(p.id)} feature${used(p.id) === 1 ? "" : "s"}` : "No features"}</td>
-          <td><button class="mico" data-drvdel="${esc(p.id)}" title="Delete this driver" aria-label="Delete ${esc(p.name || "this driver")}">🗑</button></td></tr>`).join("")}</tbody></table>`
-        : `<p class="faint">No drivers. Add one, link it to generator settings, then pick it under Drives in a dial.</p>`}
-    </section>`;
-}
 function cgEffectsHTML(){
-  const pr = cultureParams(cgCur);
-  return `<b>This sample in the simulation:</b> ${simDrivers().map(p => `<span data-tip="${esc(driverTip(p))}">${esc(p.name)} ×${pr[p.id].toFixed(2)}</span>`).join(" · ")}`;
+  const pr = cultureParams(cgCur), ks = drivenVars();
+  return `<b>This sample in the simulation:</b> ${ks.length ? ks.map(k => `${esc(varName(k))} ${multTxt(pr[k] ?? 1)}`).join(" · ") : `<span class="faint">no dial drives anything yet</span>`}`;
 }
-// the dial builder: a name, a question, and 2–8 features, each linked to a simulation parameter by a multiplier
+// the dial builder (owner, 2026-12-08): a name, a question, the generator settings the dial drives, and 2–8 features,
+// each with its own multiplier for each of those settings
 function cgBuilderHTML(){
   const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (!d){ cgEdit = null; return ""; }
-  const n = d.features.length;
+  const n = d.features.length, vs = dialVars(d), have = new Set(vs);
+  let secs = []; try { secs = HG_SECTIONS; } catch (e){}
+  const addSel = `<select class="selsm" data-cgvadd aria-label="Add a setting this dial drives"><option value="">+ Add a setting</option>${secs.map(sec => {
+      const o = sec.fields.filter(f => Array.isArray(f) && HG_LINKABLE.includes(f[0]) && !have.has(f[0])); return o.length ? `<optgroup label="${esc(sec.name)}">${o.map(f => `<option value="${f[0]}" title="${esc(f[3])}">${esc(f[1])}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>`;
   return `<div class="cg-builder" data-cgb="${esc(d.id)}">
     <div class="cg-h"><b>Dial builder</b><span class="spacer"></span><button class="btn small ghost" data-cgbdel>Delete dial</button><button class="btn small primary" data-cgbdone>Done</button></div>
     <div class="ed-row"><label class="f">Name<input data-cgbf="name" value="${esc(d.name || "")}" placeholder="Dial name"></label>
       <label class="f" style="flex:2">Question it answers<input data-cgbf="q" value="${esc(d.q || "")}" placeholder="e.g. How the culture treats outsiders"></label></div>
-    <table class="cg-btab"><thead><tr><th></th><th>Feature</th><th>Drives</th><th data-tip="The History generator's setting this acts on, now (change it in the History generator above the map)">Baseline</th><th data-tip="Applied in full when the culture is entrenched at the middle of this feature's slice, not at all at its border">Multiplier</th><th></th></tr></thead><tbody>
+    <div class="cg-vars"><span class="faint">Drives</span>${vs.map(k => `<span class="drv-link" title="${esc((hgField(k) || [])[3] || "")}">${esc(varName(k))}<button class="mico" data-cgvrm="${k}" title="Stop driving this" aria-label="Stop driving ${esc(varName(k))}">✕</button></span>`).join("")}${addSel}</div>
+    <div style="overflow-x:auto"><table class="cg-btab"><thead><tr><th></th><th>Feature</th>${vs.map(k => `<th data-tip="${esc(`Multiplier on ${varName(k)}: in full when a culture is entrenched at the middle of the feature, not at all at its border. Blank is ×1.`)}">${esc(varName(k))}<div class="faint cg-base">now ${esc(simBaseOf(k))}</div></th>`).join("")}<th></th></tr></thead><tbody>
       ${d.features.map((f, i) => `<tr><td><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, n - 1)} 65% 52%)"></i></td>
         <td><input data-cgff="name" data-i="${i}" value="${esc(f.name || "")}" placeholder="Feature ${i + 1}" aria-label="Feature ${i + 1} name"></td>
-        <td><select class="selsm" data-cgff="param" data-i="${i}" aria-label="Feature ${i + 1} drives"><option value="">Nothing</option>${simDrivers().map(p => `<option value="${p.id}"${f.param === p.id ? " selected" : ""} title="${esc(driverTip(p))}">${esc(p.name)}</option>`).join("")}</select></td>
-        <td class="faint cg-base">${f.param ? esc(simBase(f.param)) : ""}</td>
-        <td><input type="number" class="hab-mult" min="0" step="0.05" data-cgff="mult" data-i="${i}" value="${f.mult ?? ""}" placeholder="1" aria-label="Feature ${i + 1} multiplier"></td>
+        ${vs.map(k => `<td><input type="number" class="hab-mult" min="0" step="0.05" data-cgfm="${k}" data-i="${i}" value="${f.mults && f.mults[k] != null ? esc(f.mults[k]) : ""}" placeholder="1" aria-label="${esc(f.name || "Feature " + (i + 1))}: ${esc(varName(k))} multiplier"></td>`).join("")}
         <td><button class="mico" data-cgfrm="${i}" ${n <= CG_FEATURES_MIN ? "disabled" : ""} title="Remove this feature" aria-label="Remove feature ${i + 1}">×</button></td></tr>`).join("")}
-    </tbody></table>
+    </tbody></table></div>
     <button class="btn small" data-cgfadd ${n >= CG_FEATURES_MAX ? "disabled" : ""}>+ Feature</button> <span class="faint" style="font-size:12px">${n} of ${CG_FEATURES_MAX}; features run clockwise from 12 o'clock</span>
   </div>`;
 }
@@ -3901,21 +3893,15 @@ function cgInit(){
   el.addEventListener("click", e => {
     const t = e.target;
     if (t.closest("[data-cgroll]")) return cgRoll();
-    const drvOf = id => simDrivers().find(x => x.id === id);
-    if (t.closest("[data-drvnew]")){ if (!Array.isArray(lib.simDrivers)) lib.simDrivers = []; const p = {id: uid("drv"), name: "New driver", links: []}; lib.simDrivers.push(p); saveLib(); renderCulture();
-      const x = document.querySelector(`#cultureView [data-drvname="${p.id}"]`); if (x){ x.focus(); x.select(); } return; }
-    const op = t.closest("[data-drvop]"); if (op){ const p = drvOf(op.dataset.drvop), l = p && p.links[+op.dataset.i]; if (l){ l.op = l.op === "div" ? "mul" : "div"; saveLib(); renderCulture(); } return; }
-    const rm = t.closest("[data-drvrm]"); if (rm){ const p = drvOf(rm.dataset.drvrm); if (p){ p.links.splice(+rm.dataset.i, 1); saveLib(); renderCulture(); } return; }
-    const dd = t.closest("[data-drvdel]"); if (dd){ const p = drvOf(dd.dataset.drvdel); if (!p || !confirm(`Delete the driver ${p.name || "Unnamed"}? Features that drive it will drive nothing.`)) return;
-      lib.simDrivers = simDrivers().filter(x => x !== p); (lib.cultureDials || []).forEach(d => (d.features || []).forEach(f => { if (f.param === p.id) f.param = ""; })); saveLib(); renderCulture(); return; }
     const dials = () => lib.cultureDials || (lib.cultureDials = []), cur = () => dials().find(x => x.id === cgEdit);
-    if (t.closest("[data-cgnew]")){ const d = {id: uid("dial"), name: "New dial", q: "", features: [{name: "Feature 1", param: "", mult: 1}, {name: "Feature 2", param: "", mult: 1}]};
+    if (t.closest("[data-cgnew]")){ const d = {id: uid("dial"), name: "New dial", q: "", vars: [], features: [{name: "Feature 1", mults: {}}, {name: "Feature 2", mults: {}}]};
       dials().push(d); cgEdit = d.id; saveLib(); renderCulture(); const x = $("#cultureView [data-cgbf=name]"); if (x){ x.focus(); x.select(); } return; }
     const ed = t.closest("[data-cgedit]"); if (ed){ cgEdit = cgEdit === ed.dataset.cgedit ? null : ed.dataset.cgedit; renderCulture(); return; }
     if (t.closest("[data-cgbdone]")){ cgEdit = null; renderCulture(); return; }
     if (t.closest("[data-cgbdel]")){ const d = cur(); if (!d || !confirm(`Delete the dial ${d.name || "Unnamed"}? Every culture loses it.`)) return;
       lib.cultureDials = dials().filter(x => x !== d); (lib.cultures || []).forEach(c => { if (c.axes) delete c.axes[d.id]; }); cgEdit = null; saveLib(); renderCulture(); return; }
-    if (t.closest("[data-cgfadd]")){ const d = cur(); if (!d || d.features.length >= CG_FEATURES_MAX) return; d.features.push({name: `Feature ${d.features.length + 1}`, param: "", mult: 1}); saveLib(); renderCulture(); return; }
+    const vr = t.closest("[data-cgvrm]"); if (vr){ const d = cur(), k = vr.dataset.cgvrm; if (!d) return; d.vars = (d.vars || []).filter(x => x !== k); d.features.forEach(f => { if (f.mults) delete f.mults[k]; }); saveLib(); renderCulture(); return; }
+    if (t.closest("[data-cgfadd]")){ const d = cur(); if (!d || d.features.length >= CG_FEATURES_MAX) return; d.features.push({name: `Feature ${d.features.length + 1}`, mults: {}}); saveLib(); renderCulture(); return; }
     const fr = t.closest("[data-cgfrm]"); if (fr){ const d = cur(); if (!d || d.features.length <= CG_FEATURES_MIN) return; d.features.splice(+fr.dataset.cgfrm, 1); saveLib(); renderCulture(); return; }
     if (t.closest("[data-cgplay]")) return cgPlay(!cgTimer);
     if (t.closest("[data-cgtimereset]")){ cgTime = {...CG_TIME_DEFAULT}; store.set("cultureTime2", cgTime); return renderCulture(); }
@@ -3925,18 +3911,17 @@ function cgInit(){
   });
   el.addEventListener("input", e => {
     const t = e.target;
-    if (t.dataset.drvname){ const p = simDrivers().find(x => x.id === t.dataset.drvname); if (p){ p.name = t.value; saveLib(); } return; }
-    if (t.dataset.cgbf || t.dataset.cgff){ const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (!d) return;
+    if (t.dataset.cgbf || t.dataset.cgff || t.dataset.cgfm){ const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (!d) return;
       if (t.dataset.cgbf) d[t.dataset.cgbf] = t.value;
-      else { const f = d.features[+t.dataset.i]; if (!f) return; f[t.dataset.cgff] = t.dataset.cgff === "mult" ? numOrNull(t.value) : t.value; }
+      else { const f = d.features[+t.dataset.i]; if (!f) return;
+        if (t.dataset.cgfm){ const x = numOrNull(t.value); f.mults = f.mults || {}; if (x == null || x < 0) delete f.mults[t.dataset.cgfm]; else f.mults[t.dataset.cgfm] = x; } else f[t.dataset.cgff] = t.value; }
       saveLib(); return; }
     if (t.dataset.cgtime){ const [, , lo, hi] = CG_TIME_INFO[t.dataset.cgtime], x = +t.value; if (t.value !== "" && isFinite(x)){ cgTime[t.dataset.cgtime] = Math.max(lo, Math.min(hi, x)); store.set("cultureTime2", cgTime); } return; }
   });
   el.addEventListener("change", e => { const t = e.target;
-    if (t.dataset.drvadd && t.value){ const p = simDrivers().find(x => x.id === t.dataset.drvadd); if (p){ (p.links = p.links || []).push({param: t.value, op: "mul"}); saveLib(); renderCulture(); } return; }
-    if (t.dataset.drvname){ renderCulture(); return; } // the dials and the sample show the new name
+    if (t.dataset.cgvadd != null && t.value){ const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (d){ (d.vars = d.vars || []).push(t.value); saveLib(); renderCulture(); } return; }
     if (t.dataset.cgsup){ cgCur.sup[t.dataset.cgsup] = t.value; cgSave(); }
-    if (t.dataset.cgbf || t.dataset.cgff) renderCulture(); }); // the dial list and the sample's cards show the change
+    if (t.dataset.cgbf || t.dataset.cgff || t.dataset.cgfm) renderCulture(); }); // the dial list and the sample's cards show the change
   el.addEventListener("pointerdown", e => {
     const svg = e.target.closest("[data-cgdial]"); if (!svg) return;
     e.preventDefault(); cgDrag = svg.dataset.cgdial; const a = cgDialAngle(e, cgDrag); if (a != null){ cgCur.axes[cgDrag].a = a; cgRedrawCard(cgDrag); }
@@ -6255,7 +6240,6 @@ function snapshot(){
     colleges:lib.colleges,
     cultures:lib.cultures,
     cultureDials:lib.cultureDials,
-    simDrivers:lib.simDrivers,
     monsters:lib.monsters,
     lineages:lib.lineages,
     languages:lib.languages,
@@ -6281,7 +6265,7 @@ function applySnapshot(d){
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
     lib.cultureDials = Array.isArray(d.cultureDials) ? d.cultureDials : [];
-    lib.simDrivers = Array.isArray(d.simDrivers) ? d.simDrivers : simDriversDefault();
+    if (Array.isArray(d.simDrivers)) lib.simDrivers = d.simDrivers; else delete lib.simDrivers; // folded into the dials by cleanLib
     lib.monsters = Array.isArray(d.monsters) ? d.monsters : [];
     if (d.proto && typeof d.proto === "object") lib.proto = {name:String(d.proto.name || "Proto-Primordial"), desc:String(d.proto.desc || ""), ...(d.proto.lineage ? {lineage:String(d.proto.lineage)} : {})};
     if (d.historicalLinguistics && typeof d.historicalLinguistics === "object") lib.histLing = d.historicalLinguistics;
@@ -9028,8 +9012,8 @@ async function hgRun(hearthsOnly){
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim"];
-    const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k]); LINKS.forEach(([d, k, op]) => { const x = m[d] ?? 1; o[k] = op === "div" ? (x > 0 ? o[k] / x : o[k]) : o[k] * x; });
+    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim"];
+    const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k] * (m[k] ?? 1));
       PCT.forEach(k => o[k] = Math.min(100, o[k])); return o; };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
@@ -9181,7 +9165,7 @@ async function hgRun(hearthsOnly){
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ status(`Year ${fmt(y)} of ${fmt(span)}…`, 0.05 + 0.95 * y / span); await tick(); }
     }
-    HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: simDrivers().map(d => ({id: d.id, name: d.name || "Unnamed driver"})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
+    HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: drivenVars().map(k => ({id: k, name: varName(k)})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
       auto: Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true])), landList, li, base, snaps, events};
     HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true;
     // keep the hearths it chose, so the next run starts from them unless moved
@@ -9249,7 +9233,7 @@ function renderWorldPanel(){
   if (!HS.open){ el.innerHTML = ""; return; }
   if (!world){ el.innerHTML = `<p class="faint" style="margin:8px 0">Loading the world file…</p>`; return; }
   const cfg = hgCfg(), peoples = hgPeoples(), r = HG.res, ll = v => M && v != null && v < M.N ? llS(v) : "";
-  const drv = k => simDrivers().flatMap(p => driverLinks(p).filter(l => l.param === k).map(l => `${l.op === "div" ? "÷" : "×"} ${p.name || "Unnamed driver"}`));
+  const drv = k => (lib.cultureDials || []).filter(d => dialVars(d).includes(k)).map(d => `${d.name || "Unnamed dial"} dial`);
   const field = ([k, n, unit, tip, lo, hi, st, , opts]) => `<label class="f" data-tip="${esc(tip)}">${esc(n)}${unit ? ` <span class="faint">(${esc(unit)})</span>` : ""}${drv(k).length ? `<span class="hg-drv">${esc(drv(k).join(", "))}</span>` : ""}${opts
       ? `<select data-hgset="${k}">${opts.map(([v, t]) => `<option value="${v}"${cfg[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`
       : k === "seed" ? `<span class="hg-seed"><input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}"><span class="hlc"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span></span>`
