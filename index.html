@@ -952,6 +952,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-time{display:flex;align-items:center;gap:8px;margin-bottom:6px;width:100%}.hg-time label{display:flex;align-items:center;gap:8px;flex:1}.hg-time input[type=range]{flex:1;min-width:160px}
 .hg-legsp{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:0 6px 0 3px;cursor:pointer}.hg-legsp:hover{border-color:var(--line)}.hg-legsp.on{border-color:var(--accent,#9b87f5);background:color-mix(in srgb,var(--accent,#9b87f5) 18%,transparent)}
 #hgLegList:has(.hg-legsp.on) .hg-legsp:not(.on){opacity:.5}
+.hg-legrow{max-height:42px;overflow:hidden}.hg-legrow.open{max-height:none}.hg-legmore{font-size:12px;margin:0 0 2px}
 .hg-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.hg-rule{font-size:12.5px;margin-top:4px}.hg-mix i,.hg-rule i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .cg-sec{border-top:1px solid var(--line);padding:12px 0 4px;margin-bottom:8px}
 .cg-sec h3{margin:0;font-size:15px}.cg-sec h3 .faint{font-weight:400;font-size:13px}
@@ -7220,7 +7221,7 @@ function renderMapSide(){
 function renderMapLegend(){
   const el = $("#mapLegend"); if (!el) return;
   if (HS.placing){ el.textContent = "Click a land hex to set the hearth."; return; }
-  if (HG.res && HG.show){ el.innerHTML = hgLegendHTML(); return; }
+  if (HG.res && HG.show){ el.innerHTML = hgLegendHTML(); hgLegFit(); return; }
   const r = HS.res; if (!r){ el.innerHTML = ""; return; }
   if ((mapSt.vLang || mapSt.vScript) && HS.landIx){ el.innerHTML = mapViewLegend(); return; }
   const n = new Map(); (world.sim ? world.sim.settlements : []).forEach(x => { if (x.mix && x.mix[0]) n.set(x.mix[0][0], (n.get(x.mix[0][0]) || 0) + 1); });
@@ -8866,7 +8867,7 @@ const HG_SECTIONS = [
 ];
 const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
-const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null};
+const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}};
 function hgCfg(){
   if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
@@ -9185,7 +9186,7 @@ async function hgRun(hearthsOnly){
     }
     HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: drivenVars().map(k => ({id: k, name: varName(k)})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
       auto: Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true])), landList, li, base, snaps, events};
-    HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true; HG.only = null;
+    HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true; HG.only = null; HG.onlyC = null;
     // keep the hearths it chose, so the next run starts from them unless moved
     Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
   } catch (e){ console.error(e); alert("The History generator stopped: " + (e && e.message || e)); }
@@ -9208,13 +9209,15 @@ function hgHex(v){ // [[species index, people]], largest first
 // each culture's colour on the map: hues spread by the golden angle in the order cultures were born, so neighbours in time differ
 const hgCultureColor = k => k < 0 ? [140, 140, 140] : hsl((k * 137.508 + 18) % 360, 68, 54);
 // the map colours each hex by the culture that rules it (owner, 2026-12-08), fainter where it holds fewer people than it feeds;
-// with one species picked in the legend (HG.only), only the hexes it lives in, by how many of it live there
+// with one species picked in the legend (HG.only), only the hexes it lives in, by how many of it live there; with one culture
+// picked (HG.onlyC), only the hexes its people live in, in its colour, by how many of them live there
 function hgColouring(){
   if (!HG.res || !HG.show) return null; const vw = hgView(); if (!vw) return null;
-  const r = HG.res, sn = r.snaps[HG.at], only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null;
-  return {key: `hg:${HG.rev}:${HG.at}:${only ?? ""}`, alpha: 0.7, color: v => { if (vw.start[v] < 0) return [0, 0, 0, 0]; const i = r.li[v], K = i >= 0 ? r.base[i] : 1;
+  const r = HG.res, sn = r.snaps[HG.at], only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
+  return {key: `hg:${HG.rev}:${HG.at}:${HG.only ?? ""}:${HG.onlyC ?? ""}`, alpha: 0.7, color: v => { if (vw.start[v] < 0) return [0, 0, 0, 0]; const i = r.li[v], K = i >= 0 ? r.base[i] : 1;
     let n = vw.tot[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1;
-    if (only != null){ n = 0; for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) n = sn.pop[q]; if (!(n >= 1)) return [0, 0, 0, 0]; if (k < 0) k = r.cuOf[only]; }
+    if (HG.onlyC != null){ if (onlyC == null || vw.cstart[v] < 0) return [0, 0, 0, 0]; n = 0; for (let q = vw.cstart[v]; q < vw.cend[v]; q++) if (sn.cK[q] === onlyC) n = sn.cPop[q]; if (!(n >= 1)) return [0, 0, 0, 0]; k = onlyC; }
+    else if (HG.only != null){ if (only == null) return [0, 0, 0, 0]; n = 0; for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) n = sn.pop[q]; if (!(n >= 1)) return [0, 0, 0, 0]; if (k < 0) k = r.cuOf[only]; }
     else if (k < 0) k = r.cuOf[vw.dom[v]] ?? -1;
     const c = hgCultureColor(k); return [c[0], c[1], c[2], Math.round(255 * (0.35 + 0.65 * Math.min(1, n / K)))]; }};
 }
@@ -9242,20 +9245,35 @@ function hgLegendHTML(){
       <b id="hgYear">${fmt(sn.y)}</b><span class="faint">of ${fmt(r.span)}</span></div>
     <div id="hgLegList">${hgLegList()}</div>`;
 }
+// the legend's rows list only what is on the map in this snapshot; each is a button that shows only that culture or species.
+// A row longer than two lines folds to two, with Show all to open it (owner, 2026-12-08: there will be many cultures).
 function hgLegList(){
-  const r = HG.res, sn = r.snaps[HG.at], only = HG.only;
-  const sp = r.peoples.map((p, s) => [p, s]).filter(([, s]) => sn.tot[s] >= 1 || s === only).sort((a, b) => sn.tot[b[1]] - sn.tot[a[1]])
-    .map(([p, s]) => `<button class="hg-legsp${only === s ? " on" : ""}" data-hgonly="${s}" aria-pressed="${only === s}" title="${esc(`${p.name}: born in year ${fmt(r.born[s])}. ${only === s ? "Click to show everyone again." : "Click to show only the " + p.name + " on the map."}`)}"><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)} ${sn.tot[s] >= 1 ? fmtPop(sn.tot[s]) : `<span class="faint">none now</span>`}</button>`).join("");
-  const cu = sn.ctot ? r.cultures.map((c, k) => k).filter(k => sn.ctot[k] >= 1).sort((a, b) => sn.ctot[b] - sn.ctot[a])
-    .map(k => `<span title="${esc(`The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ×${(((sn.par[k] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}`)}"><i style="background:rgb(${hgCultureColor(k).join(",")})"></i>${esc(hgCultureName(r, k))} ${fmtPop(sn.ctot[k])}</span>`).join("") : "";
-  return sp || cu ? `<div class="hg-mix"><span class="faint">Cultures</span>${cu || `<span class="faint">none</span>`}</div><div class="hg-mix"><span class="faint">Species</span>${sp}${only != null ? `<button class="linkbtn" data-hgonly="">Show all</button>` : ""}</div>`
-    : `<div class="hg-mix"><span class="faint">No one yet</span></div>`;
+  const r = HG.res, sn = r.snaps[HG.at], only = HG.only, onlyC = HG.onlyC;
+  const sps = r.peoples.map((p, s) => s).filter(s => sn.tot[s] >= 1).sort((a, b) => sn.tot[b] - sn.tot[a]);
+  const cus = sn.ctot ? r.cultures.map((c, k) => k).filter(k => sn.ctot[k] >= 1).sort((a, b) => sn.ctot[b] - sn.ctot[a]) : [];
+  if (!sps.length && !cus.length) return `<div class="hg-mix"><span class="faint">No one yet</span></div>`;
+  const btn = (on, data, sw, name, n, tip) => `<button class="hg-legsp${on ? " on" : ""}" ${data} aria-pressed="${on}" title="${esc(tip + (on ? " Click to show everyone again." : ` Click to show only the ${name} on the map.`))}"><i style="background:rgb(${sw.join(",")})"></i>${esc(name)} ${fmtPop(n)}</button>`;
+  const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
+    return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
+  const pick = only != null || onlyC != null;
+  return row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ×${(((sn.par[k] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}.`)))
+    + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
+    + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgonly]"); if (!b || !HG.res) return;
-  const s = b.dataset.hgonly === "" ? null : +b.dataset.hgonly; HG.only = HG.only === s ? null : s;
-  const l = $("#hgLegList"); if (l) l.innerHTML = hgLegList(); mapDraw(); });
+// fold each legend row to two lines, and show its Show all only if it runs longer
+function hgLegFit(){
+  document.querySelectorAll("#hgLegList [data-legrow]").forEach(row => { const b = row.parentElement.querySelector("[data-hglegmore]"), open = row.classList.contains("open");
+    row.classList.remove("open"); const over = row.scrollHeight > row.clientHeight + 2; if (open) row.classList.add("open"); b.hidden = !over; });
+}
+function hgLegRedraw(){ const l = $("#hgLegList"); if (l){ l.innerHTML = hgLegList(); hgLegFit(); } }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hglegmore]"); if (!t || !HG.res) return;
+  if (t.dataset.hglegmore){ const o = HG.legOpen = HG.legOpen || {}; o[t.dataset.hglegmore] = !o[t.dataset.hglegmore]; hgLegRedraw(); return; }
+  if (t.dataset.hgonlyc !== undefined){ const k = +t.dataset.hgonlyc; HG.onlyC = HG.onlyC === k ? null : k; HG.only = null; }
+  else { const s = t.dataset.hgonly === "" ? null : +t.dataset.hgonly; HG.only = HG.only === s ? null : s; HG.onlyC = null; }
+  hgLegRedraw(); mapDraw(); });
+window.addEventListener("resize", () => { if (HG.res) hgLegFit(); });
 document.addEventListener("input", e => { const t = e.target; if (!t.dataset || t.dataset.hgat === undefined || !HG.res) return;
-  HG.at = +t.value; const sn = HG.res.snaps[HG.at], y = $("#hgYear"), l = $("#hgLegList"); if (y) y.textContent = fmt(sn.y); if (l) l.innerHTML = hgLegList();
+  HG.at = +t.value; const sn = HG.res.snaps[HG.at], y = $("#hgYear"); if (y) y.textContent = fmt(sn.y); hgLegRedraw();
   mapDraw(); if (mapSel >= 0) renderLibEditor(); });
 
 // ---------- the History generator panel (above the map) ----------
