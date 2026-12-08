@@ -3657,7 +3657,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "farPref", "enough", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "farPref", "enough", "scoutCap", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -8840,9 +8840,10 @@ const HG_SECTIONS = [
     ["shareMax", "Settler share cap", "%", "The most that can leave a hex in one turn, however strong the ruling culture's multiplier", 1, 100, 1, 80],
     ["room", "Room a band needs", "% of the band", "A hex is open to a band only if it has room for at least this share of it", 0, 100, 5, 50],
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
-    ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff. Distance preference can turn it around.", 0, 100, 1, 25],
-    ["farPref", "Distance preference", "%", "Which way Hex appeal falloff counts. At 0 it counts from the band's own hex, so settlers favour the nearest good land. At 100 it counts from the edge of their reach (the farthest they can scout over land or cross water), so they favour the farthest. At 50 distance doesn't matter, only room. Set by the hex's ruling culture.", 0, 100, 1, 0],
-    ["enough", "Good enough appeal", "× the band", "Scouts search outward, nearest hexes first (neighbours, then land and sea crossings by distance), and stop at the first hex whose appeal reaches this many times the band's size; the band settles there. Appeal is the hex's room for them after Hex appeal falloff and Distance preference. 0: search all of reach and take the best. Set by the hex's ruling culture.", 0, 100, 0.1, 0],
+    ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff. With a Distance preference it counts from where the scouts start.", 0, 100, 1, 25],
+    ["farPref", "Distance preference", "% of reach", "Where scouts start looking: at home (0), or at a random hex this far into the band's reach (100 is the farthest anyone can scout over land or cross water; if nothing lies exactly that far, the farthest hex short of it). From there they search outward as from home: its neighbours, then its own scouting and sea reach, nearest first, with Hex appeal falloff counted from that hex. Set by the hex's ruling culture.", 0, 100, 1, 0],
+    ["enough", "Good enough appeal", "× the band", "Scouts stop at the first hex whose appeal (its room for the band, after Hex appeal falloff) reaches this many times the band's size, and the band settles there. 0: they look at everything in reach (or up to the Scout limit) and take the best. Set by the hex's ruling culture.", 0, 100, 0.1, 0],
+    ["scoutCap", "Scout limit", "hexes", "The most hexes scouts look at before choosing: they take the best they found, even if it isn't good enough. Good enough appeal only stops them sooner when they find such a hex first. 0: no limit. Set by the hex's ruling culture.", 0, 1000, 1, 0],
     ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
     ["speciesNorm", "Species normalization", "% per century", "Each century every hex's species move this share of the way toward their even split, the hex's total unchanged: intermarriage blending the peoples who share a hex. Each species' Birth rate (on its lineage or sub-species, default 1) weighs its share of the split: with birth rates 2 and 1 the hex settles at two thirds and one third. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
     ["normMin", "Normalization minimum", "% of the hex", "A species with less than this share of a hex's people takes no part in its normalization: it isn't lifted toward the even split, and it doesn't count in it. Without it, the few people neighbour mixing leaks into every hex would be raised to an equal share, and every hex would end up holding every species nearby. 0 blends everyone present.", 0, 100, 0.5, 10],
@@ -9017,6 +9018,7 @@ async function hgRun(hearthsOnly){
     // species' birth rolls one culture and its people hold it (CU[k].species), but cultures are kept apart from species
     // so that a species can later hold several cultures and a culture span several species.
     const CU = [], cuOf = new Int16Array(NS).fill(-1); // cuOf: the culture a species' people hold
+    const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
     const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim"];
@@ -9097,22 +9099,31 @@ async function hgRun(hearthsOnly){
         const j = best * NS + o, n = add ? G[j] : P[j] * Q(o).divShare / 100, t0 = T[best]; P[j] -= n; T[best] -= n; scaleC(best, t0 > 0 ? T[best] / t0 : 0); if (add) G[j] = 0; birth(s, best, n, y); });
       // expansion: a crowded hex sends one band, a cross-section of its people, to a neighbouring hex with room for it, or across
       // the water. Its ruler decides when (settler pressure against what the hex feeds its people, on average) and how many.
-      const bsp = [];
+      const bsp = [], pool = [];
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const q = QH(i), k = RU[i], t = T[i]; if (!(t > 0)) continue;
         bsp.length = 0; let Kh = 0; each(i, s => { bsp.push(s); Kh += P[i * NS + s] * fm[s][i]; }); Kh *= (HK[i] > 0 ? FO[i] : foodR(i, k)) / t;
         if (!(Kh > 0) || t < Math.min(1, q.threshold / 100) * Kh) continue;
         const f = Math.min(q.shareMax, q.share) / 100, band = t * f; if (band < q.bandMin) continue;
-        // the most appealing hex in reach: its room for these people (under its ruler, or theirs if empty), times the falloff
-        // for distance: counted from here (Distance preference 0), from the edge of reach (100), or not at all (50). Scouts
-        // search nearest first and stop at a hex good enough (owner, 2026-12-08).
-        let w = -1, wa = 0;
-        const need = band * q.room / 100, r = q.farPref / 100, good = q.enough > 0 ? q.enough * band : Infinity;
-        const look = (x, d) => { const e = (1 - r) * (d - 1) + r * (Dmax - d), kp = e > 0 ? Math.pow(q.keep, e) : 1, ub = (T[x] > 0 && HK[x] > 0 ? HK[x] * fmR[x] * 1.0001 : EK[x]) - T[x] - incT[x]; if (ub <= need || ub * kp <= wa) return;
+        // where the scouts start (owner, 2026-12-08): at home, or with a Distance preference at a random hex that far into reach
+        // (the farthest they can get, if nothing lies exactly that far). From there they look at its own neighbours, then its
+        // scouting and sea reach, nearest first: each hex's appeal is its room for these people (under its ruler, or theirs
+        // if empty), less the falloff for every hex past the first from the start. They stop at a hex good enough, or after
+        // the scout limit, and take the best they saw.
+        let w = -1, wa = 0, seen = 0, o = i;
+        const need = band * q.room / 100, good = q.enough > 0 ? q.enough * band : Infinity, cap = q.scoutCap > 0 ? q.scoutCap : Infinity;
+        const tgt = Math.round(q.farPref / 100 * Dmax);
+        if (tgt >= 1){ let bd = 0; pool.length = 0; const at = (x, d) => { if (d > tgt || d < bd) return; if (d > bd){ bd = d; pool.length = 0; } pool.push(x); };
+          for (let z = 0; z < 6; z++){ const x = nb[i * 6 + z]; if (x >= 0) at(x, 1); }
+          for (let z = scS[i]; z < scS[i + 1]; z++) at(scH[z], scD[z]); for (let z = seaS[i]; z < seaS[i + 1]; z++) at(sea[z], seaD[z]);
+          if (pool.length) o = pool[Math.floor(srnd() * pool.length)]; }
+        const look = (x, d) => { if (x === i) return; seen++; const kp = d > 1 ? Math.pow(q.keep, d - 1) : 1, ub = (T[x] > 0 && HK[x] > 0 ? HK[x] * fmR[x] * 1.0001 : EK[x]) - T[x] - incT[x]; if (ub <= need || ub * kp <= wa) return;
           const kx = RU[x] >= 0 ? RU[x] : k; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; Kb *= (RU[x] >= 0 && HK[x] > 0 ? FO[x] : foodR(x, kx)) / t;
           const room = Kb - T[x] - incT[x]; if (room <= need) return; const a = room * kp; if (a > wa){ wa = a; w = x; } };
-        for (let z = 0; z < 6 && wa < good; z++){ const x = nb[i * 6 + z]; if (x >= 0) look(x, 1); }
-        if (q.keep > 0 || r > 0){ let a = scS[i], b = seaS[i]; const ae = scS[i + 1], be = seaS[i + 1];
-          while (wa < good && (a < ae || b < be)){ if (b >= be || (a < ae && scD[a] <= seaD[b])){ look(scH[a], scD[a]); a++; } else { look(sea[b], seaD[b]); b++; } } }
+        const more = () => wa < good && seen < cap;
+        if (o !== i) look(o, 0);
+        for (let z = 0; z < 6 && more(); z++){ const x = nb[o * 6 + z]; if (x >= 0) look(x, 1); }
+        if (q.keep > 0){ let a = scS[o], b = seaS[o]; const ae = scS[o + 1], be = seaS[o + 1];
+          while (more() && (a < ae || b < be)){ if (b >= be || (a < ae && scD[a] <= seaD[b])){ look(scH[a], scD[a]); a++; } else { look(sea[b], seaD[b]); b++; } } }
         if (w < 0) continue;
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
