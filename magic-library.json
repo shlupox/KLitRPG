@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T01:23:09.855Z",
+  "savedAt": "2026-12-08T01:23:33.966Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5605,7 +5605,14 @@
         {
           "id": "species-mxe0l26x7e8",
           "name": "Darug",
-          "desc": ""
+          "desc": "",
+          "lifespan": 70,
+          "climate": "continental",
+          "terrain": "flat",
+          "temp": "cold",
+          "precip": "high",
+          "birthRate": 0.6,
+          "size": "Large"
         },
         {
           "id": "species-mxe0l4mgexx",
