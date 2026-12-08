@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T01:22:39.291Z",
+  "savedAt": "2026-12-08T01:22:49.564Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5615,7 +5615,7 @@
       "id": "lin-mxe0k3isdyp",
       "name": "Orc",
       "desc": "",
-      "lifespan": 60,
+      "lifespan": 80,
       "size": "Medium",
       "species": [
         {
@@ -5631,7 +5631,8 @@
         {
           "id": "species-mxe0l4mgexx",
           "name": "Theerkin",
-          "desc": ""
+          "desc": "",
+          "climate": "temperate"
         }
       ],
       "birthRate": 1.1,
