@@ -906,19 +906,15 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .best-name{width:100%;min-width:14ch;font-weight:600}
 .best-desc{width:100%;min-width:20ch}
 .habtab td{padding:3px 6px}
-.hs-title{margin:22px 0 4px}.hs-sub{margin:16px 0 6px}
-.hs-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0}.hs-dim{width:7.5em;font-weight:600;padding-top:6px;font-size:13px}
-.hs-box{flex:1 1 9em;max-width:16em;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2,rgba(255,255,255,.03))}.hs-box.hs-empty{opacity:.65}.hs-box.hs-any{border-style:dashed}
-.hs-bh{display:flex;justify-content:space-between;gap:6px;font-size:12.5px}.hs-bar{height:4px;border-radius:2px;background:rgba(127,127,127,.18);margin:4px 0 5px}.hs-bar i{display:block;height:100%;border-radius:2px;background:var(--accent,#9b87f5)}
-.hs-chips{display:flex;flex-wrap:wrap;gap:4px}.hs-chip{font-size:11.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
-.hs-chip[draggable]{cursor:grab}.hs-chip.on{outline:2px solid var(--accent,#9b87f5);outline-offset:1px}.hs-dot[draggable]{cursor:grab}
-.hs-tgt.hs-over{outline:2px dashed var(--accent,#9b87f5);outline-offset:-2px}.hs-grid.picking td.hs-tgt{cursor:copy}.hs-grid td.hs-tgt:hover{outline:1px solid var(--accent,#9b87f5);outline-offset:-1px}
-.hs-pal{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.hs-lgrp{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.hs-lin{font-weight:600;margin-right:2px}
-.hs-mults{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0;font-size:13px}.hs-mults label{display:inline-flex;gap:6px;align-items:center}.hs-mults input{width:4.5em}
-.hs-pickbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;margin:6px 0;border:1px solid var(--accent,#9b87f5);border-radius:8px;background:var(--panel,#1c1c22);font-size:13px}
-.hs-grid{border-collapse:collapse;font-size:11.5px}.hs-grid th,.hs-grid td{border:1px solid var(--line);padding:3px 4px}.hs-grid td{width:5.2em;height:2.6em;vertical-align:top;background:rgba(155,135,245,var(--a,0))}
-.hs-grid td.hs-none{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.08) 4px 8px)}.hs-gh{font-weight:600}.hs-sh{font-weight:400;color:var(--faint,#999)}.hs-rh{text-align:left;white-space:nowrap}
-.hs-grid tr.hs-first th,.hs-grid tr.hs-first td{border-top:2px solid var(--line)}.hs-pct{display:block;font-size:10px;opacity:.8}.hs-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}.hs-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.hs-chips{display:flex;flex-wrap:wrap;gap:3px}.hs-chip{font-size:11.5px;line-height:1.35;padding:1px 6px;border-radius:9px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);cursor:pointer;white-space:nowrap}
+.hs-chip[draggable]{cursor:grab}.hs-tgt.hs-over{outline:2px dashed var(--accent,#9b87f5);outline-offset:-2px}
+.hs-mults{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 10px;font-size:13px}.hs-mults label{display:inline-flex;gap:6px;align-items:center}.hs-mults input{width:4.5em}.hs-mults .spacer{flex:1}
+.hs-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));gap:8px;margin:0 0 12px}.hs-lbox{min-height:3.4em;border:1px solid var(--line);border-radius:8px;padding:5px 8px 7px;background:rgba(255,255,255,.03)}
+.hs-lname{font-weight:600;font-size:12.5px;margin-bottom:4px;cursor:pointer}.hs-lname:hover{color:var(--accent,#9b87f5)}
+.hs-wrap{overflow-x:auto}.hs-grid{width:100%;min-width:900px;table-layout:fixed;border-collapse:collapse;font-size:12px}.hs-grid col.hs-c1{width:7em}.hs-grid col.hs-c2{width:7em}
+.hs-grid th,.hs-grid td{border:1px solid var(--line);padding:3px 4px}.hs-grid td{height:3.4em;vertical-align:top;background:rgba(155,135,245,var(--a,0))}.hs-grid td .hs-chip{font-size:10.5px;padding:0 5px;white-space:normal;word-break:break-word}
+.hs-grid td.hs-none{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.08) 4px 8px)}.hs-gh{font-weight:600}.hs-sh{font-weight:400;color:var(--faint,#999)}.hs-rh{text-align:left}
+.hs-grid tr.hs-first th,.hs-grid tr.hs-first td{border-top:2px solid var(--line)}.hs-pct{display:block;font-size:10px;opacity:.8;margin-bottom:2px}
 .habtab .selsm{width:auto}
 .hab-mult{width:7ch}
 .hab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr) 90px);gap:8px 10px;align-items:end}
@@ -3105,57 +3101,45 @@ function habLandCounts(){
     if (ok){ combo[idx]++; all++; } }
   return habLand = {combo, per, all, n};
 }
-let hsPick = null; // the species picked by a click, placed by the next click on a box or cell (touch screens can't drag)
+// The palette: a box per lineage holding the chips of its species that have no preferences yet. A species with
+// preferences sits as its chip in every cell of the grid it fits (one cell when all four are set). Drag a chip onto a
+// cell to give it that cell's four, or back onto a box to clear them; Reset clears everyone. Click a chip to open its
+// lineage's page below with that species' details open.
 function habSlotsHTML(){
   const peoples = hgPeoples(); if (!peoples.length) return "";
   const hab = Object.fromEntries(peoples.map(p => [p.id, speciesHabitat(p.id) || {}])), L = habLandCounts();
-  const prefs = p => HAB_DIMS.filter(d => hab[p.id][d.key]).map(d => habName(d.list, hab[p.id][d.key])).join(", ") || "no preferences";
-  const chip = p => `<span class="hs-chip${hsPick === p.id ? " on" : ""}" draggable="true" data-hsp="${esc(p.id)}" style="--c:rgb(${p.color.join(",")})" title="${esc(p.name)}${p.name !== p.lineageName ? ` (${esc(p.lineageName)})` : ""}: ${esc(prefs(p))}. Drag onto a box or a cell, or click to pick it">${esc(p.name)}</span>`;
-  const dot = p => `<i class="hs-dot" draggable="true" data-hsp="${esc(p.id)}" style="background:rgb(${p.color.join(",")})" title="${esc(p.name)}"></i>`;
+  const chip = p => `<span class="hs-chip" draggable="true" data-hsp="${esc(p.id)}" style="--c:rgb(${p.color.join(",")})">${esc(p.name)}</span>`;
   const pct = (x, all) => all ? (x / all * 100 >= 10 ? Math.round(x / all * 100) : (x / all * 100).toFixed(1)) + "%" : "";
-  // every species, by lineage: the palette to drag from
-  const byLin = lib.lineages.map(ln => [ln, peoples.filter(p => p.lineage === ln.id)]).filter(x => x[1].length);
-  const pal = `<div class="hs-pal">${byLin.map(([ln, ps]) => `<span class="hs-lgrp"><button class="linkbtn hs-lin" data-hsln="${esc(ln.id)}" title="Open the ${esc(ln.name || "Unnamed")} lineage's page">${esc(ln.name || "Unnamed lineage")}</button>${ps.map(chip).join("")}</span>`).join("")}</div>`;
-  const pick = hsPick && peoples.find(p => p.id === hsPick);
-  const bar = pick ? `<div class="hs-pickbar">Placing <b>${esc(pick.name)}</b>: click a cell to set all four, or a box to set one. <button class="btn small" data-hsopen="${esc(pick.id)}">Open its page</button> <button class="btn small ghost" data-hscancel>Cancel</button></div>` : "";
-  const mults = `<div class="hs-mults"><span class="faint">Food × for each match</span>${HAB_DIMS.map(d => `<label>${esc(d.name)}<input type="number" class="hab-mult" min="0" step="0.05" data-hm="${d.key}" value="${habMult(d)}" aria-label="${esc(d.name)} food multiplier"></label>`).join("")}
-    <span class="faint">A hex matching all four: ×${(HAB_DIMS.reduce((x, d) => x * habMult(d), 1)).toFixed(2)}</span></div>`;
-  // each measure's classes, and the species that prefer each one
-  const rows = HAB_DIMS.map((d, k) => { const any = peoples.filter(p => !hab[p.id][d.key]);
-    return `<div class="hs-row"><div class="hs-dim">${esc(d.name)}</div>${d.list.map(([id, nm, tip], c) => { const who = peoples.filter(p => hab[p.id][d.key] === id);
-      return `<div class="hs-box hs-tgt${who.length ? "" : " hs-empty"}" data-hsd="${d.key}" data-hsc="${id}" title="${esc(tip)}"><div class="hs-bh"><b>${esc(nm)}</b>${L ? `<span class="faint">${pct(L.per[k][c], L.all)} of land</span>` : ""}</div>
-        ${L ? `<div class="hs-bar"><i style="width:${(L.per[k][c] / L.all * 100).toFixed(1)}%"></i></div>` : ""}<div class="hs-chips">${who.map(chip).join("") || `<span class="faint">No one</span>`}</div></div>`; }).join("")}
-      <div class="hs-box hs-tgt hs-any" data-hsd="${d.key}" data-hsc="" title="Drop a species here to clear its ${esc(d.name.toLowerCase())} preference: it then fits every class"><div class="hs-bh"><b>No preference</b></div><div class="hs-chips">${any.map(chip).join("") || `<span class="faint">No one</span>`}</div></div></div>`; }).join("");
-  // every combination: climate × elevation down, temperature × precipitation across
-  const [C, E, Tm, Pr] = HAB_DIMS, open = peoples.filter(p => HAB_DIMS.every(d => !hab[p.id][d.key])), picky = peoples.filter(p => !open.includes(p));
+  const open = peoples.filter(p => HAB_DIMS.every(d => !hab[p.id][d.key])), placed = peoples.filter(p => !open.includes(p));
+  const pal = `<div class="hs-pal">${lib.lineages.map(ln => [ln, open.filter(p => p.lineage === ln.id)]).map(([ln, ps]) =>
+    `<div class="hs-lbox hs-tgt" data-hsbox="${esc(ln.id)}"><div class="hs-lname">${esc(ln.name || "Unnamed lineage")}</div><div class="hs-chips">${ps.map(chip).join("")}</div></div>`).join("")}</div>`;
+  const mults = `<div class="hs-mults"><span>Food ×</span>${HAB_DIMS.map(d => `<label>${esc(d.name)}<input type="number" class="hab-mult" min="0" step="0.05" data-hm="${d.key}" value="${habMult(d)}" aria-label="${esc(d.name)} food multiplier"></label>`).join("")}
+    <span class="spacer"></span><button class="btn small" id="hsReset">Reset</button>${L ? "" : `<button class="btn small" id="hsLoadMap">Load the map</button>`}</div>`;
+  const [C, E, Tm, Pr] = HAB_DIMS;
   const fits = (p, ids) => HAB_DIMS.every((d, k) => !hab[p.id][d.key] || hab[p.id][d.key] === ids[k]);
   const max = L ? Math.max(1, ...L.combo) : 1;
-  const grid = `<table class="hs-grid${pick ? " picking" : ""}"><thead><tr><th colspan="2"></th>${Tm.list.map(([, nm]) => `<th colspan="${Pr.list.length}" class="hs-gh">${esc(nm)}</th>`).join("")}</tr>
+  const grid = `<table class="hs-grid"><colgroup><col class="hs-c1"><col class="hs-c2">${Tm.list.map(() => Pr.list.map(() => "<col>").join("")).join("")}</colgroup>
+    <thead><tr><th colspan="2"></th>${Tm.list.map(([, nm]) => `<th colspan="${Pr.list.length}" class="hs-gh">${esc(nm)}</th>`).join("")}</tr>
     <tr><th colspan="2"></th>${Tm.list.map(() => Pr.list.map(([, nm]) => `<th class="hs-sh">${esc(nm)} rain</th>`).join("")).join("")}</tr></thead><tbody>
     ${C.list.map(([cid, cnm], ci) => E.list.map(([eid, enm], ei) => `<tr class="${ei === 0 ? "hs-first" : ""}">${ei === 0 ? `<th rowspan="${E.list.length}" class="hs-gh hs-rh">${esc(cnm)}</th>` : ""}<th class="hs-sh hs-rh">${esc(enm)}</th>
-      ${Tm.list.map(([tid, tnm], ti) => Pr.list.map(([pid, pnm], pi) => { const ids = [cid, eid, tid, pid], who = picky.filter(p => fits(p, ids));
+      ${Tm.list.map(([tid, tnm], ti) => Pr.list.map(([pid, pnm], pi) => { const ids = [cid, eid, tid, pid], who = placed.filter(p => fits(p, ids));
         const idx = ((ci * E.list.length + ei) * Tm.list.length + ti) * Pr.list.length + pi, x = L ? L.combo[idx] : null;
-        const tip = `${cnm} · ${enm} · ${tnm} · ${pnm} rain${L ? `: ${x ? `${pct(x, L.all)} of land (${fmt(x)} hexes)` : "no land"}` : ""}${who.length ? `. Fits ${who.map(p => p.name).join(", ")}` : ". No species picks this"}. Drop a species here to give it all four`;
-        return `<td class="hs-tgt${L && !x ? " hs-none" : ""}" data-hscell="${ids.join("|")}" style="${L && x ? `--a:${(0.08 + 0.5 * Math.sqrt(x / max)).toFixed(2)}` : ""}" title="${esc(tip)}">${L && x ? `<span class="hs-pct">${pct(x, L.all)}</span>` : ""}<span class="hs-dots">${who.map(dot).join("")}</span></td>`; }).join("")).join("")}</tr>`).join("")).join("")}
+        const tip = `${cnm} · ${enm} · ${tnm} · ${pnm} rain${L ? `: ${x ? `${pct(x, L.all)} of land (${fmt(x)} hexes)` : "no land"}` : ""}`;
+        return `<td class="hs-tgt${L && !x ? " hs-none" : ""}" data-hscell="${ids.join("|")}" style="${L && x ? `--a:${(0.08 + 0.5 * Math.sqrt(x / max)).toFixed(2)}` : ""}" title="${esc(tip)}">${L && x ? `<span class="hs-pct">${pct(x, L.all)}</span>` : ""}<div class="hs-chips">${who.map(chip).join("")}</div></td>`; }).join("")).join("")}</tr>`).join("")).join("")}
     </tbody></table>`;
-  return `<p class="note">Where each species prefers to settle. Drag a species onto a cell of <b>Every combination</b> to give it all four preferences at once, or onto one measure's box to set just that one; <b>No preference</b> clears it. On a touch screen, tap the species, then the cell or box. In the History generator, every preference a hex matches multiplies the food it gives that species, by the shared multiplier for that measure. Click a lineage's name to open its page.${L ? "" : ` <button class="linkbtn" id="hsLoadMap">Load the map</button> to see how much land each covers.`}</p>
-    ${mults}${pal}${bar}
-    <h4 class="hs-sub">Every combination <span class="faint">climate and elevation down, temperature and precipitation across. Shading is how much land each covers; a dot is a species that fits</span></h4>
-    <div style="overflow-x:auto">${grid}</div>
-    ${open.length ? `<p class="faint" style="margin-top:6px">No preferences at all, so they fit every combination: ${open.map(p => esc(p.name)).join(", ")}</p>` : ""}
-    <h4 class="hs-sub">By measure</h4>
-    ${rows}`;
+  return `${mults}${pal}<div class="hs-wrap">${grid}</div>`;
 }
 // set a species' preferences: {climate: "arid", …}, "" clearing one
 function hsPlace(id, set){
   const i = speciesInfo(id); if (!i) return;
   const o = i.species || i.lineage;
   Object.entries(set).forEach(([k, v]) => { if (v) o[k] = v; else delete o[k]; });
-  hsPick = null; saveLib(); renderLinMap(); if (libSel.lineages === i.lineage.id) renderLibEditor();
+  saveLib(); renderLinMap(); if (libSel.lineages === i.lineage.id) renderLibEditor();
 }
+const hsClear = () => Object.fromEntries(HAB_DIMS.map(d => [d.key, ""]));
 function hsTargetSet(t){
-  if (t.dataset.hscell != null){ const ids = t.dataset.hscell.split("|"); return Object.fromEntries(HAB_DIMS.map((d, k) => [d.key, ids[k]])); }
-  return {[t.dataset.hsd]: t.dataset.hsc};
+  if (t.dataset.hscell == null) return hsClear(); // a lineage box
+  const ids = t.dataset.hscell.split("|"); return Object.fromEntries(HAB_DIMS.map((d, k) => [d.key, ids[k]]));
 }
 function hsOpen(lnId, spId){ libSel.lineages = lnId; if (spId) openOvr.add(spId); renderLibItems(); renderLibEditor(); renderLinMap(); }
 $("#linMap").addEventListener("change", e => {
@@ -3175,14 +3159,13 @@ $("#linMap").addEventListener("dragend", () => document.querySelectorAll(".hs-ov
 $("#linMap").addEventListener("click", e => {
   if (e.target.id === "vzNewLineage"){ const ln = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", species:[]};
     lib.lineages.push(ln); libSel.lineages = ln.id; saveLib(); renderLibrary(); refreshSpeciesUI(); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
-  if (e.target.id === "hsLoadMap"){ mapLoad(); e.target.textContent = "Loading the map…"; return; }
-  if (e.target.closest("input")) return;
-  const ln = e.target.closest("[data-hsln]"); if (ln){ hsOpen(ln.dataset.hsln); return; }
-  if (e.target.closest("[data-hscancel]")){ hsPick = null; renderLinMap(); return; }
-  const op = e.target.closest("[data-hsopen]"); if (op){ const i = speciesInfo(op.dataset.hsopen); hsPick = null; if (i) hsOpen(i.lineage.id, i.species && i.species.id); return; }
-  const c = e.target.closest("[data-hsp]"); if (c && (c.classList.contains("hs-chip") || !hsPick)){ // a dot under a pick places the pick in its cell
-    hsPick = hsPick === c.dataset.hsp ? null : c.dataset.hsp; renderLinMap(); return; }
-  const t = e.target.closest(".hs-tgt"); if (t && hsPick) hsPlace(hsPick, hsTargetSet(t));
+  if (e.target.id === "hsLoadMap"){ mapLoad(); e.target.textContent = "Loading the map…"; e.target.disabled = true; return; }
+  if (e.target.id === "hsReset"){
+    if (!confirm("Clear every species' habitat preferences and return them all to their boxes?")) return;
+    const clr = hsClear(); hgPeoples().forEach(p => { const i = speciesInfo(p.id), o = i && (i.species || i.lineage); if (o) Object.keys(clr).forEach(k => delete o[k]); });
+    saveLib(); renderLinMap(); renderLibEditor(); return; }
+  const c = e.target.closest("[data-hsp]"); if (c){ const i = speciesInfo(c.dataset.hsp); if (i) hsOpen(i.lineage.id, i.species && i.species.id); return; }
+  const lb = e.target.closest(".hs-lname"); if (lb){ hsOpen(lb.closest("[data-hsbox]").dataset.hsbox); return; }
 });
 function renderLibHead(){
   let h = `<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="libNew">+ New ${NOUN[libView]}</button>${libView === "spells" && lib.spells.length ? `<button class="btn small danger" id="libDelAllSpells">Delete all spells</button>` : ""}</div>`;
