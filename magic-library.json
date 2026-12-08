@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:05:10.851Z",
+  "savedAt": "2026-12-08T00:05:25.068Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5423,6 +5423,11 @@
           "lifespan": 260,
           "temp": "cold",
           "precip": "medium"
+        },
+        {
+          "id": "species-mxdxu318kpy",
+          "name": "Mapokante",
+          "desc": ""
         }
       ],
       "lifespan": 30,
