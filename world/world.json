@@ -212,9 +212,9 @@
     "falloff": 25,
     "hearthStart": {
       "elf": 100,
-      "ddokin": 200,
-      "dwarf": 500,
-      "ogre": 1000
+      "ddokin": 100,
+      "dwarf": 200,
+      "ogre": 250
     },
     "peakGather": 0.2,
     "peakGame": 0.1,
@@ -229,7 +229,9 @@
     "mix": 10,
     "hearthPick": 100,
     "hearthAuto": {},
-    "scoutMi": 75
+    "scoutMi": 75,
+    "speciesNorm": 5,
+    "normMin": 10
   },
   "sim": {
     "kind": "settlements",
