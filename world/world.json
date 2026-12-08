@@ -201,7 +201,9 @@
     "farmShare": 0,
     "farmFrom": 0,
     "falloff": 25,
-    "hearthStart": {},
+    "hearthStart": {
+      "human": 300
+    },
     "peakGather": 0.2,
     "peakGame": 0.1,
     "streamFish": 0.05,
