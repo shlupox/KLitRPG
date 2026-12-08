@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T01:21:36.957Z",
+  "savedAt": "2026-12-08T01:22:25.458Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5627,9 +5627,34 @@
       "id": "lin-mxe0k3isdyp",
       "name": "Orc",
       "desc": "",
-      "lifespan": null,
-      "size": "",
-      "species": []
+      "lifespan": 60,
+      "size": "Medium",
+      "species": [
+        {
+          "id": "species-mxe0kzegxfh",
+          "name": "Orc",
+          "desc": ""
+        },
+        {
+          "id": "species-mxe0l26x7e8",
+          "name": "Darug",
+          "desc": ""
+        },
+        {
+          "id": "species-mxe0l4mgexx",
+          "name": "Theerkin",
+          "desc": ""
+        }
+      ],
+      "birthRate": 1.1,
+      "climate": "arid",
+      "terrain": "hilly",
+      "temp": "mild",
+      "precip": "medium",
+      "climateMult": 1.1,
+      "terrainMult": 1.1,
+      "tempMult": 1.1,
+      "precipMult": 1.1
     }
   ],
   "languages": [
