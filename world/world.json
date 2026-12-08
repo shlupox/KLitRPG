@@ -225,7 +225,7 @@
     "farmForce": 6000,
     "foodYield": 1,
     "crowd": 0.5,
-    "mix": 40,
+    "mix": 45,
     "hearthPick": 10,
     "hearthAuto": {
       "human": true,
@@ -239,7 +239,7 @@
       "species-mxe0o5d9w9w": true
     },
     "scoutMi": 100,
-    "speciesNorm": 30,
+    "speciesNorm": 35,
     "normMin": 0.5,
     "assim": 5
   },
