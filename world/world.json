@@ -189,7 +189,7 @@
       "darug": 4000,
       "sektin": 5000,
       "theerkin": 5000,
-      "species-mxdxpdy7s67": 0
+      "species-mxdxpdy7s67": 1000
     },
     "hearths": {
       "lin-primordial": 158826,
@@ -198,7 +198,8 @@
       "ddokin": 191057,
       "dwarf": 273023,
       "ogre": 160524,
-      "species-mxdxoxbmvod": 165845
+      "species-mxdxoxbmvod": 165845,
+      "species-mxdxx3jp2bw": 11382
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
