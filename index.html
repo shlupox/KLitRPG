@@ -8809,7 +8809,7 @@ const HG_SECTIONS = [
     ["snaps", "Snapshots", "", "How many points in time the Year slider under the map holds", 2, 200, 1, 21],
     ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross. Bands cross only when no unsettled land in reach over land has room for them, and then take the nearest unsettled land across the water that can feed them at all, however poor. Static: it doesn't change over time.", 0, 2000, 10, 100],
     ["scoutMi", "Scout distance", "miles", "How far over land a band can go to settle, counted in hexes walked over land (any land, settled or not). At one hex's width or less it sees only its neighbours. Static: it doesn't change over time.", 0, 1000, 5, 75],
-    ["blendYrs", "Blending interval", "years", "How often Neighbour mixing, Species normalization and Assimilation run, each at its rate for that many years (rounded to whole steps, at least one). Longer runs faster and blends in coarser jumps. Static: it doesn't change over time.", 0, 2000, 50, 200],
+    ["blendYrs", "Blending interval", "years", "How often Neighbour mixing, Species normalization and Assimilation run, each at its rate per century compounded over the interval (45% a century every 400 years is 91% each time). Rounded to whole steps that divide the time between snapshots, so every snapshot is taken just after a blend. Longer runs faster and blends in coarser jumps. Static: it doesn't change over time.", 0, 2000, 50, 200],
     ["seed", "Seed", "", "Fixes the dice: the same seed and settings give the same run", 1, 999999, 1, 1],
   ]},
   {name: "Food", note: "What a hex feeds per km², before a species' habitat multipliers. People whose culture forages get gathering + hunting + fishing. People whose culture farms get farming in full, gathering and hunting on the hex's land that isn't farmland (fields displace wild plants and game), and all the fishing. Never less than the least food.", fields: [
@@ -9070,7 +9070,12 @@ async function hgRun(hearthsOnly){
         par: CU.map(c => ({...c.par})), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)}); };
     snap(0);
     const incC = new Float32Array(nL * NC), G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
-    const BL = Math.max(STEP, Math.round(C.blendYrs / STEP) * STEP); // the blending interval, in whole steps
+    // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
+    // at the same point of the blending cycle (just after a blend) and the map doesn't flicker between snapshots (owner, 2026-12-08)
+    const BL = (() => { const n = Math.round(snapEvery / STEP), want = Math.max(1, Math.round(C.blendYrs / STEP)); let best = 1;
+      for (let d = 1; d <= n; d++) if (n % d === 0 && Math.abs(d - want) < Math.abs(best - want)) best = d; return best * STEP; })();
+    // a rate per century, compounded over the blending interval: 45% a century over 400 years is 1 − 0.55⁴ ≈ 91%
+    const perBlend = pct => pct > 0 ? 1 - Math.pow(Math.max(0, 1 - pct / 100), BL / 100) : 0;
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures: forced on every culture from its year; before that, a culture discovers it
@@ -9142,7 +9147,7 @@ async function hgRun(hearthsOnly){
       if (blend){
       for (let i = 0; i < nL; i++){ MT[i] = 0; MN[i] = 0; if (!T[i]) continue;
         for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x >= 0 && T[x] > 0) MN[i]++; } if (!MN[i]) continue;
-        const m = QH(i).mix, rate = m > 0 ? Math.min(0.5, m / 100 * BL / 100) : 0; each(i, s => { const j = i * NS + s, w = P[j] * rate; MW[j] = w; MT[i] += w; }); }
+        const m = QH(i).mix, rate = Math.min(0.5, perBlend(m)); each(i, s => { const j = i * NS + s, w = P[j] * rate; MW[j] = w; MT[i] += w; }); }
       const mixSend = (a, b, amt) => { const f = amt / MT[a], fc = amt / T[a], pa = a * NS, pb = b * NS, ca = a * NC, cb = b * NC;
         for (let m = mLo[a]; m; m &= m - 1){ const s = 31 - Math.clz32(m & -m), v = MW[pa + s] * f; inc[pa + s] -= v; inc[pb + s] += v; }
         for (let m = mHi[a]; m; m &= m - 1){ const s = 63 - Math.clz32(m & -m), v = MW[pa + s] * f; inc[pa + s] -= v; inc[pb + s] += v; }
@@ -9161,12 +9166,12 @@ async function hgRun(hearthsOnly){
       }
       // species normalization: each hex's species (those above the minimum share) move part of the way toward their split by birth rate, their total unchanged
       if (blend) for (let i = 0; i < nL; i++){ const a = mLo[i], b = mHi[i]; if (!(a || b) || (b === 0 && (a & (a - 1)) === 0) || (a === 0 && (b & (b - 1)) === 0)) continue;
-        const q = QH(i), f = q.speciesNorm > 0 ? Math.min(1, q.speciesNorm / 100 * BL / 100) : 0; if (!f) continue;
+        const q = QH(i), f = perBlend(q.speciesNorm); if (!f) continue;
         const lo = T[i] * q.normMin / 100; let bw = 0, t = 0, n = 0; each(i, s => { const x = P[i * NS + s]; if (x >= lo && x >= 1){ bw += brate[s]; t += x; n++; } }); if (n < 2 || !(bw > 0)) continue;
         each(i, s => { const j = i * NS + s; if (P[j] >= lo && P[j] >= 1) P[j] += f * (t * brate[s] / bw - P[j]); }); }
       // assimilation: in each hex, part of every other culture's people take up the ruling culture, their species unchanged
       if (blend) for (let i = 0; i < nL; i++){ const k = RU[i]; if (k < 0) continue; const a = cLo[i], b = cHi[i]; if ((b === 0 && (a & (a - 1)) === 0) || (a === 0 && (b & (b - 1)) === 0)) continue;
-        const r = CU[k].ps.assim, f = r > 0 ? Math.min(1, r / 100 * BL / 100) : 0; if (!f) continue; let moved = 0;
+        const r = CU[k].ps.assim, f = perBlend(r); if (!f) continue; let moved = 0;
         eachC(i, c => { if (c === k) return; const j = i * NC + c, v = CC[j] * f; CC[j] -= v; moved += v; if (CC[j] < 0.5){ moved += CC[j]; CC[j] = 0; clrC(i, c); } });
         CC[i * NC + k] += moved; }
       // culture drifts each century
