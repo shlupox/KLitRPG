@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T03:48:25.882Z",
+  "savedAt": "2026-12-08T13:53:02.406Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5305,24 +5305,32 @@
           "id": "human",
           "name": "Human",
           "desc": "",
-          "climate": "arid",
+          "climate": "temperate",
           "terrain": "hilly",
           "temp": "mild",
-          "precip": "low"
+          "precip": "medium"
         },
         {
           "id": "forod",
           "name": "Forod",
           "desc": "",
           "lifespan": 130,
-          "birthRate": 1
+          "birthRate": 1,
+          "climate": "polar",
+          "terrain": "flat",
+          "temp": "cold",
+          "precip": "low"
         },
         {
           "id": "varnal",
           "name": "Varnal",
           "desc": "",
           "lifespan": 50,
-          "birthRate": 0.8
+          "birthRate": 0.8,
+          "climate": "arid",
+          "terrain": "mountainous",
+          "temp": "mild",
+          "precip": "low"
         }
       ],
       "lifespan": 80,
@@ -5338,8 +5346,8 @@
           "id": "elf",
           "name": "Elf",
           "desc": "",
-          "climate": "arid",
-          "terrain": "hilly",
+          "climate": "temperate",
+          "terrain": "mountainous",
           "temp": "mild",
           "precip": "medium"
         },
@@ -5348,14 +5356,22 @@
           "name": "Elohin",
           "desc": "",
           "lifespan": 180,
-          "birthRate": 1
+          "birthRate": 1,
+          "climate": "tropical",
+          "terrain": "flat",
+          "temp": "hot",
+          "precip": "high"
         },
         {
           "id": "guenir",
           "name": "Guenir",
           "desc": "",
           "lifespan": 400,
-          "birthRate": 0.6
+          "birthRate": 0.6,
+          "climate": "tropical",
+          "terrain": "hilly",
+          "temp": "hot",
+          "precip": "high"
         }
       ],
       "lifespan": 320,
@@ -5373,7 +5389,7 @@
           "desc": "",
           "lifespan": 30,
           "climate": "temperate",
-          "terrain": "hilly",
+          "terrain": "flat",
           "temp": "mild",
           "precip": "medium"
         },
@@ -5382,21 +5398,33 @@
           "name": "Hune",
           "desc": "",
           "size": "Tiny",
-          "birthRate": 0.25
+          "birthRate": 0.25,
+          "climate": "tropical",
+          "terrain": "mountainous",
+          "temp": "hot",
+          "precip": "high"
         },
         {
           "id": "goblin",
           "name": "Goblin",
           "desc": "",
           "lifespan": 40,
-          "birthRate": 1
+          "birthRate": 1,
+          "climate": "temperate",
+          "terrain": "mountainous",
+          "temp": "mild",
+          "precip": "high"
         },
         {
           "id": "shelvet",
           "name": "Gnome",
           "desc": "",
           "lifespan": 260,
-          "birthRate": 0.5
+          "birthRate": 0.5,
+          "climate": "polar",
+          "terrain": "hilly",
+          "temp": "cold",
+          "precip": "medium"
         },
         {
           "id": "species-mxdxu318kpy",
@@ -5404,7 +5432,11 @@
           "desc": "",
           "size": "Tiny",
           "lifespan": 260,
-          "birthRate": 0.25
+          "birthRate": 0.25,
+          "climate": "arid",
+          "terrain": "flat",
+          "temp": "hot",
+          "precip": "medium"
         },
         {
           "id": "species-mxdxuk337ik",
@@ -5412,7 +5444,11 @@
           "desc": "",
           "lifespan": 60,
           "size": "Medium",
-          "birthRate": 0.25
+          "birthRate": 0.25,
+          "climate": "continental",
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "medium"
         }
       ],
       "lifespan": 30,
@@ -5427,7 +5463,11 @@
         {
           "id": "dwarf",
           "name": "Dwarf",
-          "desc": ""
+          "desc": "",
+          "climate": "polar",
+          "terrain": "mountainous",
+          "temp": "cold",
+          "precip": "low"
         },
         {
           "id": "sektin",
@@ -5435,7 +5475,11 @@
           "desc": "",
           "size": "Medium",
           "lifespan": 40,
-          "birthRate": 0.7
+          "birthRate": 0.7,
+          "climate": "arid",
+          "terrain": "mountainous",
+          "temp": "cold",
+          "precip": "low"
         }
       ],
       "lifespan": 120,
@@ -5450,7 +5494,11 @@
         {
           "id": "ogre",
           "name": "Ogre",
-          "desc": ""
+          "desc": "",
+          "climate": "polar",
+          "terrain": "mountainous",
+          "temp": "cold",
+          "precip": "medium"
         }
       ],
       "lifespan": 60,
@@ -5467,14 +5515,22 @@
         {
           "id": "species-mxdxoxbmvod",
           "name": "Peltr",
-          "desc": ""
+          "desc": "",
+          "climate": "continental",
+          "terrain": "hilly",
+          "temp": "cold",
+          "precip": "medium"
         },
         {
           "id": "species-mxdxpdy7s67",
           "name": "Bolan",
           "desc": "Spongy and large folk with four fingers",
           "lifespan": 120,
-          "birthRate": 0.7
+          "birthRate": 0.7,
+          "climate": "polar",
+          "terrain": "mountainous",
+          "temp": "cold",
+          "precip": "high"
         }
       ],
       "birthRate": 1
@@ -5489,7 +5545,11 @@
         {
           "id": "species-mxdxx3jp2bw",
           "name": "Saerfim",
-          "desc": ""
+          "desc": "",
+          "climate": "continental",
+          "terrain": "flat",
+          "temp": "mild",
+          "precip": "medium"
         }
       ],
       "birthRate": 1
@@ -5504,7 +5564,11 @@
         {
           "id": "species-mxe0kzegxfh",
           "name": "Orc",
-          "desc": ""
+          "desc": "",
+          "climate": "arid",
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "low"
         },
         {
           "id": "species-mxe0l26x7e8",
@@ -5512,12 +5576,20 @@
           "desc": "",
           "lifespan": 70,
           "birthRate": 0.6,
-          "size": "Large"
+          "size": "Large",
+          "climate": "arid",
+          "terrain": "hilly",
+          "temp": "hot",
+          "precip": "low"
         },
         {
           "id": "species-mxe0l4mgexx",
           "name": "Theerkin",
-          "desc": ""
+          "desc": "",
+          "climate": "arid",
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "medium"
         }
       ],
       "birthRate": 1.1
@@ -5532,7 +5604,11 @@
         {
           "id": "species-mxe0o5d9w9w",
           "name": "Teufel",
-          "desc": ""
+          "desc": "",
+          "climate": "arid",
+          "terrain": "flat",
+          "temp": "mild",
+          "precip": "medium"
         }
       ],
       "birthRate": 1.1
