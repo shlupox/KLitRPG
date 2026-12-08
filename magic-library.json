@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T03:47:53.680Z",
+  "savedAt": "2026-12-08T03:48:08.166Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5304,7 +5304,11 @@
         {
           "id": "human",
           "name": "Human",
-          "desc": ""
+          "desc": "",
+          "climate": "arid",
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "low"
         },
         {
           "id": "forod",
