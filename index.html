@@ -906,6 +906,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .best-name{width:100%;min-width:14ch;font-weight:600}
 .best-desc{width:100%;min-width:20ch}
 .habtab td{padding:3px 6px}
+.hs-title{margin:22px 0 4px}.hs-sub{margin:16px 0 6px}
+.hs-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0}.hs-dim{width:7.5em;font-weight:600;padding-top:6px;font-size:13px}
+.hs-box{flex:1 1 9em;max-width:16em;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2,rgba(255,255,255,.03))}.hs-box.hs-empty{opacity:.65}.hs-box.hs-any{border-style:dashed}
+.hs-bh{display:flex;justify-content:space-between;gap:6px;font-size:12.5px}.hs-bar{height:4px;border-radius:2px;background:rgba(127,127,127,.18);margin:4px 0 5px}.hs-bar i{display:block;height:100%;border-radius:2px;background:var(--accent,#9b87f5)}
+.hs-chips{display:flex;flex-wrap:wrap;gap:4px}.hs-chip{font-size:11.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.hs-grid{border-collapse:collapse;font-size:11.5px}.hs-grid th,.hs-grid td{border:1px solid var(--line);padding:3px 4px}.hs-grid td{width:5.2em;height:2.6em;vertical-align:top;background:rgba(155,135,245,var(--a,0))}
+.hs-grid td.hs-none{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.08) 4px 8px)}.hs-gh{font-weight:600}.hs-sh{font-weight:400;color:var(--faint,#999)}.hs-rh{text-align:left;white-space:nowrap}
+.hs-grid tr.hs-first th,.hs-grid tr.hs-first td{border-top:2px solid var(--line)}.hs-pct{display:block;font-size:10px;opacity:.8}.hs-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}.hs-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
 .habtab .selsm{width:auto}
 .hab-mult{width:7ch}
 .hab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr) 90px);gap:8px 10px;align-items:end}
@@ -3089,7 +3097,50 @@ function renderLinMap(){
   }).join("");
   el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div>
     <p class="note">Where each species prefers to settle. In the History generator, a hex that matches a preference multiplies the food it gives that species (that species only); every match applies. Each measure is read from the map: hover a heading for its classes, and see them under Map → Layers → Habitat. A sub-species left blank inherits its lineage's value. Click a name to open its page below.</p>
-    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th>${HAB_DIMS.map(d => `<th data-tip="${esc(d.list.map(c => c[1] + ": " + c[2]).join(" · "))}">${d.name}</th><th>Food ×</th>`).join("")}<th data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization). 2 against 1 settles a shared hex at two thirds and one third. Blank: inherit, or 1.">Birth rate</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th>${HAB_DIMS.map(d => `<th data-tip="${esc(d.list.map(c => c[1] + ": " + c[2]).join(" · "))}">${d.name}</th><th>Food ×</th>`).join("")}<th data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization). 2 against 1 settles a shared hex at two thirds and one third. Blank: inherit, or 1.">Birth rate</th></tr></thead><tbody>${body}</tbody></table></div>${habSlotsHTML()}`;
+}
+// Habitat slots (owner, 2026-12-07): every class of each measure and who prefers it, then every combination of the four
+// (climate and elevation down, temperature and precipitation across) with the species that match all their preferences
+// there, shaded by how much land it covers, so the world can be carved into fields for each species to look for.
+let habLand = null; // land hexes per class and per combination, counted once the map is loaded
+function habLandCounts(){
+  if (habLand || !M) return habLand;
+  const n = HAB_DIMS.map(d => d.list.length), combo = new Int32Array(n.reduce((a, b) => a * b, 1)), per = HAB_DIMS.map((d, k) => new Int32Array(n[k])); let all = 0;
+  for (let v = 0; v < M.N; v++){ if (!hgLand(v)) continue; let idx = 0, ok = true;
+    HAB_DIMS.forEach((d, k) => { const c = d.list.findIndex(x => x[0] === d.of(v)); if (c < 0) ok = false; else { per[k][c]++; idx = idx * n[k] + c; } });
+    if (ok){ combo[idx]++; all++; } }
+  return habLand = {combo, per, all, n};
+}
+function habSlotsHTML(){
+  const peoples = hgPeoples(); if (!peoples.length) return "";
+  const hab = Object.fromEntries(peoples.map(p => [p.id, speciesHabitat(p.id) || {}])), L = habLandCounts();
+  const chip = p => `<span class="hs-chip" style="--c:rgb(${p.color.join(",")})" title="${esc(p.name)}${p.name !== p.lineageName ? ` (${esc(p.lineageName)})` : ""}">${esc(p.name)}</span>`;
+  const dot = p => `<i class="hs-dot" style="background:rgb(${p.color.join(",")})" title="${esc(p.name)}"></i>`;
+  const pct = (x, all) => all ? (x / all * 100 >= 10 ? Math.round(x / all * 100) : (x / all * 100).toFixed(1)) + "%" : "";
+  // each measure's classes, and the species that prefer each one
+  const rows = HAB_DIMS.map((d, k) => { const any = peoples.filter(p => !hab[p.id][d.key]);
+    return `<div class="hs-row"><div class="hs-dim">${esc(d.name)}</div>${d.list.map(([id, nm, tip], c) => { const who = peoples.filter(p => hab[p.id][d.key] === id);
+      return `<div class="hs-box${who.length ? "" : " hs-empty"}" title="${esc(tip)}"><div class="hs-bh"><b>${esc(nm)}</b>${L ? `<span class="faint">${pct(L.per[k][c], L.all)} of land</span>` : ""}</div>
+        ${L ? `<div class="hs-bar"><i style="width:${(L.per[k][c] / L.all * 100).toFixed(1)}%"></i></div>` : ""}<div class="hs-chips">${who.map(chip).join("") || `<span class="faint">No one</span>`}</div></div>`; }).join("")}
+      ${any.length ? `<div class="hs-box hs-any"><div class="hs-bh"><b>No preference</b></div><div class="hs-chips">${any.map(chip).join("")}</div></div>` : ""}</div>`; }).join("");
+  // every combination: climate × elevation down, temperature × precipitation across
+  const [C, E, Tm, Pr] = HAB_DIMS, open = peoples.filter(p => HAB_DIMS.every(d => !hab[p.id][d.key])), picky = peoples.filter(p => !open.includes(p));
+  const fits = (p, ids) => HAB_DIMS.every((d, k) => !hab[p.id][d.key] || hab[p.id][d.key] === ids[k]);
+  const max = L ? Math.max(1, ...L.combo) : 1;
+  const grid = `<table class="hs-grid"><thead><tr><th colspan="2"></th>${Tm.list.map(([, nm]) => `<th colspan="${Pr.list.length}" class="hs-gh">${esc(nm)}</th>`).join("")}</tr>
+    <tr><th colspan="2"></th>${Tm.list.map(() => Pr.list.map(([, nm]) => `<th class="hs-sh">${esc(nm)} rain</th>`).join("")).join("")}</tr></thead><tbody>
+    ${C.list.map(([cid, cnm], ci) => E.list.map(([eid, enm], ei) => `<tr class="${ei === 0 ? "hs-first" : ""}">${ei === 0 ? `<th rowspan="${E.list.length}" class="hs-gh hs-rh">${esc(cnm)}</th>` : ""}<th class="hs-sh hs-rh">${esc(enm)}</th>
+      ${Tm.list.map(([tid, tnm], ti) => Pr.list.map(([pid, pnm], pi) => { const ids = [cid, eid, tid, pid], who = picky.filter(p => fits(p, ids));
+        const idx = ((ci * E.list.length + ei) * Tm.list.length + ti) * Pr.list.length + pi, x = L ? L.combo[idx] : null;
+        const tip = `${cnm} · ${enm} · ${tnm} · ${pnm} rain${L ? `: ${x ? `${pct(x, L.all)} of land (${fmt(x)} hexes)` : "no land"}` : ""}${who.length ? `. Fits ${who.map(p => p.name).join(", ")}` : ". No species picks this"}`;
+        return `<td class="${L && !x ? "hs-none" : ""}" style="${L && x ? `--a:${(0.08 + 0.5 * Math.sqrt(x / max)).toFixed(2)}` : ""}" title="${esc(tip)}">${L && x ? `<span class="hs-pct">${pct(x, L.all)}</span>` : ""}<span class="hs-dots">${who.map(dot).join("")}</span></td>`; }).join("")).join("")}</tr>`).join("")).join("")}
+    </tbody></table>`;
+  return `<h3 class="hs-title">Habitat slots</h3>
+    <p class="note">Each measure's classes and who prefers them, then every combination of the four. A species shows in a combination when it matches all its preferences there; a measure it leaves blank matches anything. Shading is how much land the combination covers; hover a box or cell for details.${L ? "" : ` <button class="linkbtn" id="hsLoadMap">Load the map</button> to see how much land each covers.`}</p>
+    ${rows}
+    <h4 class="hs-sub">Every combination <span class="faint">climate and elevation down, temperature and precipitation across</span></h4>
+    <div style="overflow-x:auto">${grid}</div>
+    ${open.length ? `<p class="faint" style="margin-top:6px">No preferences at all, so they fit every combination: ${open.map(p => esc(p.name)).join(", ")}</p>` : ""}`;
 }
 $("#linMap").addEventListener("change", e => {
   const t = e.target, d = t.dataset; if (!d.hab) return;
@@ -3101,6 +3152,7 @@ $("#linMap").addEventListener("change", e => {
 $("#linMap").addEventListener("click", e => {
   if (e.target.id === "vzNewLineage"){ const ln = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", species:[]};
     lib.lineages.push(ln); libSel.lineages = ln.id; saveLib(); renderLibrary(); refreshSpeciesUI(); const ti = $("#libEditor .ed-title"); if (ti){ ti.focus(); ti.select(); } return; }
+  if (e.target.id === "hsLoadMap"){ mapLoad(); e.target.textContent = "Loading the map…"; return; }
   if (e.target.closest("select, input")) return; // editing in the table
   const tr = e.target.closest("[data-map-lin]"); if (!tr) return;
   if (libSel.lineages === tr.dataset.mapLin && !tr.dataset.mapSp){ libSel.lineages = null; renderLibItems(); renderLibEditor(); renderLinMap(); return; }
@@ -6783,7 +6835,8 @@ function mapLoad(){
     addDerivedLayers();
     M.riverAt = new Int32Array(M.N).fill(-1); M.rivers.cell.forEach((c, i) => M.riverAt[c] = i);
     mapLoading = false; mapProgress = "";
-    mapInitGL(); renderMapViz(); renderLibEditor();
+    if ($("#mapGL")) mapInitGL(); // loaded from another page (the Species page's Habitat slots): the Map page sets up its canvas when first opened
+    renderMapViz(); renderLibEditor(); renderLinMap();
     } catch (err){ console.error(err); mapErr = "The map failed to start: " + (err.message || err); mapLoading = false; renderMapStatus(); }
   };
   wk.onerror = e => { mapErr = "The map worker failed: " + (e.message || "unknown error"); mapLoading = false; renderMapStatus(); };
@@ -7218,6 +7271,7 @@ function renderMapViz(){
   try { renderWorldPanel(); } catch (e){ console.error(e); } // the panel must never stop the map loading
   renderMapStatus();
   if (!M){ mapLoad(); return; }
+  if (!MGL && !mapErr) mapInitGL();
   renderMapCell();
   histEnsure();
   renderMapSide(); mapResize();
