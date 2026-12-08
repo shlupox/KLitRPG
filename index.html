@@ -9208,18 +9208,29 @@ function hgHex(v){ // [[species index, people]], largest first
 }
 // each culture's colour on the map: hues spread by the golden angle in the order cultures were born, so neighbours in time differ
 const hgCultureColor = k => k < 0 ? [140, 140, 140] : hsl((k * 137.508 + 18) % 360, 68, 54);
-// the map colours each hex by the culture that rules it (owner, 2026-12-08), fainter where it holds fewer people than it feeds;
-// with one species picked in the legend (HG.only), only the hexes it lives in, by how many of it live there; with one culture
-// picked (HG.onlyC), only the hexes its people live in, in its colour, by how many of them live there
+// the map colours each hex by the culture that rules it (owner, 2026-12-08). Opacity follows how many people live there, normalized
+// to the least and most populated hexes shown in this snapshot on a log scale (owner, 2026-12-08), in the colour texture's full 256
+// steps: nearly clear on the thinnest hex, nearly solid on the densest. With one species picked in the legend (HG.only), only the
+// hexes it lives in, by how many of it live there; with one culture picked (HG.onlyC), only the hexes its people live in, in its colour.
+const HG_A_MIN = 0.06, HG_A_MAX = 0.92;
 function hgColouring(){
   if (!HG.res || !HG.show) return null; const vw = hgView(); if (!vw) return null;
-  const r = HG.res, sn = r.snaps[HG.at], only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
-  return {key: `hg:${HG.rev}:${HG.at}:${HG.only ?? ""}:${HG.onlyC ?? ""}`, alpha: 0.7, color: v => { if (vw.start[v] < 0) return [0, 0, 0, 0]; const i = r.li[v], K = i >= 0 ? r.base[i] : 1;
-    let n = vw.tot[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1;
-    if (HG.onlyC != null){ if (onlyC == null || vw.cstart[v] < 0) return [0, 0, 0, 0]; n = 0; for (let q = vw.cstart[v]; q < vw.cend[v]; q++) if (sn.cK[q] === onlyC) n = sn.cPop[q]; if (!(n >= 1)) return [0, 0, 0, 0]; k = onlyC; }
-    else if (HG.only != null){ if (only == null) return [0, 0, 0, 0]; n = 0; for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) n = sn.pop[q]; if (!(n >= 1)) return [0, 0, 0, 0]; if (k < 0) k = r.cuOf[only]; }
-    else if (k < 0) k = r.cuOf[vw.dom[v]] ?? -1;
-    const c = hgCultureColor(k); return [c[0], c[1], c[2], Math.round(255 * (0.35 + 0.65 * Math.min(1, n / K)))]; }};
+  const r = HG.res, sn = r.snaps[HG.at], N = M.N, only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
+  const key = `hg:${HG.rev}:${HG.at}:${HG.only ?? ""}:${HG.onlyC ?? ""}`;
+  if (!vw.shade || vw.shade.key !== key){ // what each hex shows (people, culture) and the range to normalize over
+    const n = new Float32Array(N), k = new Int16Array(N).fill(-1); let lo = Infinity, hi = 0;
+    for (let v = 0; v < N; v++){ if (vw.start[v] < 0) continue; const i = r.li[v]; let x = vw.tot[v], c = sn.rule && i >= 0 ? sn.rule[i] : -1;
+      if (HG.onlyC != null){ x = 0; if (onlyC != null && vw.cstart[v] >= 0) for (let q = vw.cstart[v]; q < vw.cend[v]; q++) if (sn.cK[q] === onlyC) x = sn.cPop[q]; c = onlyC; }
+      else if (HG.only != null){ x = 0; if (only != null) for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) x = sn.pop[q]; if (c < 0) c = r.cuOf[only ?? 0]; }
+      else if (c < 0) c = r.cuOf[vw.dom[v]] ?? -1;
+      if (!(x >= 1)) continue; n[v] = x; k[v] = c; if (x < lo) lo = x; if (x > hi) hi = x; }
+    const L0 = Math.log(lo), span = hi > lo ? Math.log(hi) - L0 : 0;
+    vw.shade = {key, n, k, L0, span};
+  }
+  const sh = vw.shade;
+  return {key, alpha: 1, color: v => { const x = sh.n[v]; if (!(x >= 1)) return [0, 0, 0, 0];
+    const f = sh.span > 0 ? (Math.log(x) - sh.L0) / sh.span : 1, c = hgCultureColor(sh.k[v]);
+    return [c[0], c[1], c[2], Math.round(255 * (HG_A_MIN + (HG_A_MAX - HG_A_MIN) * f))]; }};
 }
 function hgPeopleHTML(v){
   const list = hgHex(v), r = HG.res; if (!r) return "";
