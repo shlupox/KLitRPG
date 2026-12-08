@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:01:56.769Z",
+  "savedAt": "2026-12-08T00:02:11.045Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5548,7 +5548,11 @@
         {
           "id": "species-mxdxpdy7s67",
           "name": "Bolan",
-          "desc": "Spongy and large folk with four fingers"
+          "desc": "Spongy and large folk with four fingers",
+          "lifespan": 120,
+          "climate": "tropical",
+          "terrain": "flat",
+          "temp": "mild"
         }
       ],
       "climate": "temperate",
