@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:39:14.151Z",
+  "savedAt": "2026-12-08T00:39:23.037Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5310,7 +5310,8 @@
           "lifespan": 160,
           "terrain": "mountainous",
           "temp": "mild",
-          "precip": "low"
+          "precip": "low",
+          "birthRate": 1
         },
         {
           "id": "forod",
@@ -5385,7 +5386,8 @@
       "climateMult": 1.1,
       "terrainMult": 1.1,
       "tempMult": 1.1,
-      "precipMult": 1.1
+      "precipMult": 1.1,
+      "birthRate": 1.2
     },
     {
       "id": "lin-gnome",
