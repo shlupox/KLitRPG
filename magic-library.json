@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:05:25.068Z",
+  "savedAt": "2026-12-08T00:05:38.862Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5427,7 +5427,13 @@
         {
           "id": "species-mxdxu318kpy",
           "name": "Mapokante",
-          "desc": ""
+          "desc": "",
+          "size": "Tiny",
+          "lifespan": 260,
+          "climate": "arid",
+          "terrain": "mountainous",
+          "temp": "hot",
+          "precip": "low"
         }
       ],
       "lifespan": 30,
