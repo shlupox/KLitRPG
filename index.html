@@ -950,7 +950,9 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
 .hg-time{display:flex;align-items:center;gap:8px;margin-bottom:6px;width:100%}.hg-time label{display:flex;align-items:center;gap:8px;flex:1}.hg-time input[type=range]{flex:1;min-width:160px}
-.hg-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.hg-rule{font-size:12.5px;margin-top:4px}.hg-mix i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.hg-legsp{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:0 6px 0 3px;cursor:pointer}.hg-legsp:hover{border-color:var(--line)}.hg-legsp.on{border-color:var(--accent,#9b87f5);background:color-mix(in srgb,var(--accent,#9b87f5) 18%,transparent)}
+#hgLegList:has(.hg-legsp.on) .hg-legsp:not(.on){opacity:.5}
+.hg-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.hg-rule{font-size:12.5px;margin-top:4px}.hg-mix i,.hg-rule i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .cg-sec{border-top:1px solid var(--line);padding:12px 0 4px;margin-bottom:8px}
 .cg-sec h3{margin:0;font-size:15px}.cg-sec h3 .faint{font-weight:400;font-size:13px}
 .cg-dtab{margin:8px 0}.cg-dtab td{vertical-align:top}.cg-dtab .cg-q{font-weight:400;font-size:12px}
@@ -8864,7 +8866,7 @@ const HG_SECTIONS = [
 ];
 const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
-const HG = {res: null, at: 0, show: true, rev: 0, view: null};
+const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null};
 function hgCfg(){
   if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
@@ -9183,7 +9185,7 @@ async function hgRun(hearthsOnly){
     }
     HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: drivenVars().map(k => ({id: k, name: varName(k)})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
       auto: Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true])), landList, li, base, snaps, events};
-    HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true;
+    HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true; HG.only = null;
     // keep the hearths it chose, so the next run starts from them unless moved
     Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
   } catch (e){ console.error(e); alert("The History generator stopped: " + (e && e.message || e)); }
@@ -9203,11 +9205,18 @@ function hgHex(v){ // [[species index, people]], largest first
   const sn = HG.res.snaps[HG.at], out = []; for (let q = vw.start[v]; q < vw.end[v]; q++) out.push([sn.sp[q], sn.pop[q]]);
   return out.sort((a, b) => b[1] - a[1]);
 }
+// each culture's colour on the map: hues spread by the golden angle in the order cultures were born, so neighbours in time differ
+const hgCultureColor = k => k < 0 ? [140, 140, 140] : hsl((k * 137.508 + 18) % 360, 68, 54);
+// the map colours each hex by the culture that rules it (owner, 2026-12-08), fainter where it holds fewer people than it feeds;
+// with one species picked in the legend (HG.only), only the hexes it lives in, by how many of it live there
 function hgColouring(){
   if (!HG.res || !HG.show) return null; const vw = hgView(); if (!vw) return null;
-  const r = HG.res, cols = r.peoples.map(p => p.color);
-  return {key: `hg:${HG.rev}:${HG.at}`, alpha: 0.7, color: v => { const s = vw.dom[v]; if (s < 0) return [0, 0, 0, 0]; const i = r.li[v], K = i >= 0 ? r.base[i] : 1;
-    const c = cols[s]; return [c[0], c[1], c[2], Math.round(255 * (0.35 + 0.65 * Math.min(1, vw.tot[v] / K)))]; }};
+  const r = HG.res, sn = r.snaps[HG.at], only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null;
+  return {key: `hg:${HG.rev}:${HG.at}:${only ?? ""}`, alpha: 0.7, color: v => { if (vw.start[v] < 0) return [0, 0, 0, 0]; const i = r.li[v], K = i >= 0 ? r.base[i] : 1;
+    let n = vw.tot[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1;
+    if (only != null){ n = 0; for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) n = sn.pop[q]; if (!(n >= 1)) return [0, 0, 0, 0]; if (k < 0) k = r.cuOf[only]; }
+    else if (k < 0) k = r.cuOf[vw.dom[v]] ?? -1;
+    const c = hgCultureColor(k); return [c[0], c[1], c[2], Math.round(255 * (0.35 + 0.65 * Math.min(1, n / K)))]; }};
 }
 function hgPeopleHTML(v){
   const list = hgHex(v), r = HG.res; if (!r) return "";
@@ -9222,8 +9231,8 @@ function hgRuleHTML(v, list){
   const r = HG.res, sn = r.snaps[HG.at], i = r.li[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1, by = new Map(), vw = hgView();
   if (sn.cCells && vw && vw.cstart[v] >= 0) for (let q = vw.cstart[v]; q < vw.cend[v]; q++) by.set(sn.cK[q], sn.cPop[q]);
   else for (const [s, x] of list){ const c = r.cuOf[s]; if (c >= 0) by.set(c, (by.get(c) || 0) + x); }
-  const sw = c => `<i style="background:rgb(${r.peoples[r.cultures[c].species[0]].color.join(",")})"></i>`;
-  return `${k >= 0 ? `<div class="hg-rule">Ruled by the <b>${esc(hgCultureName(r, k))}</b>${r.cultures[k].farmYear != null && r.cultures[k].farmYear <= sn.y ? ` <span class="faint">· farmed</span>` : ""}</div>` : ""}
+  const sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
+  return `${k >= 0 ? `<div class="hg-rule">${sw(k)}Ruled by the <b>${esc(hgCultureName(r, k))}</b>${r.cultures[k].farmYear != null && r.cultures[k].farmYear <= sn.y ? ` <span class="faint">· farmed</span>` : ""}</div>` : ""}
     <div class="hg-mix"><span class="faint">Cultures</span>${[...by].sort((a, b) => b[1] - a[1]).map(([c, x]) => `<span>${sw(c)}${esc(hgCultureName(r, c))} <b>${fmtPop(x)}</b></span>`).join("")}</div>`;
 }
 // the legend under the map: the time slider and each species' numbers then
@@ -9231,14 +9240,20 @@ function hgLegendHTML(){
   const r = HG.res, sn = r.snaps[HG.at];
   return `<div class="hg-time"><label>Year <input type="range" min="0" max="${r.snaps.length - 1}" step="1" value="${HG.at}" data-hgat aria-label="Year of the History run"></label>
       <b id="hgYear">${fmt(sn.y)}</b><span class="faint">of ${fmt(r.span)}</span></div>
-    <div id="hgLegList" class="hg-mix">${hgLegList()}</div>`;
+    <div id="hgLegList">${hgLegList()}</div>`;
 }
 function hgLegList(){
-  const r = HG.res, sn = r.snaps[HG.at];
-  return r.peoples.map((p, s) => [p, s]).filter(([, s]) => sn.tot[s] >= 1).sort((a, b) => sn.tot[b[1]] - sn.tot[a[1]])
-    .map(([p, s]) => `<span title="${esc(`${p.name}: born in year ${fmt(r.born[s])}; the culture it founded now: ${r.drivers.map(d => `${d.name} ×${(((sn.par[r.cuOf[s]] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}`)}"><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)} ${fmtPop(sn.tot[s])}</span>`).join("")
-    || `<span class="faint">No one yet</span>`;
+  const r = HG.res, sn = r.snaps[HG.at], only = HG.only;
+  const sp = r.peoples.map((p, s) => [p, s]).filter(([, s]) => sn.tot[s] >= 1 || s === only).sort((a, b) => sn.tot[b[1]] - sn.tot[a[1]])
+    .map(([p, s]) => `<button class="hg-legsp${only === s ? " on" : ""}" data-hgonly="${s}" aria-pressed="${only === s}" title="${esc(`${p.name}: born in year ${fmt(r.born[s])}. ${only === s ? "Click to show everyone again." : "Click to show only the " + p.name + " on the map."}`)}"><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)} ${sn.tot[s] >= 1 ? fmtPop(sn.tot[s]) : `<span class="faint">none now</span>`}</button>`).join("");
+  const cu = sn.ctot ? r.cultures.map((c, k) => k).filter(k => sn.ctot[k] >= 1).sort((a, b) => sn.ctot[b] - sn.ctot[a])
+    .map(k => `<span title="${esc(`The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ×${(((sn.par[k] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}`)}"><i style="background:rgb(${hgCultureColor(k).join(",")})"></i>${esc(hgCultureName(r, k))} ${fmtPop(sn.ctot[k])}</span>`).join("") : "";
+  return sp || cu ? `<div class="hg-mix"><span class="faint">Cultures</span>${cu || `<span class="faint">none</span>`}</div><div class="hg-mix"><span class="faint">Species</span>${sp}${only != null ? `<button class="linkbtn" data-hgonly="">Show all</button>` : ""}</div>`
+    : `<div class="hg-mix"><span class="faint">No one yet</span></div>`;
 }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgonly]"); if (!b || !HG.res) return;
+  const s = b.dataset.hgonly === "" ? null : +b.dataset.hgonly; HG.only = HG.only === s ? null : s;
+  const l = $("#hgLegList"); if (l) l.innerHTML = hgLegList(); mapDraw(); });
 document.addEventListener("input", e => { const t = e.target; if (!t.dataset || t.dataset.hgat === undefined || !HG.res) return;
   HG.at = +t.value; const sn = HG.res.snaps[HG.at], y = $("#hgYear"), l = $("#hgLegList"); if (y) y.textContent = fmt(sn.y); if (l) l.innerHTML = hgLegList();
   mapDraw(); if (mapSel >= 0) renderLibEditor(); });
@@ -9355,7 +9370,7 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
       <td>${r.cuOf[s] >= 0 ? esc(hgCultureName(r, r.cuOf[s])) : ""}</td></tr>`).join("")}</tbody></table>
     <h4 class="hg-h" style="margin-top:12px">Cultures <span class="faint">each rolled at a species' birth (the species that founded it in grey); people of any species can hold it; the drivers' multipliers at the end</span></h4>
     ${r.cultures.length ? `<table class="mtab hg-tab hg-sum"><thead><tr><th>Culture</th><th>Born</th><th>From</th><th>People at the end</th><th>Hexes ruled at the end</th><th>Farms from</th>${r.drivers.map(d => `<th>${esc(d.name)} ×</th>`).join("")}</tr></thead><tbody>
-    ${r.cultures.map((c, k) => `<tr><th class="rn">${sw(r.peoples[c.species[0]])} ${esc(hgCultureName(r, k))} <span class="faint">${esc(c.species.map(s => r.peoples[s].name).join(", "))}</span></th>
+    ${r.cultures.map((c, k) => `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${hgCultureColor(k).join(",")})"></i> ${esc(hgCultureName(r, k))} <span class="faint">${esc(c.species.map(s => r.peoples[s].name).join(", "))}</span></th>
       <td>Year ${fmt(c.born)}</td><td>${c.parent >= 0 ? `the ${esc(hgCultureName(r, c.parent))}` : `<span class="faint">new</span>`}</td>
       <td>${last.ctot ? (last.ctot[k] >= 1 ? fmtPop(last.ctot[k]) : "Gone") : ""}</td><td>${fmt(ruled[k] || 0)}</td>
       <td>${c.farmYear == null ? `<span class="faint">Never</span>` : c.farmCell < 0 ? `Year ${fmt(c.farmYear)} <span class="faint">forced</span>`
