@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-07T23:58:09.153Z",
+  "savedAt": "2026-12-08T00:00:30.903Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5532,6 +5532,14 @@
       "terrainMult": 1.1,
       "tempMult": 1.1,
       "precipMult": 1.1
+    },
+    {
+      "id": "lin-mxdxnso7xq2",
+      "name": "Peltr",
+      "desc": "",
+      "lifespan": null,
+      "size": "",
+      "species": []
     }
   ],
   "languages": [
