@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:39:04.587Z",
+  "savedAt": "2026-12-08T00:39:14.151Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5319,7 +5319,8 @@
           "lifespan": 130,
           "climate": "temperate",
           "terrain": "hilly",
-          "precip": "medium"
+          "precip": "medium",
+          "birthRate": 1
         },
         {
           "id": "varnal",
@@ -5329,7 +5330,8 @@
           "climate": "arid",
           "terrain": "flat",
           "temp": "hot",
-          "precip": "low"
+          "precip": "low",
+          "birthRate": 0.8
         }
       ],
       "lifespan": 80,
