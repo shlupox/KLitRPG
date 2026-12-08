@@ -240,8 +240,10 @@
     "farPref": 0,
     "enough": 0,
     "scoutCap": 6,
-    "off": {},
-    "farmAt": 40000
+    "off": {
+      "farming": true
+    },
+    "farmAt": null
   },
   "sim": {
     "kind": "settlements",
