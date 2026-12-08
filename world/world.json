@@ -203,7 +203,7 @@
     "falloff": 25,
     "hearthStart": {
       "human": 0,
-      "elf": 0,
+      "elf": 800,
       "dwarf": 1000,
       "ddokin": 700
     },
