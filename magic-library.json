@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T01:22:49.564Z",
+  "savedAt": "2026-12-08T01:22:59.675Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5484,17 +5484,6 @@
           "id": "dwarf",
           "name": "Dwarf",
           "desc": ""
-        },
-        {
-          "id": "orc",
-          "name": "Orc",
-          "desc": "",
-          "size": "Medium",
-          "lifespan": 60,
-          "climate": "arid",
-          "terrain": "hilly",
-          "temp": "mild",
-          "precip": "medium"
         },
         {
           "id": "darug",
