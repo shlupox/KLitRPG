@@ -948,6 +948,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .cg-builder{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .cg-btab{border-collapse:collapse}
 .cg-btab th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:2px 6px}
+.cg-btab .cg-fmv{white-space:nowrap}
 .cg-btab td{padding:3px 6px}
 .cg-sw{display:inline-block;width:12px;height:12px;border-radius:3px}
 .cg-savedh{margin:18px 0 8px;font-size:15px}
@@ -3872,7 +3873,7 @@ function cgBuilderHTML(){
       ${d.features.map((f, i) => `<tr><td><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, n - 1)} 65% 52%)"></i></td>
         <td><input data-cgff="name" data-i="${i}" value="${esc(f.name || "")}" placeholder="Feature ${i + 1}" aria-label="Feature ${i + 1} name"></td>
         ${vs.map(k => `<td><input type="number" class="hab-mult" min="0" step="0.05" data-cgfm="${k}" data-i="${i}" value="${f.mults && f.mults[k] != null ? esc(f.mults[k]) : ""}" placeholder="1" aria-label="${esc(f.name || "Feature " + (i + 1))}: ${esc(varName(k))} multiplier"></td>`).join("")}
-        <td><button class="mico" data-cgfrm="${i}" ${n <= CG_FEATURES_MIN ? "disabled" : ""} title="Remove this feature" aria-label="Remove feature ${i + 1}">×</button></td></tr>`).join("")}
+        <td class="cg-fmv"><button class="mico" data-cgfmv="${i}" data-dir="-1" ${i ? "" : "disabled"} title="Move earlier on the dial (anticlockwise)" aria-label="Move feature ${i + 1} up">↑</button><button class="mico" data-cgfmv="${i}" data-dir="1" ${i < n - 1 ? "" : "disabled"} title="Move later on the dial (clockwise)" aria-label="Move feature ${i + 1} down">↓</button><button class="mico" data-cgfrm="${i}" ${n <= CG_FEATURES_MIN ? "disabled" : ""} title="Remove this feature" aria-label="Remove feature ${i + 1}">×</button></td></tr>`).join("")}
     </tbody></table></div>
     <button class="btn small" data-cgfadd ${n >= CG_FEATURES_MAX ? "disabled" : ""}>+ Feature</button> <span class="faint" style="font-size:12px">${n} of ${CG_FEATURES_MAX}; features run clockwise from 12 o'clock</span>
   </div>`;
@@ -3902,6 +3903,9 @@ function cgInit(){
       lib.cultureDials = dials().filter(x => x !== d); (lib.cultures || []).forEach(c => { if (c.axes) delete c.axes[d.id]; }); cgEdit = null; saveLib(); renderCulture(); return; }
     const vr = t.closest("[data-cgvrm]"); if (vr){ const d = cur(), k = vr.dataset.cgvrm; if (!d) return; d.vars = (d.vars || []).filter(x => x !== k); d.features.forEach(f => { if (f.mults) delete f.mults[k]; }); saveLib(); renderCulture(); return; }
     if (t.closest("[data-cgfadd]")){ const d = cur(); if (!d || d.features.length >= CG_FEATURES_MAX) return; d.features.push({name: `Feature ${d.features.length + 1}`, mults: {}}); saveLib(); renderCulture(); return; }
+    const fv = t.closest("[data-cgfmv]"); if (fv){ const d = cur(), i = +fv.dataset.cgfmv, j = i + +fv.dataset.dir; if (!d || j < 0 || j >= d.features.length) return;
+      [d.features[i], d.features[j]] = [d.features[j], d.features[i]]; saveLib(); renderCulture();
+      const b = $(`#cultureView [data-cgfmv="${j}"][data-dir="${fv.dataset.dir}"]`); if (b && !b.disabled) b.focus(); return; }
     const fr = t.closest("[data-cgfrm]"); if (fr){ const d = cur(); if (!d || d.features.length <= CG_FEATURES_MIN) return; d.features.splice(+fr.dataset.cgfrm, 1); saveLib(); renderCulture(); return; }
     if (t.closest("[data-cgplay]")) return cgPlay(!cgTimer);
     if (t.closest("[data-cgtimereset]")){ cgTime = {...CG_TIME_DEFAULT}; store.set("cultureTime2", cgTime); return renderCulture(); }
