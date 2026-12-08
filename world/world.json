@@ -245,7 +245,7 @@
     "blendYrs": 400,
     "farPref": 0,
     "enough": 0,
-    "scoutCap": 0
+    "scoutCap": 6
   },
   "sim": {
     "kind": "settlements",
