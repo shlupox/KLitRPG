@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T03:48:08.166Z",
+  "savedAt": "2026-12-08T03:48:25.882Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5337,7 +5337,11 @@
         {
           "id": "elf",
           "name": "Elf",
-          "desc": ""
+          "desc": "",
+          "climate": "arid",
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "medium"
         },
         {
           "id": "elohin",
@@ -5367,7 +5371,11 @@
           "id": "ddokin",
           "name": "Shelvet",
           "desc": "",
-          "lifespan": 30
+          "lifespan": 30,
+          "climate": "temperate",
+          "terrain": "hilly",
+          "temp": "mild",
+          "precip": "medium"
         },
         {
           "id": "hune",
