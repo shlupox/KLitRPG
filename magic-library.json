@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:39:23.037Z",
+  "savedAt": "2026-12-08T00:39:29.987Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5366,7 +5366,8 @@
           "lifespan": 180,
           "climate": "temperate",
           "terrain": "hilly",
-          "temp": "mild"
+          "temp": "mild",
+          "birthRate": 1
         },
         {
           "id": "guenir",
