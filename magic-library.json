@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:00:30.903Z",
+  "savedAt": "2026-12-08T00:00:55.979Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5536,9 +5536,9 @@
     {
       "id": "lin-mxdxnso7xq2",
       "name": "Peltr",
-      "desc": "",
-      "lifespan": null,
-      "size": "",
+      "desc": "Sleek humanoids with rubbery skin and no bones",
+      "lifespan": 80,
+      "size": "Medium",
       "species": []
     }
   ],
