@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:06:06.594Z",
+  "savedAt": "2026-12-08T00:06:16.883Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5439,11 +5439,12 @@
           "id": "species-mxdxuk337ik",
           "name": "Firmar",
           "desc": "",
-          "lifespan": 40,
+          "lifespan": 60,
           "climate": "arid",
           "terrain": "flat",
           "temp": "hot",
-          "precip": "low"
+          "precip": "low",
+          "size": "Medium"
         }
       ],
       "lifespan": 30,
