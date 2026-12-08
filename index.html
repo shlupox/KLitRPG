@@ -3662,7 +3662,7 @@ function renderLibEditorView(){
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -8791,8 +8791,6 @@ const HG_SECTIONS = [
     ["span", "Timeline", "years", "How many years the run covers, from the birth of the origin species", 1000, 200000, 1000, 20000],
     ["step", "Step", "years", "Years between turns. A band of settlers moves one hex (about 26 miles) or one water crossing a turn, so a shorter step lets the frontier move faster; the run takes longer.", 10, 500, 10, 50],
     ["snaps", "Snapshots", "", "How many points in time the Year slider under the map holds", 2, 200, 1, 21],
-    ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross. Bands cross only when no unsettled land in reach over land has room for them, and then take the nearest unsettled land across the water that can feed them at all, however poor. Static: it doesn't change over time.", 0, 2000, 10, 100],
-    ["scoutMi", "Scout distance", "miles", "How far over land a band can go to settle, counted in hexes walked over land (any land, settled or not). At one hex's width or less it sees only its neighbours. Static: it doesn't change over time.", 0, 1000, 5, 75],
     ["blendYrs", "Blending interval", "years", "How often Neighbour mixing, Species normalization and Assimilation run, each at its rate per century compounded over the interval (45% a century every 400 years is 91% each time). Rounded to whole steps that divide the time between snapshots, so every snapshot is taken just after a blend. Longer runs faster and blends in coarser jumps. Static: it doesn't change over time.", 0, 2000, 50, 200],
     ["seed", "Seed", "", "Fixes the dice: the same seed and settings give the same run", 1, 999999, 1, 1],
   ]},
@@ -8820,6 +8818,8 @@ const HG_SECTIONS = [
     ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: the crowding term is (everyone ÷ what the hex feeds)^this. At 1 it slows evenly (over short steps, half full grows at about half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at about 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at about 75% speed).", 0.05, 5, 0.05, 1],
   ]},
   {name: "Outward expansion", fields: [
+    ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross. Bands cross only when no unsettled land in reach over land has room for them, and then take the nearest unsettled land across the water that can feed them at all, however poor. Set by the hex's ruling culture, so dials can drive it.", 0, 2000, 10, 100],
+    ["scoutMi", "Scout distance", "miles", "How far over land a band can go to settle, counted in hexes walked over land (any land, settled or not). At one hex's width or less it sees only its neighbours. Set by the hex's ruling culture, so dials can drive it.", 0, 1000, 5, 75],
     ["threshold", "Settler pressure threshold", "% full", "A hex starts sending out settlers once it holds this share of what it feeds its people (on average, by species). Set by the hex's ruling culture.", 1, 100, 1, 40],
     ["share", "Settler share", "%", "The share of the hex's people that leaves each turn, as one band: a cross-section of everyone there, every species and culture in proportion. Set by the hex's ruling culture.", 1, 100, 1, 25],
     ["shareMax", "Settler share cap", "%", "The most that can leave a hex in one turn, however strong the ruling culture's multiplier", 1, 100, 1, 80],
@@ -8939,7 +8939,9 @@ async function hgRun(hearthsOnly){
     const fmMax = new Float32Array(nL), fmR = new Float32Array(nL); for (let i = 0; i < nL; i++){ let a = 0, b = Infinity; for (const f of fm){ if (f[i] > a) a = f[i]; if (f[i] < b) b = f[i]; } fmMax[i] = a; fmR[i] = b > 0 ? a / b : 1; }
     status("Charting the sea crossings…", 0.02); await tick();
     // land a band can reach over open water from each coastal hex, within the crossing distance
-    const reach = Math.floor(C.waterMi / hgHexMi() + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
+    // charted out to the widest crossing any culture's dials could allow; each band then uses its ruler's own Water crossing
+    const hexMi = hgHexMi(), maxMult = k => cgAxes().reduce((p, ax) => ax.vars.includes(k) ? p * Math.max(1, ...ax.features.map(f => featMult(f, k))) : p, 1);
+    const reach = Math.floor(C.waterMi * maxMult("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
     if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
       for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
         let front = []; seen[v0] = i; for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; if (!M.land[w] && seen[w] !== i){ seen[w] = i; front.push(w); } }
@@ -8949,18 +8951,9 @@ async function hgRun(hearthsOnly){
             if (li[w] >= 0){ if (!own.has(li[w])){ seaL.push(li[w]); seaDL.push(d + 1); } } else if (!M.land[w] && d < reach) next.push(w); }
           front = next; } }
       seaS[nL] = seaL.length; } else seaS.fill(0);
-    const sea = Int32Array.from(seaL), seaD = Uint8Array.from(seaDL); // seaD: hexes away
-    // land a band can scout from each hex, past its neighbours: every land hex within the scout distance, walking over land
-    status("Scouting the land…", 0.03); await tick();
-    const scout = Math.floor(C.scoutMi / hgHexMi() + 1e-9), scS = new Int32Array(nL + 1), scL = [], scDL = [];
-    if (scout >= 2){ const seen = new Int32Array(nL).fill(-1);
-      for (let i = 0; i < nL; i++){ scS[i] = scL.length; let front = [i]; seen[i] = i;
-        for (let d = 1; d <= scout && front.length; d++){ const next = [];
-          for (const u of front) for (let k = 0; k < 6; k++){ const w = nb[u * 6 + k]; if (w < 0 || seen[w] === i) continue; seen[w] = i; next.push(w); if (d >= 2){ scL.push(w); scDL.push(d); } }
-          front = next; } }
-      scS[nL] = scL.length; } else scS.fill(0);
-    const scH = Int32Array.from(scL), scD = Uint8Array.from(scDL); // scD: hexes walked
-    const landReach = Math.max(1, scout); // how many hexes over land a band can go
+    const sea = Int32Array.from(seaL), seaD = Uint16Array.from(seaDL); // seaD: hexes away
+    // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
+    const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(Math.floor(C.scoutMi * maxMult("scoutMi") / hexMi + 1e-9) + 4); let stamp = 0;
     const idle = new Int32Array(nL); // a crowded hex that found nowhere to settle waits until this year to look again
     // landmasses, for picking hearths on land big enough to grow on
     const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
@@ -9113,11 +9106,15 @@ async function hgRun(hearthsOnly){
         const need = band * q.room / 100, good = q.enough > 0 ? q.enough * band : Infinity, cap = q.scoutCap > 0 ? q.scoutCap : Infinity;
         const roomAt = (x, lo) => { if (EK[x] <= lo) return 0; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return Kb * foodR(x, k) / t; };
         const look = x => { if (T[x] > 0 || incT[x] > 0) return; seen++; const r = roomAt(x, need); if (r > need && r > wa){ wa = r; w = x; } };
-        for (let d = Math.max(1, Math.min(landReach, Math.round(q.farPref / 100 * landReach))); d >= 1 && w < 0 && seen < cap; d--){
-          let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else { a = scS[i]; b = scS[i + 1]; while (a < b && scD[a] < d) a++; let e = a; while (e < b && scD[e] === d) e++; b = e; H = scH; }
+        const landReach = Math.max(1, Math.floor(q.scoutMi / hexMi + 1e-9)), tgt = Math.max(1, Math.min(landReach, rs.length - 3, Math.round(q.farPref / 100 * landReach)));
+        if (tgt >= 2){ bS[i] = ++stamp; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1; // rs[d + 1]: where ring d starts in RB (ring 0 is the hex)
+          for (let d = 1; d <= tgt; d++){ const end = e; for (; h < end; h++){ const u = RB[h]; for (let kk = 0; kk < 6; kk++){ const v = nb[u * 6 + kk]; if (v < 0 || bS[v] === stamp) continue; bS[v] = stamp; RB[e++] = v; } } rs[d + 2] = e; } }
+        for (let d = tgt; d >= 1 && w < 0 && seen < cap; d--){
+          let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else { a = rs[d + 1]; b = rs[d + 2]; H = RB; }
           const n = b - a; if (!n) continue; const r0 = n > 1 ? Math.floor(srnd() * n) : 0;
           for (let z = 0; z < n && wa < good && seen < cap; z++){ const x = H[a + (r0 + z) % n]; if (x >= 0) look(x); } }
-        if (w < 0) for (let z = seaS[i]; z < seaS[i + 1]; z++){ const x = sea[z]; if (T[x] > 0 || incT[x] > 0 || !(EK[x] > 0)) continue; if (roomAt(x, 0) > 0){ w = x; break; } }
+        const wr = Math.floor(q.waterMi / hexMi + 1e-9) + 1; // the farthest land across the water this ruler's bands reach, in hexes
+        if (w < 0 && wr >= 2) for (let z = seaS[i]; z < seaS[i + 1] && seaD[z] <= wr; z++){ const x = sea[z]; if (T[x] > 0 || incT[x] > 0 || !(EK[x] > 0)) continue; if (roomAt(x, 0) > 0){ w = x; break; } }
         if (w < 0){ idle[i] = y + HG_IDLE; continue; } // nowhere to go: look again in a while
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
