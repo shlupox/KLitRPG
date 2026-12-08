@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:40:05.018Z",
+  "savedAt": "2026-12-08T00:40:16.320Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5412,7 +5412,7 @@
           "climate": "tropical",
           "terrain": "mountainous",
           "temp": "hot",
-          "birthRate": 0.4
+          "birthRate": 0.35
         },
         {
           "id": "goblin",
@@ -5431,7 +5431,8 @@
           "desc": "",
           "lifespan": 260,
           "temp": "cold",
-          "precip": "medium"
+          "precip": "medium",
+          "birthRate": 0.3
         },
         {
           "id": "species-mxdxu318kpy",
