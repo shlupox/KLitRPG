@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:40:36.519Z",
+  "savedAt": "2026-12-08T00:40:44.488Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5521,7 +5521,8 @@
       "climateMult": 1.1,
       "terrainMult": 1.1,
       "tempMult": 1.1,
-      "precipMult": 1.1
+      "precipMult": 1.1,
+      "birthRate": 1.1
     },
     {
       "id": "lin-ogre",
