@@ -2448,6 +2448,8 @@ function speciesOptions(sel){
 // Lineage parameters, inherited by every sub-species; a sub-species may override any of them.
 //   lifespan (years), size, and habitat (climate and elevation preferences, each with a food multiplier)
 const numOrNull = v => v === "" || v == null || !isFinite(+v) ? null : +v;
+// a species' birth rate: its own, else its lineage's, else 1. It weighs the species' share when the peoples of a hex blend (History generator)
+function speciesBirthRate(id){ const i = speciesInfo(id); if (!i) return 1; const x = numOrNull((i.species || {}).birthRate) ?? numOrNull(i.lineage.birthRate); return x != null && x >= 0 ? x : 1; }
 function speciesTraits(id){
   const i = speciesInfo(id); if (!i) return null;
   const ln = i.lineage, sp = i.species || {};
@@ -3082,17 +3084,19 @@ function renderLinMap(){
     const own = r.sp || r.ln, attr = k => `data-hab="${esc(r.ln.id)}" data-habsp="${r.sp ? esc(r.sp.id) : ""}" data-habk="${k}"`, sel = libSel.lineages === r.ln.id;
     const label = r.sp ? esc(r.name) : `${esc(r.name)} <span class="faint">${r.head ? "lineage: its sub-species inherit this" : "lineage, no sub-species"}</span>`;
     return `<tr class="${r.sp ? "sub" : r.head ? "lhead" : "lin"} ${sel ? "sel" : ""}" data-map-lin="${esc(r.ln.id)}" ${r.sp ? `data-map-sp="${esc(r.sp.id)}"` : ""}>
-      <th class="rn" title="Open ${r.sp ? esc(r.name) : "the " + esc(r.name) + " lineage"}">${label}</th>${habControls(own, r.sp ? r.ln : null, attr, true)}</tr>`;
+      <th class="rn" title="Open ${r.sp ? esc(r.name) : "the " + esc(r.name) + " lineage"}">${label}</th>${habControls(own, r.sp ? r.ln : null, attr, true)}
+      <td><input type="number" class="hab-mult" min="0" step="0.1" ${attr("birthRate")} value="${own.birthRate ?? ""}" placeholder="${r.sp ? (r.ln.birthRate ?? 1) : 1}" aria-label="${esc(r.name)} birth rate"></td></tr>`;
   }).join("");
   el.innerHTML = `<div class="linmap-head"><h2>Species</h2><span class="spacer"></span>${newBtn}</div>
     <p class="note">Where each species prefers to settle. In the History generator, a hex that matches a preference multiplies the food it gives that species (that species only); every match applies. Each measure is read from the map: hover a heading for its classes, and see them under Map → Layers → Habitat. A sub-species left blank inherits its lineage's value. Click a name to open its page below.</p>
-    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th>${HAB_DIMS.map(d => `<th data-tip="${esc(d.list.map(c => c[1] + ": " + c[2]).join(" · "))}">${d.name}</th><th>Food ×</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+    <div style="overflow-x:auto"><table class="mtab habtab"><thead><tr><th></th>${HAB_DIMS.map(d => `<th data-tip="${esc(d.list.map(c => c[1] + ": " + c[2]).join(" · "))}">${d.name}</th><th>Food ×</th>`).join("")}<th data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization). 2 against 1 settles a shared hex at two thirds and one third. Blank: inherit, or 1.">Birth rate</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 $("#linMap").addEventListener("change", e => {
   const t = e.target, d = t.dataset; if (!d.hab) return;
   const ln = lib.lineages.find(x => x.id === d.hab); if (!ln) return;
   const obj = d.habsp ? ln.species.find(x => x.id === d.habsp) : ln; if (!obj) return;
-  setHab(obj, d.habk, t.value); saveLib(); renderLinMap(); if (libSel.lineages === ln.id) renderLibEditor();
+  if (d.habk === "birthRate"){ const v = numOrNull(t.value); if (v == null || v < 0) delete obj.birthRate; else obj.birthRate = v; } else setHab(obj, d.habk, t.value);
+  saveLib(); renderLinMap(); if (libSel.lineages === ln.id) renderLibEditor();
 });
 $("#linMap").addEventListener("click", e => {
   if (e.target.id === "vzNewLineage"){ const ln = {id:uid("lin"), name:"New lineage", desc:"", lifespan:null, size:"", species:[]};
@@ -3160,7 +3164,7 @@ function renderLibItems(){
   }
 }
 const openOvr = new Set(); // sub-species whose overrides are expanded
-function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + !!sp.size + HAB_KEYS.filter(k => sp[k] != null && sp[k] !== "").length; }
+function overrideCount(sp){ return (numOrNull(sp.lifespan) != null) + (numOrNull(sp.birthRate) != null) + !!sp.size + HAB_KEYS.filter(k => sp[k] != null && sp[k] !== "").length; }
 function overridesHTML(ln, sp, i){
   const n = overrideCount(sp);
   return `<details class="ovr" data-ovr="${esc(sp.id)}" ${openOvr.has(sp.id)?"open":""}>
@@ -3168,6 +3172,7 @@ function overridesHTML(ln, sp, i){
     <p class="usedby" style="margin:6px 0">Leave a field blank to inherit the ${esc(ln.name||"lineage")} value shown in grey.</p>
     <div class="ed-row">
       <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-ss="${i}" data-o="lifespan" value="${sp.lifespan ?? ""}" placeholder="${ln.lifespan ?? "Not set"}"></label>
+      <label class="f" data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization)">Birth rate<input type="number" min="0" step="0.1" data-ss="${i}" data-o="birthRate" value="${sp.birthRate ?? ""}" placeholder="${ln.birthRate ?? 1}"></label>
       <label class="f">Size<select data-ss="${i}" data-o="size"><option value="" class="inh">Inherit (${esc(ln.size || "not set")})</option>${SIZES.map(z=>`<option ${sp.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
     </div>
     <h4>Habitat</h4>
@@ -3178,6 +3183,7 @@ function overridesHTML(ln, sp, i){
 function updateInherited(ln){
   const ed = $("#libEditor");
   ed.querySelectorAll('[data-o="lifespan"]').forEach(x => x.placeholder = ln.lifespan ?? "Not set");
+  ed.querySelectorAll('[data-o="birthRate"]').forEach(x => x.placeholder = ln.birthRate ?? 1);
   ed.querySelectorAll('[data-o="size"] option.inh').forEach(x => x.textContent = `Inherit (${ln.size || "not set"})`);
   HAB_DIMS.forEach(d => {
     ed.querySelectorAll(`[data-o="${d.key}"] option.inh`).forEach(x => x.textContent = `Inherit (${habName(d.list, ln[d.key]) || "none"})`);
@@ -3513,6 +3519,7 @@ function renderLibEditorView(){
       <h4>Parameters <span class="sub">every sub-species inherits these unless it overrides them</span></h4>
       <div class="ed-row">
         <label class="f">Lifespan (years)<input type="number" min="0" step="1" data-lp="lifespan" value="${ln.lifespan ?? ""}" placeholder="Not set"></label>
+        <label class="f" data-tip="History generator: weighs this species' share when the peoples of a hex blend (Species normalization). 2 against 1 settles a shared hex at two thirds and one third.">Birth rate<input type="number" min="0" step="0.1" data-lp="birthRate" value="${ln.birthRate ?? ""}" placeholder="1"></label>
         <label class="f">Size<select data-lp="size"><option value="">Not set</option>${SIZES.map(z=>`<option ${ln.size===z?"selected":""}>${z}</option>`).join("")}</select></label>
       </div>
       <h4>Habitat <span class="sub">a hex that matches a preference multiplies the food it gives this species in the History generator; every match applies</span></h4>
@@ -3598,7 +3605,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -3970,10 +3977,11 @@ $("#libEditor").addEventListener("input", e => {
     const ln = curLineage(); if (!ln) return;
     if (d.ln) ln[d.ln] = t.value;
     else if (d.lp === "lifespan") ln.lifespan = numOrNull(t.value);
+    else if (d.lp === "birthRate"){ const v = numOrNull(t.value); if (v == null) delete ln.birthRate; else ln.birthRate = v; }
     else if (d.lp === "size") ln.size = t.value;
     else if (HAB_KEYS.includes(d.lp)) setHab(ln, d.lp, t.value);
     else if (d.ss != null && d.f) ln.species[+d.ss][d.f] = t.value;
-    else if (d.ss != null && d.o){ const sp = ln.species[+d.ss]; if (HAB_KEYS.includes(d.o)){ setHab(sp, d.o, t.value); } else { const v = d.o === "lifespan" ? numOrNull(t.value) : t.value; if (v == null || v === "") delete sp[d.o]; else sp[d.o] = v; } }
+    else if (d.ss != null && d.o){ const sp = ln.species[+d.ss]; if (HAB_KEYS.includes(d.o)){ setHab(sp, d.o, t.value); } else { const v = d.o === "lifespan" || d.o === "birthRate" ? numOrNull(t.value) : t.value; if (v == null || v === "") delete sp[d.o]; else sp[d.o] = v; } }
     else return;
     updateInherited(ln);
     saveLib(); renderLibItems(); renderLinMap(); refreshSpeciesUI(); return;
@@ -8781,6 +8789,8 @@ const HG_SECTIONS = [
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
     ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff.", 0, 100, 1, 25],
     ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
+    ["speciesNorm", "Species normalization", "% per century", "Each century every hex's species move this share of the way toward their even split, the hex's total unchanged: intermarriage blending the peoples who share a hex. Each species' Birth rate (on its lineage or sub-species, default 1) weighs its share of the split: with birth rates 2 and 1 the hex settles at two thirds and one third. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
+    ["normMin", "Normalization minimum", "% of the hex", "A species with less than this share of a hex's people takes no part in its normalization: it isn't lifted toward the even split, and it doesn't count in it. Without it, the few people neighbour mixing leaks into every hex would be raised to an equal share, and every hex would end up holding every species nearby. 0 blends everyone present.", 0, 100, 0.5, 10],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -8822,6 +8832,16 @@ function hgPeoples(){
 const hgLand = v => M.land[v] && !(M.layerById.lake.data[v] >= 50);
 const hgHexMi = () => Math.sqrt(510064472 / M.N * 2 / Math.sqrt(3)) / 1.609344; // centre to centre
 // a new culture for a species at its birth: every dial anywhere, four superstitions
+// a random name for a culture born in the run, from its own random stream so names don't change the run itself
+const HG_ON = ["", "b", "d", "f", "g", "h", "k", "l", "m", "n", "p", "r", "s", "t", "v", "z", "br", "dr", "gr", "kr", "th", "sh", "st", "tr", "y", "c", "j"];
+const HG_VO = ["a", "e", "i", "o", "u", "a", "e", "i", "o", "a", "ai", "ei", "ou"];
+const HG_CO = ["", "", "", "n", "r", "l", "s", "th", "nd", "rn", "sk", "m"];
+function hgCultureNameRoll(rnd, used){
+  for (let t = 0; t < 50; t++){ const n = 2 + (rnd() < 0.35 ? 1 : 0); let w = "";
+    for (let k = 0; k < n; k++) w += HG_ON[Math.floor(rnd() * HG_ON.length)] + HG_VO[Math.floor(rnd() * HG_VO.length)] + (k === n - 1 || rnd() < 0.3 ? HG_CO[Math.floor(rnd() * HG_CO.length)] : "");
+    if (w.length < 4 || w.length > 11) continue; w = w[0].toUpperCase() + w.slice(1); if (!used.has(w)){ used.add(w); return w; } }
+  return "Culture " + (used.size + 1);
+}
 function hgRollCulture(rnd){ return {axes: Object.fromEntries(cgAxes().map(ax => [ax.id, {a: Math.round(rnd() * 360)}])), sup: cgSupRoll({}, {}, rnd), locks: {}, years: 0}; }
 // how many land hexes on the map match all of a species' preferences (cached by the preferences)
 const hgMatchCache = new Map();
@@ -8867,6 +8887,7 @@ async function hgRun(hearthsOnly){
     // what each species' preferences make of each hex
     const cls = HAB_DIMS.map(d => { const a = new Uint8Array(nL), ids = d.list.map(x => x[0]); for (let i = 0; i < nL; i++) a[i] = ids.indexOf(d.of(landList[i])) + 1; return a; });
     const prefs = peoples.map(p => hgPrefs(p.id)), hab = peoples.map(p => speciesHabitat(p.id) || {});
+    const brate = peoples.map(p => speciesBirthRate(p.id)); // each species' weight in its hex's even split
     const fm = [], match = []; // food multiplier, and how many of its preferences the hex matches
     peoples.forEach((p, s) => { const f = new Float32Array(nL).fill(1), m = new Uint8Array(nL);
       prefs[s].forEach(([d, k]) => { const di = HAB_DIMS.indexOf(d), c = d.list.findIndex(x => x[0] === k) + 1, x = hab[s][d.mult];
@@ -8930,8 +8951,9 @@ async function hgRun(hearthsOnly){
     // species' birth rolls one culture and its people hold it (CU[k].species), but cultures are kept apart from species
     // so that a species can later hold several cultures and a culture span several species.
     const CU = [], cuOf = new Int16Array(NS).fill(-1); // cuOf: the culture a species' people hold
+    const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare", "mix"];
+    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare", "mix", "speciesNorm", "normMin"];
     const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k]); LINKS.forEach(([d, k, op]) => { const x = m[d] ?? 1; o[k] = op === "div" ? (x > 0 ? o[k] / x : o[k]) : o[k] * x; });
       PCT.forEach(k => o[k] = Math.min(100, o[k])); o.keep = 1 - o.falloff / 100; return o; };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
@@ -8959,7 +8981,7 @@ async function hgRun(hearthsOnly){
     const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) RU[i] = -1; else rule(i); } };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
-      CU.push({species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
       P[i * NS + s] += n; T[i] += n; setBit(i, s); updEK(); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
@@ -9039,12 +9061,17 @@ async function hgRun(hearthsOnly){
           const amt = Math.min(MT[i] / MN[i], MT[x] / MN[x]); if (amt < 0.5) continue; mixSend(i, x, amt); mixSend(x, i, amt); } }
       for (const w of tl){ touched[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] = Math.max(0, P[w * NS + s] + x); if (x > 0) setBit(w, s); } }
       tl.length = 0;
+      // species normalization: each hex's species (those above the minimum share) move part of the way toward their split by birth rate, their total unchanged
+      for (let i = 0; i < nL; i++){ const a = mLo[i], b = mHi[i]; if (!(a || b) || (b === 0 && (a & (a - 1)) === 0) || (a === 0 && (b & (b - 1)) === 0)) continue;
+        const q = QH(i), f = q.speciesNorm > 0 ? Math.min(1, q.speciesNorm / 100 * STEP / 100) : 0; if (!f) continue;
+        const lo = T[i] * q.normMin / 100; let bw = 0, t = 0, n = 0; each(i, s => { const x = P[i * NS + s]; if (x >= lo && x >= 1){ bw += brate[s]; t += x; n++; } }); if (n < 2 || !(bw > 0)) continue;
+        each(i, s => { const j = i * NS + s; if (P[j] >= lo && P[j] >= 1) P[j] += f * (t * brate[s] / bw - P[j]); }); }
       // culture drifts each century
       if (passed(y, 100)){ CU.forEach(c => { cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); c.ps = eff(c.par); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ status(`Year ${fmt(y)} of ${fmt(span)}…`, 0.05 + 0.95 * y / span); await tick(); }
     }
-    HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: simDrivers().map(d => ({id: d.id, name: d.name || "Unnamed driver"})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
+    HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: simDrivers().map(d => ({id: d.id, name: d.name || "Unnamed driver"})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
       auto: Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true])), landList, li, base, snaps, events};
     HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true;
     // keep the hearths it chose, so the next run starts from them unless moved
@@ -9141,7 +9168,7 @@ function renderWorldPanel(){
       ${r ? `<span class="spacer"></span><button class="btn small" id="hgSumOpen">Run summary</button><button class="btn small ghost" id="hgClear">Clear the run</button>` : ""}</div>
   </div>`;
 }
-const hgCultureName = (r, k) => { const c = r.cultures[k]; return `${c.species.map(s => r.peoples[s].name).join(" and ")} culture`; };
+const hgCultureName = (r, k) => { const c = r.cultures[k]; return c.name || `${c.species.map(s => r.peoples[s].name).join(" and ")} culture`; };
 function hgSummaryHTML(){ // species: who they are and where; cultures: everything else
   const r = HG.res, last = r.snaps[r.snaps.length - 1], ruled = {}; if (last.rule) for (const k of last.rule) if (k >= 0) ruled[k] = (ruled[k] || 0) + 1;
   const sw = p => `<i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i>`;
@@ -9154,7 +9181,7 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
       <td>${r.cuOf[s] >= 0 ? esc(hgCultureName(r, r.cuOf[s])) : ""}</td></tr>`).join("")}</tbody></table>
     <h4 class="hg-h" style="margin-top:12px">Cultures <span class="faint">each rolled at a species' birth; the drivers' multipliers at the end</span></h4>
     ${r.cultures.length ? `<table class="mtab hg-tab hg-sum"><thead><tr><th>Culture</th><th>Born</th><th>From</th><th>Hexes ruled at the end</th><th>Farms from</th>${r.drivers.map(d => `<th>${esc(d.name)} ×</th>`).join("")}</tr></thead><tbody>
-    ${r.cultures.map((c, k) => `<tr><th class="rn">${sw(r.peoples[c.species[0]])} ${esc(hgCultureName(r, k))}</th>
+    ${r.cultures.map((c, k) => `<tr><th class="rn">${sw(r.peoples[c.species[0]])} ${esc(hgCultureName(r, k))} <span class="faint">${esc(c.species.map(s => r.peoples[s].name).join(", "))}</span></th>
       <td>Year ${fmt(c.born)}</td><td>${c.parent >= 0 ? `the ${esc(hgCultureName(r, c.parent))}` : `<span class="faint">new</span>`}</td>
       <td>${fmt(ruled[k] || 0)}</td>
       <td>${c.farmYear == null ? `<span class="faint">Never</span>` : c.farmCell < 0 ? `Year ${fmt(c.farmYear)} <span class="faint">forced</span>`
