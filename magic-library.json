@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:57:10.578Z",
+  "savedAt": "2026-12-08T01:21:36.957Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5243,7 +5243,7 @@
         {
           "name": "Inward",
           "param": "growth",
-          "mult": 1.5
+          "mult": 1.75
         }
       ]
     }
@@ -5622,6 +5622,14 @@
       "temp": "mild",
       "precip": "medium",
       "birthRate": 1
+    },
+    {
+      "id": "lin-mxe0k3isdyp",
+      "name": "Orc",
+      "desc": "",
+      "lifespan": null,
+      "size": "",
+      "species": []
     }
   ],
   "languages": [
