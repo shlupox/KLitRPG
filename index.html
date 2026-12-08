@@ -8832,8 +8832,8 @@ const HG_SECTIONS = [
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
   ]},
   {name: "Population growth", fields: [
-    ["growth", "Growth rate", "per century", "Logistic growth. Each step a species grows by its people × (e^(rate × culture multiplier × step ÷ 100) − 1) × (1 − (everyone in the hex ÷ what the hex feeds it)^crowding curve). At 1, a species in empty land multiplies by e (2.72) a century, about 1% a year; the growth fades to nothing as the hex fills.", 0, 10, 0.05, 1],
-    ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: growth × (1 − (everyone ÷ what the hex feeds)^this). At 1 it slows evenly (half full grows at half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at 75% speed).", 0.05, 5, 0.05, 1],
+    ["growth", "Growth rate", "per century", "Logistic growth. Each step a species' people become people × (1 + g) ÷ (1 + g × (everyone in the hex ÷ what the hex feeds it)^crowding curve), where g = e^(rate × culture multiplier × step ÷ 100) − 1. At 1, a species in empty land multiplies by e (2.72) a century, about 1% a year; growth fades to nothing as the hex fills, and a hex never overshoots what it feeds, however long the step. A species fed less than the hex holds shrinks gradually.", 0, 10, 0.05, 1],
+    ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: the crowding term is (everyone ÷ what the hex feeds)^this. At 1 it slows evenly (over short steps, half full grows at about half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at about 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at about 75% speed).", 0.05, 5, 0.05, 1],
   ]},
   {name: "Outward expansion", fields: [
     ["threshold", "Settler pressure threshold", "% full", "A hex starts sending out settlers once it holds this share of what it feeds its people (on average, by species). Set by the hex's ruling culture.", 1, 100, 1, 40],
@@ -9092,11 +9092,13 @@ async function hgRun(hearthsOnly){
       ruleAll();
       // growth this step under each hex's ruler, when the hex is empty: e^(rate × years / 100) − 1
       const gr = CU.map(c => Math.exp(c.ps.growth * STEP / 100) - 1), gr0 = Math.exp(base0.growth * STEP / 100) - 1;
-      // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler
+      // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler:
+      // x × (1 + g) ÷ (1 + g × (everyone ÷ what it feeds that species)^crowding), so an empty hex grows at the full rate and a full one holds
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd, fo = foodR(i, RU[i]); let t = 0, hk = 0, n = 0;
         for (let m = mLo[i]; m; m &= m - 1) SB[n++] = 31 - Math.clz32(m & -m); for (let m = mHi[i]; m; m &= m - 1) SB[n++] = 63 - Math.clz32(m & -m);
         for (let q = 0; q < n; q++){ const s = SB[q], j = i * NS + s, K = fo * fm[s][i]; let x = P[j]; hk += x * K;
-          const x0 = x; x = K > 0 ? x + g * x * (1 - (cv === 1 ? t0 / K : Math.pow(t0 / K, cv))) : x * 0.5;
+          // Beverton–Holt (owner, 2026-12-08): never overshoots what the hex feeds or goes below zero, however long the step
+          const x0 = x; x = K > 0 ? x * (1 + g) / (1 + g * (cv === 1 ? t0 / K : Math.pow(t0 / K, cv))) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; }
         T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; FO[i] = fo; scaleC(i, t0 > 0 ? t / t0 : 0); }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
