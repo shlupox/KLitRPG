@@ -153,7 +153,7 @@
   },
   "hg": {
     "span": 20000,
-    "step": 50,
+    "step": 100,
     "snaps": 21,
     "waterMi": 750,
     "seed": 596116,
@@ -241,7 +241,11 @@
     "scoutMi": 100,
     "speciesNorm": 45,
     "normMin": 0.5,
-    "assim": 5
+    "assim": 5,
+    "blendYrs": 200,
+    "farPref": 0,
+    "enough": 0,
+    "scoutCap": 0
   },
   "sim": {
     "kind": "settlements",
