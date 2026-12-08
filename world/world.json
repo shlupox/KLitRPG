@@ -156,7 +156,7 @@
     "step": 50,
     "snaps": 21,
     "waterMi": 750,
-    "seed": 193487,
+    "seed": 596116,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -197,15 +197,15 @@
     },
     "hearths": {
       "lin-primordial": 158826,
-      "human": 21348,
-      "elf": 859,
-      "ddokin": 288133,
-      "dwarf": 158826,
-      "ogre": 30975,
-      "species-mxdxoxbmvod": 193887,
-      "species-mxdxx3jp2bw": 95197,
-      "species-mxe0kzegxfh": 164968,
-      "species-mxe0o5d9w9w": 322932
+      "human": 30863,
+      "elf": 322932,
+      "ddokin": 147215,
+      "dwarf": 223806,
+      "ogre": 237158,
+      "species-mxdxoxbmvod": 251300,
+      "species-mxdxx3jp2bw": 84740,
+      "species-mxe0kzegxfh": 306542,
+      "species-mxe0o5d9w9w": 194402
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -225,7 +225,7 @@
     "farmForce": 6000,
     "foodYield": 1,
     "crowd": 0.5,
-    "mix": 45,
+    "mix": 50,
     "hearthPick": 10,
     "hearthAuto": {
       "human": true,
@@ -239,7 +239,7 @@
       "species-mxe0o5d9w9w": true
     },
     "scoutMi": 100,
-    "speciesNorm": 35,
+    "speciesNorm": 45,
     "normMin": 0.5,
     "assim": 5
   },
