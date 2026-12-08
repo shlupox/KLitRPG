@@ -249,7 +249,8 @@
     },
     "scoutMi": 100,
     "speciesNorm": 20,
-    "normMin": 10
+    "normMin": 2,
+    "assim": 5
   },
   "sim": {
     "kind": "settlements",
