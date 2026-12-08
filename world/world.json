@@ -232,7 +232,7 @@
     "hearthPick": 100,
     "hearthAuto": {},
     "scoutMi": 100,
-    "speciesNorm": 15,
+    "speciesNorm": 20,
     "normMin": 10
   },
   "sim": {
