@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T16:58:07.385Z",
+  "savedAt": "2026-12-08T16:58:22.354Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5277,6 +5277,10 @@
         },
         {
           "param": "share",
+          "op": "mul"
+        },
+        {
+          "param": "farPref",
           "op": "mul"
         }
       ]
