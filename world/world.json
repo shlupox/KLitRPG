@@ -198,14 +198,14 @@
     "hearths": {
       "lin-primordial": 158826,
       "human": 21348,
-      "elf": 36055,
-      "ddokin": 285073,
-      "dwarf": 223417,
-      "ogre": 158920,
-      "species-mxdxoxbmvod": 322885,
-      "species-mxdxx3jp2bw": 95302,
-      "species-mxe0kzegxfh": 306748,
-      "species-mxe0o5d9w9w": 232954
+      "elf": 859,
+      "ddokin": 288133,
+      "dwarf": 158826,
+      "ogre": 30975,
+      "species-mxdxoxbmvod": 193887,
+      "species-mxdxx3jp2bw": 95197,
+      "species-mxe0kzegxfh": 164968,
+      "species-mxe0o5d9w9w": 322932
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
