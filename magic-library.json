@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T19:25:23.078Z",
+  "savedAt": "2026-12-08T19:25:36.143Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5252,6 +5252,10 @@
             "crowd": 1,
             "scoutCap": 3
           }
+        },
+        {
+          "name": "Stagnant",
+          "mults": {}
         }
       ],
       "vars": [
