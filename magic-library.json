@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T01:23:33.966Z",
+  "savedAt": "2026-12-08T01:24:46.300Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5308,16 +5308,6 @@
           "terrain": "flat"
         },
         {
-          "id": "teufel",
-          "name": "Teufel",
-          "desc": "",
-          "lifespan": 160,
-          "terrain": "mountainous",
-          "temp": "mild",
-          "precip": "low",
-          "birthRate": 1
-        },
-        {
           "id": "forod",
           "name": "Forod",
           "desc": "",
@@ -5626,6 +5616,29 @@
       "terrain": "hilly",
       "temp": "mild",
       "precip": "medium",
+      "climateMult": 1.1,
+      "terrainMult": 1.1,
+      "tempMult": 1.1,
+      "precipMult": 1.1
+    },
+    {
+      "id": "lin-mxe0nmku2fv",
+      "name": "Teufel",
+      "desc": "",
+      "lifespan": 160,
+      "size": "Medium",
+      "species": [
+        {
+          "id": "species-mxe0o5d9w9w",
+          "name": "Teufel",
+          "desc": ""
+        }
+      ],
+      "birthRate": 1.1,
+      "climate": "temperate",
+      "terrain": "mountainous",
+      "temp": "mild",
+      "precip": "low",
       "climateMult": 1.1,
       "terrainMult": 1.1,
       "tempMult": 1.1,
