@@ -161,7 +161,7 @@
     "foodMin": 0.01,
     "fish": 0.15,
     "growth": 1,
-    "threshold": 15,
+    "threshold": 10,
     "share": 20,
     "shareMax": 80,
     "room": 80,
