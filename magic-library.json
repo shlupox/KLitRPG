@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:41:22.868Z",
+  "savedAt": "2026-12-08T00:47:29.467Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5259,6 +5259,10 @@
         },
         {
           "param": "foodYield",
+          "op": "mul"
+        },
+        {
+          "param": "crowd",
           "op": "mul"
         }
       ]
