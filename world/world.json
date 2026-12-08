@@ -197,15 +197,15 @@
     },
     "hearths": {
       "lin-primordial": 158826,
-      "human": 239494,
-      "elf": 31087,
-      "ddokin": 105655,
-      "dwarf": 95090,
-      "ogre": 306848,
-      "species-mxdxoxbmvod": 46088,
-      "species-mxdxx3jp2bw": 155683,
-      "species-mxe0kzegxfh": 172426,
-      "species-mxe0o5d9w9w": 322932
+      "human": 30863,
+      "elf": 158826,
+      "ddokin": 287857,
+      "dwarf": 41438,
+      "ogre": 223806,
+      "species-mxdxoxbmvod": 172167,
+      "species-mxdxx3jp2bw": 107118,
+      "species-mxe0kzegxfh": 322740,
+      "species-mxe0o5d9w9w": 229221
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -226,7 +226,7 @@
     "foodYield": 1,
     "crowd": 0.5,
     "mix": 10,
-    "hearthPick": 25,
+    "hearthPick": 10,
     "hearthAuto": {
       "human": true,
       "elf": true,
