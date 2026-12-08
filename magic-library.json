@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:40:22.903Z",
+  "savedAt": "2026-12-08T00:40:36.519Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5412,7 +5412,7 @@
           "climate": "tropical",
           "terrain": "mountainous",
           "temp": "hot",
-          "birthRate": 0.35
+          "birthRate": 0.25
         },
         {
           "id": "goblin",
@@ -5455,7 +5455,8 @@
           "terrain": "flat",
           "temp": "hot",
           "precip": "low",
-          "size": "Medium"
+          "size": "Medium",
+          "birthRate": 0.25
         }
       ],
       "lifespan": 30,
