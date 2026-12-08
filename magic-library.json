@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T17:13:00.085Z",
+  "savedAt": "2026-12-08T17:13:09.328Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5239,7 +5239,7 @@
           "name": "Outward",
           "mults": {
             "threshold": 2,
-            "share": 2.5,
+            "share": 5,
             "farPref": 2.5
           }
         },
