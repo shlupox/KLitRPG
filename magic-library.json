@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:02:11.045Z",
+  "savedAt": "2026-12-08T00:05:10.851Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5371,16 +5371,6 @@
           "lifespan": 400,
           "climate": "tropical",
           "terrain": "flat"
-        },
-        {
-          "id": "mapokante",
-          "name": "Mapokante",
-          "desc": "",
-          "size": "Tiny",
-          "climate": "arid",
-          "terrain": "mountainous",
-          "temp": "hot",
-          "precip": "low"
         }
       ],
       "lifespan": 320,
@@ -5552,7 +5542,8 @@
           "lifespan": 120,
           "climate": "tropical",
           "terrain": "flat",
-          "temp": "mild"
+          "temp": "mild",
+          "precip": "medium"
         }
       ],
       "climate": "temperate",
