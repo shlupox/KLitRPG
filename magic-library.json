@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T19:25:36.143Z",
+  "savedAt": "2026-12-08T19:25:44.901Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5250,7 +5250,8 @@
             "growth": 1.75,
             "foodYield": 1.75,
             "crowd": 1,
-            "scoutCap": 3
+            "scoutCap": 3,
+            "threshold": 20
           }
         },
         {
