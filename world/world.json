@@ -240,7 +240,7 @@
     },
     "scoutMi": 100,
     "speciesNorm": 20,
-    "normMin": 2,
+    "normMin": 1,
     "assim": 5
   },
   "sim": {
