@@ -8782,9 +8782,9 @@ const HG_SECTIONS = [
     ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: growth × (1 − (everyone ÷ what the hex feeds)^this). At 1 it slows evenly (half full grows at half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at 75% speed).", 0.05, 5, 0.05, 1],
   ]},
   {name: "Outward expansion", fields: [
-    ["threshold", "Settler pressure threshold", "% full", "A species starts sending out settlers once its hex holds this share of what the hex feeds it", 1, 100, 1, 40],
-    ["share", "Settler share", "%", "The share of that species in the hex that leaves each turn, as one band", 1, 100, 1, 25],
-    ["shareMax", "Settler share cap", "%", "The most that can leave a hex in one turn, however strong the culture's multiplier", 1, 100, 1, 80],
+    ["threshold", "Settler pressure threshold", "% full", "A hex starts sending out settlers once it holds this share of what it feeds its people (on average, by species). Set by the hex's ruling culture.", 1, 100, 1, 40],
+    ["share", "Settler share", "%", "The share of the hex's people that leaves each turn, as one band: a cross-section of everyone there, every species and culture in proportion. Set by the hex's ruling culture.", 1, 100, 1, 25],
+    ["shareMax", "Settler share cap", "%", "The most that can leave a hex in one turn, however strong the ruling culture's multiplier", 1, 100, 1, 80],
     ["room", "Room a band needs", "% of the band", "A hex is open to a band only if it has room for at least this share of it", 0, 100, 5, 50],
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
     ["falloff", "Hex appeal falloff", "% per hex", "Settlers always go to the most appealing hex they can reach: its room for them (what it feeds them, less who is there), times (1 − falloff) for every hex of distance past the first. A neighbouring hex loses nothing; land 4 hexes away across water loses 3 steps of falloff.", 0, 100, 1, 25],
