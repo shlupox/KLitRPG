@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T14:02:42.806Z",
+  "savedAt": "2026-12-08T14:03:20.836Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5410,10 +5410,10 @@
           "desc": "",
           "lifespan": 40,
           "birthRate": 1,
-          "climate": "temperate",
-          "terrain": "mountainous",
-          "temp": "mild",
-          "precip": "high"
+          "climate": "arid",
+          "terrain": "hilly",
+          "temp": "hot",
+          "precip": "medium"
         },
         {
           "id": "shelvet",
