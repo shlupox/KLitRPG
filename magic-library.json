@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:07:24.128Z",
+  "savedAt": "2026-12-08T00:07:48.065Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5583,11 +5583,26 @@
       "desc": "Angelic and shimmering",
       "lifespan": 340,
       "size": "Medium",
-      "species": [],
+      "species": [
+        {
+          "id": "species-mxdxx3jp2bw",
+          "name": "Saerfim",
+          "desc": ""
+        },
+        {
+          "id": "species-mxdxx7ekj1n",
+          "name": "New sub-species",
+          "desc": ""
+        }
+      ],
       "climateMult": 1.1,
       "terrainMult": 1.1,
       "tempMult": 1.1,
-      "precipMult": 1.1
+      "precipMult": 1.1,
+      "climate": "continental",
+      "terrain": "mountainous",
+      "temp": "mild",
+      "precip": "medium"
     }
   ],
   "languages": [
