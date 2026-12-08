@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T00:40:16.320Z",
+  "savedAt": "2026-12-08T00:40:22.903Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5443,7 +5443,8 @@
           "climate": "arid",
           "terrain": "mountainous",
           "temp": "hot",
-          "precip": "low"
+          "precip": "low",
+          "birthRate": 0.25
         },
         {
           "id": "species-mxdxuk337ik",
