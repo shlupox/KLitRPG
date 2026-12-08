@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T16:58:22.354Z",
+  "savedAt": "2026-12-08T17:13:00.085Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5237,52 +5237,28 @@
       "features": [
         {
           "name": "Outward",
-          "param": "expansion",
-          "mult": 2.5
+          "mults": {
+            "threshold": 2,
+            "share": 2.5,
+            "farPref": 2.5
+          }
         },
         {
           "name": "Inward",
-          "param": "growth",
-          "mult": 1.75
+          "mults": {
+            "growth": 1.75,
+            "foodYield": 1.75,
+            "crowd": 1.75
+          }
         }
-      ]
-    }
-  ],
-  "simDrivers": [
-    {
-      "id": "growth",
-      "name": "Population growth",
-      "links": [
-        {
-          "param": "growth",
-          "op": "mul"
-        },
-        {
-          "param": "foodYield",
-          "op": "mul"
-        },
-        {
-          "param": "crowd",
-          "op": "mul"
-        }
-      ]
-    },
-    {
-      "id": "expansion",
-      "name": "Outward expansion",
-      "links": [
-        {
-          "param": "threshold",
-          "op": "div"
-        },
-        {
-          "param": "share",
-          "op": "mul"
-        },
-        {
-          "param": "farPref",
-          "op": "mul"
-        }
+      ],
+      "vars": [
+        "threshold",
+        "share",
+        "farPref",
+        "growth",
+        "foodYield",
+        "crowd"
       ]
     }
   ],
