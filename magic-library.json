@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T01:22:25.458Z",
+  "savedAt": "2026-12-08T01:22:39.291Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5540,18 +5540,6 @@
           "desc": "",
           "temp": "cold",
           "precip": "medium"
-        },
-        {
-          "id": "theerkin",
-          "name": "Theerkin",
-          "desc": "",
-          "lifespan": 80,
-          "size": "Medium",
-          "climate": "temperate",
-          "terrain": "hilly",
-          "temp": "mild",
-          "precip": "medium",
-          "birthRate": 1.1
         }
       ],
       "lifespan": 60,
