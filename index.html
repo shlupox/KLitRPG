@@ -3605,7 +3605,7 @@ const simDrivers = () => lib.simDrivers || [];
 const simParam = id => simDrivers().find(p => p.id === id);
 // the settings a driver can change: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "moistFull", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "falloff", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const driverLinks = p => (p.links || []).filter(l => HG_LINKABLE.includes(l.param));
 const linkWord = l => `${l.op === "div" ? "÷" : "×"} ${(hgField(l.param) || [, l.param])[1]}`;
@@ -8791,6 +8791,7 @@ const HG_SECTIONS = [
     ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
     ["speciesNorm", "Species normalization", "% per century", "Each century every hex's species move this share of the way toward their even split, the hex's total unchanged: intermarriage blending the peoples who share a hex. Each species' Birth rate (on its lineage or sub-species, default 1) weighs its share of the split: with birth rates 2 and 1 the hex settles at two thirds and one third. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
     ["normMin", "Normalization minimum", "% of the hex", "A species with less than this share of a hex's people takes no part in its normalization: it isn't lifted toward the even split, and it doesn't count in it. Without it, the few people neighbour mixing leaks into every hex would be raised to an equal share, and every hex would end up holding every species nearby. 0 blends everyone present.", 0, 100, 0.5, 10],
+    ["assim", "Assimilation", "% per century", "Each century this share of every other culture's people in a hex take up the ruling culture, their species unchanged: a ruling culture slowly absorbs everyone it rules. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -8944,6 +8945,15 @@ async function hgRun(hearthsOnly){
     const setBit = (i, s) => { if (s < 32) mLo[i] |= 1 << s; else mHi[i] |= 1 << (s - 32); };
     const clrBit = (i, s) => { if (s < 32) mLo[i] &= ~(1 << s); else mHi[i] &= ~(1 << (s - 32)); };
     const each = (i, fn) => { for (let m = mLo[i]; m; m &= m - 1) fn(31 - Math.clz32(m & -m)); for (let m = mHi[i]; m; m &= m - 1) fn(63 - Math.clz32(m & -m)); };
+    // ...and people per hex and culture, kept apart from species (owner, 2026-12-07): species normalization changes which
+    // species people are, never which culture; assimilation changes which culture, never which species. Each species'
+    // birth founds one culture, so there are at most as many cultures as species.
+    const NC = NS, CC = new Float32Array(nL * NC), cLo = new Uint32Array(nL), cHi = new Uint32Array(nL);
+    const setC = (i, k) => { if (k < 32) cLo[i] |= 1 << k; else cHi[i] |= 1 << (k - 32); };
+    const clrC = (i, k) => { if (k < 32) cLo[i] &= ~(1 << k); else cHi[i] &= ~(1 << (k - 32)); };
+    const eachC = (i, fn) => { for (let m = cLo[i]; m; m &= m - 1) fn(31 - Math.clz32(m & -m)); for (let m = cHi[i]; m; m &= m - 1) fn(63 - Math.clz32(m & -m)); };
+    // scale every culture in hex i by f (people left or arrived in proportion); a culture under half a person goes
+    const scaleC = (i, f) => { if (f === 1) return; eachC(i, k => { const j = i * NC + k; CC[j] *= f; if (CC[j] < 0.5){ CC[j] = 0; clrC(i, k); } }); };
     const born = new Array(NS).fill(null), bornAt = new Array(NS).fill(-1);
     const events = [], snaps = [];
     // Cultures (owner, 2026-12-07): a species brings only its habitat preferences and its hearth; everything else belongs
@@ -8953,7 +8963,7 @@ async function hgRun(hearthsOnly){
     const CU = [], cuOf = new Int16Array(NS).fill(-1); // cuOf: the culture a species' people hold
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare", "mix", "speciesNorm", "normMin"];
+    const LINKS = simDrivers().flatMap(d => driverLinks(d).map(l => [d.id, l.param, l.op])), PCT = ["threshold", "share", "shareMax", "room", "falloff", "divShare", "mix", "speciesNorm", "normMin", "assim"];
     const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k]); LINKS.forEach(([d, k, op]) => { const x = m[d] ?? 1; o[k] = op === "div" ? (x > 0 ? o[k] / x : o[k]) : o[k] * x; });
       PCT.forEach(k => o[k] = Math.min(100, o[k])); o.keep = 1 - o.falloff / 100; return o; };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
@@ -8966,57 +8976,58 @@ async function hgRun(hearthsOnly){
     const QH = i => RU[i] >= 0 ? CU[RU[i]].ps : base0; // the settings hex i lives by
     const KfR = (s, i, k) => (k >= 0 ? foodAt(CU[k].ps, i, CU[k].farms) : foodAt(base0, i, 0)) * area * fm[s][i]; // what hex i feeds species s under culture k
     const Kf = (s, i) => KfR(s, i, RU[i]); // what hex i feeds species s's people under its ruler
-    const rule = i => { if (cs.length < CU.length) cs = new Float64Array(CU.length * 2); const own = RU[i]; let best = -1, bx = 0;
-      each(i, s => { const k = cuOf[s]; if (k >= 0) cs[k] += P[i * NS + s]; });
-      each(i, s => { const k = cuOf[s]; if (k < 0 || cs[k] < 0) return; const x = cs[k]; cs[k] = -1; if (x > bx || (x === bx && k === own)){ bx = x; best = k; } });
-      each(i, s => { const k = cuOf[s]; if (k >= 0) cs[k] = 0; }); RU[i] = bx >= 1 ? best : -1; };
+    const foodR = (i, k) => (k >= 0 ? foodAt(CU[k].ps, i, CU[k].farms) : foodAt(base0, i, 0)) * area; // what hex i feeds under culture k, before habitat
+    const rule = i => { const own = RU[i]; let best = -1, bx = 0;
+      eachC(i, k => { const x = CC[i * NC + k]; if (x > bx || (x === bx && k === own)){ bx = x; best = k; } }); RU[i] = bx >= 1 ? best : -1; };
     // EK: the most hex i could feed anyone, under any culture now, farming or not: settlers skip hexes that can't beat the best they've found
     // HK: what a settled hex feeds its own people, on average, this step
-    const EK = new Float32Array(nL), HK = new Float32Array(nL);
+    const EK = new Float32Array(nL), HK = new Float32Array(nL), FO = new Float32Array(nL); // FO: what a settled hex feeds under its ruler this step, before habitat
     const FOOD_KEYS = ["peakGather", "peakGame", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "foodYield", "foodMin"];
     const updEK = () => { const qm = {...base0}; for (const c of CU){ FOOD_KEYS.forEach(k => { if (c.ps[k] > qm[k]) qm[k] = c.ps[k]; }); if (c.ps.moistFull < qm.moistFull) qm.moistFull = c.ps.moistFull; }
       for (let i = 0; i < nL; i++){ const m = Math.min(1, ari[i] / qm.moistFull), wild = qm.peakGather * gro[i] * m + qm.peakGame * sgro[i] * m;
         const fishing = (riv[i] === 3 ? qm.greatFish : riv[i] === 2 ? qm.riverFish : riv[i] === 1 ? qm.streamFish : 0) + (lake[i] ? qm.lakeFish : 0) + qm.fish * fz[i];
         EK[i] = qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale + fishing) * area * fmMax[i] * 1.0001; } };
-    const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) RU[i] = -1; else rule(i); } };
+    const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!cLo[i] && !cHi[i]) RU[i] = -1; else rule(i); } };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
       CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
-      P[i * NS + s] += n; T[i] += n; setBit(i, s); updEK(); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
+      P[i * NS + s] += n; T[i] += n; setBit(i, s); CC[i * NC + cuOf[s]] += n; setC(i, cuOf[s]); updEK(); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
     const start = peoples.map(p => Math.max(0, +cfg.hearthStart[p.id] || 0));
     origins.forEach(s => { if (hearths[s] != null && start[s] <= 0) birth(s, li[hearths[s]], C.startPop, 0); });
     const force = peoples.map(p => { const y = cfg.force[p.id]; return y != null && isFinite(y) ? +y : null; });
-    const snap = y => { const cells = [], sp = [], pop = [], tot = new Float64Array(NS);
-      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; each(i, s => { const x = P[i * NS + s]; if (x >= 1){ cells.push(i); sp.push(s); pop.push(x); tot[s] += x; } }); }
+    const snap = y => { const cells = [], sp = [], pop = [], tot = new Float64Array(NS), cc = [], ck = [], cp = [], ctot = new Float64Array(NC);
+      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; each(i, s => { const x = P[i * NS + s]; if (x >= 1){ cells.push(i); sp.push(s); pop.push(x); tot[s] += x; } });
+        eachC(i, k => { const x = CC[i * NC + k]; if (x >= 1){ cc.push(i); ck.push(k); cp.push(x); ctot[k] += x; } }); }
       snaps.push({y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
+        cCells: Int32Array.from(cc), cK: Uint8Array.from(ck), cPop: Float32Array.from(cp), ctot: Array.from(ctot),
         par: CU.map(c => ({...c.par})), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)}); };
     snap(0);
-    const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
+    const incC = new Float32Array(nL * NC), G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures: forced on every culture from its year; before that, a culture discovers it
       // where its people live on rich enough farmland
       if (passed(y, 100) || y >= C.farmForce) CU.forEach((c, k) => { if (c.farms) return;
         if (y >= C.farmForce) return farmStart(k, Math.max(C.farmForce, c.born), -1);
-        const need = c.ps.farmFind / Math.max(1e-9, c.ps.farmScale), who = c.species.map(s => [s, s < 32 ? 1 << s : 1 << (s - 32), s < 32 ? mLo : mHi]);
-        for (const i of farmOrder){ if (peA[i] < need) break; if (who.some(([s, bit, mk]) => (mk[i] & bit) && P[i * NS + s] >= 1)){ farmStart(k, y, i); break; } } });
+        const need = c.ps.farmFind / Math.max(1e-9, c.ps.farmScale);
+        for (const i of farmOrder){ if (peA[i] < need) break; if (CC[i * NC + k] >= 1){ farmStart(k, y, i); break; } } });
       // ...or learns it from a farming culture: any of its people living in a hex a farming culture rules bring farming to the whole culture
       if (passed(y, 100) && y < C.farmForce) for (let i = 0; i < nL; i++){ const k = RU[i]; if (k < 0 || !CU[k].farms) continue;
-        each(i, s => { const c = cuOf[s]; if (c >= 0 && !CU[c].farms && P[i * NS + s] >= 1) farmStart(c, y, i, k); }); }
+        eachC(i, c => { if (!CU[c].farms && CC[i * NC + c] >= 1) farmStart(c, y, i, k); }); }
       // hearths whose start year has come
       origins.forEach(s => { if (born[s] == null && hearths[s] != null && start[s] <= y) birth(s, li[hearths[s]], C.startPop, y); });
       ruleAll();
       // growth this step under each hex's ruler, when the hex is empty: e^(rate × years / 100) − 1
       const gr = CU.map(c => Math.exp(c.ps.growth * STEP / 100) - 1), gr0 = Math.exp(base0.growth * STEP / 100) - 1;
       // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler
-      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd; let t = 0;
+      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd, fo = foodR(i, RU[i]); let t = 0;
         let hk = 0;
-        each(i, s => { const j = i * NS + s, K = Kf(s, i); let x = P[j]; hk += x * K;
+        each(i, s => { const j = i * NS + s, K = fo * fm[s][i]; let x = P[j]; hk += x * K;
           const x0 = x; x = K > 0 ? x + g * x * (1 - Math.pow(t0 / K, cv)) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; });
-        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; }
+        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; FO[i] = fo; scaleC(i, t0 > 0 ? t / t0 : 0); }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
       const add = C.divType === "add", cand = new Map(); // origin species → hexes holding at least the minimum of it
       if (passed(y, C.divEvery)) peoples.forEach((p, s) => { if (p.core || born[s] != null) return; const o = p.origin; if (born[o] == null) return;
@@ -9027,27 +9038,29 @@ async function hgRun(hearthsOnly){
           if (!full && !forced) continue;
           const k = (full ? 1e12 : match[s][i] * 1e9) + fm[s][i] * 1e6 + x; if (k > bk){ bk = k; best = i; } }
         if (best < 0) return;
-        const j = best * NS + o, n = add ? G[j] : P[j] * Q(o).divShare / 100; P[j] -= n; T[best] -= n; if (add) G[j] = 0; birth(s, best, n, y); });
+        const j = best * NS + o, n = add ? G[j] : P[j] * Q(o).divShare / 100, t0 = T[best]; P[j] -= n; T[best] -= n; scaleC(best, t0 > 0 ? T[best] / t0 : 0); if (add) G[j] = 0; birth(s, best, n, y); });
       // expansion: a crowded hex sends one band, a cross-section of its people, to a neighbouring hex with room for it, or across
       // the water. Its ruler decides when (settler pressure against what the hex feeds its people, on average) and how many.
       const bsp = [];
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const q = QH(i), k = RU[i], t = T[i]; if (!(t > 0)) continue;
-        bsp.length = 0; let Kh = 0; each(i, s => { bsp.push(s); Kh += P[i * NS + s] * Kf(s, i); }); Kh /= t;
+        bsp.length = 0; let Kh = 0; each(i, s => { bsp.push(s); Kh += P[i * NS + s] * fm[s][i]; }); Kh *= (HK[i] > 0 ? FO[i] : foodR(i, k)) / t;
         if (!(Kh > 0) || t < Math.min(1, q.threshold / 100) * Kh) continue;
         const f = Math.min(q.shareMax, q.share) / 100, band = t * f; if (band < q.bandMin) continue;
         // the most appealing hex in reach: its room for these people (under its ruler, or theirs if empty), less for every hex of distance past the first
         let w = -1, wa = 0;
         const need = band * q.room / 100;
         const look = (x, d) => { const kp = d > 1 ? Math.pow(q.keep, d - 1) : 1, ub = (T[x] > 0 && HK[x] > 0 ? HK[x] * fmR[x] * 1.0001 : EK[x]) - T[x] - incT[x]; if (ub <= need || ub * kp <= wa) return;
-          const kx = RU[x] >= 0 ? RU[x] : k; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * KfR(s, x, kx); Kb /= t;
+          const kx = RU[x] >= 0 ? RU[x] : k; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; Kb *= (RU[x] >= 0 && HK[x] > 0 ? FO[x] : foodR(x, kx)) / t;
           const room = Kb - T[x] - incT[x]; if (room <= need) return; const a = room * kp; if (a > wa){ wa = a; w = x; } };
         for (let z = 0; z < 6; z++){ const x = nb[i * 6 + z]; if (x >= 0) look(x, 1); }
         if (q.keep > 0){ for (let z = scS[i]; z < scS[i + 1]; z++) look(scH[z], scD[z]); for (let z = seaS[i]; z < seaS[i + 1]; z++) look(sea[z], seaD[z]); }
         if (w < 0) continue;
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
-        T[i] -= band; incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); }
+        // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
+        T[i] -= band; scaleC(i, 1 - f); if (k >= 0) incC[w * NC + k] += band; incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); }
       }
-      for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); } if (RU[w] < 0) rule(w); }
+      for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); }
+        for (let k = 0; k < NC; k++){ const x = incC[w * NC + k]; if (!x) continue; incC[w * NC + k] = 0; CC[w * NC + k] += x; setC(w, k); } if (RU[w] < 0) rule(w); }
       tl.length = 0;
       // mixing, a straight swap: each pair of settled neighbours trades the same number of people, so no hex's total ever changes.
       // Each side offers its people × its ruler's mix rate ÷ its settled neighbours, taken evenly from everyone there; the pair swaps the smaller offer.
@@ -9055,17 +9068,24 @@ async function hgRun(hearthsOnly){
         for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x >= 0 && T[x] > 0) MN[i]++; } if (!MN[i]) continue;
         const m = QH(i).mix, rate = m > 0 ? Math.min(0.5, m / 100 * STEP / 100) : 0; each(i, s => { const j = i * NS + s, w = P[j] * rate; MW[j] = w; MT[i] += w; }); }
       const mixSend = (a, b, amt) => { const f = amt / MT[a]; each(a, s => { const w = MW[a * NS + s]; if (!w) return; const v = w * f; inc[a * NS + s] -= v; inc[b * NS + s] += v; });
+        const fc = amt / T[a]; eachC(a, k => { const v = CC[a * NC + k] * fc; incC[a * NC + k] -= v; incC[b * NC + k] += v; });
         if (!touched[a]){ touched[a] = 1; tl.push(a); } if (!touched[b]){ touched[b] = 1; tl.push(b); } };
       for (let i = 0; i < nL; i++){ if (!MT[i]) continue;
         for (let k = 0; k < 6; k++){ const x = nb[i * 6 + k]; if (x <= i || !MT[x]) continue;
           const amt = Math.min(MT[i] / MN[i], MT[x] / MN[x]); if (amt < 0.5) continue; mixSend(i, x, amt); mixSend(x, i, amt); } }
-      for (const w of tl){ touched[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] = Math.max(0, P[w * NS + s] + x); if (x > 0) setBit(w, s); } }
+      for (const w of tl){ touched[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] = Math.max(0, P[w * NS + s] + x); if (x > 0) setBit(w, s); }
+        for (let k = 0; k < NC; k++){ const x = incC[w * NC + k]; if (!x) continue; incC[w * NC + k] = 0; const j = w * NC + k; CC[j] = Math.max(0, CC[j] + x); if (CC[j] >= 0.5) setC(w, k); else { CC[j] = 0; clrC(w, k); } } }
       tl.length = 0;
       // species normalization: each hex's species (those above the minimum share) move part of the way toward their split by birth rate, their total unchanged
       for (let i = 0; i < nL; i++){ const a = mLo[i], b = mHi[i]; if (!(a || b) || (b === 0 && (a & (a - 1)) === 0) || (a === 0 && (b & (b - 1)) === 0)) continue;
         const q = QH(i), f = q.speciesNorm > 0 ? Math.min(1, q.speciesNorm / 100 * STEP / 100) : 0; if (!f) continue;
         const lo = T[i] * q.normMin / 100; let bw = 0, t = 0, n = 0; each(i, s => { const x = P[i * NS + s]; if (x >= lo && x >= 1){ bw += brate[s]; t += x; n++; } }); if (n < 2 || !(bw > 0)) continue;
         each(i, s => { const j = i * NS + s; if (P[j] >= lo && P[j] >= 1) P[j] += f * (t * brate[s] / bw - P[j]); }); }
+      // assimilation: in each hex, part of every other culture's people take up the ruling culture, their species unchanged
+      for (let i = 0; i < nL; i++){ const k = RU[i]; if (k < 0) continue; const a = cLo[i], b = cHi[i]; if ((b === 0 && (a & (a - 1)) === 0) || (a === 0 && (b & (b - 1)) === 0)) continue;
+        const r = CU[k].ps.assim, f = r > 0 ? Math.min(1, r / 100 * STEP / 100) : 0; if (!f) continue; let moved = 0;
+        eachC(i, c => { if (c === k) return; const j = i * NC + c, v = CC[j] * f; CC[j] -= v; moved += v; if (CC[j] < 0.5){ moved += CC[j]; CC[j] = 0; clrC(i, c); } });
+        CC[i * NC + k] += moved; }
       // culture drifts each century
       if (passed(y, 100)){ CU.forEach(c => { cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); c.ps = eff(c.par); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
@@ -9085,7 +9105,8 @@ function hgView(){
   if (HG.view && HG.view.at === HG.at && HG.view.rev === HG.rev) return HG.view;
   const N = M.N, dom = new Int16Array(N).fill(-1), best = new Float32Array(N), tot = new Float32Array(N), start = new Int32Array(N).fill(-1), end = new Int32Array(N);
   for (let q = 0; q < sn.cells.length; q++){ const v = r.landList[sn.cells[q]], x = sn.pop[q]; tot[v] += x; if (x > best[v]){ best[v] = x; dom[v] = sn.sp[q]; } if (start[v] < 0) start[v] = q; end[v] = q + 1; }
-  return HG.view = {at: HG.at, rev: HG.rev, dom, tot, start, end};
+  const cstart = new Int32Array(N).fill(-1), cend = new Int32Array(N); if (sn.cCells) for (let q = 0; q < sn.cCells.length; q++){ const v = r.landList[sn.cCells[q]]; if (cstart[v] < 0) cstart[v] = q; cend[v] = q + 1; }
+  return HG.view = {at: HG.at, rev: HG.rev, dom, tot, start, end, cstart, cend};
 }
 function hgHex(v){ // [[species index, people]], largest first
   const vw = hgView(); if (!vw || vw.start[v] < 0) return [];
@@ -9108,8 +9129,9 @@ function hgPeopleHTML(v){
 }
 // who rules the hex then, and the people of each culture there
 function hgRuleHTML(v, list){
-  const r = HG.res, sn = r.snaps[HG.at], i = r.li[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1, by = new Map();
-  for (const [s, x] of list){ const c = r.cuOf[s]; if (c >= 0) by.set(c, (by.get(c) || 0) + x); }
+  const r = HG.res, sn = r.snaps[HG.at], i = r.li[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1, by = new Map(), vw = hgView();
+  if (sn.cCells && vw && vw.cstart[v] >= 0) for (let q = vw.cstart[v]; q < vw.cend[v]; q++) by.set(sn.cK[q], sn.cPop[q]);
+  else for (const [s, x] of list){ const c = r.cuOf[s]; if (c >= 0) by.set(c, (by.get(c) || 0) + x); }
   const sw = c => `<i style="background:rgb(${r.peoples[r.cultures[c].species[0]].color.join(",")})"></i>`;
   return `${k >= 0 ? `<div class="hg-rule">Ruled by the <b>${esc(hgCultureName(r, k))}</b>${r.cultures[k].farmYear != null && r.cultures[k].farmYear <= sn.y ? ` <span class="faint">· farmed</span>` : ""}</div>` : ""}
     <div class="hg-mix"><span class="faint">Cultures</span>${[...by].sort((a, b) => b[1] - a[1]).map(([c, x]) => `<span>${sw(c)}${esc(hgCultureName(r, c))} <b>${fmtPop(x)}</b></span>`).join("")}</div>`;
@@ -9124,7 +9146,7 @@ function hgLegendHTML(){
 function hgLegList(){
   const r = HG.res, sn = r.snaps[HG.at];
   return r.peoples.map((p, s) => [p, s]).filter(([, s]) => sn.tot[s] >= 1).sort((a, b) => sn.tot[b[1]] - sn.tot[a[1]])
-    .map(([p, s]) => `<span title="${esc(`${p.name}: born in year ${fmt(r.born[s])}; its culture now: ${r.drivers.map(d => `${d.name} ×${(((sn.par[r.cuOf[s]] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}`)}"><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)} ${fmtPop(sn.tot[s])}</span>`).join("")
+    .map(([p, s]) => `<span title="${esc(`${p.name}: born in year ${fmt(r.born[s])}; the culture it founded now: ${r.drivers.map(d => `${d.name} ×${(((sn.par[r.cuOf[s]] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}`)}"><i style="background:rgb(${p.color.join(",")})"></i>${esc(p.name)} ${fmtPop(sn.tot[s])}</span>`).join("")
     || `<span class="faint">No one yet</span>`;
 }
 document.addEventListener("input", e => { const t = e.target; if (!t.dataset || t.dataset.hgat === undefined || !HG.res) return;
@@ -9173,17 +9195,17 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
   const r = HG.res, last = r.snaps[r.snaps.length - 1], ruled = {}; if (last.rule) for (const k of last.rule) if (k >= 0) ruled[k] = (ruled[k] || 0) + 1;
   const sw = p => `<i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i>`;
   const go = (v, t) => `<button class="linkbtn" data-hgo="${v}"${t ? ` title="${esc(t)}"` : ""}>${esc(llS(v))}</button>`;
-  return `<h4 class="hg-h" style="margin-top:12px">Species</h4><table class="mtab hg-tab hg-sum"><thead><tr><th>Species</th><th>Born</th><th>Where</th><th>People at the end</th><th>Culture</th></tr></thead><tbody>
+  return `<h4 class="hg-h" style="margin-top:12px">Species</h4><table class="mtab hg-tab hg-sum"><thead><tr><th>Species</th><th>Born</th><th>Where</th><th>People at the end</th><th>Culture it founded</th></tr></thead><tbody>
     ${r.peoples.map((p, s) => `<tr><th class="rn">${sw(p)} ${esc(p.name)}</th>
       <td>${r.born[s] == null ? `<span class="faint">Never: no hex suited it</span>` : `Year ${fmt(r.born[s])}`}</td>
       <td>${r.bornAt[s] >= 0 ? go(r.bornAt[s]) + (p.core && r.auto[p.id] ? ` <span class="faint">picked</span>` : "") : ""}</td>
       <td>${last.tot[s] >= 1 ? fmtPop(last.tot[s]) : r.born[s] == null ? "" : "Died out"}</td>
       <td>${r.cuOf[s] >= 0 ? esc(hgCultureName(r, r.cuOf[s])) : ""}</td></tr>`).join("")}</tbody></table>
-    <h4 class="hg-h" style="margin-top:12px">Cultures <span class="faint">each rolled at a species' birth; the drivers' multipliers at the end</span></h4>
-    ${r.cultures.length ? `<table class="mtab hg-tab hg-sum"><thead><tr><th>Culture</th><th>Born</th><th>From</th><th>Hexes ruled at the end</th><th>Farms from</th>${r.drivers.map(d => `<th>${esc(d.name)} ×</th>`).join("")}</tr></thead><tbody>
+    <h4 class="hg-h" style="margin-top:12px">Cultures <span class="faint">each rolled at a species' birth (the species that founded it in grey); people of any species can hold it; the drivers' multipliers at the end</span></h4>
+    ${r.cultures.length ? `<table class="mtab hg-tab hg-sum"><thead><tr><th>Culture</th><th>Born</th><th>From</th><th>People at the end</th><th>Hexes ruled at the end</th><th>Farms from</th>${r.drivers.map(d => `<th>${esc(d.name)} ×</th>`).join("")}</tr></thead><tbody>
     ${r.cultures.map((c, k) => `<tr><th class="rn">${sw(r.peoples[c.species[0]])} ${esc(hgCultureName(r, k))} <span class="faint">${esc(c.species.map(s => r.peoples[s].name).join(", "))}</span></th>
       <td>Year ${fmt(c.born)}</td><td>${c.parent >= 0 ? `the ${esc(hgCultureName(r, c.parent))}` : `<span class="faint">new</span>`}</td>
-      <td>${fmt(ruled[k] || 0)}</td>
+      <td>${last.ctot ? (last.ctot[k] >= 1 ? fmtPop(last.ctot[k]) : "Gone") : ""}</td><td>${fmt(ruled[k] || 0)}</td>
       <td>${c.farmYear == null ? `<span class="faint">Never</span>` : c.farmCell < 0 ? `Year ${fmt(c.farmYear)} <span class="faint">forced</span>`
         : c.farmFrom >= 0 ? `Year ${fmt(c.farmYear)} <span class="faint">learned from the ${esc(hgCultureName(r, c.farmFrom))}</span> ${go(c.farmCell, "Where it learned farming")}`
         : c.parent >= 0 && c.farmYear === c.born && r.cultures[c.parent].farmYear != null && r.cultures[c.parent].farmYear <= c.born ? `Year ${fmt(c.farmYear)} <span class="faint">kept from the ${esc(hgCultureName(r, c.parent))}</span>`
