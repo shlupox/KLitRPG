@@ -156,7 +156,7 @@
     "step": 100,
     "snaps": 41,
     "waterMi": 750,
-    "seed": 389256,
+    "seed": 167840,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -184,15 +184,15 @@
     },
     "hearths": {
       "lin-primordial": 158826,
-      "human": 30863,
-      "elf": 322932,
-      "ddokin": 21525,
-      "dwarf": 223712,
-      "ogre": 164925,
+      "human": 273167,
+      "elf": 30750,
+      "ddokin": 84687,
+      "dwarf": 158826,
+      "ogre": 188949,
       "species-mxdxoxbmvod": 250624,
-      "species-mxdxx3jp2bw": 84686,
-      "species-mxe0kzegxfh": 213701,
-      "species-mxe0o5d9w9w": 158826
+      "species-mxdxx3jp2bw": 18111,
+      "species-mxe0kzegxfh": 239494,
+      "species-mxe0o5d9w9w": 281010
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -244,7 +244,18 @@
     "off": {
       "farming": true
     },
-    "farmAt": null
+    "farmAt": null,
+    "soilW": 50,
+    "reliefHalf": 2000,
+    "snowW": 50,
+    "gameRain": 0.3,
+    "gameSavanna": 1,
+    "gameDesert": 0.4,
+    "gameSteppe": 1,
+    "gameTemp": 0.6,
+    "gameCont": 0.7,
+    "gameBoreal": 0.5,
+    "gameTundra": 0.6
   },
   "sim": {
     "kind": "settlements",
