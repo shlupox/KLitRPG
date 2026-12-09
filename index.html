@@ -3679,7 +3679,7 @@ function renderLibEditorView(){
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -8840,6 +8840,7 @@ const HG_SECTIONS = [
     ["fish", "Sea fishing", "people per km²", "On a sea coast: this × (1 + upwelling, up to 1) × (1 − sea ice), from the richest sea hex alongside. Up to twice this where the sea wells up; nothing where it is frozen all year.", 0, 10, 0.01, 0.15],
     "Farming: crops and herds, from the map's farmland. Farming is a discovery of cultures: a culture farms once it discovers farming or the forced year comes, and a culture born from a farming culture's people keeps it.",
     ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
+    ["farmLevel", "Farming level", "0 to 1", "How good a culture's farming is: the farmed part of a farmed hex is the map's farmers × Farm yield × this. 1 is the map's mature pre-industrial farming (about 267× the wild food on a typical farmed hex); 0.01 is about 3–4×. A hex is farmed only where that beats foraging it, so farming never costs a hex food. A culture's dials can raise or lower it, up to 1. For now one value; later it will rise with nearness to a city.", 0, 1, 0.001, 0.01],
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map, 75 is the richest 3% of land; 50, the richest 10%.", 0, 1000, 1, 75],
     "Everywhere",
     ["foodYield", "Food yield", "×", "Multiplies all the food a hex gives a culture's people, whatever its source (gathering, hunting, fishing, farming and the least food). Link it to a driver to let culture change it.", 0, 10, 0.05, 1],
@@ -8914,7 +8915,7 @@ function hgFoodFns(d){ const {zone, snw, rel, npp, snpp, soil, riv, lake, fz, fl
     // food per km² in hex i under settings q, for a species that farms or not: farmers farm the farmland and forage the rest
     const foodAt = (q, i, farms) => { const wild = wildAt(q, i);
       const fishing = (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
-      return q.foodYield * Math.max(q.foodMin, (farms ? wild * (1 - fl[i]) + peA[i] * q.farmScale : wild) + fishing); };
+      return q.foodYield * Math.max(q.foodMin, (farms ? Math.max(wild, wild * (1 - fl[i]) + q.farmLevel * peA[i] * q.farmScale) : wild) + fishing); }; // farmed only where it beats foraging (owner, 2026-12-08)
   return {wildAt, foodAt}; }
 const HG_IDLE = 500; // years a hex with nowhere to send settlers waits before looking again (for speed)
 const hgLand = v => M.land[v] && !(M.layerById.lake.data[v] >= 50);
@@ -9015,7 +9016,7 @@ function hgCore(I, post){
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
     const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW"];
     const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k] * (m[k] ?? 1));
-      PCT.forEach(k => o[k] = Math.min(100, o[k])); return o; };
+      PCT.forEach(k => o[k] = Math.min(100, o[k])); o.farmLevel = Math.min(1, o.farmLevel); return o; };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
     const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from}); };
@@ -9033,11 +9034,11 @@ function hgCore(I, post){
     // HK: what a settled hex feeds its own people, on average, this step
     const EK = new Float32Array(nL), HK = new Float32Array(nL), FO = new Float64Array(nL), FOR = new Int32Array(nL); // FOR: the ruler FO was worked out for. FO: what a settled hex feeds under its ruler this step, before habitat
     // the most any culture could get from a hex: the largest of each setting that adds food, the smallest of each that takes it away
-    const FOOD_KEYS = ["peakGather", "peakGame", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "foodYield", "foodMin", "reliefHalf", ...GAME_KEYS], FOOD_LESS = ["soilW", "snowW"];
+    const FOOD_KEYS = ["peakGather", "peakGame", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "foodYield", "foodMin", "reliefHalf", ...GAME_KEYS], FOOD_LESS = ["soilW", "snowW"];
     const updEK = () => { const qm = {...base0}; for (const c of CU){ FOOD_KEYS.forEach(k => { if (c.ps[k] > qm[k]) qm[k] = c.ps[k]; }); FOOD_LESS.forEach(k => { if (c.ps[k] < qm[k]) qm[k] = c.ps[k]; }); }
       for (let i = 0; i < nL; i++){ const wild = wildAt(qm, i);
         const fishing = (riv[i] === 3 ? qm.greatFish : riv[i] === 2 ? qm.riverFish : riv[i] === 1 ? qm.streamFish : 0) + (lake[i] ? qm.lakeFish : 0) + qm.fish * fz[i];
-        EK[i] = qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale + fishing) * area * fmMax[i] * 1.0001; } };
+        EK[i] = qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale * qm.farmLevel + fishing) * area * fmMax[i] * 1.0001; } };
     const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!cLo[i] && !cHi[i]) RU[i] = -1; else rule(i); } };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
