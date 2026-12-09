@@ -958,6 +958,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-legsp{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:0 6px 0 3px;cursor:pointer}.hg-legsp:hover{border-color:var(--line)}.hg-legsp.on{border-color:var(--accent,#9b87f5);background:color-mix(in srgb,var(--accent,#9b87f5) 18%,transparent)}
 #hgLegList:has(.hg-legsp.on) .hg-legsp:not(.on){opacity:.5}
 .hg-legrow{max-height:42px;overflow:hidden}.hg-legrow.open{max-height:none}.hg-legmore{font-size:12px;margin:0 0 2px}
+.hg-muni{font-size:12.5px;margin:2px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.hg-muni .hg-mix{margin-top:2px}
 .hg-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.hg-rule{font-size:12.5px;margin-top:4px}.hg-mix i,.hg-rule i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .cg-sec{border-top:1px solid var(--line);padding:12px 0 4px;margin-bottom:8px}
 .cg-sec h3{margin:0;font-size:15px}.cg-sec h3 .faint{font-weight:400;font-size:13px}
@@ -3684,7 +3685,7 @@ function renderLibEditorView(){
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundPop", "reachV", "reachT", "reachC", "reachS", "ceilV", "ceilT", "ceilC", "ceilS", "farmUp", "farmDown", "gravity", "outsiders", "haulLoss", "farmHands"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -7155,6 +7156,7 @@ function mapRenderOverlay(cellPx){
   if (mapSt.vScript && HS.res && (HS.res.W || HS.res.WS) && HS.landIx) drawScriptEdges(ctx, pj, cellPx, inView);
   if ((mapSt.vLang || mapSt.vScript) && HS.res && HS.landIx) drawMixMarks(ctx, pj, cellPx, inView);
   settleDraw(ctx, pj, cellPx);
+  hgMuniDraw(ctx, pj, cellPx, inView);
   // places
   if (mapSt.places && world){
     const labels = cellPx >= 6;
@@ -8867,7 +8869,7 @@ const HG_SECTIONS = [
     ["fish", "Sea fishing", "people per km²", "On a sea coast: this × (1 + upwelling, up to 1) × (1 − sea ice), from the richest sea hex alongside. Up to twice this where the sea wells up; nothing where it is frozen all year.", 0, 10, 0.01, 0.15],
     "Farming: crops and herds, from the map's farmland. Farming is a discovery of cultures: a culture farms once it discovers farming or the forced year comes, and a culture born from a farming culture's people keeps it.",
     ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
-    ["farmLevel", "Farming level", "0 to 1", "How good a culture's farming is: the farmed part of a farmed hex is the map's farmers × Farm yield × this. 1 is the map's mature pre-industrial farming (about 267× the wild food on a typical farmed hex); 0.01 is about 3–4×. A hex is farmed only where that beats foraging it, so farming never costs a hex food. A culture's dials can raise or lower it, up to 1. For now one value; later it will rise with nearness to a city.", 0, 1, 0.001, 0.01],
+    ["farmLevel", "Farming level", "0 to 1", "How good a culture's farming is: the farmed part of a farmed hex is the map's farmers × Farm yield × this. 1 is the map's mature pre-industrial farming (about 267× the wild food on a typical farmed hex); 0.01 is about 3–4×. A hex is farmed only where that beats foraging it, so farming never costs a hex food. A culture's dials can raise or lower it, up to 1. Near a municipality a hex's level rises toward the municipality's farming ceiling (see Municipalities); this holds wherever it is higher.", 0, 1, 0.001, 0.01],
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map the richest hex feeds 200; 175 is reached by 20 hexes, 150 by 222, 125 by 710, 100 by 1,729, 75 by 4,033 (the richest 4% of farmland).", 0, 1000, 1, 75],
     "Everywhere",
     ["foodYield", "Food yield", "×", "Multiplies all the food a hex gives a culture's people, whatever its source (gathering, hunting, fishing, farming and the least food). Link it to a driver to let culture change it.", 0, 10, 0.05, 1],
@@ -8905,6 +8907,36 @@ const HG_SECTIONS = [
     ["splinterPop", "Splinter population", "people", "A strained region breaks away only if at least this many of the culture's people live in it", 0, 10000000, 100, 5000],
     ["splitShift", "Split shift", "degrees", "How far each of the new culture's dial values can move from its parent's, either way, at random", 0, 180, 1, 30],
     ["splitEvery", "Check every", "years", "How often cultures are checked for splits", 100, 5000, 100, 500],
+  ]},
+  {name: "Municipalities", note: "Villages, towns, cities and city-states, founded during the run by farming peoples (owner, 2026-12-09). A municipality's level comes from its city population (the people on its own hex). Its domain is every hex within its Reach that it pulls hardest (city population ÷ (1 + hexes away)); its culture rules them all, whoever lives there. Farming in a domain rises toward the municipality's ceiling, the domain's food is shared out over everyone in it (less haul loss for what is carried), and Gravity draws people in from the countryside. A municipality whose Reach covers a smaller one drains it until it is abandoned. Settings marked with a driver are the controlling culture's (the one with most people on the municipality's hex).", fields: [
+    ["muniOn", "Municipalities", "", "Off: no municipalities, and farming stays at each culture's Farming level everywhere", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
+    "Founding: checked each century, densest hex first",
+    ["popV", "Village population", "people", "A hex can found a municipality once it holds this many people, its ruling culture farms (foragers never found one) and it and its neighbours hold the Founding population. A living municipality below this stays a village.", 0, 10000000, 100, 2000],
+    ["foundPop", "Founding population", "people", "People needed in the founding hex and its six neighbours together. Set by the founding culture.", 0, 100000000, 100, 5000],
+    ["muniGap", "Spacing", "hexes", "No municipality is founded within this many hexes of a living one; ruins don't count. Founding inside another's domain is allowed: the two compete until one prevails. 0: anywhere a municipality isn't already.", 0, 20, 1, 2],
+    "Levels, by city population (the people on the municipality's own hex)",
+    ["popT", "Town from", "people", "City population at which a village becomes a town", 0, 100000000, 100, 10000],
+    ["popC", "City from", "people", "City population at which a town becomes a city. A municipality that was ever a city leaves ruins when abandoned; villages and towns vanish.", 0, 100000000, 100, 50000],
+    ["popS", "City-State from", "people", "City population at which a city becomes a city-state", 0, 1000000000, 1000, 250000],
+    ["reachV", "Village reach", "hexes", "How far a village's domain can reach", 0, 30, 1, 2],
+    ["reachT", "Town reach", "hexes", "How far a town's domain can reach", 0, 30, 1, 4],
+    ["reachC", "City reach", "hexes", "How far a city's domain can reach", 0, 30, 1, 6],
+    ["reachS", "City-State reach", "hexes", "How far a city-state's domain can reach", 0, 30, 1, 9],
+    "Farming in a domain",
+    ["ceilV", "Village farming ceiling", "0 to 1", "The Farming level a village raises its own hex toward; it falls off evenly to nothing one hex past its Reach. Where the culture's own Farming level is higher, that holds.", 0, 1, 0.005, 0.05],
+    ["ceilT", "Town farming ceiling", "0 to 1", "As for villages, for a town", 0, 1, 0.005, 0.15],
+    ["ceilC", "City farming ceiling", "0 to 1", "As for villages, for a city", 0, 1, 0.005, 0.35],
+    ["ceilS", "City-State farming ceiling", "0 to 1", "As for villages, for a city-state", 0, 1, 0.005, 0.7],
+    ["farmUp", "Farming improvement", "% per century", "Each century a domain hex's farming level closes this share of the gap to its target", 0, 100, 1, 5],
+    ["farmDown", "Farming decline", "% per century", "Each century a hex outside every domain loses this share of the farming it gained, back toward its culture's own Farming level. Land that no longer pays to farm goes back to foraging. Set by the hex's ruling culture.", 0, 100, 1, 2],
+    "Gravity and food",
+    ["gravity", "Gravity", "% per century", "Each century this share of the people above the farm hands on every domain hex moves to the municipality's own hex", 0, 100, 1, 10],
+    ["outsiders", "Outsiders pulled", "% of Gravity", "How strongly Gravity pulls people of cultures other than the municipality's. 100: everyone alike. 0: only its own culture's people (a Xenophobia feature could set this).", 0, 100, 1, 100],
+    ["haulLoss", "Haul loss", "% per hex", "Food carried to the municipality loses this share for every hex it travels. The domain's food is shared out over everyone in it: each hex's food feeds its own people first, and the rest counts after haul loss.", 0, 100, 1, 15],
+    ["farmHands", "Farm hands", "% of a hex's food", "Gravity never takes a domain hex below this share of the people its own food feeds; below it, the hex's food falls in step", 0, 100, 1, 50],
+    "Abandonment",
+    ["abandonPop", "Abandonment population", "people", "A municipality whose city population stays below this for the abandonment time is abandoned", 0, 10000000, 10, 500],
+    ["abandonYrs", "Abandonment time", "years", "How long the city population must stay below the abandonment population. Checked each century.", 100, 5000, 100, 300],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -8947,21 +8979,23 @@ function hgPeoples(){
 }
 const HG_GAME_KEYS = ["gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra"];
 // wild food and food per km² for the History generator, from the per-hex arrays it works out; shared by the page and the run's worker
-function hgFoodFns(d){ const {zone, snw, rel, npp, snpp, soil, riv, lake, fz, fl, peA} = d, GAME_KEYS = HG_GAME_KEYS;
+function hgFoodFns(d){ const {zone, snw, rel, npp, snpp, soil, riv, lake, fz, fl, peA, LV} = d, GAME_KEYS = HG_GAME_KEYS;
     const wildAt = (q, i) => { const z = zone[i]; if (z < 0) return 0; const tf = Math.max(0, 1 - q.snowW / 100 * snw[i]) / (1 + rel[i] / q.reliefHalf);
       return tf * (q.peakGather * npp[i] * (1 - q.soilW / 100 * (1 - soil[i])) + q.peakGame * snpp[i] * q[GAME_KEYS[z]]); };
     // food per km² in hex i under settings q: (1 − a) × foraging + a × farming + coast, at least the least food; a: the farmed share
     // food per km² in hex i under settings q, for a species that farms or not: farmers farm the farmland and forage the rest
     const fishAt = (q, i) => (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
+    // the farming level in hex i: the culture's own, or what a municipality nearby has raised it to (owner, 2026-12-09), at most 1
+    const lvAt = LV ? (q, i) => Math.min(1, Math.max(q.farmLevel, LV[i])) : q => q.farmLevel;
     const foodAt = (q, i, farms) => { const wild = wildAt(q, i);
       const fishing = fishAt(q, i);
-      return q.foodYield * Math.max(q.foodMin, (farms ? Math.max(wild, wild * (1 - fl[i]) + q.farmLevel * peA[i] * q.farmScale) : wild) + fishing); }; // farmed only where it beats foraging (owner, 2026-12-08)
+      return q.foodYield * Math.max(q.foodMin, (farms ? Math.max(wild, wild * (1 - fl[i]) + lvAt(q, i) * peA[i] * q.farmScale) : wild) + fishing); }; // farmed only where it beats foraging (owner, 2026-12-08)
   // how hex i's people mostly live under settings q: 0 gathering, 1 hunting, 2 fishing, 3 farming (the largest share of its food)
   const lifeAt = (q, i, farms) => { const z = zone[i]; let g = 0, h = 0;
     if (z >= 0){ const tf = Math.max(0, 1 - q.snowW / 100 * snw[i]) / (1 + rel[i] / q.reliefHalf); g = tf * q.peakGather * npp[i] * (1 - q.soilW / 100 * (1 - soil[i])); h = tf * q.peakGame * snpp[i] * q[GAME_KEYS[z]]; }
-    let f = 0; if (farms){ const fa = q.farmLevel * peA[i] * q.farmScale; if ((g + h) * (1 - fl[i]) + fa > g + h){ g *= 1 - fl[i]; h *= 1 - fl[i]; f = fa; } }
+    let f = 0; if (farms){ const fa = lvAt(q, i) * peA[i] * q.farmScale; if ((g + h) * (1 - fl[i]) + fa > g + h){ g *= 1 - fl[i]; h *= 1 - fl[i]; f = fa; } }
     const s = fishAt(q, i); let best = 0, bx = g; if (h > bx){ best = 1; bx = h; } if (s > bx){ best = 2; bx = s; } if (f > bx) best = 3; return best; };
-  return {wildAt, foodAt, lifeAt}; }
+  return {wildAt, foodAt, lifeAt, lvAt}; }
 const HG_CMAX = 8; // the most cultures a hex keeps track of (the smallest beyond that is absorbed by the largest)
 const HG_IDLE = 500; // years a hex with nowhere to send settlers waits before looking again (for speed)
 const hgLand = v => M.land[v] && !(M.layerById.lake.data[v] >= 50);
@@ -9026,7 +9060,8 @@ function hgLiveDraw(){
 function hgCore(I, post){
   const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN, peA, riv, lake, fz, rel, zone,
     area, hexMi, rsLen, farmOn, farmAt, span, STEP, snapEvery} = I;
-  const {wildAt, foodAt, lifeAt} = hgFoodFns(I), GAME_KEYS = HG_GAME_KEYS;
+  const LV = new Float32Array(nL); // each hex's farming level as municipalities raised it (owner, 2026-12-09); the culture's own Farming level holds where higher
+  const {wildAt, foodAt, lifeAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
   const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
   // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
   const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(rsLen); let stamp = 0;
@@ -9122,17 +9157,19 @@ function hgCore(I, post){
           if (splitRnd() < pr){ splitOff(k, len, y, rh); made++; } } }
       if (made) updEK(); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
-      born: born.slice(), bornAt: bornAt.slice(), events: events.slice()});
+      born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
+      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from}))});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance"];
+    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "outsiders", "haulLoss", "farmHands"];
+    const CAP1 = new Set(["farmLevel", "ceilV", "ceilT", "ceilC", "ceilS"]); // settings that can't pass 1
     const PCTS = new Set(PCT); let eb = null; // eb: the generator's own settings, capped; a culture's are those with its drivers applied
-    const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); eb.farmLevel = Math.min(1, eb.farmLevel); }
-      const o = {...eb}; for (const mk in m){ const k = mk[0] === "=" ? mk.slice(1) : mk; if (!(k in eb)) continue; let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (k === "farmLevel") v = Math.min(1, v); o[k] = v; } return o; };
+    const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); CAP1.forEach(k => eb[k] = Math.min(1, eb[k])); }
+      const o = {...eb}; for (const mk in m){ const k = mk[0] === "=" ? mk.slice(1) : mk; if (!(k in eb)) continue; let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); o[k] = v; } return o; };
     // a culture's settings after drift: only the settings its dials drive can change (for speed; the same as eff)
     const DRIVEN = [...new Set(cgAxes().flatMap(ax => ax.vars))];
-    const reEff = (ps, m) => { for (const k of DRIVEN){ let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (k === "farmLevel") v = Math.min(1, v); ps[k] = v; } };
+    const reEff = (ps, m) => { for (const k of DRIVEN){ let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); ps[k] = v; } };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
     const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from}); };
@@ -9155,10 +9192,82 @@ function hgCore(I, post){
     let ekQ = null, ekN = 0;
     const updEK = () => { const qm = {...base0}; for (const c of CU){ if (c.dead) continue; FOOD_KEYS.forEach(k => { if (c.ps[k] > qm[k]) qm[k] = c.ps[k]; }); FOOD_LESS.forEach(k => { if (c.ps[k] < qm[k]) qm[k] = c.ps[k]; }); }
       if (ekQ && ++ekN % 10 && FOOD_KEYS.every(k => qm[k] <= ekQ[k]) && FOOD_LESS.every(k => qm[k] >= ekQ[k])) return; ekQ = qm;
-      for (let i = 0; i < nL; i++){ const wild = wildAt(qm, i);
-        const fishing = (riv[i] === 3 ? qm.greatFish : riv[i] === 2 ? qm.riverFish : riv[i] === 1 ? qm.streamFish : 0) + (lake[i] ? qm.lakeFish : 0) + qm.fish * fz[i];
-        EK[i] = qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale * qm.farmLevel + fishing) * area * fmMax[i] * 1.0001; } };
-    const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!CN[i]) RU[i] = -1; else rule(i); } };
+      for (let i = 0; i < nL; i++) EK[i] = ekAt(qm, i); };
+    const ekAt = (qm, i) => { const wild = wildAt(qm, i);
+      const fishing = (riv[i] === 3 ? qm.greatFish : riv[i] === 2 ? qm.riverFish : riv[i] === 1 ? qm.streamFish : 0) + (lake[i] ? qm.lakeFish : 0) + qm.fish * fz[i];
+      return qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale * Math.min(1, Math.max(qm.farmLevel, LV[i])) + fishing) * area * fmMax[i] * 1.0001; };
+    const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!CN[i]) RU[i] = -1; else rule(i); } domRule(); };
+    // ---- municipalities (owner, 2026-12-09): see the Municipalities settings. Levels 0 Village, 1 Town, 2 City, 3 City-State ----
+    const muOn = C.muniOn === "on" && farmOn;
+    const MU = [], MAT = new Int32Array(nL).fill(-1); // every municipality founded; the one on each hex (living, or its ruins)
+    const DOM = new Int32Array(nL).fill(-1), DD = new Uint8Array(nL), PULL = new Float32Array(nL), MST = new Int32Array(nL); let mstamp = 0; // DOM: whose domain a hex is in; DD: hexes from it
+    const SIG = new Float32Array(nL), LK = new Float32Array(nL); // SIG: a domain hex's share of the pooled food, as a scale on its own; LK: the people its own food feeds
+    let KD = new Float64Array(64), TD = new Float64Array(64), muLive = 0; // each domain's pooled food (in people) and people
+    const muRnd = mulberry(C.seed * 3571 + 13), muNames = new Set(); // names, from their own stream
+    const muPs = m => m.cu >= 0 && CU[m.cu] ? CU[m.cu].ps : base0; // the controlling culture's settings
+    const muLvOf = t => t >= C.popS ? 3 : t >= C.popC ? 2 : t >= C.popT ? 1 : 0;
+    const REACH = ["reachV", "reachT", "reachC", "reachS"], CEIL = ["ceilV", "ceilT", "ceilC", "ceilS"];
+    const topC = i => { const b = i * CMAX; let best = -1, bx = 0; for (let z = 0; z < CN[i]; z++) if (CV[b + z] > bx){ bx = CV[b + z]; best = CK[b + z]; } return bx >= 1 ? best : -1; }; // most people
+    // every settled hex of a domain is ruled by the municipality's culture, whoever lives there (owner, 2026-12-09)
+    const domRule = () => { if (!muLive) return; for (let i = 0; i < nL; i++){ const d = DOM[i]; if (d >= 0 && CN[i] && MU[d].cu >= 0) RU[i] = MU[d].cu; } };
+    const muniTick = y => {
+      // the living: who controls each (most people on its hex), its level, and whether it is abandoned
+      for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue;
+        const k = topC(m.i); if (k >= 0) m.cu = k; const t = T[m.i]; m.lv = muLvOf(t); if (m.lv > m.peak) m.peak = m.lv;
+        // abandoned after the abandonment time below the abandonment population, or with its own hex in a stronger one's domain (absorbed)
+        m.low = t < C.abandonPop || (DOM[m.i] >= 0 && DOM[m.i] !== n) ? m.low + 100 : 0;
+        if (m.low >= C.abandonYrs){ m.end = y; m.ruin = m.peak >= 2; if (!m.ruin) MAT[m.i] = -1; events.push({y, kind: m.ruin ? "ruin" : "abandoned", muni: n, cell: landList[m.i]}); } }
+      // founding: crowded hexes of farming peoples, densest first, Spacing away from the living; on ruins, under the old name
+      const ms = ++mstamp;
+      const near = (i0, R) => { MST[i0] = ms; let fr = [i0]; for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== ms){ MST[v] = ms; nx.push(v); } } fr = nx; } };
+      for (const m of MU) if (m.end == null) near(m.i, C.muniGap);
+      const cand = [];
+      // in another's domain only where it would hold its own hex (its people outpull that municipality there)
+      for (let i = 0; i < nL; i++){ if (!(T[i] >= C.popV) || MST[i] === ms || !(T[i] > PULL[i])) continue; const k = topC(i); if (k < 0 || !CU[k].farms) continue;
+        let s = T[i]; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v >= 0) s += T[v]; } if (s >= CU[k].ps.foundPop) cand.push(i); }
+      cand.sort((a, b) => T[b] - T[a]);
+      for (const i of cand){ if (MST[i] === ms) continue; const k = topC(i), o = MAT[i], old = o >= 0 ? MU[o] : null, n = MU.length, lv = muLvOf(T[i]);
+        MU.push({name: old ? old.name : hgCultureNameRoll(muRnd, muNames), i, born: y, founder: k, cu: k, lv, peak: lv, low: 0, end: null, ruin: false, from: o, over: -1, reach: 0});
+        if (old) old.over = n; MAT[i] = n; near(i, C.muniGap); events.push({y, kind: old ? "refound" : "found", muni: n, culture: k, cell: landList[i]}); }
+      // domains: each hex goes to the municipality that pulls it hardest (city population ÷ (1 + hexes away)), within its Reach over land
+      DOM.fill(-1); PULL.fill(0); muLive = 0;
+      for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue; muLive++;
+        const q = muPs(m), R = Math.max(0, Math.min(30, Math.floor(q[REACH[m.lv]] + 1e-9))), t = Math.max(1, T[m.i]); m.reach = R;
+        const st = ++mstamp; MST[m.i] = st; let fr = [m.i];
+        for (let d = 0; d <= R && fr.length; d++){ const nx = [], p = t / (1 + d);
+          for (const u of fr){ if (p > PULL[u]){ PULL[u] = p; DOM[u] = n; DD[u] = d; }
+            if (d < R) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== st){ MST[v] = st; nx.push(v); } } }
+          fr = nx; } }
+      if (KD.length < MU.length){ KD = new Float64Array(MU.length * 2); TD = new Float64Array(MU.length * 2); }
+      // farming: a domain hex moves toward its municipality's ceiling, falling off evenly to nothing one hex past its Reach;
+      // a hex outside every domain loses what it gained, back toward its culture's own Farming level
+      for (let i = 0; i < nL; i++){ const n = DOM[i];
+        if (n >= 0){ const m = MU[n], q = muPs(m), tg = Math.min(1, q[CEIL[m.lv]]) * Math.max(0, 1 - DD[i] / (m.reach + 1)), o = LV[i];
+          LV[i] += (tg - LV[i]) * Math.min(1, q.farmUp / 100); if (LV[i] > o && ekQ){ const e = ekAt(ekQ, i); if (e > EK[i]) EK[i] = e; } }
+        else if (LV[i] > 0){ LV[i] -= LV[i] * Math.min(1, QH(i).farmDown / 100); if (LV[i] < 1e-5) LV[i] = 0; } }
+    };
+    // each domain's food is pooled (owner, 2026-12-09): a hex's food feeds its own people first, and the rest counts after haul loss
+    // (Haul loss per hex carried); a domain hex below its farm hands gives food in step. Every settled hex of the domain then grows
+    // against the domain as a whole: its food is scaled so its crowding is the domain's, each species' habitat still counting.
+    const muPool = () => { KD.fill(0); TD.fill(0);
+      for (let i = 0; i < nL; i++){ const n = DOM[i]; SIG[i] = 0; LK[i] = 0; if (n < 0 || !(T[i] > 0)) continue; const m = MU[n], q = muPs(m), fo = foodR(i, RU[i]); let w = 0;
+        each(i, s => { w += P[i * NS + s] * fm[s][i]; }); const K = fo * w / T[i]; LK[i] = K;
+        let prod = K, keep = 1;
+        if (i !== m.i){ const mn = q.farmHands / 100 * K; if (mn > T[i]) prod = K * T[i] / mn; keep = Math.pow(1 - Math.min(1, q.haulLoss / 100), DD[i]); }
+        const eat = Math.min(T[i], prod); KD[n] += eat + (prod - eat) * keep; TD[n] += T[i]; }
+      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || !(LK[i] > 0) || !(KD[n] > 0)) continue; SIG[i] = T[i] * KD[n] / (LK[i] * TD[n]); } };
+    // Gravity (owner, 2026-12-09): each step part of the people above the farm hands on every domain hex move to the municipality's
+    // own hex, other cultures' people at Outsiders pulled; their food goes with them through the pool
+    const muGravity = () => { const yrs = STEP / 100;
+      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0) continue; const m = MU[n], c = m.i; if (i === c || !(T[i] > 0) || !(LK[i] > 0)) continue;
+        const q = muPs(m), ex = T[i] - q.farmHands / 100 * LK[i]; if (!(ex > 1)) continue;
+        const rate = 1 - Math.pow(1 - Math.min(1, q.gravity / 100), yrs), out = Math.min(1, q.outsiders / 100), b = i * CMAX; if (!(rate > 0)) continue;
+        let S = 0, W = 0; for (let z = 0; z < CN[i]; z++){ S += CV[b + z]; W += CV[b + z] * (CK[b + z] === m.cu ? 1 : out); } if (!(S > 0)) continue;
+        const f = ex * rate / S, mv = Math.min(ex, f * W); if (mv < 0.5) continue;
+        for (let z = 0; z < CN[i]; z++){ const v = CV[b + z] * f * (CK[b + z] === m.cu ? 1 : out); if (v > 0){ CV[b + z] -= v; pend(c, CK[b + z], v); } }
+        const fr = mv / T[i]; each(i, s => { const j = i * NS + s, v = P[j] * fr; P[j] -= v; P[c * NS + s] += v; setBit(c, s); });
+        T[i] -= mv; T[c] += mv; prune(i); }
+      flushPend(); };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
       CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
@@ -9174,7 +9283,13 @@ function hgCore(I, post){
       const o = {y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
         cCells: Int32Array.from(cc), cK: Uint16Array.from(ck), cPop: Float32Array.from(cp), ctot: Array.from(ctot),
         par: CU.map(c => { const o = {}; for (const k of DRIVEN) o[k] = c.ps[k]; return o; }), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)};
-      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer]); };
+      // municipalities then: the living (level, controlling culture, city and domain population, Reach) and the ruins not built over; each domain's hexes
+      { const dp = new Float64Array(MU.length), nd = new Int32Array(MU.length), dc = [], dm = [];
+        for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; dc.push(i); dm.push(n); if (i !== MU[n].i){ dp[n] += T[i]; nd[n]++; } }
+        o.mu = []; MU.forEach((m, n) => { if (m.end == null) o.mu.push({n, pop: T[m.i], dom: dp[n], nd: nd[n], lv: m.lv, cu: m.cu, reach: m.reach});
+          else if (m.ruin && m.over < 0) o.mu.push({n, ruin: true}); });
+        o.dC = Int32Array.from(dc); o.dM = Int32Array.from(dm); }
+      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer]); };
     snap(0);
     const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
     // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
@@ -9199,15 +9314,16 @@ function hgCore(I, post){
       ruleAll();
       // growth this step under each hex's ruler, when the hex is empty: e^(rate × years / 100) − 1
       const gr = CU.map(c => Math.exp(c.ps.growth * STEP / 100) - 1), gr0 = Math.exp(base0.growth * STEP / 100) - 1;
+      if (muLive) muPool();
       // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler:
       // x × (1 + g) ÷ (1 + g × (everyone ÷ what it feeds that species)^crowding), so an empty hex grows at the full rate and a full one holds
-      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd, fo = foodR(i, RU[i]); let t = 0, hk = 0, n = 0;
+      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd, foL = foodR(i, RU[i]), fo = muLive && SIG[i] > 0 ? foL * SIG[i] : foL; let t = 0, hk = 0, n = 0;
         for (let m = mLo[i]; m; m &= m - 1) SB[n++] = 31 - Math.clz32(m & -m); for (let m = mHi[i]; m; m &= m - 1) SB[n++] = 63 - Math.clz32(m & -m);
         for (let q = 0; q < n; q++){ const s = SB[q], j = i * NS + s, K = fo * fm[s][i]; let x = P[j]; hk += x * K;
           // Beverton–Holt (owner, 2026-12-08): never overshoots what the hex feeds or goes below zero, however long the step
           const x0 = x; x = K > 0 ? x * (1 + g) / (1 + g * (cv === 1 ? t0 / K : Math.pow(t0 / K, cv))) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; }
-        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; FO[i] = fo; FOR[i] = RU[i]; scaleC(i, t0 > 0 ? t / t0 : 0); }
+        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; FO[i] = foL; FOR[i] = RU[i]; scaleC(i, t0 > 0 ? t / t0 : 0); }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
       const add = C.divType === "add", cand = new Map(); // origin species → hexes holding at least the minimum of it
       if (passed(y, C.divEvery)) peoples.forEach((p, s) => { if (p.core || born[s] != null || cfg.off[p.id]) return; const o = p.origin; if (born[o] == null) return;
@@ -9221,6 +9337,7 @@ function hgCore(I, post){
         const j = best * NS + o, n = add ? G[j] : P[j] * Q(o).divShare / 100, t0 = T[best]; P[j] -= n; T[best] -= n; scaleC(best, t0 > 0 ? T[best] / t0 : 0); if (add) G[j] = 0; birth(s, best, n, y); });
       // expansion: a crowded hex sends one band, a cross-section of its people, to a neighbouring hex with room for it, or across
       // the water. Its ruler decides when (settler pressure against what the hex feeds its people, on average) and how many.
+      if (muLive) muGravity();
       const bsp = [];
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const q = QH(i), k = RU[i], t = T[i]; if (!(t > 0)) continue;
         const Kh = HK[i]; // what the hex feeds its people, as growth found it this step (for speed)
@@ -9296,6 +9413,7 @@ function hgCore(I, post){
         for (let z = CN[i] - 1; z >= 0; z--){ const c = CK[b + z]; if (c === k) continue; const v = CV[b + z] * f; CV[b + z] -= v; moved += v; if (CV[b + z] < 0.5){ moved += CV[b + z]; cdel(i, z); } }
         cadd(i, k, moved); }
       if (passed(y, C.splitEvery)) splitCheck(y);
+      if (muOn && passed(y, 100)) muniTick(y);
       // culture drifts each century
       // (a culture with no people left is gone for good: it no longer drifts)
       if (passed(y, 100)){ const al = new Uint8Array(CU.length); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++) al[CK[b + z]] = 1; }
@@ -9409,7 +9527,7 @@ async function hgRun(hearthsOnly){
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
-      auto: autoIds, landList, li, base, snaps, events: m.events, live}; HG.rev++; HG.view = null; };
+      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], live}; HG.rev++; HG.view = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
@@ -9476,7 +9594,7 @@ function hgColouring(){
 function hgPeopleHTML(v){
   const list = hgHex(v), r = HG.res; if (!r) return "";
   const t = list.reduce((a, x) => a + x[1], 0);
-  return `<div class="minfo-pop">${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
+  return `<div class="minfo-pop">${hgMuniHTML(v)}${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
     ${hgRuleHTML(v, list)}
     <div class="hg-mix"><span class="faint">Species</span>${list.map(([s, x]) => `<span><i style="background:rgb(${r.peoples[s].color.join(",")})"></i>${esc(r.peoples[s].name)} <b>${fmtPop(x)}</b></span>`).join("")}</div>`
     : `<div class="minfo-n faint">No one lives here in year ${fmt(r.snaps[HG.at].y)}</div>`}</div>`;
@@ -9489,6 +9607,54 @@ function hgRuleHTML(v, list){
   const sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
   return `${k >= 0 ? `<div class="hg-rule">${sw(k)}Ruled by the <b>${esc(hgCultureName(r, k))}</b>${r.cultures[k].farmYear != null && r.cultures[k].farmYear <= sn.y ? ` <span class="faint">· farmed</span>` : ""}</div>` : ""}
     <div class="hg-mix"><span class="faint">Cultures</span>${[...by].sort((a, b) => b[1] - a[1]).map(([c, x]) => `<span>${sw(c)}${esc(hgCultureName(r, c))} <b>${fmtPop(x)}</b></span>`).join("")}</div>`;
+}
+// ---------- municipalities in a run (owner, 2026-12-09) ----------
+const MU_LV = ["Village", "Town", "City", "City-State"];
+// the municipalities in the snapshot on the slider: by hex (living, or ruins not built over), by index, and each domain hex's municipality
+function hgMu(){
+  const vw = hgView(); if (!vw) return null; if (vw.mu) return vw.mu;
+  const r = HG.res, sn = r.snaps[HG.at], at = new Map(), byN = new Map(), dom = new Map();
+  for (const e of sn.mu || []){ const m = r.munis[e.n]; if (!m) continue; at.set(m.cell, e); byN.set(e.n, e); }
+  if (sn.dC) for (let q = 0; q < sn.dC.length; q++) dom.set(r.landList[sn.dC[q]], sn.dM[q]);
+  return vw.mu = {at, byN, dom};
+}
+// the hex popup's lines for a municipality: its accounts on its own hex, or whose domain a hex is in
+function hgMuniHTML(v){
+  const mu = hgMu(); if (!mu) return ""; const r = HG.res, e = mu.at.get(v), sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
+  if (e){ const m = r.munis[e.n];
+    if (e.ruin) return `<div class="hg-muni"><b>Ruins of ${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[m.peak] || "")} at its height, founded in year ${fmt(m.born)}, abandoned in year ${fmt(m.end)}</span></div>`;
+    return `<div class="hg-muni"><div><b>${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[e.lv])} · founded in year ${fmt(m.born)} by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? `, on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name` : ""}</span></div>
+      <div class="hg-mix"><span>City population <b>${fmtPop(e.pop)}</b></span><span>Domain population <b>${fmtPop(e.dom)}</b> <span class="faint">in ${fmt(e.nd)} other hex${e.nd === 1 ? "" : "es"}</span></span><span>Reach <b>${e.reach}</b> hex${e.reach === 1 ? "" : "es"}</span>${e.cu >= 0 ? `<span>${sw(e.cu)}Held by the <b>${esc(hgCultureName(r, e.cu))}</b></span>` : ""}</div></div>`; }
+  const n = mu.dom.get(v); if (n == null) return ""; const m = r.munis[n], me = mu.byN.get(n);
+  return `<div class="hg-muni">In the domain of <button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me ? ` <span class="faint">(${esc(MU_LV[me.lv].toLowerCase())})</span>` : ""}</div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgmu]"); if (!b || !M) return; const v = +b.dataset.hgmu; mapSel = v; mapDraw(); renderLibEditor(); });
+// on the map: a mark for each municipality, sized by level and coloured by the culture that holds it, ruins as grey crosses;
+// smaller ones only as you zoom in. The selected municipality's domain is outlined (owner: only when one is clicked).
+function hgMuniDraw(ctx, pj, cellPx, inView){
+  if (!HG.res || !HG.show || !M) return; const mu = hgMu(); if (!mu || !mu.at.size) return;
+  const r = HG.res, d = mapDpr, sel = mapSel >= 0 ? mu.at.get(mapSel) : null;
+  if (sel && !sel.ruin){ // the domain's edge: every side of a domain hex that borders a hex outside it
+    ctx.beginPath();
+    for (const [v, n] of mu.dom){ if (n !== sel.n) continue;
+      for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (mu.dom.get(w) === n) continue;
+        const P = cellCentreScreen(pj, v), Q = cellCentreScreen(pj, w);
+        for (let c = 0; c < P.length && c < Q.length; c++){ const p = P[c], q = Q[c]; if (!inView(p)) continue;
+          const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); if (!L || L > 80 * d * Math.max(1, cellPx)) continue;
+          const h = L / (2 * Math.sqrt(3)), nx = -dy / L * h, ny = dx / L * h, mx = p[0] + dx / 2, my = p[1] + dy / 2;
+          ctx.moveTo(mx - nx, my - ny); ctx.lineTo(mx + nx, my + ny); } } }
+    ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.75)"; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.strokeStyle = "#f6f1e6"; ctx.lineWidth = 2 * d; ctx.stroke(); }
+  const minLv = cellPx >= 2.5 ? 0 : cellPx >= 1.2 ? 1 : 2, labelLv = cellPx >= 9 ? 0 : cellPx >= 4 ? 1 : cellPx >= 1.8 ? 2 : 3;
+  ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  for (const [v, e] of mu.at){ const lv = e.ruin ? 2 : e.lv; if (lv < minLv && e !== sel) continue;
+    for (const s of cellCentreScreen(pj, v)){ if (!inView(s)) continue; const R = [2.6, 3.6, 5, 6.5][lv] * d;
+      if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
+        ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = 3.5 * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = 1.6 * d; ctx.stroke(); }
+      else { const c = hgCultureColor(e.cu); ctx.beginPath(); if (lv >= 2) ctx.rect(s[0] - R, s[1] - R, 2 * R, 2 * R); else ctx.arc(s[0], s[1], R, 0, 2 * Math.PI);
+        ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill(); ctx.lineWidth = 3.5 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke();
+        if (lv === 3){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); } }
+      if (lv >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d;
+        ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.strokeText(txt, x, s[1]); ctx.fillStyle = e.ruin ? "#cfc8bb" : "#f6f1e6"; ctx.fillText(txt, x, s[1]); } } }
 }
 // the legend under the map: the time slider and each species' numbers then
 function hgLegendHTML(){
@@ -9651,7 +9817,21 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
         : c.parent >= 0 && c.farmYear === c.born && r.cultures[c.parent].farmYear != null && r.cultures[c.parent].farmYear <= c.born ? `Year ${fmt(c.farmYear)} <span class="faint">kept from the ${esc(hgCultureName(r, c.parent))}</span>`
         : `Year ${fmt(c.farmYear)} ${go(c.farmCell, "Where it discovered farming")}`}</td>
       ${r.drivers.map(d => `<td>${esc(valTxt((last.par[k] || {})[d.id] ?? 0))}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
-    ${liveK.length > shownK.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(liveK.length)} living cultures</button>` : ""}` : `<p class="faint">None yet.</p>`}`;
+    ${liveK.length > shownK.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(liveK.length)} living cultures</button>` : ""}` : `<p class="faint">None yet.</p>`}
+    ${hgMuniSumHTML(last, go)}`;
+}
+// the run summary's municipalities: the living at the end, largest first, then the ruins
+function hgMuniSumHTML(last, go){
+  const r = HG.res, ms = r.munis || []; if (!ms.length) return "";
+  const live = (last.mu || []).filter(e => !e.ruin).sort((a, b) => b.pop - a.pop), ruins = (last.mu || []).filter(e => e.ruin), all = [...live, ...ruins], shown = HG.sumAll ? all : all.slice(0, 100);
+  const gone = ms.filter(m => m.end != null && !m.ruin).length, lvN = MU_LV.map((_, k) => live.filter(e => e.lv === k).length);
+  const cu = k => k >= 0 ? `<i class="cg-sw" style="background:rgb(${hgCultureColor(k).join(",")})"></i> ${esc(hgCultureName(r, k))}` : "";
+  return `<h4 class="hg-h" style="margin-top:12px">Municipalities <span class="faint">${fmt(ms.length)} founded; at the end ${MU_LV.map((n, k) => `${fmt(lvN[k])} ${n === "City" ? "cities" : n === "City-State" ? "city-states" : n.toLowerCase() + "s"}`).join(", ")}, ${fmt(ruins.length)} ruins; ${fmt(gone)} villages and towns abandoned without a trace${all.length > shown.length ? `; the ${fmt(shown.length)} largest shown` : ""}.</span></h4>
+    <table class="mtab hg-tab hg-sum"><thead><tr><th>Municipality</th><th>Level at the end</th><th>Height</th><th>Founded</th><th>Where</th><th>City population</th><th>Domain population</th><th>Held by</th></tr></thead><tbody>
+    ${shown.map(e => { const m = ms[e.n]; return `<tr><th class="rn">${e.ruin ? `Ruins of ${esc(m.name)}` : esc(m.name)}</th><td>${e.ruin ? `<span class="faint">Abandoned in year ${fmt(m.end)}</span>` : esc(MU_LV[e.lv])}</td><td>${esc(MU_LV[m.peak] || "")}</td>
+      <td>Year ${fmt(m.born)} <span class="faint">by the ${esc(hgCultureName(r, m.founder))}</span></td><td>${go(m.cell)}</td>
+      <td>${e.ruin ? "" : fmtPop(e.pop)}</td><td>${e.ruin ? "" : `${fmtPop(e.dom)} <span class="faint">${fmt(e.nd)} hexes</span>`}</td><td>${e.ruin ? "" : cu(e.cu)}</td></tr>`; }).join("")}</tbody></table>
+    ${all.length > shown.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(all.length)}</button>` : ""}`;
 }
 // the run summary opens on a page of its own, over the app
 function hgSummaryOpen(){
