@@ -219,7 +219,7 @@
     "lakeFish": 0.15,
     "farmFind": 300,
     "foodYield": 1,
-    "crowd": 0.5,
+    "crowd": 1,
     "mix": 50,
     "hearthPick": 10,
     "hearthAuto": {
