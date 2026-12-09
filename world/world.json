@@ -154,7 +154,7 @@
   "hg": {
     "span": 40000,
     "step": 100,
-    "snaps": 41,
+    "snaps": 21,
     "waterMi": 750,
     "seed": 683105,
     "forage": 0.02,
