@@ -221,7 +221,7 @@
     "foodYield": 1,
     "crowd": 1,
     "mix": 50,
-    "hearthPick": 2,
+    "hearthPick": 4,
     "hearthAuto": {},
     "scoutMi": 150,
     "speciesNorm": 2,
