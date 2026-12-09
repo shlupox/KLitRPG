@@ -152,7 +152,7 @@
     "origins": {}
   },
   "hg": {
-    "span": 40000,
+    "span": 100000,
     "step": 100,
     "snaps": 21,
     "waterMi": 750,
