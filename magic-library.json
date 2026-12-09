@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-08T19:25:44.901Z",
+  "savedAt": "2026-12-09T03:29:44.357Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5238,7 +5238,7 @@
         {
           "name": "Outward",
           "mults": {
-            "threshold": 2,
+            "threshold": 1,
             "share": 5,
             "farPref": 100,
             "scoutCap": 12
@@ -5251,7 +5251,7 @@
             "foodYield": 1.75,
             "crowd": 1,
             "scoutCap": 3,
-            "threshold": 20
+            "threshold": 4
           }
         },
         {
