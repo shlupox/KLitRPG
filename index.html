@@ -6260,6 +6260,7 @@ function snapshot(){
     colleges:lib.colleges,
     cultures:lib.cultures,
     cultureDials:lib.cultureDials,
+    habitatMult:lib.habitatMult,
     monsters:lib.monsters,
     lineages:lib.lineages,
     languages:lib.languages,
@@ -6282,6 +6283,7 @@ function applySnapshot(d){
     }
     if (d.skillRules && Array.isArray(d.skillRules.thresholds)) lib.skillRules = d.skillRules;
     ["skills","spells","lineages","languages","scripts"].forEach(k => { if (Array.isArray(d[k])) lib[k] = d[k]; });
+    if (d.habitatMult && typeof d.habitatMult === "object") lib.habitatMult = d.habitatMult; // older files lack it: keep this browser's
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
     lib.cultureDials = Array.isArray(d.cultureDials) ? d.cultureDials : [];
@@ -9069,7 +9071,7 @@ async function hgRun(hearthsOnly){
       eachC(i, k => { const x = CC[i * NC + k]; if (x > bx || (x === bx && k === own)){ bx = x; best = k; } }); RU[i] = bx >= 1 ? best : -1; };
     // EK: the most hex i could feed anyone, under any culture now, farming or not: settlers skip hexes that can't beat the best they've found
     // HK: what a settled hex feeds its own people, on average, this step
-    const EK = new Float32Array(nL), HK = new Float32Array(nL), FO = new Float32Array(nL); // FO: what a settled hex feeds under its ruler this step, before habitat
+    const EK = new Float32Array(nL), HK = new Float32Array(nL), FO = new Float64Array(nL), FOR = new Int32Array(nL); // FOR: the ruler FO was worked out for. FO: what a settled hex feeds under its ruler this step, before habitat
     // the most any culture could get from a hex: the largest of each setting that adds food, the smallest of each that takes it away
     const FOOD_KEYS = ["peakGather", "peakGame", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "foodYield", "foodMin", "reliefHalf", ...GAME_KEYS], FOOD_LESS = ["soilW", "snowW"];
     const updEK = () => { const qm = {...base0}; for (const c of CU){ FOOD_KEYS.forEach(k => { if (c.ps[k] > qm[k]) qm[k] = c.ps[k]; }); FOOD_LESS.forEach(k => { if (c.ps[k] < qm[k]) qm[k] = c.ps[k]; }); }
@@ -9124,7 +9126,7 @@ async function hgRun(hearthsOnly){
           // Beverton–Holt (owner, 2026-12-08): never overshoots what the hex feeds or goes below zero, however long the step
           const x0 = x; x = K > 0 ? x * (1 + g) / (1 + g * (cv === 1 ? t0 / K : Math.pow(t0 / K, cv))) : x * 0.5;
           if (x < 1){ x = 0; clrBit(i, s); } P[j] = x; G[j] = x - x0; t += x; }
-        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; FO[i] = fo; scaleC(i, t0 > 0 ? t / t0 : 0); }
+        T[i] = t; HK[i] = t0 > 0 ? hk / t0 : 0; FO[i] = fo; FOR[i] = RU[i]; scaleC(i, t0 > 0 ? t / t0 : 0); }
       // divergence: each unborn sub-species looks for a hex holding enough of its origin species
       const add = C.divType === "add", cand = new Map(); // origin species → hexes holding at least the minimum of it
       if (passed(y, C.divEvery)) peoples.forEach((p, s) => { if (p.core || born[s] != null || cfg.off[p.id]) return; const o = p.origin; if (born[o] == null) return;
@@ -9154,8 +9156,11 @@ async function hgRun(hearthsOnly){
         // room for the band: in empty land, what it would feed the band's species; in settled land (owner, 2026-12-08), that less the
         // larger of the people there and what the hex feeds them now, times Settle among others, so only a better-suited mix finds room
         const jw = q.joinW / 100;
-        const roomAt = (x, lo) => { if (EK[x] <= lo) return 0; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; const r = Kb * foodR(x, k) / t;
-          return T[x] > 0 ? (r - Math.max(T[x], HK[x])) * jw : r; };
+        const roomAt = (x, lo) => { if (EK[x] <= lo) return 0;
+          if (T[x] > 0){ // settled: what it feeds under this band's culture (this step's figure when that's its ruler), then a quick bound before the sum
+            const fo = FOR[x] === k ? FO[x] : foodR(x, k), held = Math.max(T[x], HK[x]); if ((fo * fmMax[x] * 1.000001 - held) * jw <= lo) return 0;
+            let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return (Kb * fo / t - held) * jw; }
+          let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return Kb * foodR(x, k) / t; };
         const look = x => { if (incT[x] > 0 || (T[x] > 0 && !(jw > 0))) return; seen++; const r = roomAt(x, need); if (r > need && r > wa){ wa = r; w = x; } };
         const landReach = Math.max(1, Math.floor(q.scoutMi / hexMi + 1e-9)), tgt = Math.max(1, Math.min(landReach, rs.length - 3, Math.round(q.farPref / 100 * landReach)));
         if (tgt >= 2){ bS[i] = ++stamp; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1; // rs[d + 1]: where ring d starts in RB (ring 0 is the hex)
