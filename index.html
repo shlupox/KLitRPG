@@ -946,6 +946,9 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .drv-link .mico{color:var(--faint);font-size:11px}
 .cg-vars{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:8px 0;font-size:13px}.cg-vars>.faint{margin-right:8px}
 .cg-btab .hab-mult{width:5em}
+.cg-fmc{white-space:nowrap}
+.cg-op{width:22px;height:24px;margin-right:3px;padding:0;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;vertical-align:middle}
+.cg-op.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
@@ -3686,21 +3689,32 @@ const varName = k => (hgField(k) || [, k])[1];
 const dialVars = d => (d.vars || []).filter(k => HG_LINKABLE.includes(k));
 // every setting any dial drives, in the generator's order
 function drivenVars(){ const on = new Set((lib.cultureDials || []).flatMap(dialVars)); return HG_LINKABLE.filter(k => on.has(k)); }
-const featMult = (f, k) => { const x = f && f.mults ? f.mults[k] : null; return x != null && x !== "" && isFinite(+x) ? +x : 1; };
+// × or = (owner, 2026-12-09): a feature's number either multiplies the setting (f.mults[k], the default) or, with f.eq[k] on, sets it
+// outright (so settings at 0 can be driven). featMult is 1 for a setting the feature sets; featSet is null for one it multiplies.
+const featNum = (f, k) => { const x = f && f.mults ? f.mults[k] : null; return x != null && x !== "" && isFinite(+x) ? +x : null; };
+const featIsSet = (f, k) => !!(f && f.eq && f.eq[k]);
+const featMult = (f, k) => { const x = featNum(f, k); return x == null || featIsSet(f, k) ? 1 : x; };
+const featSet = (f, k) => featIsSet(f, k) ? featNum(f, k) : null;
 const multTxt = x => `×${+x.toFixed(2)}`;
+const valTxt = x => Math.abs(x) >= 100 ? Math.round(x).toLocaleString() : `${+x.toFixed(Math.abs(x) >= 10 ? 1 : 3)}`;
+// a culture's value for a setting from the generator's (b) and cultureParams' entries (m): the set values first, each moving it
+// toward its value by its entrenchment, in dial order, then the multipliers
+const parVal = (b, k, m) => { let x = b; const s = m["=" + k]; if (s) for (const [v, w] of s) x += (v - x) * w; return x * (m[k] ?? 1); };
 // what a feature does at full entrenchment, in words
-const featureFx = (d, f) => { const l = dialVars(d).filter(k => featMult(f, k) !== 1); return l.length ? l.map(k => `${varName(k)} ${multTxt(featMult(f, k))}`).join(", ") : "Changes nothing"; };
+const featureFx = (d, f) => { const l = dialVars(d).filter(k => featSet(f, k) != null || featMult(f, k) !== 1); return l.length ? l.map(k => featSet(f, k) != null ? `${varName(k)} = ${valTxt(featSet(f, k))}` : `${varName(k)} ${multTxt(featMult(f, k))}`).join(", ") : "Changes nothing"; };
 // the generator's value for a setting now, read-only in the dial builder
 function simBaseOf(k){ let c; try { c = hgCfg(); } catch (e){ return ""; } const f = hgField(k); return f ? `${c[k]}${hgUnit(f)}` : ""; }
 const CG_FEATURES_MIN = 2, CG_FEATURES_MAX = 8;
 // the dials as clocks: {id, name, q, poles: [[feature name, effect text]], features, vars}
 function cgAxes(){ return (lib.cultureDials || []).filter(d => Array.isArray(d.features) && d.features.length >= CG_FEATURES_MIN)
   .map(d => ({id: d.id, name: d.name || "Unnamed dial", q: d.q || "", features: d.features, vars: dialVars(d), poles: d.features.map(f => [f.name || "Unnamed", featureFx(d, f)])})); }
-// what a culture does to each generator setting now ({setting: multiplier}): the product over dials of 1 + (multiplier − 1) × entrenchment
+// what a culture does to each generator setting now ({setting: multiplier, "=setting": [[value, entrenchment], …]}): the product
+// over dials of 1 + (multiplier − 1) × entrenchment, and the values its features set (parVal applies them)
 function cultureParams(c){
   const out = {};
   cgAxes().forEach(ax => { const v = c.axes[ax.id]; if (!v) return; const r = cgRead(ax, v.a), f = ax.features[r.k]; if (!f) return;
-    ax.vars.forEach(k => { const m = featMult(f, k); if (m !== 1) out[k] = (out[k] ?? 1) * (1 + (m - 1) * r.strength); }); });
+    ax.vars.forEach(k => { const sv = featSet(f, k); if (sv != null){ (out["=" + k] = out["=" + k] || []).push([sv, r.strength]); return; }
+      const m = featMult(f, k); if (m !== 1) out[k] = (out[k] ?? 1) * (1 + (m - 1) * r.strength); }); });
   return out;
 }
 const CULTURE_SUP = [
@@ -3816,7 +3830,7 @@ function cgClock(ax, i){
 const cgLock = (k, label) => { const on = !!cgCur.locks[k]; return `<button class="lock ${on ? "on" : ""}" data-cglock="${k}" title="${on ? "Unlock" : "Lock"} ${esc(label)}" aria-pressed="${on}">${on ? LOCK_ON : LOCK_OFF}</button>`; };
 function cgCardHTML(ax, i){
   const v = cgCur.axes[ax.id], r = cgRead(ax, v.a), f = ax.features[r.k];
-  const now = ax.vars.filter(k => featMult(f, k) !== 1).map(k => `${varName(k)} ${multTxt(1 + (featMult(f, k) - 1) * r.strength)}`);
+  const now = ax.vars.filter(k => featSet(f, k) != null || featMult(f, k) !== 1).map(k => featSet(f, k) != null ? `${varName(k)} → ${valTxt(featSet(f, k))} at ${Math.round(r.strength * 100)}%` : `${varName(k)} ${multTxt(1 + (featMult(f, k) - 1) * r.strength)}`);
   return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span>${cgLock(ax.id, ax.name)}</div>
     ${ax.q ? `<div class="cg-q faint">${esc(ax.q)}</div>` : ""}
     ${cgClock(ax, i)}
@@ -3870,7 +3884,8 @@ function renderCulture(){
 }
 function cgEffectsHTML(){
   const pr = cultureParams(cgCur), ks = drivenVars();
-  return `<b>This sample in the simulation:</b> ${ks.length ? ks.map(k => `${esc(varName(k))} ${multTxt(pr[k] ?? 1)}`).join(" · ") : `<span class="faint">no dial drives anything yet</span>`}`;
+  let c = {}; try { c = hgCfg(); } catch (e){}
+  return `<b>This sample in the simulation:</b> ${ks.length ? ks.map(k => { const f = hgField(k), b = +c[k] || 0, v = parVal(b, k, pr); return `${esc(varName(k))} ${esc(valTxt(v))}${f ? esc(hgUnit(f)) : ""}`; }).join(" · ") : `<span class="faint">no dial drives anything yet</span>`}`;
 }
 // the dial builder (owner, 2026-12-08): a name, a question, the generator settings the dial drives, and 2–8 features,
 // each with its own multiplier for each of those settings
@@ -3885,10 +3900,10 @@ function cgBuilderHTML(){
     <div class="ed-row"><label class="f">Name<input data-cgbf="name" value="${esc(d.name || "")}" placeholder="Dial name"></label>
       <label class="f" style="flex:2">Question it answers<input data-cgbf="q" value="${esc(d.q || "")}" placeholder="e.g. How the culture treats outsiders"></label></div>
     <div class="cg-vars"><span class="faint">Drives</span>${vs.map(k => `<span class="drv-link" title="${esc((hgField(k) || [])[3] || "")}">${esc(varName(k))}<button class="mico" data-cgvrm="${k}" title="Stop driving this" aria-label="Stop driving ${esc(varName(k))}">✕</button></span>`).join("")}${addSel}</div>
-    <div style="overflow-x:auto"><table class="cg-btab"><thead><tr><th></th><th>Feature</th>${vs.map(k => `<th data-tip="${esc(`Multiplier on ${varName(k)}: in full when a culture is entrenched at the middle of the feature, not at all at its border. Blank is ×1.`)}">${esc(varName(k))}<div class="faint cg-base">now ${esc(simBaseOf(k))}</div></th>`).join("")}<th></th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="cg-btab"><thead><tr><th></th><th>Feature</th>${vs.map(k => `<th data-tip="${esc(`${varName(k)}: × multiplies the generator's setting, = sets it to the number (for settings at 0). In full when a culture is entrenched at the middle of the feature, not at all at its border; partway, = moves the setting partway to the number. Set values apply before multipliers. Blank changes nothing.`)}">${esc(varName(k))}<div class="faint cg-base">now ${esc(simBaseOf(k))}</div></th>`).join("")}<th></th></tr></thead><tbody>
       ${d.features.map((f, i) => `<tr><td><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, n - 1)} 65% 52%)"></i></td>
         <td><input data-cgff="name" data-i="${i}" value="${esc(f.name || "")}" placeholder="Feature ${i + 1}" aria-label="Feature ${i + 1} name"></td>
-        ${vs.map(k => `<td><input type="number" class="hab-mult" min="0" step="0.05" data-cgfm="${k}" data-i="${i}" value="${f.mults && f.mults[k] != null ? esc(f.mults[k]) : ""}" placeholder="1" aria-label="${esc(f.name || "Feature " + (i + 1))}: ${esc(varName(k))} multiplier"></td>`).join("")}
+        ${vs.map(k => { const eq = featIsSet(f, k), nm = `${f.name || "Feature " + (i + 1)}: ${varName(k)}`; return `<td class="cg-fmc"><button class="cg-op${eq ? " on" : ""}" data-cgfeq="${k}" data-i="${i}" aria-pressed="${eq}" title="${eq ? "Sets the setting to this number; click to multiply instead" : "Multiplies the setting by this number; click to set it instead"}" aria-label="${esc(nm)}: ${eq ? "set to" : "multiply by"}">${eq ? "=" : "×"}</button><input type="number" class="hab-mult" ${eq ? "" : `min="0"`} step="${eq ? "any" : "0.05"}" data-cgfm="${k}" data-i="${i}" value="${f.mults && f.mults[k] != null ? esc(f.mults[k]) : ""}" placeholder="${eq ? "" : "1"}" aria-label="${esc(nm)} ${eq ? "value" : "multiplier"}"></td>`; }).join("")}
         <td class="cg-fmv"><button class="mico" data-cgfmv="${i}" data-dir="-1" ${i ? "" : "disabled"} title="Move earlier on the dial (anticlockwise)" aria-label="Move feature ${i + 1} up">↑</button><button class="mico" data-cgfmv="${i}" data-dir="1" ${i < n - 1 ? "" : "disabled"} title="Move later on the dial (clockwise)" aria-label="Move feature ${i + 1} down">↓</button><button class="mico" data-cgfrm="${i}" ${n <= CG_FEATURES_MIN ? "disabled" : ""} title="Remove this feature" aria-label="Remove feature ${i + 1}">×</button></td></tr>`).join("")}
     </tbody></table></div>
     <button class="btn small" data-cgfadd ${n >= CG_FEATURES_MAX ? "disabled" : ""}>+ Feature</button> <span class="faint" style="font-size:12px">${n} of ${CG_FEATURES_MAX}; features run clockwise from 12 o'clock</span>
@@ -3917,7 +3932,11 @@ function cgInit(){
     if (t.closest("[data-cgbdone]")){ cgEdit = null; renderCulture(); return; }
     if (t.closest("[data-cgbdel]")){ const d = cur(); if (!d || !confirm(`Delete the dial ${d.name || "Unnamed"}? Every culture loses it.`)) return;
       lib.cultureDials = dials().filter(x => x !== d); (lib.cultures || []).forEach(c => { if (c.axes) delete c.axes[d.id]; }); cgEdit = null; saveLib(); renderCulture(); return; }
-    const vr = t.closest("[data-cgvrm]"); if (vr){ const d = cur(), k = vr.dataset.cgvrm; if (!d) return; d.vars = (d.vars || []).filter(x => x !== k); d.features.forEach(f => { if (f.mults) delete f.mults[k]; }); saveLib(); renderCulture(); return; }
+    const vr = t.closest("[data-cgvrm]"); if (vr){ const d = cur(), k = vr.dataset.cgvrm; if (!d) return; d.vars = (d.vars || []).filter(x => x !== k); d.features.forEach(f => { if (f.mults) delete f.mults[k]; if (f.eq) delete f.eq[k]; }); saveLib(); renderCulture(); return; }
+    const fq = t.closest("[data-cgfeq]"); if (fq){ const d = cur(), f = d && d.features[+fq.dataset.i], k = fq.dataset.cgfeq; if (!f) return;
+      f.eq = f.eq || {}; if (f.eq[k]) delete f.eq[k]; else f.eq[k] = true; if (!Object.keys(f.eq).length) delete f.eq;
+      if (!featIsSet(f, k) && f.mults && f.mults[k] < 0) delete f.mults[k]; // a negative value can't be a multiplier
+      saveLib(); renderCulture(); const b = $(`#cultureView [data-cgfeq="${k}"][data-i="${fq.dataset.i}"]`); if (b) b.focus(); return; }
     if (t.closest("[data-cgfadd]")){ const d = cur(); if (!d || d.features.length >= CG_FEATURES_MAX) return; d.features.push({name: `Feature ${d.features.length + 1}`, mults: {}}); saveLib(); renderCulture(); return; }
     const fv = t.closest("[data-cgfmv]"); if (fv){ const d = cur(), i = +fv.dataset.cgfmv, j = i + +fv.dataset.dir; if (!d || j < 0 || j >= d.features.length) return;
       [d.features[i], d.features[j]] = [d.features[j], d.features[i]]; saveLib(); renderCulture();
@@ -3934,7 +3953,7 @@ function cgInit(){
     if (t.dataset.cgbf || t.dataset.cgff || t.dataset.cgfm){ const d = (lib.cultureDials || []).find(x => x.id === cgEdit); if (!d) return;
       if (t.dataset.cgbf) d[t.dataset.cgbf] = t.value;
       else { const f = d.features[+t.dataset.i]; if (!f) return;
-        if (t.dataset.cgfm){ const x = numOrNull(t.value); f.mults = f.mults || {}; if (x == null || x < 0) delete f.mults[t.dataset.cgfm]; else f.mults[t.dataset.cgfm] = x; } else f[t.dataset.cgff] = t.value; }
+        if (t.dataset.cgfm){ const x = numOrNull(t.value), k = t.dataset.cgfm; f.mults = f.mults || {}; if (x == null || (x < 0 && !featIsSet(f, k))) delete f.mults[k]; else f.mults[k] = x; } else f[t.dataset.cgff] = t.value; }
       saveLib(); return; }
     if (t.dataset.cgtime){ const [, , lo, hi] = CG_TIME_INFO[t.dataset.cgtime], x = +t.value; if (t.value !== "" && isFinite(x)){ cgTime[t.dataset.cgtime] = Math.max(lo, Math.min(hi, x)); store.set("cultureTime2", cgTime); } return; }
   });
@@ -8963,7 +8982,7 @@ const hgPrefs = id => { const h = speciesHabitat(id) || {}; return HAB_DIMS.filt
 // run hgCore in a worker built from this page's own code (no separate file); resolves true when it finishes, false if stopped
 function hgWorkerSrc(){
   const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, HG_CMAX, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO};
-  const arrows = {clone, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
+  const arrows = {clone, featNum, featIsSet, featSet, parVal, valTxt, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
   const fns = [mulberry, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
   return `"use strict";\nlet lib = {cultureDials: []}, cgTime = {}; const HG_FIELDS = {};\n` +
     Object.entries(data).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};\n`).join("") +
@@ -9102,10 +9121,10 @@ function hgCore(I, post){
     const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance"];
     const PCTS = new Set(PCT); let eb = null; // eb: the generator's own settings, capped; a culture's are those with its drivers applied
     const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); eb.farmLevel = Math.min(1, eb.farmLevel); }
-      const o = {...eb}; for (const k in m){ if (!(k in eb)) continue; let v = C[k] * m[k]; if (PCTS.has(k)) v = Math.min(100, v); if (k === "farmLevel") v = Math.min(1, v); o[k] = v; } return o; };
+      const o = {...eb}; for (const mk in m){ const k = mk[0] === "=" ? mk.slice(1) : mk; if (!(k in eb)) continue; let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (k === "farmLevel") v = Math.min(1, v); o[k] = v; } return o; };
     // a culture's settings after drift: only the settings its dials drive can change (for speed; the same as eff)
     const DRIVEN = [...new Set(cgAxes().flatMap(ax => ax.vars))];
-    const reEff = (ps, m) => { for (const k of DRIVEN){ let v = C[k] * (m[k] ?? 1); if (PCTS.has(k)) v = Math.min(100, v); if (k === "farmLevel") v = Math.min(1, v); ps[k] = v; } };
+    const reEff = (ps, m) => { for (const k of DRIVEN){ let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (k === "farmLevel") v = Math.min(1, v); ps[k] = v; } };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
     const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from}); };
@@ -9146,7 +9165,7 @@ function hgCore(I, post){
         eachC(i, (k, z) => { const x = CV[i * CMAX + z]; if (x >= 1){ cc.push(i); ck.push(k); cp.push(x); ctot[k] += x; } }); }
       const o = {y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
         cCells: Int32Array.from(cc), cK: Uint16Array.from(ck), cPop: Float32Array.from(cp), ctot: Array.from(ctot),
-        par: CU.map(c => ({...c.par})), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)};
+        par: CU.map(c => { const o = {}; for (const k of DRIVEN) o[k] = c.ps[k]; return o; }), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)};
       post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer]); };
     snap(0);
     const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
@@ -9329,15 +9348,17 @@ async function hgRun(hearthsOnly){
     status("Charting the sea crossings…", 0.02); await tick();
     // land a band can reach over open water from each coastal hex, within the crossing distance
     // charted out to the widest crossing any culture's dials could allow; each band then uses its ruler's own Water crossing
+    // the widest any culture could get: the largest of the setting and every value a feature sets, times the largest multipliers
     const hexMi = hgHexMi(), maxMult = k => cgAxes().reduce((p, ax) => ax.vars.includes(k) ? p * Math.max(1, ...ax.features.map(f => featMult(f, k))) : p, 1);
-    const reach = Math.floor(C.waterMi * maxMult("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
+    const maxVal = k => Math.max(C[k], ...cgAxes().flatMap(ax => ax.vars.includes(k) ? ax.features.map(f => featSet(f, k) ?? -Infinity) : [])) * maxMult(k);
+    const reach = Math.floor(maxVal("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
     // too wide to chart (2026-12-09): a crossing or scouting range of thousands of miles makes every coast reach every other one, which
     // runs out of memory and hangs. Stop and say which dial feature does it. The bound: about 50 million sea links, near 1,800 miles here
     { let nCo = 0; for (let i = 0; i < nL; i++) nCo += coast[i];
       const links = r => nCo * Math.min(nL, 3 * r * r * nL / N), limR = Math.floor(Math.sqrt(5e7 / Math.max(1, nCo) / 3 * N / nL)), limMi = Math.round(limR * hexMi / 50) * 50;
-      const tooFar = (k, label) => { const m = maxMult(k), mi = C[k] * m; if (mi / hexMi <= limR) return;
-        const who = []; cgAxes().forEach(ax => { if (!ax.vars.includes(k)) return; ax.features.forEach(f => { const x = featMult(f, k); if (x > 1) who.push(`${ax.name}: ${f.name} ×${x}`); }); });
-        throw new Error(`${label} can reach ${Math.round(mi).toLocaleString()} miles (${Math.round(C[k]).toLocaleString()} mi × ${+m.toFixed(3)} from the culture dials${who.length ? ": " + who.join(", ") : ""}), too far to chart; keep it under about ${limMi.toLocaleString()} miles. A dial feature's number multiplies the setting: ×2 doubles it.`); };
+      const tooFar = (k, label) => { const mi = maxVal(k); if (mi / hexMi <= limR) return;
+        const who = []; cgAxes().forEach(ax => { if (!ax.vars.includes(k)) return; ax.features.forEach(f => { const s = featSet(f, k), x = featMult(f, k); if (s != null && s > C[k]) who.push(`${ax.name}: ${f.name} = ${s}`); else if (x > 1) who.push(`${ax.name}: ${f.name} ×${x}`); }); });
+        throw new Error(`${label} can reach ${Math.round(mi).toLocaleString()} miles (the setting is ${Math.round(C[k]).toLocaleString()} mi${who.length ? "; culture dials: " + who.join(", ") : ""}), too far to chart; keep it under about ${limMi.toLocaleString()} miles. × multiplies the setting (×2 doubles it); = sets it.`); };
       if (links(reach) > 5e7) tooFar("waterMi", "Water crossing"); tooFar("scoutMi", "Scout distance"); }
     if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
       for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
@@ -9350,7 +9371,7 @@ async function hgRun(hearthsOnly){
       seaS[nL] = seaL.length; } else seaS.fill(0);
     const sea = Int32Array.from(seaL), seaD = Uint16Array.from(seaDL); // seaD: hexes away
     // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
-    const rsLen = Math.floor(C.scoutMi * maxMult("scoutMi") / hexMi + 1e-9) + 4;
+    const rsLen = Math.floor(maxVal("scoutMi") / hexMi + 1e-9) + 4;
     // landmasses, for picking hearths on land big enough to grow on
     const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
       while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
@@ -9479,7 +9500,7 @@ function hgLegList(){
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
   const pick = only != null || onlyC != null;
-  return row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ×${(((sn.par[k] || {})[d.id]) ?? 1).toFixed(2)}`).join(", ")}.`)))
+  return row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -9613,7 +9634,7 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
       <td>${r.cuOf[s] >= 0 ? esc(hgCultureName(r, r.cuOf[s])) : ""}</td></tr>`).join("")}</tbody></table>
     <h4 class="hg-h" style="margin-top:12px">Cultures <span class="faint">rolled at a species' birth, or split from a parent culture (the species it began with in grey); people of any species can hold it; the drivers' multipliers at the end.
       ${fmt(r.cultures.length)} in all, ${fmt(liveK.length)} living at the end${liveK.length > shownK.length ? `, the ${fmt(shownK.length)} largest shown` : ""}.</span></h4>
-    ${r.cultures.length ? `<table class="mtab hg-tab hg-sum"><thead><tr><th>Culture</th><th>Born</th><th>From</th><th>People at the end</th><th>Hexes ruled at the end</th><th>Farms from</th>${r.drivers.map(d => `<th>${esc(d.name)} ×</th>`).join("")}</tr></thead><tbody>
+    ${r.cultures.length ? `<table class="mtab hg-tab hg-sum"><thead><tr><th>Culture</th><th>Born</th><th>From</th><th>People at the end</th><th>Hexes ruled at the end</th><th>Farms from</th>${r.drivers.map(d => `<th>${esc(d.name)}</th>`).join("")}</tr></thead><tbody>
     ${shownK.map(k => { const c = r.cultures[k]; return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${hgCultureColor(k).join(",")})"></i> ${esc(hgCultureName(r, k))} <span class="faint">${esc(c.species.map(s => r.peoples[s].name).join(", "))}</span></th>
       <td>Year ${fmt(c.born)}</td><td>${c.parent >= 0 ? `the ${esc(hgCultureName(r, c.parent))}` : `<span class="faint">new</span>`}</td>
       <td>${last.ctot ? (last.ctot[k] >= 1 ? fmtPop(last.ctot[k]) : "Gone") : ""}</td><td>${fmt(ruled[k] || 0)}</td>
@@ -9621,7 +9642,7 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
         : c.farmFrom >= 0 ? `Year ${fmt(c.farmYear)} <span class="faint">learned from the ${esc(hgCultureName(r, c.farmFrom))}</span> ${go(c.farmCell, "Where it learned farming")}`
         : c.parent >= 0 && c.farmYear === c.born && r.cultures[c.parent].farmYear != null && r.cultures[c.parent].farmYear <= c.born ? `Year ${fmt(c.farmYear)} <span class="faint">kept from the ${esc(hgCultureName(r, c.parent))}</span>`
         : `Year ${fmt(c.farmYear)} ${go(c.farmCell, "Where it discovered farming")}`}</td>
-      ${r.drivers.map(d => `<td>${((last.par[k] || {})[d.id] ?? 1).toFixed(2)}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
+      ${r.drivers.map(d => `<td>${esc(valTxt((last.par[k] || {})[d.id] ?? 0))}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
     ${liveK.length > shownK.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(liveK.length)} living cultures</button>` : ""}` : `<p class="faint">None yet.</p>`}`;
 }
 // the run summary opens on a page of its own, over the app
