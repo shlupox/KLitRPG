@@ -192,7 +192,7 @@
       "species-mxdxoxbmvod": 172083,
       "species-mxdxx3jp2bw": 41851,
       "species-mxe0kzegxfh": 20840,
-      "species-mxe0o5d9w9w": 256253
+      "species-mxe0o5d9w9w": 256070
     },
     "peakForage": 0.3,
     "moistFull": 0.65,
@@ -222,9 +222,7 @@
     "crowd": 1,
     "mix": 50,
     "hearthPick": 25,
-    "hearthAuto": {
-      "species-mxe0o5d9w9w": true
-    },
+    "hearthAuto": {},
     "scoutMi": 150,
     "speciesNorm": 2,
     "normMin": 0.5,
