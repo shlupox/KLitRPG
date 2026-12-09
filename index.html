@@ -947,6 +947,8 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .cg-vars{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:8px 0;font-size:13px}.cg-vars>.faint{margin-right:8px}
 .cg-btab .hab-mult{width:5em}
 .cg-fmc{white-space:nowrap}
+.cg-abs{min-width:72px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.cg-abs.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cg-op{width:22px;height:24px;margin-right:3px;padding:0;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;vertical-align:middle}
 .cg-op.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
@@ -3700,8 +3702,11 @@ const valTxt = x => Math.abs(x) >= 100 ? Math.round(x).toLocaleString() : `${+x.
 // a culture's value for a setting from the generator's (b) and cultureParams' entries (m): the set values first, each moving it
 // toward its value by its entrenchment, in dial order, then the multipliers
 const parVal = (b, k, m) => { let x = b; const s = m["=" + k]; if (s) for (const [v, w] of s) x += (v - x) * w; return x * (m[k] ?? 1); };
+// absolute or gradual (owner, 2026-12-09): a feature marked absolute (f.abs) applies its settings in full to every culture in it,
+// however entrenched; gradual (the default) applies them by entrenchment. Entrenchment still dampens drift either way.
+const featW = (f, r) => f && f.abs ? 1 : r.strength;
 // what a feature does at full entrenchment, in words
-const featureFx = (d, f) => { const l = dialVars(d).filter(k => featSet(f, k) != null || featMult(f, k) !== 1); return l.length ? l.map(k => featSet(f, k) != null ? `${varName(k)} = ${valTxt(featSet(f, k))}` : `${varName(k)} ${multTxt(featMult(f, k))}`).join(", ") : "Changes nothing"; };
+const featureFx = (d, f) => { const l = dialVars(d).filter(k => featSet(f, k) != null || featMult(f, k) !== 1); return l.length ? l.map(k => featSet(f, k) != null ? `${varName(k)} = ${valTxt(featSet(f, k))}` : `${varName(k)} ${multTxt(featMult(f, k))}`).join(", ") + (f.abs ? " (absolute)" : "") : "Changes nothing"; };
 // the generator's value for a setting now, read-only in the dial builder
 function simBaseOf(k){ let c; try { c = hgCfg(); } catch (e){ return ""; } const f = hgField(k); return f ? `${c[k]}${hgUnit(f)}` : ""; }
 const CG_FEATURES_MIN = 2, CG_FEATURES_MAX = 8;
@@ -3712,9 +3717,9 @@ function cgAxes(){ return (lib.cultureDials || []).filter(d => Array.isArray(d.f
 // over dials of 1 + (multiplier − 1) × entrenchment, and the values its features set (parVal applies them)
 function cultureParams(c){
   const out = {};
-  cgAxes().forEach(ax => { const v = c.axes[ax.id]; if (!v) return; const r = cgRead(ax, v.a), f = ax.features[r.k]; if (!f) return;
-    ax.vars.forEach(k => { const sv = featSet(f, k); if (sv != null){ (out["=" + k] = out["=" + k] || []).push([sv, r.strength]); return; }
-      const m = featMult(f, k); if (m !== 1) out[k] = (out[k] ?? 1) * (1 + (m - 1) * r.strength); }); });
+  cgAxes().forEach(ax => { const v = c.axes[ax.id]; if (!v) return; const r = cgRead(ax, v.a), f = ax.features[r.k]; if (!f) return; const w = featW(f, r);
+    ax.vars.forEach(k => { const sv = featSet(f, k); if (sv != null){ (out["=" + k] = out["=" + k] || []).push([sv, w]); return; }
+      const m = featMult(f, k); if (m !== 1) out[k] = (out[k] ?? 1) * (1 + (m - 1) * w); }); });
   return out;
 }
 const CULTURE_SUP = [
@@ -3830,7 +3835,7 @@ function cgClock(ax, i){
 const cgLock = (k, label) => { const on = !!cgCur.locks[k]; return `<button class="lock ${on ? "on" : ""}" data-cglock="${k}" title="${on ? "Unlock" : "Lock"} ${esc(label)}" aria-pressed="${on}">${on ? LOCK_ON : LOCK_OFF}</button>`; };
 function cgCardHTML(ax, i){
   const v = cgCur.axes[ax.id], r = cgRead(ax, v.a), f = ax.features[r.k];
-  const now = ax.vars.filter(k => featSet(f, k) != null || featMult(f, k) !== 1).map(k => featSet(f, k) != null ? `${varName(k)} → ${valTxt(featSet(f, k))} at ${Math.round(r.strength * 100)}%` : `${varName(k)} ${multTxt(1 + (featMult(f, k) - 1) * r.strength)}`);
+  const w = featW(f, r), now = ax.vars.filter(k => featSet(f, k) != null || featMult(f, k) !== 1).map(k => featSet(f, k) != null ? (w >= 1 ? `${varName(k)} = ${valTxt(featSet(f, k))}` : `${varName(k)} → ${valTxt(featSet(f, k))} at ${Math.round(w * 100)}%`) : `${varName(k)} ${multTxt(1 + (featMult(f, k) - 1) * w)}`);
   return `<div class="cg-h"><b>${esc(ax.name)}</b><span class="spacer"></span>${cgLock(ax.id, ax.name)}</div>
     ${ax.q ? `<div class="cg-q faint">${esc(ax.q)}</div>` : ""}
     ${cgClock(ax, i)}
@@ -3900,9 +3905,10 @@ function cgBuilderHTML(){
     <div class="ed-row"><label class="f">Name<input data-cgbf="name" value="${esc(d.name || "")}" placeholder="Dial name"></label>
       <label class="f" style="flex:2">Question it answers<input data-cgbf="q" value="${esc(d.q || "")}" placeholder="e.g. How the culture treats outsiders"></label></div>
     <div class="cg-vars"><span class="faint">Drives</span>${vs.map(k => `<span class="drv-link" title="${esc((hgField(k) || [])[3] || "")}">${esc(varName(k))}<button class="mico" data-cgvrm="${k}" title="Stop driving this" aria-label="Stop driving ${esc(varName(k))}">✕</button></span>`).join("")}${addSel}</div>
-    <div style="overflow-x:auto"><table class="cg-btab"><thead><tr><th></th><th>Feature</th>${vs.map(k => `<th data-tip="${esc(`${varName(k)}: × multiplies the generator's setting, = sets it to the number (for settings at 0). In full when a culture is entrenched at the middle of the feature, not at all at its border; partway, = moves the setting partway to the number. Set values apply before multipliers. Blank changes nothing.`)}">${esc(varName(k))}<div class="faint cg-base">now ${esc(simBaseOf(k))}</div></th>`).join("")}<th></th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="cg-btab"><thead><tr><th></th><th>Feature</th><th data-tip="Gradual: the feature's settings apply by how entrenched a culture is, in full at the middle of the feature and not at all at its border. Absolute: in full for every culture in the feature, however entrenched. Entrenchment still slows drift either way.">Applies</th>${vs.map(k => `<th data-tip="${esc(`${varName(k)}: × multiplies the generator's setting, = sets it to the number (for settings at 0). In full when a culture is entrenched at the middle of the feature, not at all at its border; partway, = moves the setting partway to the number. Set values apply before multipliers. Blank changes nothing.`)}">${esc(varName(k))}<div class="faint cg-base">now ${esc(simBaseOf(k))}</div></th>`).join("")}<th></th></tr></thead><tbody>
       ${d.features.map((f, i) => `<tr><td><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, n - 1)} 65% 52%)"></i></td>
         <td><input data-cgff="name" data-i="${i}" value="${esc(f.name || "")}" placeholder="Feature ${i + 1}" aria-label="Feature ${i + 1} name"></td>
+        <td><button class="cg-abs${f.abs ? " on" : ""}" data-cgfabs="${i}" aria-pressed="${!!f.abs}" title="${f.abs ? "In full for every culture in this feature; click to apply by entrenchment" : "By entrenchment; click to apply in full for every culture in this feature"}" aria-label="${esc(f.name || "Feature " + (i + 1))}: applies ${f.abs ? "absolutely" : "gradually"}">${f.abs ? "Absolute" : "Gradual"}</button></td>
         ${vs.map(k => { const eq = featIsSet(f, k), nm = `${f.name || "Feature " + (i + 1)}: ${varName(k)}`; return `<td class="cg-fmc"><button class="cg-op${eq ? " on" : ""}" data-cgfeq="${k}" data-i="${i}" aria-pressed="${eq}" title="${eq ? "Sets the setting to this number; click to multiply instead" : "Multiplies the setting by this number; click to set it instead"}" aria-label="${esc(nm)}: ${eq ? "set to" : "multiply by"}">${eq ? "=" : "×"}</button><input type="number" class="hab-mult" ${eq ? "" : `min="0"`} step="${eq ? "any" : "0.05"}" data-cgfm="${k}" data-i="${i}" value="${f.mults && f.mults[k] != null ? esc(f.mults[k]) : ""}" placeholder="${eq ? "" : "1"}" aria-label="${esc(nm)} ${eq ? "value" : "multiplier"}"></td>`; }).join("")}
         <td class="cg-fmv"><button class="mico" data-cgfmv="${i}" data-dir="-1" ${i ? "" : "disabled"} title="Move earlier on the dial (anticlockwise)" aria-label="Move feature ${i + 1} up">↑</button><button class="mico" data-cgfmv="${i}" data-dir="1" ${i < n - 1 ? "" : "disabled"} title="Move later on the dial (clockwise)" aria-label="Move feature ${i + 1} down">↓</button><button class="mico" data-cgfrm="${i}" ${n <= CG_FEATURES_MIN ? "disabled" : ""} title="Remove this feature" aria-label="Remove feature ${i + 1}">×</button></td></tr>`).join("")}
     </tbody></table></div>
@@ -3933,6 +3939,8 @@ function cgInit(){
     if (t.closest("[data-cgbdel]")){ const d = cur(); if (!d || !confirm(`Delete the dial ${d.name || "Unnamed"}? Every culture loses it.`)) return;
       lib.cultureDials = dials().filter(x => x !== d); (lib.cultures || []).forEach(c => { if (c.axes) delete c.axes[d.id]; }); cgEdit = null; saveLib(); renderCulture(); return; }
     const vr = t.closest("[data-cgvrm]"); if (vr){ const d = cur(), k = vr.dataset.cgvrm; if (!d) return; d.vars = (d.vars || []).filter(x => x !== k); d.features.forEach(f => { if (f.mults) delete f.mults[k]; if (f.eq) delete f.eq[k]; }); saveLib(); renderCulture(); return; }
+    const fa = t.closest("[data-cgfabs]"); if (fa){ const d = cur(), i = fa.dataset.cgfabs, f = d && d.features[+i]; if (!f) return;
+      if (f.abs) delete f.abs; else f.abs = true; saveLib(); renderCulture(); const b = $(`#cultureView [data-cgfabs="${i}"]`); if (b) b.focus(); return; }
     const fq = t.closest("[data-cgfeq]"); if (fq){ const d = cur(), f = d && d.features[+fq.dataset.i], k = fq.dataset.cgfeq; if (!f) return;
       f.eq = f.eq || {}; if (f.eq[k]) delete f.eq[k]; else f.eq[k] = true; if (!Object.keys(f.eq).length) delete f.eq;
       if (!featIsSet(f, k) && f.mults && f.mults[k] < 0) delete f.mults[k]; // a negative value can't be a multiplier
@@ -8982,7 +8990,7 @@ const hgPrefs = id => { const h = speciesHabitat(id) || {}; return HAB_DIMS.filt
 // run hgCore in a worker built from this page's own code (no separate file); resolves true when it finishes, false if stopped
 function hgWorkerSrc(){
   const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, HG_CMAX, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO};
-  const arrows = {clone, featNum, featIsSet, featSet, parVal, valTxt, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
+  const arrows = {clone, featW, featNum, featIsSet, featSet, parVal, valTxt, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
   const fns = [mulberry, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
   return `"use strict";\nlet lib = {cultureDials: []}, cgTime = {}; const HG_FIELDS = {};\n` +
     Object.entries(data).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};\n`).join("") +
