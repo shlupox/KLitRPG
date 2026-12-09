@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-09T16:35:26.915Z",
+  "savedAt": "2026-12-09T16:35:40.661Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5243,8 +5243,8 @@
             "farPref": 100,
             "scoutCap": 2,
             "crowd": 0.8,
-            "waterMi": 600,
-            "scoutMi": 300
+            "waterMi": 2,
+            "scoutMi": 2
           },
           "eq": {
             "farPref": true
@@ -5260,7 +5260,7 @@
             "growth": 1.75,
             "foodYield": 1.75,
             "crowd": 1,
-            "scoutCap": 3,
+            "scoutCap": 0.5,
             "threshold": 4
           }
         }
