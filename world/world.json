@@ -289,7 +289,9 @@
     "haulLoss": 15,
     "farmHands": 50,
     "abandonPop": 500,
-    "abandonYrs": 300
+    "abandonYrs": 300,
+    "xeno": 50,
+    "hold": {}
   },
   "sim": {
     "kind": "settlements",
