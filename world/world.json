@@ -278,7 +278,7 @@
     "reachT": 4,
     "reachC": 6,
     "reachS": 9,
-    "ceilV": 0.05,
+    "ceilV": 0.02,
     "ceilT": 0.15,
     "ceilC": 0.35,
     "ceilS": 0.7,
