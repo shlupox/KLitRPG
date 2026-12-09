@@ -936,12 +936,13 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .hg-mk-origin{border-width:2px;font-weight:600;padding:0 6px 0 2px}.hg-mk-tech{border-radius:2px}
 .hg-mk.off{opacity:.45;border-style:dashed}.hg-mk.off .hg-mk-n{text-decoration:line-through}.hg-mk-src{opacity:.25}
 .hg-mk-ghost{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.hg-mk-md{border:1px dashed var(--c);background:none;border-radius:4px;padding:0 4px;margin:0 3px 0 2px;font:inherit;font-size:10.5px;color:var(--muted);cursor:pointer;line-height:1.3}.hg-mk-md.hold{border-style:solid;background:var(--c);color:#fff}
 .hg-mk-tg{border:0;background:none;padding:0 1px;color:var(--c);font-size:11px;cursor:pointer;line-height:1}
 .hg-mk-y{border:0;background:none;padding:0;font:inherit;color:var(--muted);cursor:text}.hg-mk-y.past{color:#d9822b}.hg-mk-yin{width:6.5em;font-size:11.5px;padding:0 3px}
 .hg-sub{width:100%;margin:6px 0 0;color:var(--muted);font-weight:600}
 .hg-page{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:24px 20px}
 .hg-page-in{max-width:1100px;margin:0 auto}.hg-page-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:-24px;background:var(--bg);padding:8px 0;z-index:1}.hg-page-h h2{margin:0}
-.hg-drv{display:block;color:var(--accent);font-size:11.5px}
+.hg-drv{display:block;color:var(--accent);font-size:11.5px}.hg-drv button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.cg-edc{width:1%;padding-right:2px}
 .drv-link{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;padding:1px 2px 1px 1px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;white-space:nowrap}
 .drv-link .mico{color:var(--faint);font-size:11px}
 .cg-vars{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:8px 0;font-size:13px}.cg-vars>.faint{margin-right:8px}
@@ -3671,6 +3672,10 @@ function renderLibEditorView(){
   const b = e.target.closest("[data-libview]"); if (!b) return;
   libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on Spells, Linguistics on Languages
 }));
+// a dial named on a History generator setting opens that dial's builder in the Culture system (owner, 2026-12-09)
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgdial]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  cgEdit = b.dataset.hgdial; libView = "culture"; store.set("libView", libView); renderLibrary();
+  requestAnimationFrame(() => { const row = document.querySelector(`#cultureView [data-cgrow="${CSS.escape(cgEdit)}"]`); if (row) row.scrollIntoView({block: "start", behavior: "smooth"}); }); }, true);
 // ---------- Culture: the culture generator (2026-12-06; dial builder 2026-12-07) ----------
 // A culture holds its values on clock-face dials. The owner builds the dials (lib.cultureDials): each has 2–8 features
 // in equal slices, the last wrapping round to the first. Near the middle of a slice a belief is entrenched; near a
@@ -3685,7 +3690,7 @@ function renderLibEditorView(){
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundPop", "reachV", "reachT", "reachC", "reachS", "ceilV", "ceilT", "ceilC", "ceilS", "farmUp", "farmDown", "gravity", "outsiders", "haulLoss", "farmHands"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundPop", "reachV", "reachT", "reachC", "reachS", "ceilV", "ceilT", "ceilC", "ceilS", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -3853,10 +3858,9 @@ function renderCulture(){
     <p class="note" style="margin:0 0 10px">These dials are one system that every culture shares. Every culture has the same dials; cultures differ only in where their hands sit. In the History generator each species rolls its own culture at its birth, and its hands drift over time. Each dial has 2 to 8 features and drives the History generator settings you pick for it; each feature sets its own multiplier for each of them, applied in full when a culture is entrenched at the middle of that feature and not at all at its border.</p>
     <section class="cg-sec">
       <div class="cg-h"><h3>Dials <span class="faint">${dials.length}, shared by every culture</span></h3><span class="spacer"></span><button class="btn small primary" data-cgnew>+ New dial</button></div>
-      ${dials.length ? `<table class="mtab cg-dtab"><thead><tr><th>Dial</th><th>Features, clockwise from 12 o'clock, and what each does at full strength</th><th></th></tr></thead><tbody>
-        ${dials.map(d => `<tr class="${d.id === cgEdit ? "sel" : ""}"><th class="rn">${esc(d.name || "Unnamed dial")}${d.q ? `<div class="faint cg-q">${esc(d.q)}</div>` : ""}</th>
-          <td>${(d.features || []).map((f, i, a) => `<span class="cg-fchip"><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, a.length - 1)} 65% 52%)"></i>${esc(f.name || "Unnamed")} <span class="faint">${esc(featureFx(d, f))}</span></span>`).join("")}</td>
-          <td><button class="mico" data-cgedit="${esc(d.id)}" title="Edit this dial" aria-label="Edit ${esc(d.name || "Unnamed dial")}">✎</button></td></tr>`).join("")}</tbody></table>`
+      ${dials.length ? `<table class="mtab cg-dtab"><thead><tr><th></th><th>Dial</th><th>Features, clockwise from 12 o'clock, and what each does at full strength</th></tr></thead><tbody>
+        ${dials.map(d => `<tr class="${d.id === cgEdit ? "sel" : ""}" data-cgrow="${esc(d.id)}"><td class="cg-edc"><button class="mico" data-cgedit="${esc(d.id)}" title="Edit this dial" aria-label="Edit ${esc(d.name || "Unnamed dial")}">✎</button></td><th class="rn">${esc(d.name || "Unnamed dial")}${d.q ? `<div class="faint cg-q">${esc(d.q)}</div>` : ""}</th>
+          <td>${(d.features || []).map((f, i, a) => `<span class="cg-fchip"><i class="cg-sw" style="background:hsl(${270 + 90 * i / Math.max(1, a.length - 1)} 65% 52%)"></i>${esc(f.name || "Unnamed")} <span class="faint">${esc(featureFx(d, f))}</span></span>`).join("")}</td></tr>`).join("")}</tbody></table>`
         : `<p class="faint">No dials yet. Build one: pick the settings it drives, then give it 2 to 8 features, each with its multipliers.</p>`}
       ${cgEdit ? cgBuilderHTML() : ""}
     </section>
@@ -8931,7 +8935,7 @@ const HG_SECTIONS = [
     ["farmDown", "Farming decline", "% per century", "Each century a hex outside every domain loses this share of the farming it gained, back toward its culture's own Farming level. Land that no longer pays to farm goes back to foraging. Set by the hex's ruling culture.", 0, 100, 1, 2],
     "Gravity and food",
     ["gravity", "Gravity", "% per century", "Each century this share of the people above the farm hands on every domain hex moves to the municipality's own hex", 0, 100, 1, 10],
-    ["outsiders", "Outsiders pulled", "% of Gravity", "How strongly Gravity pulls people of cultures other than the municipality's. 100: everyone alike. 0: only its own culture's people (a Xenophobia feature could set this).", 0, 100, 1, 100],
+    ["xeno", "Xenophobia", "0 to 100", "Whether Gravity pulls people of cultures other than the municipality's. 50 or below: no xenophobia, everyone is pulled alike. Above 50, outsiders are pulled less and less (at 75, half as strongly), until at 100 only the municipality's own culture is pulled. A culture's dials can drive it.", 0, 100, 1, 50],
     ["haulLoss", "Haul loss", "% per hex", "Food carried to the municipality loses this share for every hex it travels. The domain's food is shared out over everyone in it: each hex's food feeds its own people first, and the rest counts after haul loss.", 0, 100, 1, 15],
     ["farmHands", "Farm hands", "% of a hex's food", "Gravity never takes a domain hex below this share of the people its own food feeds; below it, the hex's food falls in step", 0, 100, 1, 50],
     "Abandonment",
@@ -8955,13 +8959,13 @@ const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filte
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
 const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}};
 function hgCfg(){
-  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, farmAt: null};
+  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   for (const [k, f] of Object.entries(HG_FIELDS)){
     if (f[8]){ if (!f[8].some(o => o[0] === h[k])) h[k] = f[7]; continue; }
     if (!(typeof h[k] === "number" && isFinite(h[k]))) h[k] = f[7]; h[k] = Math.max(f[4], Math.min(f[5], h[k])); }
   if (typeof h.newSeed !== "boolean") h.newSeed = true;
-  h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; h.hearthAuto = h.hearthAuto || {}; h.off = h.off && typeof h.off === "object" ? h.off : {};
+  h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; h.hearthAuto = h.hearthAuto || {}; h.off = h.off && typeof h.off === "object" ? h.off : {}; h.hold = h.hold && typeof h.hold === "object" ? h.hold : {}; // hold: markers set to At (held back until their year) rather than By
   if (!("farmAt" in h)) h.farmAt = typeof h.farmForce === "number" ? h.farmForce : null; delete h.farmForce; // Force farming from year became the timeline's Farming marker (2026-12-08)
   if (!(typeof h.farmAt === "number" && isFinite(h.farmAt) && h.farmAt >= 0)) h.farmAt = null; return h;
 }
@@ -9059,7 +9063,7 @@ function hgLiveDraw(){
 // at each snapshot, {t: "done", meta} at the end. The page works out the land, the food, the sea crossings and the hearths first.
 function hgCore(I, post){
   const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN, peA, riv, lake, fz, rel, zone,
-    area, hexMi, rsLen, farmOn, farmAt, span, STEP, snapEvery} = I;
+    area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery} = I;
   const LV = new Float32Array(nL); // each hex's farming level as municipalities raised it (owner, 2026-12-09); the culture's own Farming level holds where higher
   const {wildAt, foodAt, lifeAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
   const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
@@ -9162,7 +9166,7 @@ function hgCore(I, post){
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "outsiders", "haulLoss", "farmHands"];
+    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands"];
     const CAP1 = new Set(["farmLevel", "ceilV", "ceilT", "ceilC", "ceilS"]); // settings that can't pass 1
     const PCTS = new Set(PCT); let eb = null; // eb: the generator's own settings, capped; a culture's are those with its drivers applied
     const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); CAP1.forEach(k => eb[k] = Math.min(1, eb[k])); }
@@ -9261,7 +9265,7 @@ function hgCore(I, post){
     const muGravity = () => { const yrs = STEP / 100;
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0) continue; const m = MU[n], c = m.i; if (i === c || !(T[i] > 0) || !(LK[i] > 0)) continue;
         const q = muPs(m), ex = T[i] - q.farmHands / 100 * LK[i]; if (!(ex > 1)) continue;
-        const rate = 1 - Math.pow(1 - Math.min(1, q.gravity / 100), yrs), out = Math.min(1, q.outsiders / 100), b = i * CMAX; if (!(rate > 0)) continue;
+        const rate = 1 - Math.pow(1 - Math.min(1, q.gravity / 100), yrs), out = Math.max(0, Math.min(1, (100 - q.xeno) / 50)), b = i * CMAX; // Xenophobia: 50 or below pulls everyone alike; 100 only its own culture (owner, 2026-12-09) if (!(rate > 0)) continue;
         let S = 0, W = 0; for (let z = 0; z < CN[i]; z++){ S += CV[b + z]; W += CV[b + z] * (CK[b + z] === m.cu ? 1 : out); } if (!(S > 0)) continue;
         const f = ex * rate / S, mv = Math.min(ex, f * W); if (mv < 0.5) continue;
         for (let z = 0; z < CN[i]; z++){ const v = CV[b + z] * f * (CK[b + z] === m.cu ? 1 : out); if (v > 0){ CV[b + z] -= v; pend(c, CK[b + z], v); } }
@@ -9302,7 +9306,7 @@ function hgCore(I, post){
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures: forced on every culture from its year; before that, a culture discovers it
       // where its people live on rich enough farmland
-      if (farmOn && (passed(y, 100) || y >= farmAt)) CU.forEach((c, k) => { if (c.farms) return;
+      if (farmOn && (passed(y, 100) || y >= farmAt) && !(farmHold && y < farmAt)) CU.forEach((c, k) => { if (c.farms) return;
         if (y >= farmAt) return farmStart(k, Math.max(farmAt, c.born), -1);
         const need = c.ps.farmFind / Math.max(1e-9, c.ps.farmScale);
         for (const i of farmOrder){ if (peA[i] < need) break; if (cget(i, k) >= 1){ farmStart(k, y, i); break; } } });
@@ -9328,6 +9332,7 @@ function hgCore(I, post){
       const add = C.divType === "add", cand = new Map(); // origin species → hexes holding at least the minimum of it
       if (passed(y, C.divEvery)) peoples.forEach((p, s) => { if (p.core || born[s] != null || cfg.off[p.id]) return; const o = p.origin; if (born[o] == null) return;
         if (!cand.has(o)){ const a = [], bit = o < 32 ? 1 << o : 1 << (o - 32), mk = o < 32 ? mLo : mHi; for (let i = 0; i < nL; i++) if ((mk[i] & bit) && P[i * NS + o] >= Q(o).minDiv) a.push(i); cand.set(o, a); }
+        if (force[s] != null && cfg.hold && cfg.hold[p.id] && y < force[s]) return; // At: not before its year (owner, 2026-12-09)
         const forced = force[s] != null && y >= force[s], need = prefN[s];
         let best = -1, bk = -Infinity;
         for (const i of cand.get(o)){ const x = P[i * NS + o]; if (x < Q(o).minDiv || (add && G[i * NS + o] < 1)) continue; const full = match[s][i] === need;
@@ -9503,6 +9508,7 @@ async function hgRun(hearthsOnly){
       while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
     const hearths = {}, auto = {}, origins = peoples.map((p, s) => s).filter(s => peoples[s].core && !cfg.off[peoples[s].id]); // an origin switched off on the timeline is left out
     const farmOn = !cfg.off.farming, farmAt = farmOn && cfg.farmAt != null ? cfg.farmAt : Infinity; // the timeline's Farming marker
+    const farmHold = farmAt < Infinity && !!cfg.hold.farming; // At: no farming before its year (owner, 2026-12-09); By: it may come earlier
     const gcd = (a, b) => { const la = M.clat[a] * MAP_D, lb = M.clat[b] * MAP_D, dl = (M.clon[a] - M.clon[b]) * MAP_D;
       return Math.acos(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl)))) * 6371; };
     // hearths: the owner's, else one picked at random from the best candidates on a large landmass, away from the other hearths.
@@ -9521,9 +9527,9 @@ async function hgRun(hearthsOnly){
     // placing hearths only: keep the ones it picked and stop before the run
     if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
     // the run itself goes to a background thread; each snapshot shows on the map as it arrives
-    const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
+    const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
-      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, span, STEP, snapEvery, rndN, cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
+      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery, rndN, cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
@@ -9700,8 +9706,8 @@ function renderWorldPanel(){
   if (!HS.open){ el.innerHTML = ""; return; }
   if (!world){ el.innerHTML = `<p class="faint" style="margin:8px 0">Loading the world file…</p>`; return; }
   const cfg = hgCfg(), peoples = hgPeoples(), r = HG.res, ll = v => M && v != null && v < M.N ? llS(v) : "";
-  const drv = k => (lib.cultureDials || []).filter(d => dialVars(d).includes(k)).map(d => `${d.name || "Unnamed dial"} dial`);
-  const field = ([k, n, unit, tip, lo, hi, st, , opts]) => k === "span" ? "" : `<label class="f" data-tip="${esc(tip)}">${esc(n)}${unit ? ` <span class="faint">(${esc(unit)})</span>` : ""}${drv(k).length ? `<span class="hg-drv">${esc(drv(k).join(", "))}</span>` : ""}${opts
+  const drv = k => (lib.cultureDials || []).filter(d => dialVars(d).includes(k)); // the dials that drive setting k: each a link to that dial (owner, 2026-12-09)
+  const field = ([k, n, unit, tip, lo, hi, st, , opts]) => k === "span" ? "" : `<label class="f" data-tip="${esc(tip)}">${esc(n)}${unit ? ` <span class="faint">(${esc(unit)})</span>` : ""}${drv(k).length ? `<span class="hg-drv">${drv(k).map(d => `<button type="button" data-hgdial="${esc(d.id)}" title="Open the ${esc(d.name || "Unnamed")} dial in the Culture system">${esc(d.name || "Unnamed dial")} dial</button>`).join(", ")}</span>` : ""}${opts
       ? `<select data-hgset="${k}">${opts.map(([v, t]) => `<option value="${v}"${cfg[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`
       : k === "seed" ? `<span class="hg-seed"><input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}"><span class="hlc"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span></span>`
       : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}</label>`;
@@ -9736,9 +9742,9 @@ function hgMarks(cfg, peoples){
       tip: `The ${p.name} are born at their hearth in this year. Off the line: year 0. Switched off: never born, and nor are their sub-species.`})),
     ...peoples.filter(p => !p.core).map(p => { const pr = hgPrefs(p.id), own = (speciesInfo(p.id) || {}).species || {}, n = hgMatchCount(p.id);
       return {key: p.id, name: p.name, what: "diverge", kind: "sub", color: col(p), y: cfg.force[p.id] ?? null, warn: n === 0,
-        tip: `The ${p.name} split off the ${peoples[p.origin].name} from this year, in the best hex holding enough ${peoples[p.origin].name} even if none matches their preferences. Off the line: they wait for a hex matching all their preferences. Switched off: never born. Preferences: ${pr.length ? pr.map(([d, k]) => habName(d.list, k) + (own[d.key] ? "" : ` (from ${p.lineageName})`)).join(", ") : "none, any hex suits them"}.${n === 0 ? " No land hex matches all of these, so they split off only if placed on the line." : n != null ? ` ${fmt(n)} land hexes match.` : ""}`}; }),
+        tip: `By: the ${p.name} may split off on their own earlier; from this year they split off at the latest. At: not before this year. Either way, from this year they split off in the best hex holding enough ${peoples[p.origin].name} even if none matches their preferences. Off the line: they wait for a hex matching all their preferences. Switched off: never born. Preferences: ${pr.length ? pr.map(([d, k]) => habName(d.list, k) + (own[d.key] ? "" : ` (from ${p.lineageName})`)).join(", ") : "none, any hex suits them"}.${n === 0 ? " No land hex matches all of these, so they split off only if placed on the line." : n != null ? ` ${fmt(n)} land hexes match.` : ""}`}; }),
     {key: "farming", name: "Farming", what: "for all", kind: "tech", color: "rgb(106,159,58)", y: cfg.farmAt,
-      tip: "Every culture farms from this year. Off the line: cultures discover farming on rich enough farmland and learn it from farming cultures they live among. Switched off: no culture ever farms."},
+      tip: "Every culture farms from this year. By: cultures may discover or learn farming earlier. At: no culture farms before this year. Off the line: cultures discover farming on rich enough farmland and learn it from farming cultures they live among. Switched off: no culture ever farms."},
   ];
 }
 function hgMarkSet(cfg, key, y){
@@ -9753,7 +9759,7 @@ function hgTimelineHTML(cfg, peoples){
   const chip = (m, placed) => { const off = !!cfg.off[m.key];
     return `<span class="hg-mk hg-mk-${m.kind}${off ? " off" : ""}" data-hgmk="${esc(m.key)}" style="--c:${m.color}${placed ? `;--x:${Math.min(100, m.y / span * 100)}` : ""}" data-tip="${esc(m.tip)}">`
       + `<button class="hg-mk-tg" data-hgmkon="${esc(m.key)}" aria-pressed="${!off}" aria-label="${esc(`${m.name} ${m.what}: ${off ? "off, left out of the run" : "on"}`)}">${off ? "○" : "●"}</button>`
-      + `<span class="hg-mk-n">${esc(m.name)} ${esc(m.what)}</span>${placed ? `<button class="hg-mk-y${m.y > span ? " past" : ""}" data-hgmky="${esc(m.key)}" aria-label="${esc(`${m.name} ${m.what}: year ${m.y}, click to type a year`)}">${fmt(m.y)}</button>` : m.warn && !off ? `<span class="hg-warn" aria-hidden="true">!</span>` : ""}</span>`; };
+      + `<span class="hg-mk-n">${esc(m.name)} ${esc(m.what)}</span>${placed && m.kind !== "origin" ? `<button class="hg-mk-md${cfg.hold[m.key] ? " hold" : ""}" data-hgmkmode="${esc(m.key)}" aria-pressed="${!!cfg.hold[m.key]}" data-tip="${esc(cfg.hold[m.key] ? `At: held back until this year, then forced. Click for By: it may happen on its own earlier, and is forced in this year if it hasn't.` : `By: it may happen on its own earlier, and is forced in this year if it hasn't. Click for At: held back until this year, then forced.`)}">${cfg.hold[m.key] ? "at" : "by"}</button>` : ""}${placed ? `<button class="hg-mk-y${m.y > span ? " past" : ""}" data-hgmky="${esc(m.key)}" aria-label="${esc(`${m.name} ${m.what}: year ${m.y}, click to type a year`)}">${fmt(m.y)}</button>` : m.warn && !off ? `<span class="hg-warn" aria-hidden="true">!</span>` : ""}</span>`; };
   const on = ms.filter(m => m.y != null), loose = ms.filter(m => m.y == null);
   return `<div class="hg-tl">
     <div class="hg-tl-row"><div class="hg-tl-end"><b>Start</b><span class="faint">Year 0</span></div>
@@ -9779,7 +9785,7 @@ function hgTlDown(e){
 function hgTlMove(e){
   const d = hgDrag; if (!d) return; if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
   if (!d.moved){ d.moved = true; d.ghost = d.el.cloneNode(true); d.ghost.className = d.el.className.replace(" hg-mk-src", "") + " hg-mk-ghost"; d.ghost.removeAttribute("data-tip");
-    d.ghost.querySelectorAll(".hg-mk-y,.hg-warn").forEach(x => x.remove()); d.lab = document.createElement("span"); d.lab.className = "hg-mk-y"; d.ghost.appendChild(d.lab);
+    d.ghost.querySelectorAll(".hg-mk-y,.hg-mk-md,.hg-warn").forEach(x => x.remove()); d.lab = document.createElement("span"); d.lab.className = "hg-mk-y"; d.ghost.appendChild(d.lab);
     document.body.appendChild(d.ghost); d.el.classList.add("hg-mk-src"); }
   d.ghost.style.left = e.clientX + "px"; d.ghost.style.top = e.clientY + "px";
   const tr = $("#worldPanel [data-hgtl]"), b = tr.getBoundingClientRect(), cfg = hgCfg();
@@ -9847,6 +9853,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#hgSumP
 function worldPanelClick(e){
   const t = e.target, cfg = hgCfg();
   if (hgDragged) return;
+  const md = t.closest("[data-hgmkmode]"); if (md){ const k = md.dataset.hgmkmode; if (cfg.hold[k]) delete cfg.hold[k]; else cfg.hold[k] = true; saveWorld(); renderWorldPanel(); return; }
   const mo = t.closest("[data-hgmkon]"); if (mo){ const k = mo.dataset.hgmkon; if (cfg.off[k]) delete cfg.off[k]; else cfg.off[k] = true; saveWorld(); renderWorldPanel(); return; }
   if (t.closest("[data-hgtlreset]")){ hgMarks(cfg, hgPeoples()).forEach(m => hgMarkSet(cfg, m.key, null)); saveWorld(); renderWorldPanel(); return; }
   const my = t.closest("[data-hgmky]"); if (my){ const k = my.dataset.hgmky, m = hgMarks(cfg, hgPeoples()).find(x => x.key === k); if (!m) return;
