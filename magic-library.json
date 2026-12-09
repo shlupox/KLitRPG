@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-09T16:15:03.354Z",
+  "savedAt": "2026-12-09T16:18:35.585Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5242,7 +5242,8 @@
             "share": 5,
             "farPref": 100,
             "scoutCap": 12,
-            "crowd": 0.8
+            "crowd": 0.8,
+            "waterMi": 600
           }
         },
         {
@@ -5267,7 +5268,8 @@
         "growth",
         "foodYield",
         "crowd",
-        "scoutCap"
+        "scoutCap",
+        "waterMi"
       ]
     }
   ],
