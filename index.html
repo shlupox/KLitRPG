@@ -9331,6 +9331,14 @@ async function hgRun(hearthsOnly){
     // charted out to the widest crossing any culture's dials could allow; each band then uses its ruler's own Water crossing
     const hexMi = hgHexMi(), maxMult = k => cgAxes().reduce((p, ax) => ax.vars.includes(k) ? p * Math.max(1, ...ax.features.map(f => featMult(f, k))) : p, 1);
     const reach = Math.floor(C.waterMi * maxMult("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
+    // too wide to chart (2026-12-09): a crossing or scouting range of thousands of miles makes every coast reach every other one, which
+    // runs out of memory and hangs. Stop and say which dial feature does it. The bound: about 50 million sea links, near 1,800 miles here
+    { let nCo = 0; for (let i = 0; i < nL; i++) nCo += coast[i];
+      const links = r => nCo * Math.min(nL, 3 * r * r * nL / N), limR = Math.floor(Math.sqrt(5e7 / Math.max(1, nCo) / 3 * N / nL)), limMi = Math.round(limR * hexMi / 50) * 50;
+      const tooFar = (k, label) => { const m = maxMult(k), mi = C[k] * m; if (mi / hexMi <= limR) return;
+        const who = []; cgAxes().forEach(ax => { if (!ax.vars.includes(k)) return; ax.features.forEach(f => { const x = featMult(f, k); if (x > 1) who.push(`${ax.name}: ${f.name} ×${x}`); }); });
+        throw new Error(`${label} can reach ${Math.round(mi).toLocaleString()} miles (${Math.round(C[k]).toLocaleString()} mi × ${+m.toFixed(3)} from the culture dials${who.length ? ": " + who.join(", ") : ""}), too far to chart; keep it under about ${limMi.toLocaleString()} miles. A dial feature's number multiplies the setting: ×2 doubles it.`); };
+      if (links(reach) > 5e7) tooFar("waterMi", "Water crossing"); tooFar("scoutMi", "Scout distance"); }
     if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
       for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
         let front = []; seen[v0] = i; for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; if (!M.land[w] && seen[w] !== i){ seen[w] = i; front.push(w); } }
