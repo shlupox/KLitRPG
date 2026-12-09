@@ -152,7 +152,7 @@
     "origins": {}
   },
   "hg": {
-    "span": 100000,
+    "span": 40000,
     "step": 100,
     "snaps": 41,
     "waterMi": 750,
@@ -255,7 +255,8 @@
     "gameTemp": 0.6,
     "gameCont": 0.7,
     "gameBoreal": 0.5,
-    "gameTundra": 0.6
+    "gameTundra": 0.6,
+    "joinW": 100
   },
   "sim": {
     "kind": "settlements",
