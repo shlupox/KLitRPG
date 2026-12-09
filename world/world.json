@@ -188,7 +188,7 @@
       "elf": 290948,
       "ddokin": 232736,
       "dwarf": 272860,
-      "ogre": 30400,
+      "ogre": 249321,
       "species-mxdxoxbmvod": 192226,
       "species-mxdxx3jp2bw": 84686,
       "species-mxe0kzegxfh": 20871,
@@ -223,7 +223,6 @@
     "mix": 50,
     "hearthPick": 25,
     "hearthAuto": {
-      "ogre": true,
       "species-mxdxoxbmvod": true,
       "species-mxdxx3jp2bw": true,
       "species-mxe0kzegxfh": true,
