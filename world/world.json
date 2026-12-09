@@ -156,7 +156,7 @@
     "step": 100,
     "snaps": 21,
     "waterMi": 750,
-    "seed": 169069,
+    "seed": 308985,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -255,7 +255,17 @@
     "gameBoreal": 0.5,
     "gameTundra": 0.6,
     "joinW": 100,
-    "farmLevel": 0.01
+    "farmLevel": 0.01,
+    "splitChance": 10,
+    "cohesionMi": 600,
+    "roughM": 1000,
+    "riverTravel": 0.5,
+    "seaTravel": 2,
+    "wolStrain": 0.5,
+    "climStrain": 0.25,
+    "splinterPop": 5000,
+    "splitShift": 30,
+    "splitEvery": 500
   },
   "sim": {
     "kind": "settlements",
