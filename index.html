@@ -3679,7 +3679,7 @@ function renderLibEditorView(){
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "minDiv", "divShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "minDiv", "divShare"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -8848,17 +8848,18 @@ const HG_SECTIONS = [
     ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: the crowding term is (everyone ÷ what the hex feeds)^this. At 1 it slows evenly (over short steps, half full grows at about half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at about 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at about 75% speed).", 0.05, 5, 0.05, 1],
   ]},
   {name: "Outward expansion", fields: [
-    ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross. Bands cross only when no unsettled land in reach over land has room for them, and then take the nearest unsettled land across the water that can feed them at all, however poor. Set by the hex's ruling culture, so dials can drive it.", 0, 2000, 10, 100],
+    ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross. Bands cross only when no land in reach over land has room for them, and then take the nearest land across the water with room: empty land that can feed them at all, however poor, or settled land where they'd have room (see Settle among others). Set by the hex's ruling culture, so dials can drive it.", 0, 2000, 10, 100],
     ["scoutMi", "Scout distance", "miles", "How far over land a band can go to settle, counted in hexes walked over land (any land, settled or not). At one hex's width or less it sees only its neighbours. Set by the hex's ruling culture, so dials can drive it.", 0, 1000, 5, 75],
     ["threshold", "Settler pressure threshold", "% full", "A hex starts sending out settlers once it holds this share of what it feeds its people (on average, by species). Set by the hex's ruling culture.", 1, 100, 1, 40],
     ["share", "Settler share", "%", "The share of the hex's people that leaves each turn, as one band: a cross-section of everyone there, every species and culture in proportion. Set by the hex's ruling culture.", 1, 100, 1, 25],
     ["shareMax", "Settler share cap", "%", "The most that can leave a hex in one turn, however strong the ruling culture's multiplier", 1, 100, 1, 80],
     ["room", "Room a band needs", "% of the band", "A hex is open to a band only if it has room for at least this share of it", 0, 100, 5, 50],
     ["bandMin", "Smallest band", "people", "Fewer settlers than this don't leave", 1, 1000, 1, 2],
-    ["farPref", "Distance preference", "% of Scout distance", "How far out scouts look first. They check the unsettled hexes this far away (0: the neighbours; 100: the full Scout distance) and take the one with the most room for the band; if none there has room, they try one hex closer, and so on in to the neighbours. Set by the hex's ruling culture.", 0, 100, 1, 0],
-    ["enough", "Good enough appeal", "× the band", "Scouts stop at the first unsettled hex with room for this many times the band, and the band settles there. 0: they look at every hex at that distance (or up to the Scout limit) and take the one with the most room. Set by the hex's ruling culture.", 0, 100, 0.1, 0],
-    ["scoutCap", "Scout limit", "hexes", "The most unsettled hexes scouts look at before choosing: they take the one with the most room they found, even if it isn't good enough. Good enough appeal only stops them sooner when they find such a hex first. 0: no limit. Set by the hex's ruling culture.", 0, 1000, 1, 0],
-    ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands still settle empty land as above.", 0, 50, 0.5, 2],
+    ["joinW", "Settle among others", "% of their room", "A band may settle land people already live on, where its own mix of species would be fed better than the people there: its room in such a hex is what the hex would feed the band's species (food × their habitat multipliers, averaged over the band) less the larger of the people there and what the hex feeds them now, times this. A same-mix band finds no room in a full hex, so people flow only toward land that suits them better than its residents. Empty land always counts in full. 0: bands settle only empty land. Set by the hex's ruling culture.", 0, 100, 1, 100],
+    ["farPref", "Distance preference", "% of Scout distance", "How far out scouts look first. They check the hexes this far away (empty, or settled where the band has room) (0: the neighbours; 100: the full Scout distance) and take the one with the most room for the band; if none there has room, they try one hex closer, and so on in to the neighbours. Set by the hex's ruling culture.", 0, 100, 1, 0],
+    ["enough", "Good enough appeal", "× the band", "Scouts stop at the first hex with room for this many times the band, and the band settles there. 0: they look at every hex at that distance (or up to the Scout limit) and take the one with the most room. Set by the hex's ruling culture.", 0, 100, 0.1, 0],
+    ["scoutCap", "Scout limit", "hexes", "The most hexes scouts look at before choosing: they take the one with the most room they found, even if it isn't good enough. Good enough appeal only stops them sooner when they find such a hex first. 0: no limit. Set by the hex's ruling culture.", 0, 1000, 1, 0],
+    ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands also move as above.", 0, 50, 0.5, 2],
     ["speciesNorm", "Species normalization", "% per century", "Each century every hex's species move this share of the way toward their even split, the hex's total unchanged: intermarriage blending the peoples who share a hex. Each species' Birth rate (on its lineage or sub-species, default 1) weighs its share of the split: with birth rates 2 and 1 the hex settles at two thirds and one third. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
     ["normMin", "Normalization minimum", "% of the hex", "A species with less than this share of a hex's people takes no part in its normalization: it isn't lifted toward the even split, and it doesn't count in it. Without it, the few people neighbour mixing leaks into every hex would be raised to an equal share, and every hex would end up holding every species nearby. 0 blends everyone present.", 0, 100, 0.5, 10],
     ["assim", "Assimilation", "% per century", "Each century this share of every other culture's people in a hex take up the ruling culture, their species unchanged: a ruling culture slowly absorbs everyone it rules. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
@@ -9050,7 +9051,7 @@ async function hgRun(hearthsOnly){
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW"];
+    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW"];
     const eff = m => { const o = {}; HG_LINKABLE.forEach(k => o[k] = C[k] * (m[k] ?? 1));
       PCT.forEach(k => o[k] = Math.min(100, o[k])); return o; };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
@@ -9143,15 +9144,19 @@ async function hgRun(hearthsOnly){
         if (!(Kh > 0) || t < Math.min(1, q.threshold / 100) * Kh) continue;
         const f = Math.min(q.shareMax, q.share) / 100, band = t * f; if (band < q.bandMin || idle[i] > y) continue;
         bsp.length = 0; each(i, s => bsp.push(s));
-        // where the band goes (owner, 2026-12-08, for speed): only unsettled land. Scouts look first at the unsettled hexes at
+        // where the band goes (owner, 2026-12-08): empty land, or settled land where its mix has room (Settle among others). Scouts look first at the hexes at
         // the culture's Distance preference (a ring of hexes that many away over land), from a random place in the ring, and
         // take the one with the most room for the band; if none there has room, one ring closer, and so on in to the
-        // neighbours. They stop early at a hex good enough or after the Scout limit. Only if no unsettled land in reach has
-        // room do they cross water, to the nearest unsettled land beyond it that feeds them at all.
+        // neighbours. They stop early at a hex good enough or after the Scout limit. Only if no land in reach has
+        // room do they cross water, to the nearest land beyond it with room (empty land that feeds them at all).
         let w = -1, wa = 0, seen = 0;
         const need = band * q.room / 100, good = q.enough > 0 ? q.enough * band : Infinity, cap = q.scoutCap > 0 ? q.scoutCap : Infinity;
-        const roomAt = (x, lo) => { if (EK[x] <= lo) return 0; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return Kb * foodR(x, k) / t; };
-        const look = x => { if (T[x] > 0 || incT[x] > 0) return; seen++; const r = roomAt(x, need); if (r > need && r > wa){ wa = r; w = x; } };
+        // room for the band: in empty land, what it would feed the band's species; in settled land (owner, 2026-12-08), that less the
+        // larger of the people there and what the hex feeds them now, times Settle among others, so only a better-suited mix finds room
+        const jw = q.joinW / 100;
+        const roomAt = (x, lo) => { if (EK[x] <= lo) return 0; let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; const r = Kb * foodR(x, k) / t;
+          return T[x] > 0 ? (r - Math.max(T[x], HK[x])) * jw : r; };
+        const look = x => { if (incT[x] > 0 || (T[x] > 0 && !(jw > 0))) return; seen++; const r = roomAt(x, need); if (r > need && r > wa){ wa = r; w = x; } };
         const landReach = Math.max(1, Math.floor(q.scoutMi / hexMi + 1e-9)), tgt = Math.max(1, Math.min(landReach, rs.length - 3, Math.round(q.farPref / 100 * landReach)));
         if (tgt >= 2){ bS[i] = ++stamp; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1; // rs[d + 1]: where ring d starts in RB (ring 0 is the hex)
           for (let d = 1; d <= tgt; d++){ const end = e; for (; h < end; h++){ const u = RB[h]; for (let kk = 0; kk < 6; kk++){ const v = nb[u * 6 + kk]; if (v < 0 || bS[v] === stamp) continue; bS[v] = stamp; RB[e++] = v; } } rs[d + 2] = e; } }
@@ -9160,7 +9165,7 @@ async function hgRun(hearthsOnly){
           const n = b - a; if (!n) continue; const r0 = n > 1 ? Math.floor(srnd() * n) : 0;
           for (let z = 0; z < n && wa < good && seen < cap; z++){ const x = H[a + (r0 + z) % n]; if (x >= 0) look(x); } }
         const wr = Math.floor(q.waterMi / hexMi + 1e-9) + 1; // the farthest land across the water this ruler's bands reach, in hexes
-        if (w < 0 && wr >= 2) for (let z = seaS[i]; z < seaS[i + 1] && seaD[z] <= wr; z++){ const x = sea[z]; if (T[x] > 0 || incT[x] > 0 || !(EK[x] > 0)) continue; if (roomAt(x, 0) > 0){ w = x; break; } }
+        if (w < 0 && wr >= 2) for (let z = seaS[i]; z < seaS[i + 1] && seaD[z] <= wr; z++){ const x = sea[z]; if (incT[x] > 0 || !(EK[x] > 0) || (T[x] > 0 && !(jw > 0))) continue; if (roomAt(x, T[x] > 0 ? need : 0) > (T[x] > 0 ? need : 0)){ w = x; break; } }
         if (w < 0){ idle[i] = y + HG_IDLE; continue; } // nowhere to go: look again in a while
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
