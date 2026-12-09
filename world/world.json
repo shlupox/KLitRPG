@@ -191,7 +191,7 @@
       "ogre": 249321,
       "species-mxdxoxbmvod": 172083,
       "species-mxdxx3jp2bw": 41851,
-      "species-mxe0kzegxfh": 20871,
+      "species-mxe0kzegxfh": 21057,
       "species-mxe0o5d9w9w": 256253
     },
     "peakForage": 0.3,
@@ -223,7 +223,6 @@
     "mix": 50,
     "hearthPick": 25,
     "hearthAuto": {
-      "species-mxe0kzegxfh": true,
       "species-mxe0o5d9w9w": true
     },
     "scoutMi": 350,
