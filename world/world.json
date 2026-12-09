@@ -185,7 +185,7 @@
     "hearths": {
       "lin-primordial": 158826,
       "human": 241272,
-      "elf": 322885,
+      "elf": 290948,
       "ddokin": 41438,
       "dwarf": 164967,
       "ogre": 30400,
@@ -223,7 +223,6 @@
     "mix": 50,
     "hearthPick": 25,
     "hearthAuto": {
-      "elf": true,
       "ddokin": true,
       "dwarf": true,
       "ogre": true,
