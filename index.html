@@ -8905,6 +8905,17 @@ function hgPeoples(){
   });
   return out;
 }
+const HG_GAME_KEYS = ["gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra"];
+// wild food and food per km² for the History generator, from the per-hex arrays it works out; shared by the page and the run's worker
+function hgFoodFns(d){ const {zone, snw, rel, npp, snpp, soil, riv, lake, fz, fl, peA} = d, GAME_KEYS = HG_GAME_KEYS;
+    const wildAt = (q, i) => { const z = zone[i]; if (z < 0) return 0; const tf = Math.max(0, 1 - q.snowW / 100 * snw[i]) / (1 + rel[i] / q.reliefHalf);
+      return tf * (q.peakGather * npp[i] * (1 - q.soilW / 100 * (1 - soil[i])) + q.peakGame * snpp[i] * q[GAME_KEYS[z]]); };
+    // food per km² in hex i under settings q: (1 − a) × foraging + a × farming + coast, at least the least food; a: the farmed share
+    // food per km² in hex i under settings q, for a species that farms or not: farmers farm the farmland and forage the rest
+    const foodAt = (q, i, farms) => { const wild = wildAt(q, i);
+      const fishing = (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
+      return q.foodYield * Math.max(q.foodMin, (farms ? wild * (1 - fl[i]) + peA[i] * q.farmScale : wild) + fishing); };
+  return {wildAt, foodAt}; }
 const HG_IDLE = 500; // years a hex with nowhere to send settlers waits before looking again (for speed)
 const hgLand = v => M.land[v] && !(M.layerById.lake.data[v] >= 50);
 const hgHexMi = () => Math.sqrt(510064472 / M.N * 2 / Math.sqrt(3)) / 1.609344; // centre to centre
@@ -8929,101 +8940,48 @@ function hgMatchCount(id){
 }
 const hgPrefs = id => { const h = speciesHabitat(id) || {}; return HAB_DIMS.filter(d => h[d.key]).map(d => [d, h[d.key]]); };
 
-async function hgRun(hearthsOnly){
-  if (HS.run) return;
-  if (!M) return alert("The map is still loading; try again in a moment.");
-  const cfg = hgCfg(), peoples = hgPeoples(), NS = peoples.length;
-  if (!NS) return alert("Add a lineage first: its species are the peoples of the History generator.");
-  if (NS > 64) return alert("The History generator handles up to 64 species for now.");
-  const status = (t, f) => { HS.run = t; HS.prog = f; const el = $("#hgStatus"); if (el) el.textContent = t;
-    const pb = $("#mapProg"); if (pb){ pb.hidden = false; pb.querySelector("i").style.width = Math.round(f * 100) + "%"; pb.querySelector("span").textContent = `${t} · ${Math.round(f * 100)}%`; } };
-  try {
-    if (cfg.newSeed && !hearthsOnly){ cfg.seed = 1 + Math.floor(Math.random() * 999999); saveWorld(); }
-    status(hearthsOnly ? "Placing hearths…" : "Preparing the land…", 0); renderWorldPanel(); await tick();
-    const C = {...cfg}, rnd = mulberry(C.seed * 7919 + 17), STEP = C.step;
-    const N = M.N, area = 510064472 / N, span = Math.max(STEP, Math.round(C.span / STEP) * STEP);
-    const snapEvery = Math.max(STEP, Math.round(span / Math.max(1, C.snaps - 1) / STEP) * STEP);
-    // land, indexed compactly, with what each hex feeds before any preference
-    const landList = []; for (let v = 0; v < N; v++) if (hgLand(v)) landList.push(v);
-    const nL = landList.length, li = new Int32Array(N).fill(-1); landList.forEach((v, i) => li[v] = i);
-    const nb = new Int32Array(nL * 6).fill(-1), base = new Float32Array(nL), coast = new Uint8Array(nL);
-    const pe = M.layerById.people, up = M.layerById.upwelling, peA = new Float32Array(nL), fz = new Float32Array(nL); // fz: the coast bonus's factor (0 inland)
-    const fl = new Float32Array(nL), FW = M.layerById.farmWatered, FR = M.layerById.farmRain; // fl: the hex's share of farmland
-    const riv = new Uint8Array(nL), lake = new Uint8Array(nL), LK = M.layerById.lake, ICE = M.layerById.seaice;
-    // wild food (owner, 2026-12-08, replacing growing season × moisture, which capped out over a fifth of all land): plant growth from
-    // temperature and rain (the Miami model), soil, relief, snow and ice, and game by climate zone. Per hex, the parts settings don't touch.
-    const npp = new Float32Array(nL), snpp = new Float32Array(nL), soil = new Float32Array(nL), rel = new Float32Array(nL), snw = new Float32Array(nL), zone = new Int8Array(nL);
-    const LT = M.layerById.temp, LP = M.layerById.precip, LS = M.layerById.soil, LR = M.layerById.relief, LSN = M.layerById.snow, LIS = M.layerById.icesheet, KOP = M.layerById.koppen;
-    // Köppen zone (the map's codes) → game group: 0 rainforest, 1 savanna, 2 desert, 3 steppe, 4 temperate, 5 continental, 6 subarctic, 7 tundra; −1 ice cap: no wild food
-    const ZONE = [-1, 0, 0, 1, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 5, 5, 6, 6, 5, 5, 6, 6, 7, -1];
-    const GAME_KEYS = ["gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra"];
-    const wildAt = (q, i) => { const z = zone[i]; if (z < 0) return 0; const tf = Math.max(0, 1 - q.snowW / 100 * snw[i]) / (1 + rel[i] / q.reliefHalf);
-      return tf * (q.peakGather * npp[i] * (1 - q.soilW / 100 * (1 - soil[i])) + q.peakGame * snpp[i] * q[GAME_KEYS[z]]); };
-    // food per km² in hex i under settings q: (1 − a) × foraging + a × farming + coast, at least the least food; a: the farmed share
-    // food per km² in hex i under settings q, for a species that farms or not: farmers farm the farmland and forage the rest
-    const foodAt = (q, i, farms) => { const wild = wildAt(q, i);
-      const fishing = (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
-      return q.foodYield * Math.max(q.foodMin, (farms ? wild * (1 - fl[i]) + peA[i] * q.farmScale : wild) + fishing); };
-    for (let i = 0; i < nL; i++){ const v = landList[i]; let fish = 0;
-      for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (li[w] >= 0) nb[i * 6 + k] = li[w]; else if (!M.land[w]){ coast[i] = 1; fish = Math.max(fish, (1 + Math.min(1, realValue(up, w) || 0)) * (1 - Math.min(1, realValue(ICE, w) || 0))); }
-        if (LK.data[w] >= 50) lake[i] = 1; }
-      peA[i] = realValue(pe, v) || 0; fl[i] = Math.max(0, Math.min(1, Math.max(realValue(FW, v) || 0, realValue(FR, v) || 0))); fz[i] = fish; if ((realValue(LK, v) || 0) >= 0.05) lake[i] = 1;
-      { const tC = realValue(LT, v) || 0, mm = Math.max(0, realValue(LP, v) || 0) * 12, g = Math.min(3000 / (1 + Math.exp(1.315 - 0.119 * tC)), 3000 * (1 - Math.exp(-0.000664 * mm)));
-        npp[i] = g / 2500; snpp[i] = Math.sqrt(npp[i]); soil[i] = Math.max(0, Math.min(1, realValue(LS, v) || 0)); rel[i] = Math.max(0, realValue(LR, v) || 0);
-        snw[i] = Math.max(0, Math.min(1, realValue(LSN, v) || 0)); zone[i] = (realValue(LIS, v) || 0) >= 0.5 ? -1 : ZONE[KOP.data[v]] ?? -1; }
-      const ri = M.riverAt[v]; riv[i] = ri < 0 ? 0 : M.rivers.size[ri] >= 170 ? 3 : M.rivers.size[ri] >= 90 ? 2 : 1; // the popup's stream, river and great river
-      base[i] = foodAt(C, i, false) * area; }
-    // what each species' preferences make of each hex
-    const cls = HAB_DIMS.map(d => { const a = new Uint8Array(nL), ids = d.list.map(x => x[0]); for (let i = 0; i < nL; i++) a[i] = ids.indexOf(d.of(landList[i])) + 1; return a; });
-    const prefs = peoples.map(p => hgPrefs(p.id)), hab = peoples.map(p => speciesHabitat(p.id) || {});
-    const brate = peoples.map(p => speciesBirthRate(p.id)); // each species' weight in its hex's even split
-    const fm = [], match = []; // food multiplier, and how many of its preferences the hex matches
-    peoples.forEach((p, s) => { const f = new Float32Array(nL).fill(1), m = new Uint8Array(nL);
-      prefs[s].forEach(([d, k]) => { const di = HAB_DIMS.indexOf(d), c = d.list.findIndex(x => x[0] === k) + 1, x = hab[s][d.mult];
-        for (let i = 0; i < nL; i++) if (cls[di][i] === c){ f[i] *= x; m[i]++; } });
-      fm.push(f); match.push(m); });
-    // per hex, the largest habitat multiplier any species gets there, and the largest over the smallest: bounds for settlers' quick checks
-    const fmMax = new Float32Array(nL), fmR = new Float32Array(nL); for (let i = 0; i < nL; i++){ let a = 0, b = Infinity; for (const f of fm){ if (f[i] > a) a = f[i]; if (f[i] < b) b = f[i]; } fmMax[i] = a; fmR[i] = b > 0 ? a / b : 1; }
-    status("Charting the sea crossings…", 0.02); await tick();
-    // land a band can reach over open water from each coastal hex, within the crossing distance
-    // charted out to the widest crossing any culture's dials could allow; each band then uses its ruler's own Water crossing
-    const hexMi = hgHexMi(), maxMult = k => cgAxes().reduce((p, ax) => ax.vars.includes(k) ? p * Math.max(1, ...ax.features.map(f => featMult(f, k))) : p, 1);
-    const reach = Math.floor(C.waterMi * maxMult("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
-    if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
-      for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
-        let front = []; seen[v0] = i; for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; if (!M.land[w] && seen[w] !== i){ seen[w] = i; front.push(w); } }
-        const own = new Set(); for (let k = 0; k < 6; k++) if (nb[i * 6 + k] >= 0) own.add(nb[i * 6 + k]);
-        for (let d = 1; d <= reach && front.length; d++){ const next = [];
-          for (const u of front) for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen[w] === i) continue; seen[w] = i;
-            if (li[w] >= 0){ if (!own.has(li[w])){ seaL.push(li[w]); seaDL.push(d + 1); } } else if (!M.land[w] && d < reach) next.push(w); }
-          front = next; } }
-      seaS[nL] = seaL.length; } else seaS.fill(0);
-    const sea = Int32Array.from(seaL), seaD = Uint16Array.from(seaDL); // seaD: hexes away
-    // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
-    const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(Math.floor(C.scoutMi * maxMult("scoutMi") / hexMi + 1e-9) + 4); let stamp = 0;
-    const idle = new Int32Array(nL); // a crowded hex that found nowhere to settle waits until this year to look again
-    // landmasses, for picking hearths on land big enough to grow on
-    const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
-      while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
-    const hearths = {}, auto = {}, origins = peoples.map((p, s) => s).filter(s => peoples[s].core && !cfg.off[peoples[s].id]); // an origin switched off on the timeline is left out
-    const farmOn = !cfg.off.farming, farmAt = farmOn && cfg.farmAt != null ? cfg.farmAt : Infinity; // the timeline's Farming marker
-    const gcd = (a, b) => { const la = M.clat[a] * MAP_D, lb = M.clat[b] * MAP_D, dl = (M.clon[a] - M.clon[b]) * MAP_D;
-      return Math.acos(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl)))) * 6371; };
-    // hearths: the owner's, else one picked at random from the best candidates on a large landmass, away from the other hearths.
-    // Placing hearths alone (the button) re-picks the ones it picked before, with fresh randomness; a run keeps them.
-    origins.forEach(s => { const id = peoples[s].id, c = cfg.hearths[id]; if (c != null && li[c] >= 0 && !(hearthsOnly && cfg.hearthAuto[id])) hearths[s] = c; });
-    const hr = hearthsOnly ? mulberry(newSeed()) : rnd;
-    origins.forEach(s => { if (hearths[s] != null) return;
-      let best = -1, bx = -1; const placed = Object.values(hearths), top = []; // [score, land index], best first
-      for (let i = 0; i < nL; i++){ if (compN[comp[i]] < C.hearthLand) continue; const x = base[i] * fm[s][i]; if (!(x > 0)) continue;
-        if (top.length >= C.hearthPick && x <= top[top.length - 1][0]) continue;
-        if (placed.some(c => gcd(c, landList[i]) < C.hearthGap)) continue;
-        let k = top.length; while (k > 0 && top[k - 1][0] < x) k--; top.splice(k, 0, [x, i]); if (top.length > C.hearthPick) top.pop(); }
-      if (top.length) best = top[Math.floor(hr() * top.length)][1];
-      else for (let i = 0; i < nL; i++){ const x = base[i] * fm[s][i]; if (x > bx){ bx = x; best = i; } } // nothing passes the rules: the best hex anywhere
-      if (best >= 0){ hearths[s] = landList[best]; auto[s] = true; } });
-    // placing hearths only: keep the ones it picked and stop before the run
-    if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
+// run hgCore in a worker built from this page's own code (no separate file); resolves true when it finishes, false if stopped
+function hgWorkerSrc(){
+  const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO};
+  const arrows = {clone, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
+  const fns = [mulberry, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
+  return `"use strict";\nlet lib = {cultureDials: []}, cgTime = {}; const HG_FIELDS = {};\n` +
+    Object.entries(data).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};\n`).join("") +
+    Object.entries(arrows).map(([k, f]) => `const ${k} = ${f};\n`).join("") + fns.map(String).join("\n") +
+    `\nonmessage = e => { const I = e.data; lib = {cultureDials: I.cultureDials}; cgTime = I.cgTime;
+      try { hgCore(I, (m, tr) => postMessage(m, tr || [])); } catch (err){ postMessage({t: "error", message: String(err && err.message || err)}); } };`;
+}
+function hgCoreRun(I, onMsg){
+  return new Promise((resolve, reject) => {
+    let w = null, url = null;
+    try { url = URL.createObjectURL(new Blob([hgWorkerSrc()], {type: "text/javascript"})); w = new Worker(url); } catch (e){ w = null; }
+    const end = () => { if (w) w.terminate(); if (url) URL.revokeObjectURL(url); HS.worker = null; HS.stop = null; };
+    if (!w){ try { hgCore(I, onMsg); end(); resolve(true); } catch (e){ end(); reject(e); } return; } // no workers here: run on the page
+    HS.worker = w; HS.stop = () => { end(); resolve(false); };
+    w.onmessage = e => { const m = e.data; if (m.t === "error"){ end(); reject(new Error(m.message)); return; }
+      try { onMsg(m); } catch (err){ console.error(err); } if (m.t === "done"){ end(); resolve(true); } };
+    w.onerror = e => { e.preventDefault(); end(); reject(new Error(e.message || "The run's thread failed.")); };
+    w.postMessage(I);
+  });
+}
+// a snapshot arrived mid-run: redraw the map and the legend, but leave the year slider alone while it's being dragged
+function hgLiveDraw(){
+  const a = document.activeElement;
+  if (a && a.dataset && a.dataset.hgat !== undefined){ a.max = HG.res.snaps.length - 1; const l = $("#hgLegList"); if (l) hgLegRedraw(); }
+  else renderMapLegend();
+  mapDraw();
+}
+// The History generator's run, year by year (owner, 2026-12-08: in a background thread, so the page stays free). It reads only
+// its input I and the helpers listed in hgWorkerSrc, and reports by post(message, transfer): {t: "prog", y}, {t: "snap", snap, meta}
+// at each snapshot, {t: "done", meta} at the end. The page works out the land, the food, the sea crossings and the hearths first.
+function hgCore(I, post){
+  const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN, peA, riv, lake, fz,
+    area, hexMi, rsLen, farmOn, farmAt, span, STEP, snapEvery} = I;
+  const {wildAt, foodAt} = hgFoodFns(I), GAME_KEYS = HG_GAME_KEYS;
+  const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
+  // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
+  const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(rsLen); let stamp = 0;
+  const idle = new Int32Array(nL); // a crowded hex that found nowhere to settle waits until this year to look again
     // the run: people per hex and species, with a bitmask of who is there
     const P = new Float32Array(nL * NS), T = new Float32Array(nL), mLo = new Uint32Array(nL), mHi = new Uint32Array(nL);
     const setBit = (i, s) => { if (s < 32) mLo[i] |= 1 << s; else mHi[i] |= 1 << (s - 32); };
@@ -9044,12 +9002,14 @@ async function hgRun(hearthsOnly){
       for (let m = cLo[i]; m; m &= m - 1){ const k = 31 - Math.clz32(m & -m), j = c0 + k; CC[j] *= f; if (CC[j] < 0.5){ CC[j] = 0; clrC(i, k); } }
       for (let m = cHi[i]; m; m &= m - 1){ const k = 63 - Math.clz32(m & -m), j = c0 + k; CC[j] *= f; if (CC[j] < 0.5){ CC[j] = 0; clrC(i, k); } } };
     const born = new Array(NS).fill(null), bornAt = new Array(NS).fill(-1);
-    const events = [], snaps = [];
+    const events = [];
     // Cultures (owner, 2026-12-07): a species brings only its habitat preferences and its hearth; everything else belongs
     // to culture: the dials, the drivers and the settings they change, and discoveries such as farming. For now each
     // species' birth rolls one culture and its people hold it (CU[k].species), but cultures are kept apart from species
     // so that a species can later hold several cultures and a culture span several species.
     const CU = [], cuOf = new Int16Array(NS).fill(-1); // cuOf: the culture a species' people hold
+    const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
+      born: born.slice(), bornAt: bornAt.slice(), events: events.slice()});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
@@ -9091,9 +9051,10 @@ async function hgRun(hearthsOnly){
     const snap = y => { const cells = [], sp = [], pop = [], tot = new Float64Array(NS), cc = [], ck = [], cp = [], ctot = new Float64Array(NC);
       for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; each(i, s => { const x = P[i * NS + s]; if (x >= 1){ cells.push(i); sp.push(s); pop.push(x); tot[s] += x; } });
         eachC(i, k => { const x = CC[i * NC + k]; if (x >= 1){ cc.push(i); ck.push(k); cp.push(x); ctot[k] += x; } }); }
-      snaps.push({y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
+      const o = {y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
         cCells: Int32Array.from(cc), cK: Uint8Array.from(ck), cPop: Float32Array.from(cp), ctot: Array.from(ctot),
-        par: CU.map(c => ({...c.par})), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)}); };
+        par: CU.map(c => ({...c.par})), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)};
+      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer]); };
     snap(0);
     const incC = new Float32Array(nL * NC), G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
     // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
@@ -9131,7 +9092,7 @@ async function hgRun(hearthsOnly){
       const add = C.divType === "add", cand = new Map(); // origin species → hexes holding at least the minimum of it
       if (passed(y, C.divEvery)) peoples.forEach((p, s) => { if (p.core || born[s] != null || cfg.off[p.id]) return; const o = p.origin; if (born[o] == null) return;
         if (!cand.has(o)){ const a = [], bit = o < 32 ? 1 << o : 1 << (o - 32), mk = o < 32 ? mLo : mHi; for (let i = 0; i < nL; i++) if ((mk[i] & bit) && P[i * NS + o] >= Q(o).minDiv) a.push(i); cand.set(o, a); }
-        const forced = force[s] != null && y >= force[s], need = prefs[s].length;
+        const forced = force[s] != null && y >= force[s], need = prefN[s];
         let best = -1, bk = -Infinity;
         for (const i of cand.get(o)){ const x = P[i * NS + o]; if (x < Q(o).minDiv || (add && G[i * NS + o] < 1)) continue; const full = match[s][i] === need;
           if (!full && !forced) continue;
@@ -9216,11 +9177,112 @@ async function hgRun(hearthsOnly){
       // culture drifts each century
       if (passed(y, 100)){ CU.forEach(c => { cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); c.ps = eff(c.par); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
-      if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ status(`Year ${fmt(y)} of ${fmt(span)}…`, 0.05 + 0.95 * y / span); await tick(); }
+      if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
     }
-    HG.res = {span, step: STEP, seed: C.seed, cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})), drivers: drivenVars().map(k => ({id: k, name: varName(k)})), snapEvery, peoples, born, bornAt, hearths: Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])),
-      auto: Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true])), landList, li, base, snaps, events};
-    HG.at = snaps.length - 1; HG.rev++; HG.view = null; HG.show = true; HG.only = null; HG.onlyC = null;
+  post({t: "done", meta: meta()});
+}
+async function hgRun(hearthsOnly){
+  if (HS.run) return;
+  if (!M) return alert("The map is still loading; try again in a moment.");
+  const cfg = hgCfg(), peoples = hgPeoples(), NS = peoples.length;
+  if (!NS) return alert("Add a lineage first: its species are the peoples of the History generator.");
+  if (NS > 64) return alert("The History generator handles up to 64 species for now.");
+  const status = (t, f) => { HS.run = t; HS.prog = f; const el = $("#hgStatus"); if (el) el.textContent = t;
+    const pb = $("#mapProg"); if (pb){ pb.hidden = false; pb.querySelector("i").style.width = Math.round(f * 100) + "%"; pb.querySelector("span").textContent = `${t} · ${Math.round(f * 100)}%`; } };
+  try {
+    if (cfg.newSeed && !hearthsOnly){ cfg.seed = 1 + Math.floor(Math.random() * 999999); saveWorld(); }
+    status(hearthsOnly ? "Placing hearths…" : "Preparing the land…", 0); renderWorldPanel(); await tick();
+    const C = {...cfg}, rnd0 = mulberry(C.seed * 7919 + 17), STEP = C.step; let rndN = 0; const rnd = () => (rndN++, rnd0());
+    const N = M.N, area = 510064472 / N, span = Math.max(STEP, Math.round(C.span / STEP) * STEP);
+    const snapEvery = Math.max(STEP, Math.round(span / Math.max(1, C.snaps - 1) / STEP) * STEP);
+    // land, indexed compactly, with what each hex feeds before any preference
+    const landList = []; for (let v = 0; v < N; v++) if (hgLand(v)) landList.push(v);
+    const nL = landList.length, li = new Int32Array(N).fill(-1); landList.forEach((v, i) => li[v] = i);
+    const nb = new Int32Array(nL * 6).fill(-1), base = new Float32Array(nL), coast = new Uint8Array(nL);
+    const pe = M.layerById.people, up = M.layerById.upwelling, peA = new Float32Array(nL), fz = new Float32Array(nL); // fz: the coast bonus's factor (0 inland)
+    const fl = new Float32Array(nL), FW = M.layerById.farmWatered, FR = M.layerById.farmRain; // fl: the hex's share of farmland
+    const riv = new Uint8Array(nL), lake = new Uint8Array(nL), LK = M.layerById.lake, ICE = M.layerById.seaice;
+    // wild food (owner, 2026-12-08, replacing growing season × moisture, which capped out over a fifth of all land): plant growth from
+    // temperature and rain (the Miami model), soil, relief, snow and ice, and game by climate zone. Per hex, the parts settings don't touch.
+    const npp = new Float32Array(nL), snpp = new Float32Array(nL), soil = new Float32Array(nL), rel = new Float32Array(nL), snw = new Float32Array(nL), zone = new Int8Array(nL);
+    const LT = M.layerById.temp, LP = M.layerById.precip, LS = M.layerById.soil, LR = M.layerById.relief, LSN = M.layerById.snow, LIS = M.layerById.icesheet, KOP = M.layerById.koppen;
+    // Köppen zone (the map's codes) → game group: 0 rainforest, 1 savanna, 2 desert, 3 steppe, 4 temperate, 5 continental, 6 subarctic, 7 tundra; −1 ice cap: no wild food
+    const ZONE = [-1, 0, 0, 1, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 5, 5, 6, 6, 5, 5, 6, 6, 7, -1];
+    const GAME_KEYS = HG_GAME_KEYS, {wildAt, foodAt} = hgFoodFns({zone, snw, rel, npp, snpp, soil, riv, lake, fz, fl, peA});
+    for (let i = 0; i < nL; i++){ const v = landList[i]; let fish = 0;
+      for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (li[w] >= 0) nb[i * 6 + k] = li[w]; else if (!M.land[w]){ coast[i] = 1; fish = Math.max(fish, (1 + Math.min(1, realValue(up, w) || 0)) * (1 - Math.min(1, realValue(ICE, w) || 0))); }
+        if (LK.data[w] >= 50) lake[i] = 1; }
+      peA[i] = realValue(pe, v) || 0; fl[i] = Math.max(0, Math.min(1, Math.max(realValue(FW, v) || 0, realValue(FR, v) || 0))); fz[i] = fish; if ((realValue(LK, v) || 0) >= 0.05) lake[i] = 1;
+      { const tC = realValue(LT, v) || 0, mm = Math.max(0, realValue(LP, v) || 0) * 12, g = Math.min(3000 / (1 + Math.exp(1.315 - 0.119 * tC)), 3000 * (1 - Math.exp(-0.000664 * mm)));
+        npp[i] = g / 2500; snpp[i] = Math.sqrt(npp[i]); soil[i] = Math.max(0, Math.min(1, realValue(LS, v) || 0)); rel[i] = Math.max(0, realValue(LR, v) || 0);
+        snw[i] = Math.max(0, Math.min(1, realValue(LSN, v) || 0)); zone[i] = (realValue(LIS, v) || 0) >= 0.5 ? -1 : ZONE[KOP.data[v]] ?? -1; }
+      const ri = M.riverAt[v]; riv[i] = ri < 0 ? 0 : M.rivers.size[ri] >= 170 ? 3 : M.rivers.size[ri] >= 90 ? 2 : 1; // the popup's stream, river and great river
+      base[i] = foodAt(C, i, false) * area; }
+    // what each species' preferences make of each hex
+    const cls = HAB_DIMS.map(d => { const a = new Uint8Array(nL), ids = d.list.map(x => x[0]); for (let i = 0; i < nL; i++) a[i] = ids.indexOf(d.of(landList[i])) + 1; return a; });
+    const prefs = peoples.map(p => hgPrefs(p.id)), hab = peoples.map(p => speciesHabitat(p.id) || {});
+    const brate = peoples.map(p => speciesBirthRate(p.id)); // each species' weight in its hex's even split
+    const fm = [], match = []; // food multiplier, and how many of its preferences the hex matches
+    peoples.forEach((p, s) => { const f = new Float32Array(nL).fill(1), m = new Uint8Array(nL);
+      prefs[s].forEach(([d, k]) => { const di = HAB_DIMS.indexOf(d), c = d.list.findIndex(x => x[0] === k) + 1, x = hab[s][d.mult];
+        for (let i = 0; i < nL; i++) if (cls[di][i] === c){ f[i] *= x; m[i]++; } });
+      fm.push(f); match.push(m); });
+    // per hex, the largest habitat multiplier any species gets there, and the largest over the smallest: bounds for settlers' quick checks
+    const fmMax = new Float32Array(nL), fmR = new Float32Array(nL); for (let i = 0; i < nL; i++){ let a = 0, b = Infinity; for (const f of fm){ if (f[i] > a) a = f[i]; if (f[i] < b) b = f[i]; } fmMax[i] = a; fmR[i] = b > 0 ? a / b : 1; }
+    status("Charting the sea crossings…", 0.02); await tick();
+    // land a band can reach over open water from each coastal hex, within the crossing distance
+    // charted out to the widest crossing any culture's dials could allow; each band then uses its ruler's own Water crossing
+    const hexMi = hgHexMi(), maxMult = k => cgAxes().reduce((p, ax) => ax.vars.includes(k) ? p * Math.max(1, ...ax.features.map(f => featMult(f, k))) : p, 1);
+    const reach = Math.floor(C.waterMi * maxMult("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
+    if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
+      for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
+        let front = []; seen[v0] = i; for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; if (!M.land[w] && seen[w] !== i){ seen[w] = i; front.push(w); } }
+        const own = new Set(); for (let k = 0; k < 6; k++) if (nb[i * 6 + k] >= 0) own.add(nb[i * 6 + k]);
+        for (let d = 1; d <= reach && front.length; d++){ const next = [];
+          for (const u of front) for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen[w] === i) continue; seen[w] = i;
+            if (li[w] >= 0){ if (!own.has(li[w])){ seaL.push(li[w]); seaDL.push(d + 1); } } else if (!M.land[w] && d < reach) next.push(w); }
+          front = next; } }
+      seaS[nL] = seaL.length; } else seaS.fill(0);
+    const sea = Int32Array.from(seaL), seaD = Uint16Array.from(seaDL); // seaD: hexes away
+    // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
+    const rsLen = Math.floor(C.scoutMi * maxMult("scoutMi") / hexMi + 1e-9) + 4;
+    // landmasses, for picking hearths on land big enough to grow on
+    const comp = new Int32Array(nL).fill(-1), compN = []; for (let i = 0; i < nL; i++){ if (comp[i] >= 0) continue; const c = compN.length, q = [i]; comp[i] = c; let n = 0;
+      while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
+    const hearths = {}, auto = {}, origins = peoples.map((p, s) => s).filter(s => peoples[s].core && !cfg.off[peoples[s].id]); // an origin switched off on the timeline is left out
+    const farmOn = !cfg.off.farming, farmAt = farmOn && cfg.farmAt != null ? cfg.farmAt : Infinity; // the timeline's Farming marker
+    const gcd = (a, b) => { const la = M.clat[a] * MAP_D, lb = M.clat[b] * MAP_D, dl = (M.clon[a] - M.clon[b]) * MAP_D;
+      return Math.acos(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl)))) * 6371; };
+    // hearths: the owner's, else one picked at random from the best candidates on a large landmass, away from the other hearths.
+    // Placing hearths alone (the button) re-picks the ones it picked before, with fresh randomness; a run keeps them.
+    origins.forEach(s => { const id = peoples[s].id, c = cfg.hearths[id]; if (c != null && li[c] >= 0 && !(hearthsOnly && cfg.hearthAuto[id])) hearths[s] = c; });
+    const hr = hearthsOnly ? mulberry(newSeed()) : rnd;
+    origins.forEach(s => { if (hearths[s] != null) return;
+      let best = -1, bx = -1; const placed = Object.values(hearths), top = []; // [score, land index], best first
+      for (let i = 0; i < nL; i++){ if (compN[comp[i]] < C.hearthLand) continue; const x = base[i] * fm[s][i]; if (!(x > 0)) continue;
+        if (top.length >= C.hearthPick && x <= top[top.length - 1][0]) continue;
+        if (placed.some(c => gcd(c, landList[i]) < C.hearthGap)) continue;
+        let k = top.length; while (k > 0 && top[k - 1][0] < x) k--; top.splice(k, 0, [x, i]); if (top.length > C.hearthPick) top.pop(); }
+      if (top.length) best = top[Math.floor(hr() * top.length)][1];
+      else for (let i = 0; i < nL; i++){ const x = base[i] * fm[s][i]; if (x > bx){ bx = x; best = i; } } // nothing passes the rules: the best hex anywhere
+      if (best >= 0){ hearths[s] = landList[best]; auto[s] = true; } });
+    // placing hearths only: keep the ones it picked and stop before the run
+    if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
+    // the run itself goes to a background thread; each snapshot shows on the map as it arrives
+    const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
+      origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
+      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, span, STEP, snapEvery, rndN, cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
+    const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
+    const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
+    const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
+      auto: autoIds, landList, li, base, snaps, events: m.events, live}; HG.rev++; HG.view = null; };
+    let follow = true;
+    const done = await hgCoreRun(I, m => {
+      if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
+      if (m.t === "snap"){ follow = !snaps.length || HG.res && HG.at >= snaps.length - 1; snaps.push(m.snap); build(m.meta, true);
+        if (snaps.length === 1){ HG.show = true; HG.only = null; HG.onlyC = null; } if (follow) HG.at = snaps.length - 1; hgLiveDraw(); }
+      if (m.t === "done"){ build(m.meta, false); if (follow) HG.at = snaps.length - 1; } });
+    if (!done && HG.res && HG.res.snaps === snaps) HG.res.live = false; // stopped: keep what it got to
     // keep the hearths it chose, so the next run starts from them unless moved
     Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
   } catch (e){ console.error(e); alert("The History generator stopped: " + (e && e.message || e)); }
@@ -9346,7 +9408,7 @@ function renderWorldPanel(){
     <p class="note" style="margin:0 0 10px">For now only population growth and outward expansion drive the run, with their culture changing the settings marked with a driver. A species brings only its habitat preferences and its hearth; everything else is culture. Every number the run uses is below; hover one for what it does.${HG.res ? " Changes apply to the next run." : ""}</p>
     ${HG_SECTIONS.map((S, i) => S.name === "Hearths" ? "" : sec(i, secExtra[S.name] || "", secLead[S.name] || "")).join("")}
     ${sec(HG_SECTIONS.findIndex(S => S.name === "Hearths"), (origins.length ? `<table class="mtab hg-tab"><tbody>${origins.map(hearthRow).join("")}</tbody></table>` : `<p class="faint">No lineages yet.</p>`) + hgPlaceBtn())}
-    <div class="hlrun"><button class="btn primary" id="hgRun" ${HS.run ? "disabled" : ""}>${HS.run ? "Running…" : r ? "Run again" : "Run"}</button>
+    <div class="hlrun"><button class="btn primary" id="hgRun" ${HS.run ? "disabled" : ""}>${HS.run ? "Running…" : r ? "Run again" : "Run"}</button>${HS.run ? `<button class="btn small" id="hgStop" data-tip="Stop the run here, keeping the snapshots it has made">Stop</button>` : ""}
       <span class="faint" id="hgStatus">${esc(HS.run || (r ? `Last run: seed ${r.seed}, ${fmt(r.span)} years, ${r.born.filter(x => x != null).length} of ${r.peoples.length} species born. Drag the year under the map.` : "Nothing run yet."))}</span>
       ${r ? `<span class="spacer"></span><button class="btn small" id="hgSumOpen">Run summary</button><button class="btn small ghost" id="hgClear">Clear the run</button>` : ""}</div>
   </div>`;
@@ -9463,6 +9525,7 @@ function worldPanelClick(e){
     my.replaceWith(inp); inp.focus(); inp.select(); inp.addEventListener("blur", () => setTimeout(() => { if (inp.isConnected) renderWorldPanel(); })); inp.addEventListener("keydown", ev => { if (ev.key === "Enter") inp.blur(); if (ev.key === "Escape"){ inp.value = m.y; inp.blur(); } }); return; }
   if (t.closest("#hgSumOpen")) return hgSummaryOpen();
   if (t.closest("#hgRun")) return hgRun();
+  if (t.closest("#hgStop")){ if (HS.stop) HS.stop(); return; }
   if (t.closest("#hgPlaceAuto")) return hgRun(true);
   if (t.closest("#hgClear")){ HG.res = null; HG.view = null; HG.rev++; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); return; }
   const pl = t.closest("[data-hplace]"); if (pl){ HS.placing = HS.placing === pl.dataset.hplace ? null : pl.dataset.hplace; renderWorldPanel(); renderMapViz(); $("#mapStage").scrollIntoView({block: "nearest"}); return; }
