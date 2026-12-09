@@ -241,9 +241,7 @@
     "farPref": 0,
     "enough": 0,
     "scoutCap": 6,
-    "off": {
-      "farming": true
-    },
+    "off": {},
     "farmAt": null,
     "soilW": 50,
     "reliefHalf": 2000,
