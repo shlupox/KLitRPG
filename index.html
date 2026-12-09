@@ -8841,7 +8841,7 @@ const HG_SECTIONS = [
     "Farming: crops and herds, from the map's farmland. Farming is a discovery of cultures: a culture farms once it discovers farming or the forced year comes, and a culture born from a farming culture's people keeps it.",
     ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
     ["farmLevel", "Farming level", "0 to 1", "How good a culture's farming is: the farmed part of a farmed hex is the map's farmers × Farm yield × this. 1 is the map's mature pre-industrial farming (about 267× the wild food on a typical farmed hex); 0.01 is about 3–4×. A hex is farmed only where that beats foraging it, so farming never costs a hex food. A culture's dials can raise or lower it, up to 1. For now one value; later it will rise with nearness to a city.", 0, 1, 0.001, 0.01],
-    ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map, 75 is the richest 3% of land; 50, the richest 10%.", 0, 1000, 1, 75],
+    ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map the richest hex feeds 200; 175 is reached by 20 hexes, 150 by 222, 125 by 710, 100 by 1,729, 75 by 4,033 (the richest 4% of farmland).", 0, 1000, 1, 75],
     "Everywhere",
     ["foodYield", "Food yield", "×", "Multiplies all the food a hex gives a culture's people, whatever its source (gathering, hunting, fishing, farming and the least food). Link it to a driver to let culture change it.", 0, 10, 0.05, 1],
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
@@ -9025,10 +9025,16 @@ function hgCore(I, post){
     const cadd = (i, k, x) => { const b = i * CMAX, n = CN[i]; for (let z = 0; z < n; z++) if (CK[b + z] === k){ CV[b + z] = Math.max(0, CV[b + z] + x); return; }
       if (!(x > 0)) return;
       if (n < CMAX){ CK[b + n] = k; CV[b + n] = x; CN[i] = n + 1; return; }
+      // a hex full of cultures (owner, 2026-12-08): the smallest there, counting the newcomer, joins the culture there whose
+      // dials sit on the most of the same features as its own, the smallest of those on a tie
       let lo = 0; for (let z = 1; z < n; z++) if (CV[b + z] < CV[b + lo]) lo = z;
-      let hi = lo === 0 ? 1 : 0; for (let z = 0; z < n; z++) if (z !== lo && CV[b + z] > CV[b + hi]) hi = z;
-      if (x <= CV[b + lo]){ CV[b + hi] += x; return; } // a hex full of cultures: the smallest goes to the largest
-      CV[b + hi] += CV[b + lo]; CK[b + lo] = k; CV[b + lo] = x; };
+      if (x <= CV[b + lo]){ CV[b + closest(i, k)] += x; return; }
+      const dk = CK[b + lo], dx = CV[b + lo]; CK[b + lo] = k; CV[b + lo] = x; CV[b + closest(i, dk)] += dx; };
+    const closest = (i, d) => { const b = i * CMAX, fd = CU[d].ft; let best = -1, bm = -1;
+      for (let z = 0; z < CN[i]; z++){ const fo = CU[CK[b + z]].ft; let m = 0; for (let a = 0; a < fd.length; a++) if (fd[a] >= 0 && fd[a] === fo[a]) m++;
+        if (m > bm || (m === bm && CV[b + z] < CV[b + best])){ bm = m; best = z; } }
+      return best; };
+    const feats = roll => cgAxes().map(ax => { const v = roll.axes[ax.id]; return v ? cgRead(ax, v.a).k : -1; }); // each dial's active feature
     const prune = i => { const b = i * CMAX; for (let z = CN[i] - 1; z >= 0; z--) if (CV[b + z] < 0.5) cdel(i, z); }; // a culture under half a person goes
     // bands arriving this step, applied once every band has left
     let pCap = 1 << 16, pW = new Int32Array(pCap), pK = new Int32Array(pCap), pX = new Float32Array(pCap), pn = 0;
@@ -9055,7 +9061,7 @@ function hgCore(I, post){
     const splitOff = (k, len, y, rh) => { const p = CU[k], q = p.ps, roll = clone(p.roll);
       Object.values(roll.axes).forEach(v => { v.a = Math.round(cgWrap(v.a + (splitRnd() * 2 - 1) * q.splitShift) * 10) / 10; });
       const par = cultureParams(roll), n = CU.length;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom});
       for (let a = 0; a < len; a++){ const i = RL[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++) if (CK[b + z] === k){ CK[b + z] = n; break; } if (RU[i] === k) RU[i] = n; }
       events.push({y, kind: "split", culture: n, from: k, cell: landList[rh]}); };
     const splitCheck = y => {
@@ -9128,7 +9134,7 @@ function hgCore(I, post){
     const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!CN[i]) RU[i] = -1; else rule(i); } };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
       P[i * NS + s] += n; T[i] += n; setBit(i, s); cadd(i, cuOf[s], n); updEK(); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
@@ -9266,7 +9272,7 @@ function hgCore(I, post){
       // culture drifts each century
       // (a culture with no people left is gone for good: it no longer drifts)
       if (passed(y, 100)){ const al = new Uint8Array(CU.length); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++) al[CK[b + z]] = 1; }
-        CU.forEach((c, k) => { if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); }); updEK(); }
+        CU.forEach((c, k) => { if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
     }
@@ -9394,7 +9400,18 @@ function hgHex(v){ // [[species index, people]], largest first
   return out.sort((a, b) => b[1] - a[1]);
 }
 // each culture's colour on the map: hues spread by the golden angle in the order cultures were born, so neighbours in time differ
-const hgCultureColor = k => k < 0 ? [140, 140, 140] : hsl((k * 137.508 + 18) % 360, 68, 54);
+// culture colours (owner, 2026-12-08): a culture rolled at a species' birth gets its own hue; one split from a parent is a shade of
+// the parent's colour (hue, saturation and lightness moved a little, fixed per culture), so families of cultures read as one
+const hgColHash = (k, n) => { let x = Math.imul(k + 1, 2654435761) ^ Math.imul(n + 7, 40503); x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return ((x >>> 0) / 4294967296) * 2 - 1; }; // −1…1
+let hgColCache = {of: null, hsl: [], rgb: []};
+const hgCultureColor = k => { if (k < 0) return [140, 140, 140];
+  const cs = HG.res && HG.res.cultures; if (!cs || !cs[k]) return hsl((k * 137.508 + 18) % 360, 68, 54);
+  if (hgColCache.of !== cs){ hgColCache = {of: cs, hsl: [], rgb: []}; let roots = 0;
+    cs.forEach((c, j) => { const p = c.parent >= 0 && c.parent < j ? hgColCache.hsl[c.parent] : null;
+      const h = p ? [(p[0] + 18 * hgColHash(j, 1) + 360) % 360, Math.max(35, Math.min(85, p[1] + 10 * hgColHash(j, 2))), Math.max(32, Math.min(74, p[2] + 10 * hgColHash(j, 3)))]
+        : [(roots++ * 137.508 + 18) % 360, 68, 54];
+      hgColCache.hsl[j] = h; hgColCache.rgb[j] = hsl(h[0], h[1], h[2]); }); }
+  return hgColCache.rgb[k]; };
 // the map colours each hex by the culture that rules it (owner, 2026-12-08). Opacity follows how many people live there, straight
 // from the 2nd to the 98th percentile of the hexes shown in this snapshot (owner, 2026-12-08: a few outliers no longer wash out the
 // rest; the thinnest and densest 2% sit at the ends), in the colour texture's full 256 steps. With one species picked in the legend (HG.only), only the
