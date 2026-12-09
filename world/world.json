@@ -186,7 +186,7 @@
       "lin-primordial": 158826,
       "human": 241272,
       "elf": 290948,
-      "ddokin": 41438,
+      "ddokin": 232736,
       "dwarf": 164967,
       "ogre": 30400,
       "species-mxdxoxbmvod": 192226,
@@ -223,7 +223,6 @@
     "mix": 50,
     "hearthPick": 25,
     "hearthAuto": {
-      "ddokin": true,
       "dwarf": true,
       "ogre": true,
       "species-mxdxoxbmvod": true,
