@@ -217,7 +217,7 @@
     "riverFish": 0.1,
     "greatFish": 0.2,
     "lakeFish": 0.15,
-    "farmFind": 300,
+    "farmFind": 150,
     "foodYield": 1,
     "crowd": 1,
     "mix": 50,
