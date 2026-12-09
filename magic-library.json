@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-09T16:36:05.797Z",
+  "savedAt": "2026-12-09T16:36:23.924Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5258,7 +5258,7 @@
           "name": "Inward",
           "mults": {
             "growth": 2,
-            "foodYield": 1.75,
+            "foodYield": 1.05,
             "crowd": 1,
             "scoutCap": 0.5,
             "threshold": 4
