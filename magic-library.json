@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-09T03:29:44.357Z",
+  "savedAt": "2026-12-09T04:39:16.973Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5270,6 +5270,12 @@
       ]
     }
   ],
+  "habitatMult": {
+    "climate": 1.25,
+    "terrain": 1.25,
+    "temp": 1.25,
+    "precip": 1.25
+  },
   "monsters": [
     {
       "id": "monster-mxdubdw92ay",
@@ -5511,10 +5517,10 @@
           "desc": "Spongy and large folk with four fingers",
           "lifespan": 120,
           "birthRate": 0.7,
-          "climate": "polar",
-          "terrain": "mountainous",
-          "temp": "cold",
-          "precip": "high"
+          "climate": "tropical",
+          "terrain": "hilly",
+          "temp": "hot",
+          "precip": "medium"
         }
       ],
       "birthRate": 1
