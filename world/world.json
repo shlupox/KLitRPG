@@ -155,7 +155,7 @@
     "span": 100000,
     "step": 100,
     "snaps": 21,
-    "waterMi": 750,
+    "waterMi": 400,
     "seed": 637934,
     "forage": 0.02,
     "foodMin": 0.01,
@@ -191,7 +191,7 @@
       "ogre": 249321,
       "species-mxdxoxbmvod": 172083,
       "species-mxdxx3jp2bw": 41851,
-      "species-mxe0kzegxfh": 21057,
+      "species-mxe0kzegxfh": 20840,
       "species-mxe0o5d9w9w": 256253
     },
     "peakForage": 0.3,
