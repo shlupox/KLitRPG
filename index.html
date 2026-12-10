@@ -881,6 +881,13 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mres{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .mres:hover{border-color:var(--accent)}
 .mres b{font-weight:400;color:var(--accent);letter-spacing:-1px}
+/* goods in a municipality (2026-12-10): solid from its domain, dashed by trade (↓ bought, ↑ sold); click a traded one to see where it moves */
+span.mres.hg-good{cursor:default}
+.mres.hg-tr{border-style:dashed;font:inherit;font-size:12.5px}
+.mres.hg-tr.on{background:var(--accent-soft);border-color:var(--accent);border-style:solid}
+.hg-econ{margin:0 0 6px;font-size:12.5px}
+.hg-gh{font-size:11.5px;font-weight:600;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.04em}.hg-gh .faint{text-transform:none;letter-spacing:0;font-weight:400}
+.hg-trlist{margin-top:8px;font-size:12.5px;display:flex;flex-direction:column;gap:2px;max-height:160px;overflow:auto}
 .cg-bar-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 .cg-name{font-family:ui-serif,Georgia,serif;font-size:18px;font-weight:600;width:14ch}
 .cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -7168,6 +7175,7 @@ function mapRenderOverlay(cellPx){
   if (mapSt.vScript && HS.res && (HS.res.W || HS.res.WS) && HS.landIx) drawScriptEdges(ctx, pj, cellPx, inView);
   if ((mapSt.vLang || mapSt.vScript) && HS.res && HS.landIx) drawMixMarks(ctx, pj, cellPx, inView);
   settleDraw(ctx, pj, cellPx);
+  hgTradeDraw(ctx, pj, cellPx);
   hgMuniDraw(ctx, pj, cellPx, inView);
   // places
   if (mapSt.places && world){
@@ -7236,7 +7244,7 @@ function renderMapSide(){
   const groups = mapLayerGroups(), cur = mapSt.layer;
   const tog = (k, label) => `<label class="mtog"><span>${label}</span><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}></label>`;
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
-    ${tog("sat", "Satellite")}${simReady() ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
+    ${tog("sat", "Satellite")}${simReady() || (HG.res && HG.show && HG.res.snaps.some(x => x.tr)) ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
     ${HG.res ? `<label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>` : ""}
     ${HG.res && HG.show && (HG.res.munis || []).length ? tog("showMuni", "Municipalities") + tog("showRuins", "Ruins") : ""}
     ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
@@ -7430,7 +7438,7 @@ function renderMapCell(el){
   const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !poi) return;
   const v = mapSel;
   if (!M || v < 0 || mapSt.tool === "route" || HS.placing){ info.hidden = poi.hidden = true; return; }
-  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; } // every newly clicked hex opens on its resources
+  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; const mu = HG.res && HG.show ? hgMu() : null, me = mu && mu.at.get(v); if (me && !me.ruin && me.ec != null) mapInfoTab = "goods"; } // every newly clicked hex opens on its resources; a municipality on its goods
   const L = id => M.layerById[id], val = id => fmtValue(L(id), v), land = !!M.land[v], lake = land && L("lake").data[v] >= 50;
   const row = (label, text, html) => text && text !== "—" ? `<dt>${esc(label)}</dt><dd>${html ? text : esc(text)}</dd>` : "";
   const ri = M.riverAt[v], riverTxt = ri >= 0 ? (M.rivers.size[ri] >= 170 ? "Great river" : M.rivers.size[ri] >= 90 ? "River" : "Stream") : "";
@@ -7462,9 +7470,10 @@ function renderMapCell(el){
     + row("Wind", `${val("wind")}${dir(windU, windV) ? ", from the " + dir(-windU, -windV) : ""}`);
   const terrain = row("Surface", lake ? "Lake" : land ? "Land" : "Sea") + row(land ? "Elevation" : "Depth", land ? val("elev") : fmtUnit(L("elev"), -realValue(L("elev"), v)).replace(/^-/, ""))
     + (land ? row("Highest point", val("peak")) + row("Relief", val("relief")) + row("Rock", val("rock")) + row("River", riverTxt) : "");
-  const tabs = [["res", "Resources"], ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
+  const goods = land && HG.res && HG.show ? hgGoodsHTML(v) : ""; // a municipality's goods and trade (2026-12-10)
+  const tabs = [...(goods ? [["goods", "Goods"]] : []), ["res", "Resources"], ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
   if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "res";
-  const body = {res: resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
+  const body = {goods, res: resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
   info.className = "mwin mpop"; info.hidden = false;
   info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
       <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
@@ -8849,6 +8858,26 @@ function histRowsHTML(v, row){
 // Settings: world.hg (saved with the world file). The results stay in this browser tab (HG.res).
 // Every number the run uses is a setting, grouped by what it shapes (owner, 2026-12-07: keep the workings transparent).
 // [key, name, unit, tip, min, max, step, default]. The culture dials multiply the baselines marked in their tips.
+// ---------- goods and markets (owner, 2026-12-10) ----------
+// A market is what a municipality seeks: goods in one market stand in for each other (any stone builds; any gem adorns). cat: 0 Food,
+// 1 Construction, 2 Industry, 3 Metals, 4 Luxury. need: the Economy setting for how much it uses; w: a weight on it; req: a discovery it waits for.
+const HG_CATS = ["Food", "Construction", "Industry", "Metals", "Luxury"];
+const HG_MARKETS = [{id: "food", name: "Food", cat: 0}, {id: "wood", name: "Wood", cat: 1, need: "needWood"}, {id: "stone", name: "Stone", cat: 1, need: "needStone"}, {id: "fuel", name: "Fuel", cat: 1, need: "needFuel"},
+  ...[["iron", "Iron ore", 1], ["copper", "Copper ore", 1], ["tin", "Tin ore", 1], ["gold", "Gold ore", 0.5], ["silver", "Silver ore", 0.5], ["leadzinc", "Lead and zinc ore", 0.5], ["aluminium", "Aluminium ore", 0.1], ["nickel", "Nickel ore", 0.1], ["platinum", "Platinum and chromium ore", 0.1]]
+    .map(([id, name, w]) => ({id: "ore_" + id, name, cat: 2, need: "needOre", w})),
+  ...[["wrought", "Wrought iron"], ["cast", "Cast iron"], ["tin", "Tin"], ["copper", "Copper"], ["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"]].map(([id, name]) => ({id: "met_" + id, name, cat: 3, need: "needMetal", req: "metalworking"})),
+  {id: "gems", name: "Gems", cat: 4, need: "needGems"}, {id: "crystals", name: "Crystals", cat: 4, need: "needCrystals"}, {id: "crafts", name: "Crafts", cat: 4, req: "crafting"}];
+// goods: food comes from how the hex feeds its people (food: 0 gathering, 1 hunting and herding, 2 fishing, 3 grain, 4 rice); the rest from the map's resource layers
+const HG_GOODS = [
+  {id: "forage", name: "Foraged goods", mk: "food", food: 0}, {id: "meat", name: "Meat", mk: "food", food: 1}, {id: "fish", name: "Fish", mk: "food", food: 2}, {id: "grain", name: "Grain", mk: "food", food: 3}, {id: "rice", name: "Rice", mk: "food", food: 4},
+  {id: "wood", name: "Wood", mk: "wood", layers: ["wood"]},
+  ...[["limestone", "Limestone"], ["sandstone", "Sandstone"], ["granite", "Granite and gneiss"], ["volcanic", "Basalt and tuff"], ["marble", "Marble"], ["slate", "Slate"], ["clay", "Clay"], ["flint", "Flint and chert"], ["obsidian", "Obsidian"]].map(([id, name]) => ({id, name, mk: "stone", layers: [id]})),
+  {id: "oil", name: "Oil", mk: "fuel", layers: ["oilgas"]}, {id: "bitumen", name: "Bitumen", mk: "fuel", layers: ["bitumen"]}, {id: "coal", name: "Coal", mk: "fuel", layers: ["coal", "coalSurface"]},
+  ...HG_MARKETS.filter(m => m.cat === 2 || m.cat === 3).map(m => ({id: m.id, name: m.name, mk: m.id, ...(m.cat === 2 ? {layers: [m.id.slice(4)]} : {})})),
+  ...[["diamonds", "Diamonds"], ["rubySapphire", "Rubies and sapphires"], ["emerald", "Emeralds"], ["opal", "Opal"], ["turquoise", "Turquoise"], ["lapis", "Lapis lazuli"], ["jade", "Jade"], ["garnet", "Garnet"]].map(([id, name]) => ({id, name, mk: "gems", layers: [id]})),
+  ...[["amethyst", "Amethyst"], ["pegmatite", "Aquamarine, tourmaline and topaz"], ["agate", "Agate"]].map(([id, name]) => ({id, name, mk: "crystals", layers: [id]}))];
+HG_GOODS.forEach(g => { g.m = HG_MARKETS.findIndex(m => m.id === g.mk); });
+const EC_LV = ["Destitute", "Meager", "Surviving", "Comfortable", "Wealthy", "Extravagant", "Opulent"];
 const HG_SECTIONS = [
   {name: "Time and the world", fields: [
     ["span", "End year", "", "The year the run ends. The run starts at year 0, when the origin species are born unless the timeline places them later.", 1000, 200000, 100, 20000],
@@ -8951,6 +8980,51 @@ const HG_SECTIONS = [
     ["abandonPop", "Abandonment population", "people", "A municipality whose city population stays below this for the abandonment time is abandoned. So is one whose own hex a stronger municipality pulls harder (absorbed).", 0, 10000000, 10, 50],
     ["abandonYrs", "Abandonment time", "years", "How long the city population must stay below the abandonment population, or the municipality absorbed. Checked each century.", 100, 5000, 100, 300],
   ]},
+  {name: "Trade", note: "Municipalities trade with one another (owner, 2026-12-10); foraging peoples don't. Each trade update, every living municipality's market area spreads out from its hex in travel days; two municipalities whose areas meet are neighbours, joined by the way their areas met. Each keeps what it needs and offers the rest; each short of a good buys it from the nearest that offers it along the network.", fields: [
+    ["tradeOn", "Trade", "", "Off: no trade, roads or Economy Levels", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
+    ["tradeYrs", "Trade interval", "years", "How often trade is worked out again (rounded to whole steps). Between updates the last trade holds.", 50, 2000, 50, 200],
+    "The network",
+    ["tradeFoot", "Overland pace", "miles a day", "Pace on open, level ground; hills, mountains, altitude, forest, jungle, snow, ice and desert slow it, as in the Route tool. Roads speed it.", 1, 100, 1, 20],
+    ["tradeBoat", "Boat pace", "miles a day", "Pace across open water, up to the generator's Water crossing. Boarding and landing cost half a day.", 1, 300, 1, 40],
+    ["tradeDays", "Neighbours within", "days", "Two municipalities are trade neighbours only if the way between them takes at most this long", 1, 200, 1, 20],
+    ["tradeRange", "Trade reach", "days", "The longest trip a good makes, over any number of neighbours", 1, 1000, 1, 90],
+    "Keeping and losing",
+    ["reserve", "Reserve", "%", "Each municipality keeps what it needs plus this share before it offers any of a good for trade: what keeps it solvent and healthy", 0, 500, 5, 20],
+    ["lossFood", "Food spoilage", "% a day", "Food lost for every day it travels", 0, 20, 0.1, 1],
+    ["lossGoods", "Goods lost", "% a day", "Other goods lost for every day they travel", 0, 20, 0.05, 0.3],
+    ["laborPop", "Workers for full output", "people", "A domain hex yields its resources in full with this many people on it, less with fewer", 1, 100000, 1, 50],
+    ["resYield", "Resource yield", "loads a year", "What a domain hex yields of a resource graded at the top (●●●), worked in full. A load is a unit of trade.", 0, 100000, 1, 20],
+    "Roads: a hex's traffic is the value of goods passing a year, smoothed over time; roads speed overland travel (Track ×1.15, Trade route ×1.35, Major trade route ×1.6)",
+    ["roadRate", "Road building and decay", "% per century", "Each century a hex's traffic closes this share of the gap to the trade now passing, so roads grow where trade runs and decay where it stops", 0, 100, 1, 30],
+    ["roadTrack", "Track from", "value a year", "Traffic that makes a track", 0, 1e9, 10, 1000],
+    ["roadRoute", "Trade route from", "value a year", "Traffic that makes a trade route", 0, 1e9, 10, 8000],
+    ["roadMajor", "Major trade route from", "value a year", "Traffic that makes a major trade route", 0, 1e9, 100, 30000],
+  ]},
+  {name: "Economy", note: "Each municipality's Economy Level (owner, 2026-12-10) is separate from its size: a village can be rich and a city-state poor. It comes from the wealth per person of what it has: food, the goods it uses (its own and bought) up to what it would use at the most, and the value of what it sells. Destitute 0, Meager 1, Surviving 2, Comfortable 3, Wealthy 4, Extravagant 5, Opulent 6; it blends between them. It decides what it seeks: basic goods first, luxuries as it grows richer.", fields: [
+    ["econBase", "Meager at", "wealth a person", "Wealth a person that makes an economy Meager (level 1); food alone, enough for everyone, is worth 1", 0.01, 1000, 0.01, 1],
+    ["econStep", "Each level", "× wealth", "How much more wealth a person each level above needs", 1.05, 10, 0.05, 1.6],
+    ["tradeProfit", "Trade profit", "%", "Share of the value of what it sells a municipality earns", 0, 500, 5, 100],
+    "What each kind of good is worth, a load (food: a person fed for a year)",
+    ["valFood", "Food", "value", "", 0, 1000, 0.1, 1],
+    ["valBuild", "Construction", "value", "Wood, stone and fuel", 0, 100000, 1, 100],
+    ["valInd", "Industry", "value", "Ores", 0, 100000, 1, 150],
+    ["valMetal", "Metals", "value", "", 0, 100000, 1, 300],
+    ["valLux", "Luxury", "value", "Gems, crystals and crafts", 0, 100000, 1, 400],
+    "What it seeks: each kind of good from the Economy Level shown, fully one level later. Food is always sought.",
+    ["openBuild", "Construction from", "level", "", 0, 6, 0.1, 1],
+    ["openInd", "Industry from", "level", "", 0, 6, 0.1, 2],
+    ["openMetal", "Metals from", "level", "", 0, 6, 0.1, 3],
+    ["openLux", "Luxury from", "level", "", 0, 6, 0.1, 4],
+    ["luxGrow", "Luxury appetite", "+ per level", "Past full, the appetite for luxuries grows by this much for each level higher", 0, 10, 0.1, 0.5],
+    "How much it uses at full appetite, loads a year for every 1,000 people",
+    ["needWood", "Wood", "loads", "", 0, 1000, 0.1, 4],
+    ["needStone", "Stone", "loads", "Any kind of stone", 0, 1000, 0.1, 3],
+    ["needFuel", "Fuel", "loads", "Oil, bitumen or coal", 0, 1000, 0.1, 1],
+    ["needOre", "Each ore", "loads", "Times each ore's weight: iron, copper and tin 1; gold, silver, lead and zinc 0.5; aluminium, nickel, platinum 0.1", 0, 1000, 0.1, 1],
+    ["needMetal", "Each metal", "loads", "Metals come with metalworking", 0, 1000, 0.1, 1],
+    ["needGems", "Gems", "loads", "Any gem", 0, 1000, 0.1, 1],
+    ["needCrystals", "Crystals", "loads", "Any crystal", 0, 1000, 0.1, 1],
+  ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
     ["hearthLand", "Picked hearth: smallest landmass", "hexes", "A hearth the run picks must be on a landmass at least this big", 1, 100000, 100, 2000],
@@ -9039,9 +9113,9 @@ const hgPrefs = id => { const h = speciesHabitat(id) || {}; return HAB_DIMS.filt
 
 // run hgCore in a worker built from this page's own code (no separate file); resolves true when it finishes, false if stopped
 function hgWorkerSrc(){
-  const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, HG_CMAX, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO};
+  const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, HG_CMAX, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO, HG_GOODS, HG_MARKETS};
   const arrows = {clone, featW, featNum, featIsSet, featSet, parVal, valTxt, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
-  const fns = [mulberry, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
+  const fns = [MinHeap, mulberry, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
   return `"use strict";\nlet lib = {cultureDials: []}, cgTime = {}; const HG_FIELDS = {};\n` +
     Object.entries(data).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};\n`).join("") +
     Object.entries(arrows).map(([k, f]) => `const ${k} = ${f};\n`).join("") + fns.map(String).join("\n") +
@@ -9289,7 +9363,7 @@ function hgCore(I, post){
         KD[n] += (1 - fh) * K * keep * (mn > 0 && T[i] < mn ? T[i] / mn : 1); }
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end == null) TD[n] = Math.max(0, T[m.i] - LK[m.i]); }
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || !(LK[i] > 0)) continue; const m = MU[n];
-        if (i === m.i){ SIG[i] = (LK[i] + KD[n]) / LK[i]; continue; }
+        if (i === m.i){ SIG[i] = Math.max(0, LK[i] + KD[n] + (n < FI.length ? FI[n] : 0)) / LK[i]; continue; } // and the food it buys, less what it sells (2026-12-10)
         const q = muPs(m), fh = Math.min(1, q.farmHands / 100), mn = fh * LK[i], phi = KD[n] > 0 ? Math.min(1, TD[n] / KD[n]) : 0;
         SIG[i] = 1 - phi * (1 - fh) * (mn > 0 && T[i] < mn ? T[i] / mn : 1); } };
     // Gravity (owner, 2026-12-09): each step part of the people above the farm hands on every domain hex move to the municipality's
@@ -9305,6 +9379,99 @@ function hgCore(I, post){
         const fr = mv / T[i]; each(i, s => { const j = i * NS + s, v = P[j] * fr; P[j] -= v; P[c * NS + s] += v; setBit(c, s); });
         T[i] -= mv; T[c] += mv; prune(i); }
       flushPend(); };
+    // ---- trade and economy (owner, 2026-12-10): see the Trade and Economy settings ----
+    const trOn = muOn && C.tradeOn === "on", NG = HG_GOODS.length, NMK = HG_MARKETS.length, hexKm = hexMi * 1.609344, ROADM = [1, 1.15, 1.35, 1.6];
+    const GM = HG_GOODS.map(g => g.m), FOODG = [-1, -1, -1, -1, -1]; HG_GOODS.forEach((g, z) => { if (g.food != null) FOODG[g.food] = z; });
+    const VAL = [C.valFood, C.valBuild, C.valInd, C.valMetal, C.valLux], OPEN = [0, C.openBuild, C.openInd, C.openMetal, C.openLux];
+    const MKC = HG_MARKETS.map(m => m.cat), MKNEED = HG_MARKETS.map(m => m.req ? 0 : m.need ? C[m.need] * (m.w || 1) : 0); // loads a year per 1,000 people at full appetite
+    const ROAD = new Uint8Array(nL), TRF = new Float32Array(nL), CF = new Float64Array(nL); // each hex's road level, smoothed traffic, and the traffic of this update
+    const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(5);
+    let EC = new Float32Array(64).fill(1), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and net food bought (people fed); the latest trade, for snapshots
+    const appetite = (E, c) => { if (c === 0) return 1; const a = Math.max(0, Math.min(1, E - OPEN[c] + 1)); return c === 4 ? a * (1 + C.luxGrow * Math.max(0, E - OPEN[c])) : a; };
+    // what hex i's food comes from under its ruler: 0 gathering, 1 hunting (and herding), 2 fishing, 3 grain, 4 rice, as shares
+    const foodParts = i => { const k = RU[i], q = k >= 0 ? CU[k].ps : base0, farms = k >= 0 && CU[k].farms, z = zone[i]; FP.fill(0); let g = 0, h = 0;
+      if (z >= 0){ const tf = Math.max(0, 1 - q.snowW / 100 * I.snw[i]) / (1 + rel[i] / q.reliefHalf); g = tf * q.peakGather * I.npp[i] * (1 - q.soilW / 100 * (1 - I.soil[i])); h = tf * q.peakGame * I.snpp[i] * q[GAME_KEYS[z]]; }
+      let f = 0; if (farms){ const fa = lvAt(q, i) * peA[i] * q.farmScale; if ((g + h) * (1 - I.fl[i]) + fa > g + h){ g *= 1 - I.fl[i]; h *= 1 - I.fl[i]; f = fa; } }
+      const s = (riv[i] === 3 ? q.greatFish : riv[i] === 2 ? q.riverFish : riv[i] === 1 ? q.streamFish : 0) + (lake[i] ? q.lakeFish : 0) + q.fish * fz[i];
+      FP[0] = g; FP[1] = h; FP[2] = s; if (f > 0){ if (I.stp[i] === 1) FP[4] = f; else if (I.fl[i] > 0 && I.stp[i] !== 5) FP[3] = f; else FP[1] += f; }
+      const t = g + h + s + f; if (t > 0) for (let z = 0; z < 5; z++) FP[z] /= t; else FP[0] = 1; };
+    const trade = (y, yrs) => {
+      const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2).fill(1); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
+      FI.fill(0);
+      // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
+      const kmDay = C.tradeFoot * 1.609344, boat = C.tradeBoat * 1.609344, half = C.tradeDays / 2, wr = Math.floor(C.waterMi / hexMi + 1e-9) + 1;
+      const cost = i => I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity;
+      tg.fill(Infinity); town.fill(-1); tpar.fill(-1); tdone.fill(0); const hp = new MinHeap();
+      for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; hp.push(0, m.i); }
+      while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = cost(u), gu = tg[u];
+        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + cost(v)) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
+        for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (tdone[v] || !(I.foot[v] > 0)) continue; const nd = gu + seaD[z] * hexKm / boat + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
+      // neighbours: where two market areas meet, the quickest way across
+      const ek = new Map(), EA = [], EB = [], ED = [], EU = [], EV = [];
+      const meet = (u, v, step) => { const a = town[u], b = town[v]; if (b < 0 || a === b) return; const d = tg[u] + step + tg[v]; if (d > C.tradeDays) return;
+        const key = a < b ? a * NM + b : b * NM + a, x = ek.get(key);
+        if (x === undefined){ ek.set(key, EA.length); EA.push(a); EB.push(b); ED.push(d); EU.push(u); EV.push(v); }
+        else if (d < ED[x]){ ED[x] = d; EA[x] = a; EB[x] = b; EU[x] = u; EV[x] = v; } };
+      for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = cost(u);
+        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + cost(v)) / 2); }
+        for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (v > u) meet(u, v, seaD[z] * hexKm / boat + 0.5); } }
+      const NE = EA.length, deg = new Int32Array(NM + 1); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
+      for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
+      const adjN = new Int32Array(2 * NE), adjE = new Int32Array(2 * NE), fillAt = deg.slice(0, NM);
+      for (let e = 0; e < NE; e++){ let q = fillAt[EA[e]]++; adjN[q] = EB[e]; adjE[q] = e; q = fillAt[EB[e]]++; adjN[q] = EA[e]; adjE[q] = e; }
+      // what each domain yields: food by kind (the people its land feeds), and its resources, worked by the people there
+      const S = new Float64Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM);
+      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const t = T[i]; if (!(t > 0)) continue; POP[n] += t;
+        const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let z = 0; z < 5; z++) if (FP[z] > 0 && FOODG[z] >= 0) S[n * NG + FOODG[z]] += K * FP[z]; }
+        const lab = Math.min(1, t / C.laborPop); for (let z = I.resS[i]; z < I.resS[i + 1]; z++) S[n * NG + I.resG[z]] += I.resX[z] * C.resYield * lab; }
+      // each market: what it would use now, what it keeps, what it offers, and what it is short of
+      const D = new Float64Array(NM * NMK), OF = new Float64Array(NM * NMK), SH = new Float64Array(NM * NMK), SM = new Float64Array(NM * NMK), IMP = new Float64Array(NM * NMK), EXP = new Float64Array(NM * NMK);
+      const OFG = new Float64Array(NM * NG); // what it offers of each good
+      for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(POP[n] > 0)) continue; const E = EC[n];
+        for (let z = 0; z < NG; z++){ const x = S[n * NG + z]; if (x > 0) SM[n * NMK + GM[z]] += x; }
+        for (let m = 0; m < NMK; m++){ const j = n * NMK + m, c = MKC[m], d = m === 0 ? POP[n] : POP[n] / 1000 * MKNEED[m] * appetite(E, c); D[j] = d;
+          const keep = Math.min(SM[j], d * (1 + C.reserve / 100)); OF[j] = SM[j] - keep; SH[j] = Math.max(0, d - SM[j]); }
+        for (let z = 0; z < NG; z++){ const x = S[n * NG + z], j = n * NMK + GM[z]; if (x > 0 && OF[j] > 0) OFG[n * NG + z] = OF[j] * x / SM[j]; } }
+      // each market in turn: everyone short buys from the nearest that offers, nearest first, in up to three rounds
+      const EF = new Float64Array(NE), dist = new Float64Array(NM), src = new Int32Array(NM), pe = new Int32Array(NM), dn = new Uint8Array(NM);
+      const ship = {a: [], b: [], g: [], x: [], d: []}, ord = [];
+      for (let m = 0; m < NMK; m++){ const loss = Math.min(0.99, (m === 0 ? C.lossFood : C.lossGoods) / 100), val = VAL[MKC[m]];
+        for (let round = 0; round < 3; round++){
+          let any = false; for (let n = 0; n < NM; n++) if (OF[n * NMK + m] > 1e-6){ any = true; break; } if (!any) break;
+          let short = false; for (let n = 0; n < NM; n++) if (SH[n * NMK + m] > 1e-6){ short = true; break; } if (!short) break;
+          dist.fill(Infinity); src.fill(-1); pe.fill(-1); dn.fill(0); const h = new MinHeap();
+          for (let n = 0; n < NM; n++) if (OF[n * NMK + m] > 1e-6){ dist[n] = 0; src[n] = n; h.push(0, n); }
+          ord.length = 0;
+          while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (SH[u * NMK + m] > 1e-6 && src[u] !== u) ord.push(u);
+            for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = dist[u] + ED[e]; if (nd <= C.tradeRange && nd < dist[v]){ dist[v] = nd; src[v] = src[u]; pe[v] = e; h.push(nd, v); } } }
+          let moved = false;
+          for (const n of ord){ const s = src[n], js = s * NMK + m, jn = n * NMK + m; if (!(OF[js] > 1e-6)) continue;
+            const keep = Math.pow(1 - loss, dist[n]), amt = Math.min(SH[jn] / keep, OF[js]); if (!(amt > 1e-6)) continue;
+            const f = amt / OF[js]; OF[js] -= amt; SH[jn] -= amt * keep; IMP[jn] += amt * keep; EXP[js] += amt; moved = true;
+            for (let z = 0; z < NG; z++){ if (GM[z] !== m) continue; const o = OFG[s * NG + z]; if (!(o > 0)) continue; const gx = o * f; OFG[s * NG + z] -= gx;
+              ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(gx); ship.d.push(gx * keep); }
+            for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += amt * val; u = EA[e] === u ? EB[e] : EA[e]; } }
+          if (!moved) break; } }
+      // Economy Level: wealth a person from food, the goods it uses up to the most it would use, and what it earns selling
+      for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(POP[n] > 0)) continue; let w = 0;
+        for (let m = 0; m < NMK; m++){ const j = n * NMK + m, c = MKC[m], have = SM[j] - EXP[j] + IMP[j], sat = m === 0 ? POP[n] : POP[n] / 1000 * MKNEED[m] * appetite(6, c);
+          w += VAL[c] * (Math.min(have, sat) + C.tradeProfit / 100 * EXP[j]); }
+        const pp = w / POP[n]; EC[n] = Math.max(0, Math.min(6, 1 + Math.log(Math.max(1e-9, pp) / C.econBase) / Math.log(C.econStep)));
+        FI[n] = IMP[n * NMK] - EXP[n * NMK]; }
+      // roads: each hex's traffic moves toward the value passing it a year; the level follows
+      CF.fill(0);
+      const walk = (u, x) => { for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++) CF[u] += x; };
+      for (let e = 0; e < NE; e++){ if (!(EF[e] > 0)) continue; walk(EU[e], EF[e]); walk(EV[e], EF[e]); }
+      const r = 1 - Math.pow(1 - Math.min(1, C.roadRate / 100), yrs / 100);
+      for (let i = 0; i < nL; i++){ TRF[i] += (CF[i] - TRF[i]) * r; const t = TRF[i]; ROAD[i] = t >= C.roadMajor ? 3 : t >= C.roadRoute ? 2 : t >= C.roadTrack ? 1 : 0; }
+      // what each domain yields, for the popups: only goods it has
+      const na = [], ng = [], nx = []; for (let n = 0; n < NM; n++){ if (MU[n].end != null) continue; for (let z = 0; z < NG; z++){ const x = S[n * NG + z]; if (x > 1e-3){ na.push(n); ng.push(z); nx.push(x); } } }
+      const nd = [], dg = []; for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(POP[n] > 0)) continue; for (let m = 0; m < NMK; m++){ const d = D[n * NMK + m]; if (d > 1e-3){ nd.push(n); dg.push(m); } } }
+      TRD = {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
+        sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d),
+        na: Int32Array.from(na), ng: Uint8Array.from(ng), nx: Float32Array.from(nx), dn: Int32Array.from(nd), dm: Uint8Array.from(dg),
+        dv: Float32Array.from(nd.map((n, q) => D[n * NMK + dg[q]])), pop: Float32Array.from(POP)};
+    };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
       CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
@@ -9330,10 +9497,13 @@ function hgCore(I, post){
         // municipalities holding their own hex within a larger one's Reach: their people and domains count to every larger one above them
         const sub = new Float64Array(MU.length), ns = new Int32Array(MU.length);
         MU.forEach((m, n) => { if (m.end != null) return; const x = T[m.i] + dp[n]; for (let p = m.par, g = 0; p >= 0 && g < 30; p = MU[p].par, g++){ sub[p] += x; ns[p]++; } });
-        o.mu = []; MU.forEach((m, n) => { if (m.end == null) o.mu.push({n, pop: T[m.i], dom: dp[n], nd: nd[n], lv: m.lv, cu: m.cu, reach: Math.round(m.reach * 10) / 10, par: m.par, sub: sub[n], ns: ns[n]});
+        o.mu = []; MU.forEach((m, n) => { if (m.end == null) o.mu.push({n, pop: T[m.i], dom: dp[n], nd: nd[n], lv: m.lv, cu: m.cu, reach: Math.round(m.reach * 10) / 10, par: m.par, sub: sub[n], ns: ns[n], ...(TRD ? {ec: Math.round(EC[n] * 100) / 100, fi: FI[n]} : {})});
           else if (m.ruin && m.over < 0) o.mu.push({n, ruin: true}); });
         o.dC = Int32Array.from(dc); o.dM = Int32Array.from(dm); }
-      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer, o.farm.buffer]); };
+      // trade then (2026-12-10): the latest trade's links, shipments, yields and demands, the paths its areas met by, and the roads
+      const tx = [];
+      if (TRD){ o.tr = {...TRD, par: tpar.slice()}; o.road = ROAD.slice(); tx.push(o.road.buffer, o.tr.par.buffer); }
+      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer, o.farm.buffer, ...tx]); };
     snap(0);
     const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
     // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
@@ -9342,6 +9512,7 @@ function hgCore(I, post){
       for (let d = 1; d <= n; d++) if (n % d === 0 && Math.abs(d - want) < Math.abs(best - want)) best = d; return best * STEP; })();
     // a rate per century, compounded over the blending interval: 45% a century over 400 years is 1 − 0.55⁴ ≈ 91%
     const perBlend = pct => pct > 0 ? 1 - Math.pow(Math.max(0, 1 - pct / 100), BL / 100) : 0;
+    const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures: forced on every culture from its year; before that, a culture discovers it
@@ -9459,6 +9630,7 @@ function hgCore(I, post){
         cadd(i, k, moved); }
       if (passed(y, C.splitEvery)) splitCheck(y);
       if (muOn && passed(y, 100)) muniTick(y);
+      if (trOn && muLive && passed(y, TY)) trade(y, TY);
       // culture drifts each century
       // (a culture with no people left is gone for good: it no longer drifts)
       if (passed(y, 100)){ const al = new Uint8Array(CU.length); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++) al[CK[b + z]] = 1; }
@@ -9567,9 +9739,15 @@ async function hgRun(hearthsOnly){
     // placing hearths only: keep the ones it picked and stop before the run
     if (hearthsOnly){ Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld(); renderMapViz(); return; }
     // the run itself goes to a background thread; each snapshot shows on the map as it arrives
+    // trade (2026-12-10): each hex's overland pace (the Route tool's terrain factor), its staple crop, and its resources for the goods
+    const RF = routeFactors(), foot = new Float32Array(nL), stp = new Uint8Array(nL), SL = M.layerById.staple, resS = new Int32Array(nL + 1), resG = [], resX = [];
+    const gl = HG_GOODS.map((g, z) => [z, (g.layers || []).map(id => M.layerById[id]).filter(Boolean)]).filter(x => x[1].length);
+    for (let i = 0; i < nL; i++){ const v = landList[i]; foot[i] = RF.foot[v]; stp[i] = SL ? SL.data[v] : 0; resS[i] = resG.length;
+      for (const [z, ls] of gl){ let x = 0; for (const L of ls) if (L.data[v]) x = Math.max(x, realValue(L, v) || 0); if (x > 0){ resG.push(z); resX.push(Math.min(1, x)); } } }
+    resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
-      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery, rndN, cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
+      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
@@ -9675,12 +9853,114 @@ function hgMuniHTML(v){
   const mu = hgMu(); if (!mu) return ""; const r = HG.res, e = mu.at.get(v), sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
   if (e){ const m = r.munis[e.n];
     if (e.ruin) return `<div class="hg-muni"><b>Ruins of ${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[m.peak] || "")} at its height, founded in year ${fmt(m.born)}, abandoned in year ${fmt(m.end)}</span></div>`;
-    return `<div class="hg-muni"><div><b>${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[e.lv])} · founded in year ${fmt(m.born)} by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? `, on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name` : ""}${e.par >= 0 && r.munis[e.par] ? `; within the Reach of <button class="linkbtn" data-hgmu="${r.munis[e.par].cell}">${esc(r.munis[e.par].name)}</button>` : ""}</span></div>
+    return `<div class="hg-muni"><div><b>${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[e.lv])}${e.ec != null ? ` · ${esc(ecName(e.ec))} economy` : ""} · founded in year ${fmt(m.born)} by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? `, on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name` : ""}${e.par >= 0 && r.munis[e.par] ? `; within the Reach of <button class="linkbtn" data-hgmu="${r.munis[e.par].cell}">${esc(r.munis[e.par].name)}</button>` : ""}</span></div>
       <div class="hg-mix"><span>${esc(MU_LV[e.lv])} population <b>${fmtPop(e.pop)}</b></span><span>Domain population <b>${fmtPop(e.dom)}</b> <span class="faint">in ${fmt(e.nd)} other hex${e.nd === 1 ? "" : "es"}</span></span>${e.ns ? `<span>Within its Reach <b>${fmtPop(e.sub || 0)}</b> <span class="faint">more in ${fmt(e.ns)} smaller municipalit${e.ns === 1 ? "y" : "ies"} and their domains</span></span>` : ""}<span>Reach <b>${e.reach}</b> hex${e.reach === 1 ? "" : "es"}</span>${e.cu >= 0 ? `<span>${sw(e.cu)}Held by the <b>${esc(hgCultureName(r, e.cu))}</b></span>` : ""}</div></div>`; }
   const n = mu.dom.get(v); if (n == null) return ""; const m = r.munis[n], me = mu.byN.get(n);
   return `<div class="hg-muni">In the domain of <button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me ? ` <span class="faint">(${esc(MU_LV[me.lv].toLowerCase())})</span>` : ""}</div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgmu]"); if (!b || !M) return; const v = +b.dataset.hgmu; mapSel = v; mapDraw(); renderLibEditor(); });
+// ---------- trade in a run (owner, 2026-12-10) ----------
+// an Economy Level by name: the nearest marker, or between two when it sits between them
+const ecName = x => { const lo = Math.min(6, Math.floor(x)), f = x - lo; return lo >= 6 || f < 0.25 ? EC_LV[lo] : f > 0.75 ? EC_LV[lo + 1] : `${EC_LV[lo]}, nearing ${EC_LV[lo + 1]}`; };
+const goodUnit = g => HG_GOODS[g].m === 0 ? "people fed a year" : "loads a year";
+const fmtAmt = x => x >= 100 ? fmtPop(x) : x >= 10 ? Math.round(x).toString() : x >= 1 ? x.toFixed(1) : x.toFixed(2);
+// the trade in the snapshot on the slider, by municipality: what its domain yields, what it seeks, what it buys and sells
+function hgTr(){
+  const vw = hgView(); if (!vw) return null; if (vw.tr !== undefined) return vw.tr;
+  const tr = HG.res.snaps[HG.at].tr; if (!tr) return vw.tr = null;
+  const nat = new Map(), dem = new Map(), imp = new Map(), exp = new Map(), get = (mp, n) => mp.get(n) || mp.set(n, new Map()).get(n);
+  for (let q = 0; q < tr.na.length; q++) get(nat, tr.na[q]).set(tr.ng[q], tr.nx[q]);
+  for (let q = 0; q < tr.dn.length; q++) get(dem, tr.dn[q]).set(tr.dm[q], tr.dv[q]);
+  const add = (mp, n, g, o) => { const m = get(mp, n); (m.get(g) || m.set(g, []).get(g)).push(o); };
+  for (let q = 0; q < tr.sa.length; q++){ add(imp, tr.sb[q], tr.sg[q], {n: tr.sa[q], x: tr.sx[q], d: tr.sd[q]}); add(exp, tr.sa[q], tr.sg[q], {n: tr.sb[q], x: tr.sx[q], d: tr.sd[q]}); }
+  return vw.tr = {tr, nat, dem, imp, exp, adj: null, cells: new Map()};
+}
+// a link's hexes (map cells), from its first municipality to its second: back along the way each market area grew, from where they met
+function hgTrCells(T, e){
+  let c = T.cells.get(e); if (c) return c; const tr = T.tr, L = HG.res.landList;
+  const up = u => { const a = []; for (let g = 0; u >= 0 && g < 100000; u = tr.par[u], g++) a.push(L[u]); return a; };
+  c = up(tr.eu[e]).reverse().concat(up(tr.ev[e])); T.cells.set(e, c); return c;
+}
+// the links a good took from municipality a to b: the quickest way over the network, as the run found it
+function hgTrRoute(T, a, b){
+  const tr = T.tr, NM = HG.res.munis.length;
+  if (!T.adj){ const deg = new Int32Array(NM + 1); for (let e = 0; e < tr.ea.length; e++){ deg[tr.ea[e] + 1]++; deg[tr.eb[e] + 1]++; } for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
+    const nn = new Int32Array(2 * tr.ea.length), ne = new Int32Array(2 * tr.ea.length), at = deg.slice(0, NM);
+    for (let e = 0; e < tr.ea.length; e++){ let q = at[tr.ea[e]]++; nn[q] = tr.eb[e]; ne[q] = e; q = at[tr.eb[e]]++; nn[q] = tr.ea[e]; ne[q] = e; }
+    T.adj = {deg, nn, ne}; }
+  const {deg, nn, ne} = T.adj, dist = new Float64Array(NM).fill(Infinity), pe = new Int32Array(NM).fill(-1), h = new MinHeap(); dist[a] = 0; h.push(0, a);
+  while (h.n){ const k = h.topKey(), u = h.pop(); if (k > dist[u]) continue; if (u === b) break;
+    for (let q = deg[u]; q < deg[u + 1]; q++){ const v = nn[q], nd = k + tr.ed[ne[q]]; if (nd < dist[v]){ dist[v] = nd; pe[v] = ne[q]; h.push(nd, v); } } }
+  if (!isFinite(dist[b])) return null;
+  const out = []; for (let u = b; u !== a && pe[u] >= 0;){ const e = pe[u], from = tr.ea[e] === u ? tr.eb[e] : tr.ea[e]; out.push([e, tr.ea[e] === from]); u = from; }
+  return {days: dist[b], legs: out.reverse()}; // each leg: [link, true when travelled from its first municipality to its second]
+}
+// a line through map cells; a step between hexes that aren't neighbours crosses water
+function hgTrLine(ctx, pj, cells, sea){
+  const nbr = (u, v) => { for (let k = 0; k < M.cnt[u]; k++) if (M.nb[u * 6 + k] === v) return true; return false; };
+  if (pj.globe){ for (let i = 1; i < cells.length; i++){ const u = cells[i - 1], v = cells[i]; if (!nbr(u, v) !== sea) continue;
+      const p = pj.xyz(M.CP[u * 3], M.CP[u * 3 + 1], M.CP[u * 3 + 2]), q = pj.xyz(M.CP[v * 3], M.CP[v * 3 + 1], M.CP[v * 3 + 2]); if (!p || !q) continue; ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } return; }
+  for (const off of pj.copies){ let prev = M.clon[cells[0]] + 180, pp = pj.map(prev, 90 - M.clat[cells[0]], off), pen = false;
+    for (let i = 1; i < cells.length; i++){ const u = cells[i - 1], v = cells[i]; let x = M.clon[v] + 180; while (x - prev > 180) x -= 360; while (x - prev < -180) x += 360; prev = x;
+      const q = pj.map(x, 90 - M.clat[v], off);
+      if (!nbr(u, v) === sea){ if (!pen) ctx.moveTo(pp[0], pp[1]); ctx.lineTo(q[0], q[1]); pen = true; } else pen = false;
+      pp = q; } }
+}
+// on the map: the trade routes (links that carried goods, by how much: track, trade route, major trade route), and a picked good's journeys
+function hgTradeDraw(ctx, pj, cellPx){
+  if (!HG.res || !HG.show || !M) return; const T = hgTr(); if (!T) return; const tr = T.tr, d = mapDpr;
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (mapSt.showTrade){ const minC = cellPx >= 4 ? 1 : cellPx >= 1.5 ? 2 : 3;
+    for (const sea of [true, false]) for (let c = minC; c <= 3; c++){
+      ctx.lineWidth = [0, 1, 1.8, 3][c] * d;
+      ctx.strokeStyle = sea ? ["", "rgba(150,205,240,.5)", "rgba(150,205,240,.8)", "rgba(170,220,250,.95)"][c] : ["", "rgba(232,170,105,.55)", "rgba(232,160,90,.85)", "rgba(240,150,70,.95)"][c];
+      ctx.setLineDash(c === 1 || sea ? [3 * d, 4 * d] : []);
+      ctx.beginPath(); for (let e = 0; e < tr.ecl.length; e++) if (tr.ecl[e] === c) hgTrLine(ctx, pj, hgTrCells(T, e), sea); ctx.stroke(); }
+    ctx.setLineDash([]); }
+  // the picked good: every journey to or from the municipality, in a bright line over everything
+  const s = HG.trSel, mu = hgMu(), e = mu && mapSel >= 0 ? mu.at.get(mapSel) : null; if (!s || !e || e.n !== s.n) return;
+  const list = ((s.dir === "in" ? T.imp : T.exp).get(s.n) || new Map()).get(s.g) || [];
+  const paths = list.map(o => { const a = s.dir === "in" ? o.n : s.n, b = s.dir === "in" ? s.n : o.n, rt = hgTrRoute(T, a, b); if (!rt) return null;
+    let cells = []; for (const [l, fwd] of rt.legs){ const c = hgTrCells(T, l), cc = fwd ? c : c.slice().reverse(); cells = cells.length ? cells.concat(cc.slice(1)) : cc.slice(); } return cells; }).filter(Boolean);
+  for (const [w, col] of [[6, "rgba(10,12,20,.8)"], [3, "#ffd166"]]){ ctx.lineWidth = w * d; ctx.strokeStyle = col;
+    for (const sea of [false, true]){ ctx.setLineDash(sea ? [4 * d, 4 * d] : []); ctx.beginPath(); for (const c of paths) hgTrLine(ctx, pj, c, sea); ctx.stroke(); } }
+  ctx.setLineDash([]);
+  // a ring on each partner
+  ctx.lineWidth = 2.5 * d; ctx.strokeStyle = "#ffd166";
+  for (const o of list){ const m = HG.res.munis[o.n]; if (!m) continue; for (const p of cellCentreScreen(pj, m.cell)){ ctx.beginPath(); ctx.arc(p[0], p[1], 9 * d, 0, 2 * Math.PI); ctx.stroke(); } }
+}
+// the hex popup's Goods tab for a municipality: its Economy Level, what its domain yields, what it buys and sells
+function hgGoodsHTML(v){
+  const mu = hgMu(), e = mu && mu.at.get(v); if (!e || e.ruin) return ""; const T = hgTr(), r = HG.res;
+  if (!T || e.ec == null) return `<p class="faint" style="margin:0">No trade in this snapshot${HG.res.snaps[HG.at].tr ? "" : " (trade is worked out once municipalities have traded once)"}.</p>`;
+  const n = e.n, nat = T.nat.get(n) || new Map(), dem = T.dem.get(n) || new Map(), imp = T.imp.get(n) || new Map(), exp = T.exp.get(n) || new Map(), sel = HG.trSel && HG.trSel.n === n ? HG.trSel : null;
+  // the best deposit of each resource in the domain, as the hex popup grades it
+  const doms = [v]; for (const [w, k] of mu.dom) if (k === n && w !== v) doms.push(w);
+  const best = g => { let x = 0; for (const id of HG_GOODS[g].layers || []){ const L = M.layerById[id]; if (!L) continue; for (const w of doms) if (L.data[w]) x = Math.max(x, realValue(L, w) || 0); } return Math.min(1, x); };
+  let food = 0; for (const [g, x] of nat) if (HG_GOODS[g].m === 0) food += x;
+  const sum = l => l.reduce((a, o) => a + o.x, 0), sumD = l => l.reduce((a, o) => a + o.d, 0);
+  const ord = (a, b) => HG_MARKETS[HG_GOODS[a[0]].m].cat - HG_MARKETS[HG_GOODS[b[0]].m].cat || b[1] - a[1];
+  const nats = [...nat].sort(ord).map(([g, x]) => { const isF = HG_GOODS[g].m === 0, gx = isF ? (food > 0 ? x / food : 0) : best(g);
+    return `<span class="mres hg-good" title="${esc(`${fmtAmt(x)} ${goodUnit(g)}${isF ? `, ${Math.round(gx * 100)}% of its food` : `; the best deposit is ${gradeWord(gx)}`}`)}"><span>${esc(HG_GOODS[g].name)}</span><b>${grade(Math.max(0.01, gx))}</b></span>`; });
+  const chip = (g, list, dir) => { const isIn = dir === "in", amt = isIn ? sumD(list) : sum(list), D = dem.get(HG_GOODS[g].m) || 0, own = nat.get(g) || 0;
+    const x = isIn ? (D > 0 ? amt / D : 1) : (own > 0 ? amt / own : 1), on = sel && sel.g === g && sel.dir === dir;
+    const tip = isIn ? `${fmtAmt(amt)} ${goodUnit(g)} arrive from ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${D > 0 ? `, ${Math.round(Math.min(1, x) * 100)}% of what it seeks of ${HG_MARKETS[HG_GOODS[g].m].name.toLowerCase()}` : ""}` : `${fmtAmt(amt)} ${goodUnit(g)} sent to ${list.length} municipalit${list.length === 1 ? "y" : "ies"}, ${Math.round(Math.min(1, x) * 100)}% of what its domain yields`;
+    return `<button class="mres hg-good hg-tr ${dir}${on ? " on" : ""}" data-hgtr="${dir}:${g}" aria-pressed="${!!on}" title="${esc(tip + ". Click to see where it moves.")}"><span>${isIn ? "↓" : "↑"} ${esc(HG_GOODS[g].name)}</span><b>${grade(Math.max(0.01, Math.min(1, x)))}</b></button>`; };
+  const trs = (mp, dir) => [...mp].map(([g, l]) => [g, sum(l), l]).sort(ord).map(([g, , l]) => chip(g, l, dir));
+  const seeks = [...new Set([...dem.keys()].map(m => HG_MARKETS[m].cat))].sort().map(c => HG_CATS[c].toLowerCase());
+  let detail = "";
+  if (sel){ const list = ((sel.dir === "in" ? imp : exp).get(sel.g) || []).slice().sort((a, b) => b.x - a.x);
+    detail = `<div class="hg-trlist"><div class="faint">${esc(HG_GOODS[sel.g].name)} ${sel.dir === "in" ? "bought from" : "sold to"}:</div>${list.map(o => { const m = r.munis[o.n], me = mu.byN.get(o.n);
+      return `<div><button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me && !me.ruin ? ` <span class="faint">${esc(MU_LV[me.lv].toLowerCase())}</span>` : ""} <b>${fmtAmt(sel.dir === "in" ? o.d : o.x)}</b> <span class="faint">${esc(goodUnit(sel.g))}${o.d < o.x * 0.995 ? ` (${fmtAmt(o.x)} sent, ${fmtAmt(o.d)} arrive)` : ""}</span></div>`; }).join("")}</div>`; }
+  return `<div class="hg-econ"><span class="faint">Economy</span> <b>${esc(ecName(e.ec))}</b> <span class="faint">· ${e.ec.toFixed(1)} of 6${seeks.length ? ` · seeks ${esc(seeks.join(", "))}` : ""}</span></div>
+    <div class="hg-gh">From its domain</div><div class="mres-list">${nats.join("") || `<span class="faint">Nothing worked yet</span>`}</div>
+    ${imp.size ? `<div class="hg-gh">Bought <span class="faint">· click one to see where it comes from</span></div><div class="mres-list">${trs(imp, "in").join("")}</div>` : ""}
+    ${exp.size ? `<div class="hg-gh">Sold <span class="faint">· click one to see where it goes</span></div><div class="mres-list">${trs(exp, "out").join("")}</div>` : ""}
+    ${!imp.size && !exp.size ? `<p class="faint" style="margin:6px 0 0">It neither buys nor sells in this snapshot.</p>` : ""}${detail}`;
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-hgtr]"); if (!b || !HG.res) return;
+  const mu = hgMu(), e = mu && mu.at.get(mapSel); if (!e) return; const [dir, g] = b.dataset.hgtr.split(":"), s = HG.trSel;
+  HG.trSel = s && s.n === e.n && s.g === +g && s.dir === dir ? null : {n: e.n, g: +g, dir}; renderMapCell(); mapDraw(); });
 // on the map: a mark for each municipality, sized by level and coloured by the culture that holds it, ruins as grey crosses;
 // smaller ones only as you zoom in. The selected municipality's domain is outlined (owner: only when one is clicked).
 function hgMuniDraw(ctx, pj, cellPx, inView){
@@ -9891,8 +10171,8 @@ function hgMuniSumHTML(last, go){
   const gone = ms.filter(m => m.end != null && !m.ruin).length, lvN = MU_LV.map((_, k) => live.filter(e => e.lv === k).length);
   const cu = k => k >= 0 ? `<i class="cg-sw" style="background:rgb(${hgCultureColor(k).join(",")})"></i> ${esc(hgCultureName(r, k))}` : "";
   return `<h4 class="hg-h" style="margin-top:12px">Municipalities <span class="faint">${fmt(ms.length)} founded; at the end ${MU_LV.map((n, k) => `${fmt(lvN[k])} ${n === "City" ? "cities" : n === "City-State" ? "city-states" : n.toLowerCase() + "s"}`).join(", ")}, ${fmt(ruins.length)} ruins; ${fmt(gone)} villages and towns abandoned without a trace${all.length > shown.length ? `; the ${fmt(shown.length)} largest shown` : ""}.</span></h4>
-    <table class="mtab hg-tab hg-sum"><thead><tr><th>Municipality</th><th>Level at the end</th><th>Height</th><th>Founded</th><th>Where</th><th>Population on its hex</th><th>Domain population</th><th>Held by</th></tr></thead><tbody>
-    ${shown.map(e => { const m = ms[e.n]; return `<tr><th class="rn">${e.ruin ? `Ruins of ${esc(m.name)}` : esc(m.name)}</th><td>${e.ruin ? `<span class="faint">Abandoned in year ${fmt(m.end)}</span>` : esc(MU_LV[e.lv])}</td><td>${esc(MU_LV[m.peak] || "")}</td>
+    <table class="mtab hg-tab hg-sum"><thead><tr><th>Municipality</th><th>Level at the end</th><th>Economy</th><th>Height</th><th>Founded</th><th>Where</th><th>Population on its hex</th><th>Domain population</th><th>Held by</th></tr></thead><tbody>
+    ${shown.map(e => { const m = ms[e.n]; return `<tr><th class="rn">${e.ruin ? `Ruins of ${esc(m.name)}` : esc(m.name)}</th><td>${e.ruin ? `<span class="faint">Abandoned in year ${fmt(m.end)}</span>` : esc(MU_LV[e.lv])}</td><td>${e.ruin || e.ec == null ? "" : esc(ecName(e.ec))}</td><td>${esc(MU_LV[m.peak] || "")}</td>
       <td>Year ${fmt(m.born)} <span class="faint">by the ${esc(hgCultureName(r, m.founder))}</span></td><td>${go(m.cell)}</td>
       <td>${e.ruin ? "" : fmtPop(e.pop)}</td><td>${e.ruin ? "" : `${fmtPop(e.dom)} <span class="faint">${fmt(e.nd)} hexes</span>${e.ns ? ` <span class="faint">+ ${fmtPop(e.sub || 0)} in ${fmt(e.ns)} smaller</span>` : ""}`}</td><td>${e.ruin ? "" : cu(e.cu)}</td></tr>`; }).join("")}</tbody></table>
     ${all.length > shown.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(all.length)}</button>` : ""}`;
