@@ -9725,11 +9725,12 @@ function hgLegList(){
   const sps = r.peoples.map((p, s) => s).filter(s => sn.tot[s] >= 1).sort((a, b) => sn.tot[b] - sn.tot[a]);
   const cus = sn.ctot ? r.cultures.map((c, k) => k).filter(k => sn.ctot[k] >= 1).sort((a, b) => sn.ctot[b] - sn.ctot[a]) : [];
   if (!sps.length && !cus.length) return `<div class="hg-mix"><span class="faint">No one yet</span></div>`;
+  const wpop = sn.tot.reduce((a, x) => a + x, 0); // everyone alive then (owner, 2026-12-10)
   const btn = (on, data, sw, name, n, tip) => `<button class="hg-legsp${on ? " on" : ""}" ${data} aria-pressed="${on}" title="${esc(tip + (on ? " Click to show everyone again." : ` Click to show only the ${name} on the map.`))}"><i style="background:rgb(${sw.join(",")})"></i>${esc(name)} ${fmtPop(n)}</button>`;
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
   const pick = only != null || onlyC != null;
-  return row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -9934,8 +9935,8 @@ function histClick(v){ // placing a hearth
   if (!hgLand(v)){ alert("A hearth has to be on land."); return true; }
   hgCfg().hearths[HS.placing] = v; delete hgCfg().hearthAuto[HS.placing]; HS.placing = null; saveWorld(); renderWorldPanel(); renderMapViz(); mapDraw(); return true;
 }
-function histDraw(ctx, pj){ // hearth markers, while the panel is open
-  if (!HS.open || !world) return;
+function histDraw(ctx, pj){ // hearth markers, while the panel is open; hidden with Places (owner, 2026-12-10)
+  if (!HS.open || !world || !mapSt.places) return;
   const cfg = hgCfg(), d = mapDpr;
   ctx.font = `700 ${10 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const p of hgPeoples()){ if (!p.core) continue;
