@@ -9069,7 +9069,7 @@ function hgCore(I, post){
   const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN, peA, riv, lake, fz, rel, zone,
     area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery} = I;
   const LV = new Float32Array(nL); // each hex's farming level as municipalities raised it (owner, 2026-12-09); the culture's own Farming level holds where higher
-  const {wildAt, foodAt, lifeAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
+  const {wildAt, foodAt, lifeAt, lvAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
   const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
   // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
   const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(rsLen); let stamp = 0;
@@ -9312,6 +9312,10 @@ function hgCore(I, post){
       const o = {y, cells: Int32Array.from(cells), sp: Uint8Array.from(sp), pop: Float32Array.from(pop), tot: Array.from(tot),
         cCells: Int32Array.from(cc), cK: Uint16Array.from(ck), cPop: Float32Array.from(cp), ctot: Array.from(ctot),
         par: CU.map(c => { const o = {}; for (const k of DRIVEN) o[k] = c.ps[k]; return o; }), cult: CU.map(c => ({axes: clone(c.roll.axes), sup: {...c.roll.sup}})), rule: Int16Array.from(RU)};
+      // how each settled hex is worked (2026-12-10): 1 crops (it has farmland and farming beats foraging it), 2 herds (farming food on land with
+      // no farmland: the map's People layer counts herders there), 0 foraged; only where the ruling culture farms
+      o.farm = new Uint8Array(nL); for (let i = 0; i < nL; i++){ const k = RU[i]; if (k < 0 || !(T[i] >= 1) || !CU[k].farms) continue; const q = CU[k].ps, w = wildAt(q, i), fa = lvAt(q, i) * peA[i] * q.farmScale;
+        if (fa > 0 && w * (1 - I.fl[i]) + fa > w) o.farm[i] = I.fl[i] > 0 ? 1 : 2; }
       // municipalities then: the living (level, controlling culture, city and domain population, Reach) and the ruins not built over; each domain's hexes
       { const dp = new Float64Array(MU.length), nd = new Int32Array(MU.length), dc = [], dm = [];
         for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; dc.push(i); dm.push(n); if (i !== MU[n].i){ dp[n] += T[i]; nd[n]++; } }
@@ -9321,7 +9325,7 @@ function hgCore(I, post){
         o.mu = []; MU.forEach((m, n) => { if (m.end == null) o.mu.push({n, pop: T[m.i], dom: dp[n], nd: nd[n], lv: m.lv, cu: m.cu, reach: Math.round(m.reach * 10) / 10, par: m.par, sub: sub[n], ns: ns[n]});
           else if (m.ruin && m.over < 0) o.mu.push({n, ruin: true}); });
         o.dC = Int32Array.from(dc); o.dM = Int32Array.from(dm); }
-      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer]); };
+      post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer, o.farm.buffer]); };
     snap(0);
     const G = new Float32Array(nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = new Float32Array(nL * NS), MT = new Float32Array(nL), MN = new Uint8Array(nL);
     // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
@@ -9633,13 +9637,19 @@ function hgPeopleHTML(v){
     <div class="hg-mix"><span class="faint">Species</span>${list.map(([s, x]) => `<span><i style="background:rgb(${r.peoples[s].color.join(",")})"></i>${esc(r.peoples[s].name)} <b>${fmtPop(x)}</b></span>`).join("")}</div>`
     : `<div class="minfo-n faint">No one lives here in year ${fmt(r.snaps[HG.at].y)}</div>`}</div>`;
 }
+// how the hex is worked then (2026-12-10): crops or herds where farming feeds it better than foraging; a farming culture can still forage a hex
+function hgWorkTxt(r, sn, i, k){
+  const knows = r.cultures[k].farmYear != null && r.cultures[k].farmYear <= sn.y; if (!knows) return "";
+  if (!sn.farm) return ` <span class="faint">· knows farming</span>`;
+  const f = sn.farm[i]; return ` <span class="faint">· ${f === 1 ? "farms crops here" : f === 2 ? "herds here (no farmland)" : "knows farming, forages here"}</span>`;
+}
 // who rules the hex then, and the people of each culture there
 function hgRuleHTML(v, list){
   const r = HG.res, sn = r.snaps[HG.at], i = r.li[v], k = sn.rule && i >= 0 ? sn.rule[i] : -1, by = new Map(), vw = hgView();
   if (sn.cCells && vw && vw.cstart[v] >= 0) for (let q = vw.cstart[v]; q < vw.cend[v]; q++) by.set(sn.cK[q], sn.cPop[q]);
   else for (const [s, x] of list){ const c = r.cuOf[s]; if (c >= 0) by.set(c, (by.get(c) || 0) + x); }
   const sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
-  return `${k >= 0 ? `<div class="hg-rule">${sw(k)}Ruled by the <b>${esc(hgCultureName(r, k))}</b>${r.cultures[k].farmYear != null && r.cultures[k].farmYear <= sn.y ? ` <span class="faint">· farmed</span>` : ""}</div>` : ""}
+  return `${k >= 0 ? `<div class="hg-rule">${sw(k)}Ruled by the <b>${esc(hgCultureName(r, k))}</b>${hgWorkTxt(r, sn, i, k)}</div>` : ""}
     <div class="hg-mix"><span class="faint">Cultures</span>${[...by].sort((a, b) => b[1] - a[1]).map(([c, x]) => `<span>${sw(c)}${esc(hgCultureName(r, c))} <b>${fmtPop(x)}</b></span>`).join("")}</div>`;
 }
 // ---------- municipalities in a run (owner, 2026-12-09) ----------
@@ -9658,7 +9668,7 @@ function hgMuniHTML(v){
   if (e){ const m = r.munis[e.n];
     if (e.ruin) return `<div class="hg-muni"><b>Ruins of ${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[m.peak] || "")} at its height, founded in year ${fmt(m.born)}, abandoned in year ${fmt(m.end)}</span></div>`;
     return `<div class="hg-muni"><div><b>${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[e.lv])} · founded in year ${fmt(m.born)} by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? `, on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name` : ""}${e.par >= 0 && r.munis[e.par] ? `; within the Reach of <button class="linkbtn" data-hgmu="${r.munis[e.par].cell}">${esc(r.munis[e.par].name)}</button>` : ""}</span></div>
-      <div class="hg-mix"><span>City population <b>${fmtPop(e.pop)}</b></span><span>Domain population <b>${fmtPop(e.dom)}</b> <span class="faint">in ${fmt(e.nd)} other hex${e.nd === 1 ? "" : "es"}</span></span>${e.ns ? `<span>Within its Reach <b>${fmtPop(e.sub || 0)}</b> <span class="faint">more in ${fmt(e.ns)} smaller municipalit${e.ns === 1 ? "y" : "ies"} and their domains</span></span>` : ""}<span>Reach <b>${e.reach}</b> hex${e.reach === 1 ? "" : "es"}</span>${e.cu >= 0 ? `<span>${sw(e.cu)}Held by the <b>${esc(hgCultureName(r, e.cu))}</b></span>` : ""}</div></div>`; }
+      <div class="hg-mix"><span>${esc(MU_LV[e.lv])} population <b>${fmtPop(e.pop)}</b></span><span>Domain population <b>${fmtPop(e.dom)}</b> <span class="faint">in ${fmt(e.nd)} other hex${e.nd === 1 ? "" : "es"}</span></span>${e.ns ? `<span>Within its Reach <b>${fmtPop(e.sub || 0)}</b> <span class="faint">more in ${fmt(e.ns)} smaller municipalit${e.ns === 1 ? "y" : "ies"} and their domains</span></span>` : ""}<span>Reach <b>${e.reach}</b> hex${e.reach === 1 ? "" : "es"}</span>${e.cu >= 0 ? `<span>${sw(e.cu)}Held by the <b>${esc(hgCultureName(r, e.cu))}</b></span>` : ""}</div></div>`; }
   const n = mu.dom.get(v); if (n == null) return ""; const m = r.munis[n], me = mu.byN.get(n);
   return `<div class="hg-muni">In the domain of <button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me ? ` <span class="faint">(${esc(MU_LV[me.lv].toLowerCase())})</span>` : ""}</div>`;
 }
@@ -9678,16 +9688,26 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
           const h = L / (2 * Math.sqrt(3)), nx = -dy / L * h, ny = dx / L * h, mx = p[0] + dx / 2, my = p[1] + dy / 2;
           ctx.moveTo(mx - nx, my - ny); ctx.lineTo(mx + nx, my + ny); } } }
     ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.75)"; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.strokeStyle = "#f6f1e6"; ctx.lineWidth = 2 * d; ctx.stroke(); }
-  const minLv = cellPx >= 2.5 ? 0 : cellPx >= 1.2 ? 1 : 2, labelLv = cellPx >= 9 ? 0 : cellPx >= 4 ? 1 : cellPx >= 1.8 ? 2 : 3;
+  // marks shrink smoothly as you zoom out (2026-12-10: thousands of villages crowded the view). At a distance only one mark is drawn in each
+  // small patch of screen, the most populous first, so big places show and the noise thins; labels never overlap.
+  const sc = Math.max(0.4, Math.min(1, 0.35 + cellPx / 14)), gap = cellPx >= 14 ? 0 : Math.max(10, Math.min(30, 32 - 2.2 * cellPx)) * d, minLv = cellPx >= 3 ? 0 : cellPx >= 1.8 ? 1 : 2; // villages only from a middling zoom, towns a little before
+  const labelLv = cellPx >= 14 ? 0 : cellPx >= 9 ? 1 : cellPx >= 3 ? 2 : 3; // names: city-states first, then cities, towns and villages as you zoom in
+  const key = e => e === sel ? 1e15 : e.ruin ? -1 : e.pop || 0, list = [...mu.at].sort((a, b) => key(b[1]) - key(a[1])); // the selected first, then the most populous, ruins last
+  const grid = new Map(), labs = [], free = (x, y) => { if (!gap) return true; const gx = Math.floor(x / gap), gy = Math.floor(y / gap);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++){ const c = grid.get((gx + a) * 65536 + gy + b); if (c && c.some(p => Math.hypot(p[0] - x, p[1] - y) < gap)) return false; }
+    const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); return true; };
   ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  for (const [v, e] of mu.at){ const lv = e.ruin ? 2 : e.lv; if (lv < minLv && e !== sel) continue;
-    for (const s of cellCentreScreen(pj, v)){ if (!inView(s)) continue; const R = [2.6, 3.6, 5, 6.5][lv] * d;
+  for (const [v, e] of list){ const lv = e.ruin ? 2 : e.lv; if (lv < minLv && e !== sel) continue;
+    for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
       if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
-        ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = 3.5 * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = 1.6 * d; ctx.stroke(); }
+        ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = (small ? 2.6 : 3.5) * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = (small ? 1.1 : 1.6) * d; ctx.stroke(); }
       else { const c = hgCultureColor(e.cu); ctx.beginPath(); if (lv >= 2) ctx.rect(s[0] - R, s[1] - R, 2 * R, 2 * R); else ctx.arc(s[0], s[1], R, 0, 2 * Math.PI);
-        ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill(); ctx.lineWidth = 3.5 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke();
-        if (lv === 3){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); } }
-      if (lv >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d;
+        ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill();
+        if (small){ ctx.lineWidth = 1 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); } // a plain dark edge when small: the light ring would only add noise
+        else { ctx.lineWidth = 3.5 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); }
+        if (lv === 3 && !small){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); } }
+      if (lv >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d, w = ctx.measureText(txt).width, h = 13 * d;
+        if (e !== sel && labs.some(L => x < L[2] && x + w > L[0] && s[1] - h / 2 < L[3] && s[1] + h / 2 > L[1])) continue; labs.push([x, s[1] - h / 2, x + w, s[1] + h / 2]);
         ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.strokeText(txt, x, s[1]); ctx.fillStyle = e.ruin ? "#cfc8bb" : "#f6f1e6"; ctx.fillText(txt, x, s[1]); } } }
 }
 // the legend under the map: the time slider and each species' numbers then
@@ -9861,7 +9881,7 @@ function hgMuniSumHTML(last, go){
   const gone = ms.filter(m => m.end != null && !m.ruin).length, lvN = MU_LV.map((_, k) => live.filter(e => e.lv === k).length);
   const cu = k => k >= 0 ? `<i class="cg-sw" style="background:rgb(${hgCultureColor(k).join(",")})"></i> ${esc(hgCultureName(r, k))}` : "";
   return `<h4 class="hg-h" style="margin-top:12px">Municipalities <span class="faint">${fmt(ms.length)} founded; at the end ${MU_LV.map((n, k) => `${fmt(lvN[k])} ${n === "City" ? "cities" : n === "City-State" ? "city-states" : n.toLowerCase() + "s"}`).join(", ")}, ${fmt(ruins.length)} ruins; ${fmt(gone)} villages and towns abandoned without a trace${all.length > shown.length ? `; the ${fmt(shown.length)} largest shown` : ""}.</span></h4>
-    <table class="mtab hg-tab hg-sum"><thead><tr><th>Municipality</th><th>Level at the end</th><th>Height</th><th>Founded</th><th>Where</th><th>City population</th><th>Domain population</th><th>Held by</th></tr></thead><tbody>
+    <table class="mtab hg-tab hg-sum"><thead><tr><th>Municipality</th><th>Level at the end</th><th>Height</th><th>Founded</th><th>Where</th><th>Population on its hex</th><th>Domain population</th><th>Held by</th></tr></thead><tbody>
     ${shown.map(e => { const m = ms[e.n]; return `<tr><th class="rn">${e.ruin ? `Ruins of ${esc(m.name)}` : esc(m.name)}</th><td>${e.ruin ? `<span class="faint">Abandoned in year ${fmt(m.end)}</span>` : esc(MU_LV[e.lv])}</td><td>${esc(MU_LV[m.peak] || "")}</td>
       <td>Year ${fmt(m.born)} <span class="faint">by the ${esc(hgCultureName(r, m.founder))}</span></td><td>${go(m.cell)}</td>
       <td>${e.ruin ? "" : fmtPop(e.pop)}</td><td>${e.ruin ? "" : `${fmtPop(e.dom)} <span class="faint">${fmt(e.nd)} hexes</span>${e.ns ? ` <span class="faint">+ ${fmtPop(e.sub || 0)} in ${fmt(e.ns)} smaller</span>` : ""}`}</td><td>${e.ruin ? "" : cu(e.cu)}</td></tr>`; }).join("")}</tbody></table>
