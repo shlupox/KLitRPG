@@ -282,7 +282,7 @@
     "ceilS": 0.2,
     "farmUp": 5,
     "farmDown": 2,
-    "gravity": 10,
+    "gravity": 5,
     "haulLoss": 15,
     "farmHands": 50,
     "abandonPop": 50,
