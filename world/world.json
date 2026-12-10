@@ -298,7 +298,7 @@
     "gravity": 5,
     "haulLoss": 15,
     "farmHands": 50,
-    "abandonPop": 100,
+    "abandonPop": 50,
     "abandonYrs": 300,
     "xeno": 50,
     "hold": {},
