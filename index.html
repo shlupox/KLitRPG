@@ -9700,13 +9700,14 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
   // small patch of screen, the most populous first, so big places show and the noise thins; labels never overlap.
   const sc = Math.max(0.4, Math.min(1, 0.35 + cellPx / 14)), gap = cellPx >= 14 ? 0 : Math.max(10, Math.min(30, 32 - 2.2 * cellPx)) * d, minLv = cellPx >= 3 ? 0 : cellPx >= 1.8 ? 1 : 2; // villages only from a middling zoom, towns a little before
   const labelLv = cellPx >= 14 ? 0 : cellPx >= 9 ? 1 : cellPx >= 3 ? 2 : 3; // names: city-states first, then cities, towns and villages as you zoom in
-  const key = e => e === sel ? 1e15 : e.ruin ? -1 : e.pop || 0, list = [...mu.at].sort((a, b) => key(b[1]) - key(a[1])); // the selected first, then the most populous, ruins last
+  // ruins stay on the map as city-states do (owner, 2026-12-10): shown and named at every zoom, placed right after the city-states
+  const rank = e => e === sel ? 9 : e.ruin ? 2.5 : e.lv === 3 ? 3 : 0, list = [...mu.at].sort((a, b) => rank(b[1]) - rank(a[1]) || (b[1].pop || 0) - (a[1].pop || 0)); // the selected first, city-states, ruins, then the most populous
   const grid = new Map(), labs = [], free = (x, y) => { if (!gap) return true; const gx = Math.floor(x / gap), gy = Math.floor(y / gap);
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++){ const c = grid.get((gx + a) * 65536 + gy + b); if (c && c.some(p => Math.hypot(p[0] - x, p[1] - y) < gap)) return false; }
     const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); return true; };
   ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  for (const [v, e] of list){ if (!(e.ruin ? mapSt.showRuins : mapSt.showMuni)) continue; const lv = e.ruin ? 2 : e.lv; if (lv < minLv && e !== sel) continue;
-    for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
+  for (const [v, e] of list){ if (!(e.ruin ? mapSt.showRuins : mapSt.showMuni)) continue; const lv = e.ruin ? 3 : e.lv, vis = lv; if (vis < minLv && e !== sel) continue;
+    for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel && !e.ruin)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
       if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
         ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = (small ? 2.6 : 3.5) * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = (small ? 1.1 : 1.6) * d; ctx.stroke(); }
       else { const c = hgCultureColor(e.cu); ctx.beginPath(); if (lv >= 2) ctx.rect(s[0] - R, s[1] - R, 2 * R, 2 * R); else ctx.arc(s[0], s[1], R, 0, 2 * Math.PI);
@@ -9714,7 +9715,7 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
         if (small){ ctx.lineWidth = 1 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); } // a plain dark edge when small: the light ring would only add noise
         else { ctx.lineWidth = 3.5 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); }
         if (lv === 3 && !small){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); } }
-      if (lv >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d, w = ctx.measureText(txt).width, h = 13 * d;
+      if (vis >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d, w = ctx.measureText(txt).width, h = 13 * d;
         if (e !== sel && labs.some(L => x < L[2] && x + w > L[0] && s[1] - h / 2 < L[3] && s[1] + h / 2 > L[1])) continue; labs.push([x, s[1] - h / 2, x + w, s[1] + h / 2]);
         ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.strokeText(txt, x, s[1]); ctx.fillStyle = e.ruin ? "#cfc8bb" : "#f6f1e6"; ctx.fillText(txt, x, s[1]); } } }
 }
