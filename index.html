@@ -6760,11 +6760,11 @@ function mapWorkerMain(){
 // MAP_VER changes whenever the map files are rebuilt, so browsers fetch the new ones instead of a cached copy.
 const MAP_VER = "?1960", MAP_DATA_URL = "world/cells-f180.bin" + MAP_VER, MAP_SAT_URL = "maps/satellite-4096.jpg" + MAP_VER, MAP_SAT_HD_URL = "maps/satellite-8192.jpg" + MAP_VER, WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true},
   store.get("mapView", {}));
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins});
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -7230,6 +7230,7 @@ function renderMapSide(){
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${simReady() ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
     ${HG.res ? `<label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>` : ""}
+    ${HG.res && HG.show && (HG.res.munis || []).length ? tog("showMuni", "Municipalities") + tog("showRuins", "Ruins") : ""}
     ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
     ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
@@ -7335,7 +7336,7 @@ function mapBindEvents(){
   $("#mapSide").addEventListener("change", e => {
     const t = e.target;
     if (t.name === "mlay"){ mapSt.layer = t.value; saveMapSt(); renderMapSide(); mapDraw(); return; }
-    if (t.dataset.hgshow !== undefined){ HG.show = t.checked; renderMapLegend(); mapDraw(); renderLibEditor(); return; }
+    if (t.dataset.hgshow !== undefined){ HG.show = t.checked; renderMapSide(); mapDraw(); renderLibEditor(); return; }
     const k = t.dataset.mopt; if (!k) return;
     if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); if (k === "vLang" || k === "vScript") renderMapLegend(); mapDraw(); }
     else if (t.type === "range"){ mapSt[k] = +t.value; saveMapSt(); }
@@ -9676,9 +9677,9 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // on the map: a mark for each municipality, sized by level and coloured by the culture that holds it, ruins as grey crosses;
 // smaller ones only as you zoom in. The selected municipality's domain is outlined (owner: only when one is clicked).
 function hgMuniDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !HG.show || !M) return; const mu = hgMu(); if (!mu || !mu.at.size) return;
+  if (!HG.res || !HG.show || !M || !(mapSt.showMuni || mapSt.showRuins)) return; const mu = hgMu(); if (!mu || !mu.at.size) return; // each can be hidden from the Layers panel (owner, 2026-12-10)
   const r = HG.res, d = mapDpr, sel = mapSel >= 0 ? mu.at.get(mapSel) : null;
-  if (sel && !sel.ruin){ // the domain's edge: every side of a domain hex that borders a hex outside it
+  if (sel && !sel.ruin && mapSt.showMuni){ // the domain's edge: every side of a domain hex that borders a hex outside it
     ctx.beginPath();
     for (const [v, n] of mu.dom){ if (n !== sel.n) continue;
       for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (mu.dom.get(w) === n) continue;
@@ -9697,7 +9698,7 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++){ const c = grid.get((gx + a) * 65536 + gy + b); if (c && c.some(p => Math.hypot(p[0] - x, p[1] - y) < gap)) return false; }
     const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); return true; };
   ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  for (const [v, e] of list){ const lv = e.ruin ? 2 : e.lv; if (lv < minLv && e !== sel) continue;
+  for (const [v, e] of list){ if (!(e.ruin ? mapSt.showRuins : mapSt.showMuni)) continue; const lv = e.ruin ? 2 : e.lv; if (lv < minLv && e !== sel) continue;
     for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
       if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
         ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = (small ? 2.6 : 3.5) * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = (small ? 1.1 : 1.6) * d; ctx.stroke(); }
