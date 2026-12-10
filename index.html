@@ -812,6 +812,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 #mapRoute{left:10px;width:330px}
 #mapRoute.mpill,#mapSide.mpill{width:auto}
 #mapSide{right:10px;width:210px}
+/* top right: the Flat | Globe switch beside the layers window */
+#mapTR{position:absolute;top:10px;right:10px;bottom:10px;z-index:2;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+#mapTR>*{pointer-events:auto}
+#mapTR #mapSide{position:static;max-height:100%}
+.mviewsw{display:inline-flex;gap:2px;flex:none;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:3px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.mviewsw button{border:0;background:none;color:var(--muted);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.mviewsw button:hover{color:var(--ink)}
+.mviewsw button.on{background:var(--ink);color:var(--bg)}
 .mpop{width:350px;z-index:3;top:10px;max-height:min(440px, calc(100% - 20px))}
 #mapPoi.mpop{width:260px}
 .minfo-pop{margin:0 0 10px;display:flex;flex-direction:column;gap:4px}
@@ -1036,7 +1044,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mtop .faint{font-variant-numeric:tabular-nums}
 .mkv-wide{grid-template-columns:auto 1fr}
 .map-head .mseg + .mseg{margin-left:6px}
-@media (max-width:640px){ #mapRoute{width:calc(100% - 20px)} #mapSide{top:auto;bottom:10px;right:50px} }
+@media (max-width:640px){ #mapRoute{width:calc(100% - 20px)} #mapTR{top:auto;right:50px;flex-direction:column;align-items:flex-end} #mapTR #mapSide{max-height:60vh} }
 </style>
 </head>
 <body>
@@ -7289,14 +7297,13 @@ function renderMapViz(){
         <h2>Map</h2>
         <span class="spacer"></span>
         <button class="btn small" id="worldToggle" aria-expanded="false">History generator</button>
-        <div class="seg mseg" id="mapMode"><button data-mmode="flat">Flat map</button><button data-mmode="globe">Globe</button></div>
       </div>
       <div id="worldPanel" hidden></div>
       <div class="map-stage" id="mapStage">
         <canvas id="mapGL"></canvas><canvas id="mapOv"></canvas>
         <div id="mapProg" ${HS.run ? "" : "hidden"}><div class="mprog-bar"><i style="width:${Math.round((HS.prog || 0) * 100)}%"></i></div><span>${esc(HS.run || "")}</span></div>
         <div id="mapRoute"></div>
-        <div id="mapSide"></div>
+        <div id="mapTR"><div class="mviewsw" id="mapMode" role="group" aria-label="Map view"><button data-mmode="flat">Flat</button><button data-mmode="globe">Globe</button></div><div id="mapSide"></div></div>
         <div id="mapInfo" hidden></div><div id="mapPoi" hidden></div>
         <div class="mzoom"><button data-mz="in" aria-label="Zoom in">+</button><button data-mz="out" aria-label="Zoom out">−</button><button data-mz="reset" aria-label="Reset the view">⟲</button></div>
         <div class="mtip" id="mapTip" hidden></div>
