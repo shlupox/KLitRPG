@@ -8866,7 +8866,7 @@ function histRowsHTML(v, row){
 // 1 Construction, 2 Industry, 3 Metals, 4 Luxury. need: the Economy setting for how much it uses; w: a weight on it; req: a discovery it waits for.
 const HG_CATS = ["Food", "Construction", "Industry", "Metals", "Luxury"];
 const HG_MARKETS = [{id: "food", name: "Food", cat: 0}, {id: "wood", name: "Wood", cat: 1, need: "needWood"}, {id: "stone", name: "Stone", cat: 1, need: "needStone"}, {id: "fuel", name: "Fuel", cat: 1, need: "needFuel"},
-  ...[["iron", "Iron ore", 1], ["copper", "Copper ore", 1], ["tin", "Tin ore", 1], ["gold", "Gold ore", 0.5], ["silver", "Silver ore", 0.5], ["leadzinc", "Lead and zinc ore", 0.5], ["aluminium", "Aluminium ore", 0.1], ["nickel", "Nickel ore", 0.1], ["platinum", "Platinum and chromium ore", 0.1]]
+  ...[["iron", "Iron ore", 1], ["copper", "Copper ore", 1], ["tin", "Tin ore", 1], ["gold", "Gold ore", 0.5], ["silver", "Silver ore", 0.5], ["aluminium", "Aluminium ore", 0.1], ["nickel", "Nickel ore", 0.1]]
     .map(([id, name, w]) => ({id: "ore_" + id, name, cat: 2, need: "needOre", w})),
   ...[["wrought", "Wrought iron"], ["cast", "Cast iron"], ["tin", "Tin"], ["copper", "Copper"], ["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"]].map(([id, name]) => ({id: "met_" + id, name, cat: 3, need: "needMetal", req: "metalworking"})),
   {id: "gems", name: "Precious stones", cat: 4, need: "needGems"}, {id: "salt", name: "Salt", cat: 4, need: "needSalt"}, {id: "crafts", name: "Crafts", cat: 4, req: "crafting"}]; // crystals are precious stones (owner, 2026-12-10)
@@ -8874,7 +8874,7 @@ const HG_MARKETS = [{id: "food", name: "Food", cat: 0}, {id: "wood", name: "Wood
 const HG_GOODS = [
   {id: "forage", name: "Foraged goods", mk: "food", food: 0}, {id: "meat", name: "Meat", mk: "food", food: 1}, {id: "fish", name: "Fish", mk: "food", food: 2}, {id: "grain", name: "Grain", mk: "food", food: 3}, {id: "rice", name: "Rice", mk: "food", food: 4},
   {id: "wood", name: "Wood", mk: "wood", layers: ["wood"]},
-  ...[["limestone", "Limestone"], ["sandstone", "Sandstone"], ["granite", "Granite and gneiss"], ["volcanic", "Basalt and tuff"], ["marble", "Marble"], ["slate", "Slate"], ["clay", "Clay"], ["obsidian", "Obsidian"]].map(([id, name]) => ({id, name, mk: "stone", layers: [id]})),
+  ...[["limestone", "Limestone"], ["sandstone", "Sandstone"], ["granite", "Granite"], ["volcanic", "Basalt"], ["marble", "Marble"], ["slate", "Slate"], ["clay", "Clay"], ["obsidian", "Obsidian"]].map(([id, name]) => ({id, name, mk: "stone", layers: [id]})),
   {id: "peat", name: "Peat", mk: "fuel", layers: ["peat"]}, {id: "bitumen", name: "Bitumen", mk: "fuel", layers: ["bitumen"]}, {id: "coal", name: "Coal", mk: "fuel", layers: ["coal", "coalSurface"]},
   ...HG_MARKETS.filter(m => m.cat === 2 || m.cat === 3).map(m => ({id: m.id, name: m.name, mk: m.id, ...(m.cat === 2 ? {layers: [m.id.slice(4)]} : {})})),
   ...[["diamonds", "Diamonds"], ["emerald", "Emeralds"], ["opal", "Opal"], ["turquoise", "Turquoise"], ["lapis", "Lapis lazuli"], ["jade", "Jade"], ["garnet", "Garnet"], ["amethyst", "Amethyst"], ["agate", "Agate"]].map(([id, name]) => ({id, name, mk: "gems", layers: [id]})),
