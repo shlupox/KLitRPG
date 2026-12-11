@@ -820,8 +820,10 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .mviewsw button{border:0;background:none;color:var(--muted);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px;cursor:pointer}
 .mviewsw button:hover{color:var(--ink)}
 .mviewsw button.on{background:var(--ink);color:var(--bg)}
-.mpop{width:350px;z-index:3;top:10px;max-height:min(440px, calc(100% - 20px))}
-#mapPoi.mpop{width:260px}
+.mpop{width:350px;z-index:3;top:54px;max-height:calc(100% - 64px)}
+/* the hex's details dock on the left of the map, under the Route button, so the map stays in view (owner, 2026-12-11); a place's details beside them */
+#mapInfo.mpop{left:10px}
+#mapPoi.mpop{width:260px;left:370px;max-height:min(440px, calc(100% - 64px))}
 .minfo-pop{margin:0 0 10px;display:flex;flex-direction:column;gap:4px}
 .minfo-n{font-weight:600}
 .mtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 8px}
@@ -1051,7 +1053,7 @@ span.mres.hg-good{cursor:default}
 .mtop .faint{font-variant-numeric:tabular-nums}
 .mkv-wide{grid-template-columns:auto 1fr}
 .map-head .mseg + .mseg{margin-left:6px}
-@media (max-width:640px){ #mapRoute{width:calc(100% - 20px)} #mapTR{top:auto;right:50px;flex-direction:column;align-items:flex-end} #mapTR #mapSide{max-height:60vh} }
+@media (max-width:640px){ #mapRoute{width:calc(100% - 20px)} #mapInfo.mpop{width:calc(100% - 60px);max-height:45%} #mapPoi.mpop{left:auto;right:10px;top:auto;bottom:10px;width:calc(100% - 60px)} #mapTR{top:auto;right:50px;flex-direction:column;align-items:flex-end} #mapTR #mapSide{max-height:60vh} }
 </style>
 </head>
 <body>
@@ -7341,6 +7343,7 @@ function mapBindEvents(){
     const pd = t.closest("[data-pdel]"); if (pd){ const p = world.places.find(x => x.id === pd.dataset.pdel); if (!p || !confirm(`Remove ${p.name || "this " + p.type.toLowerCase()} from the map?`)) return; placeRemove(p); renderMapCell(); return; }
     const tb = t.closest("[data-itab]"); if (tb){ mapInfoTab = tb.dataset.itab; renderMapCell(); return; }
     if (t.closest("[data-mroute]")){ const st = routeSt(); st.stops = [mapSel]; st.min = false; mapSt.tool = "route"; saveMapSt(); renderMapViz(); renderMapCell(); mapDraw(); return; }
+    if (t.closest("[data-mcentre]")){ mapRecentre(mapSel); return; }
     const cp = t.closest("[data-mcopy]"); if (cp){ const url = location.origin + location.pathname + "#map/" + mapSel; navigator.clipboard && navigator.clipboard.writeText(url); cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1200); return; }
     const mr = t.closest("[data-mres]"); if (mr){ mapSt.layer = mr.dataset.mres; saveMapSt(); renderMapSide(); mapDraw(); } };
   $("#mapInfo").addEventListener("click", popClick); $("#mapPoi").addEventListener("click", popClick);
@@ -7476,7 +7479,7 @@ function renderMapCell(el){
   const body = {goods, res: resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
   info.className = "mwin mpop"; info.hidden = false;
   info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
-      <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
+      <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcentre title="Centre the map on this hex" aria-label="Centre the map on this hex"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
     <div class="mwin-b">${people}<div class="mtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === mapInfoTab}" class="${k === mapInfoTab ? "on" : ""}" data-itab="${k}">${esc(n)}</button>`).join("")}</div><div class="mtab-b">${body}</div></div>`;
   // a point of interest: a settlement or a place of your own (to be designed)
   const poiName = here.length ? here.map(x => x.name || x.type).join(", ") : sett ? sett.kind : "";
@@ -7485,15 +7488,15 @@ function renderMapCell(el){
   else poi.hidden = true;
   mapPlacePopups();
 }
-// keep the popups beside the selected hex as the map moves: General Info to its left, the POI to its right
-function mapPlacePopups(){
-  const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !M || mapSel < 0 || info.hidden) return;
-  const pts = cellCentreScreen(mapProjector(), mapSel).map(p => [p[0] / mapDpr, p[1] / mapDpr]);
-  let p = pts.sort((a, b) => Math.hypot(a[0] - mapW / 2, a[1] - mapH / 2) - Math.hypot(b[0] - mapW / 2, b[1] - mapH / 2))[0];
-  if (!p) p = [mapW / 2, mapH / 2];
-  const gap = Math.max(90, Math.min(140, mapCellPx() * 3)), clampY = (el, y) => Math.max(10, Math.min(mapH - el.offsetHeight - 10, y));
-  info.style.left = Math.max(10, p[0] - gap - info.offsetWidth) + "px"; info.style.top = clampY(info, p[1] - 40) + "px";
-  if (!poi.hidden){ poi.style.left = Math.min(mapW - poi.offsetWidth - 10, p[0] + gap) + "px"; poi.style.top = clampY(poi, p[1] - 40) + "px"; }
+// the popups dock on the left of the map (owner, 2026-12-11): nothing to place as the map moves
+function mapPlacePopups(){}
+// centre the view on hex v at the current zoom, in the part of the map the docked details leave clear (owner, 2026-12-11)
+function mapRecentre(v){
+  if (!M || v < 0) return;
+  if (mapSt.mode === "flat"){ const info = $("#mapInfo"), clear = info && !info.hidden && mapW > 700 ? info.offsetLeft + info.offsetWidth : 0;
+    mvF.cx = M.clon[v] + 180 - clear / 2 / mvF.s; mvF.cy = 90 - M.clat[v]; mapClampFlat(); }
+  else { mvG.lon = M.clon[v]; mvG.lat = Math.max(-89, Math.min(89, M.clat[v])); }
+  mapDraw();
 }
 $("#libEditor").addEventListener("click", e => {
   if (libView !== "map" || !M) return;
