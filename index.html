@@ -8874,13 +8874,21 @@ const HG_MARKETS = [{id: "food", name: "Food", cat: 0}, {id: "wood", name: "Wood
 const HG_GOODS = [
   {id: "forage", name: "Foraged goods", mk: "food", food: 0}, {id: "meat", name: "Meat", mk: "food", food: 1}, {id: "fish", name: "Fish", mk: "food", food: 2}, {id: "grain", name: "Grain", mk: "food", food: 3}, {id: "rice", name: "Rice", mk: "food", food: 4},
   {id: "wood", name: "Wood", mk: "wood", layers: ["wood"]},
-  ...[["limestone", "Limestone"], ["sandstone", "Sandstone"], ["granite", "Granite and gneiss"], ["volcanic", "Basalt and tuff"], ["marble", "Marble"], ["slate", "Slate"], ["clay", "Clay"], ["flint", "Flint and chert"], ["obsidian", "Obsidian"]].map(([id, name]) => ({id, name, mk: "stone", layers: [id]})),
-  {id: "oil", name: "Oil", mk: "fuel", layers: ["oilgas"]}, {id: "bitumen", name: "Bitumen", mk: "fuel", layers: ["bitumen"]}, {id: "coal", name: "Coal", mk: "fuel", layers: ["coal", "coalSurface"]},
+  ...[["limestone", "Limestone"], ["sandstone", "Sandstone"], ["granite", "Granite and gneiss"], ["volcanic", "Basalt and tuff"], ["marble", "Marble"], ["slate", "Slate"], ["clay", "Clay"], ["obsidian", "Obsidian"]].map(([id, name]) => ({id, name, mk: "stone", layers: [id]})),
+  {id: "peat", name: "Peat", mk: "fuel", layers: ["peat"]}, {id: "bitumen", name: "Bitumen", mk: "fuel", layers: ["bitumen"]}, {id: "coal", name: "Coal", mk: "fuel", layers: ["coal", "coalSurface"]},
   ...HG_MARKETS.filter(m => m.cat === 2 || m.cat === 3).map(m => ({id: m.id, name: m.name, mk: m.id, ...(m.cat === 2 ? {layers: [m.id.slice(4)]} : {})})),
-  ...[["diamonds", "Diamonds"], ["rubySapphire", "Rubies and sapphires"], ["emerald", "Emeralds"], ["opal", "Opal"], ["turquoise", "Turquoise"], ["lapis", "Lapis lazuli"], ["jade", "Jade"], ["garnet", "Garnet"]].map(([id, name]) => ({id, name, mk: "gems", layers: [id]})),
-  ...[["amethyst", "Amethyst"], ["pegmatite", "Aquamarine, tourmaline and topaz"], ["agate", "Agate"]].map(([id, name]) => ({id, name, mk: "gems", layers: [id]})),
+  ...[["diamonds", "Diamonds"], ["emerald", "Emeralds"], ["opal", "Opal"], ["turquoise", "Turquoise"], ["lapis", "Lapis lazuli"], ["jade", "Jade"], ["garnet", "Garnet"], ["amethyst", "Amethyst"], ["agate", "Agate"]].map(([id, name]) => ({id, name, mk: "gems", layers: [id]})),
+  // a layer that lumps several stones together is split: each run picks, per hex, which one of them that hex holds; the amount stays the same (owner, 2026-12-11)
+  ...[["ruby", "Rubies"], ["sapphire", "Sapphires"]].map(([id, name], k) => ({id, name, mk: "gems", layers: ["rubySapphire"], pick: k})),
+  ...[["aquamarine", "Aquamarine"], ["tourmaline", "Tourmaline"], ["topaz", "Topaz"]].map(([id, name], k) => ({id, name, mk: "gems", layers: ["pegmatite"], pick: k})),
   {id: "salt", name: "Salt", mk: "salt", layers: ["salt"]}];
 HG_GOODS.forEach(g => { g.m = HG_MARKETS.findIndex(m => m.id === g.mk); });
+const HG_SPLIT = {}; HG_GOODS.forEach(g => { if (g.pick != null) HG_SPLIT[g.layers[0]] = Math.max(HG_SPLIT[g.layers[0]] || 0, g.pick + 1); }); // lumped layer → how many it splits into
+// the run's split of the lumped layers: per map cell, which stone it holds (its own random stream from the run's seed)
+function hgSplitRoll(seed){ const r = mulberry(seed * 7727 + 59), out = {};
+  for (const [id, k] of Object.entries(HG_SPLIT)){ const a = new Uint8Array(M.N); for (let v = 0; v < M.N; v++) a[v] = Math.floor(r() * k); out[id] = a; } return out; }
+// does good g draw on layer L at cell v in this run (split layers count only for the stone the cell rolled)
+const hgPickOk = (g, v, split) => g.pick == null || !split || !split[g.layers[0]] || split[g.layers[0]][v] === g.pick;
 const EC_LV = ["Destitute", "Meager", "Surviving", "Comfortable", "Wealthy", "Extravagant", "Opulent"];
 const HG_SECTIONS = [
   {name: "Time and the world", fields: [
@@ -9754,9 +9762,9 @@ async function hgRun(hearthsOnly){
     // the run itself goes to a background thread; each snapshot shows on the map as it arrives
     // trade (2026-12-10): each hex's overland pace (the Route tool's terrain factor), its staple crop, and its resources for the goods
     const RF = routeFactors(), foot = new Float32Array(nL), stp = new Uint8Array(nL), SL = M.layerById.staple, resS = new Int32Array(nL + 1), resG = [], resX = [];
-    const gl = HG_GOODS.map((g, z) => [z, (g.layers || []).map(id => M.layerById[id]).filter(Boolean)]).filter(x => x[1].length);
+    const gl = HG_GOODS.map((g, z) => [z, (g.layers || []).map(id => M.layerById[id]).filter(Boolean)]).filter(x => x[1].length), split = hgSplitRoll(C.seed);
     for (let i = 0; i < nL; i++){ const v = landList[i]; foot[i] = RF.foot[v]; stp[i] = SL ? SL.data[v] : 0; resS[i] = resG.length;
-      for (const [z, ls] of gl){ let x = 0; for (const L of ls) if (L.data[v]) x = Math.max(x, realValue(L, v) || 0); if (x > 0){ resG.push(z); resX.push(Math.min(1, x)); } } }
+      for (const [z, ls] of gl){ if (!hgPickOk(HG_GOODS[z], v, split)) continue; let x = 0; for (const L of ls) if (L.data[v]) x = Math.max(x, realValue(L, v) || 0); if (x > 0){ resG.push(z); resX.push(Math.min(1, x)); } } }
     resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
@@ -9949,7 +9957,8 @@ function hgGoodsHTML(v){
   const n = e.n, xf = T.xs.get(n) || new Map(), nat = T.nat.get(n) || new Map(), dem = T.dem.get(n) || new Map(), imp = T.imp.get(n) || new Map(), exp = T.exp.get(n) || new Map(), sel = HG.trSel && HG.trSel.n === n ? HG.trSel : null;
   // the best deposit of each resource in the domain, as the hex popup grades it
   const doms = [v]; for (const [w, k] of mu.dom) if (k === n && w !== v) doms.push(w);
-  const best = g => { let x = 0; for (const id of HG_GOODS[g].layers || []){ const L = M.layerById[id]; if (!L) continue; for (const w of doms) if (L.data[w]) x = Math.max(x, realValue(L, w) || 0); } return Math.min(1, x); };
+  const split = r.seed != null ? (r._split || (r._split = hgSplitRoll(r.seed))) : null;
+  const best = g => { let x = 0; for (const id of HG_GOODS[g].layers || []){ const L = M.layerById[id]; if (!L) continue; for (const w of doms) if (L.data[w] && hgPickOk(HG_GOODS[g], w, split)) x = Math.max(x, realValue(L, w) || 0); } return Math.min(1, x); };
   let food = 0; for (const [g, x] of nat) if (HG_GOODS[g].m === 0) food += x;
   const sum = l => l.reduce((a, o) => a + o.x, 0), sumD = l => l.reduce((a, o) => a + o.d, 0);
   const ord = (a, b) => HG_MARKETS[HG_GOODS[a[0]].m].cat - HG_MARKETS[HG_GOODS[b[0]].m].cat || b[1] - a[1];
