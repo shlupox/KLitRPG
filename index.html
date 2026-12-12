@@ -938,6 +938,11 @@ span.mres.hg-good{cursor:default}
 .hab-x{flex:0 0 auto}
 .hg-panel .ed-row .f{max-width:16em}
 .hg-h{margin:0 0 4px;font-size:14px}
+details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;padding:2px 0}details.hg-sec:not([open])>summary.hg-h{margin:0}
+.hg-goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:4px 22px;margin-bottom:8px;align-items:start}.hg-gcls{font-size:12.5px;font-weight:600;margin:6px 0 2px}
+.hg-grow{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 9.5em;gap:6px;align-items:center;font-size:12.5px;margin-bottom:2px}.hg-grow select{font-size:12px;width:100%}.hg-grow .faint{font-size:11.5px}
+.hg-scroll{overflow-x:auto}.hg-req input{width:4em}.hg-req thead th{text-align:left}.hg-req td,.hg-req th{font-size:12.5px;white-space:nowrap}.hg-req select{font-size:12px}
+.hg-pg{display:inline-flex;align-items:center;gap:2px;margin:0 4px 2px 0;padding:0 2px 0 7px;border:1px solid var(--line);border-radius:999px;font-size:12px}.hg-pg button{border:0;background:none;cursor:pointer;color:inherit;font-size:14px;padding:0 4px}
 .hg-sec{border-top:1px solid var(--line);padding:10px 0 8px}.hg-sec:first-of-type{border-top:0;padding-top:0}
 .hg-note{margin:0 0 6px;font-size:12.5px}.hg-h5{margin:10px 0 4px;font-size:13px}.hg-h5 .faint{font-weight:400;font-size:12px}
 .hg-fields{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:6px}.hg-fields .f{width:13.5em;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:12.5px}.hg-fields .f input[type=number],.hg-fields .f select{width:100%;box-sizing:border-box}.hg-fields .hlc{display:flex;align-items:center;gap:5px}.hg-fields .f:has(.hg-seed){width:22em}.hg-seed{display:flex;align-items:center;gap:10px}.hg-seed input[type=number]{flex:0 0 8.5em}.hg-seed .hlc{white-space:nowrap}
@@ -3707,7 +3712,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["excess1", "excess2", "excess3", "crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilV", "ceilT", "ceilC", "ceilS", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -7336,6 +7341,7 @@ function mapBindEvents(){
   const stage = $("#mapStage"), ov = $("#mapOv");
   $("#worldToggle").onclick = () => { HS.open = !HS.open; store.set("worldOpen", HS.open); renderWorldPanel(); mapDraw(); };
   $("#worldPanel").addEventListener("click", worldPanelClick); $("#worldPanel").addEventListener("pointerdown", hgTlDown); $("#worldPanel").addEventListener("change", e => { e.stopPropagation(); worldPanelChange(e); });
+  $("#worldPanel").addEventListener("toggle", e => { const d = e.target; if (!d.dataset || !d.dataset.hgsec) return; const o = store.get("hgSecOpen", {"Time and the world": true, "Hearths": true}); o[d.dataset.hgsec] = d.open; store.set("hgSecOpen", o); }, true);
   $("#mapRoute").addEventListener("click", e => { if (e.target.closest("[data-mroutetool]")){ mapSt.tool = mapSt.tool === "route" ? "explore" : "route"; saveMapSt(); renderMapViz(); mapDraw(); return; } if (mapSt.tool === "route") routeSideClick(e); });
   $("#mapRoute").addEventListener("change", e => { if (mapSt.tool === "route") routeSideChange(e); });
   const popClick = e => { const t = e.target;
@@ -8862,28 +8868,49 @@ function histRowsHTML(v, row){
 // Every number the run uses is a setting, grouped by what it shapes (owner, 2026-12-07: keep the workings transparent).
 // [key, name, unit, tip, min, max, step, default]. The culture dials multiply the baselines marked in their tips.
 // ---------- goods and markets (owner, 2026-12-10) ----------
-// A market is what a municipality seeks: goods in one market stand in for each other (any stone builds; any gem adorns). cat: 0 Food,
-// 1 Construction, 2 Industry, 3 Metals, 4 Luxury. need: the Economy setting for how much it uses; w: a weight on it; req: a discovery it waits for.
-const HG_CATS = ["Food", "Construction", "Industry", "Metals", "Luxury"];
-const HG_MARKETS = [{id: "food", name: "Food", cat: 0}, {id: "wood", name: "Wood", cat: 1, need: "needWood"}, {id: "stone", name: "Stone", cat: 1, need: "needStone"}, {id: "fuel", name: "Fuel", cat: 1, need: "needFuel"},
-  ...[["iron", "Iron ore", 1], ["copper", "Copper ore", 1], ["tin", "Tin ore", 1], ["gold", "Gold ore", 0.5], ["silver", "Silver ore", 0.5], ["aluminium", "Aluminium ore", 0.1], ["nickel", "Nickel ore", 0.1], ["arsenic", "Arsenic ore", 0.5, "bzArsenic"]]
-    .map(([id, name, w, layer]) => ({id: "ore_" + id, name, cat: 2, need: "needOre", w, ...(layer ? {layer} : {})})), // arsenic: the map has only its Bronze Age reach (owner, 2026-12-11)
-  ...[["wrought", "Wrought iron"], ["cast", "Cast iron"], ["tin", "Tin"], ["copper", "Copper"], ["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"]].map(([id, name]) => ({id: "met_" + id, name, cat: 3, need: "needMetal", req: "metalworking"})),
-  {id: "gems", name: "Precious stones", cat: 4, need: "needGems"}, {id: "salt", name: "Salt", cat: 4, need: "needSalt"}, {id: "crafts", name: "Crafts", cat: 4, req: "crafting"}]; // crystals are precious stones (owner, 2026-12-10)
-// goods: food comes from how the hex feeds its people (food: 0 gathering, 1 hunting and herding, 2 fishing, 3 wheat, 4 rice, 5 maize, 6 vegetables: the farmed ones by the hex's
-// staple crop, owner 2026-12-11); the rest from the map's resource layers
+// goods for goods (owner, 2026-12-12). Each good has a class (Food; Construction; Industry by sub-category: Fuel, Ores, Crafts; Luxury) and a
+// rarity that sets its worth; both are History generator settings (world.hg.goods), these are the defaults (the resources viewer's, from how much
+// of the map holds each). Food comes from how the hex feeds its people (food: 0 gathering, 1 hunting and herding, 2 fishing, 3 wheat, 4 rice,
+// 5 maize, 6 vegetables: the farmed ones by the hex's staple crop); the rest from the map's resource layers; crafts from ores and fuel.
+const HG_CATS = ["Food", "Construction", "Industry", "Luxury"];
+const HG_CLS = [{id: "food", name: "Food", cat: 0}, {id: "build", name: "Construction", cat: 1}, {id: "fuel", name: "Fuel", cat: 2}, {id: "ore", name: "Ores", cat: 2}, {id: "craft", name: "Crafts", cat: 2}, {id: "lux", name: "Luxury", cat: 3}];
+const HG_RAR = ["Abundant", "Common", "Uncommon", "Rare", "Very rare"];
 const HG_GOODS = [
-  ...[["fruit", "Fruit"], ["meat", "Meat"], ["fish", "Fish"], ["wheat", "Wheat"], ["rice", "Rice"], ["maize", "Maize"], ["vegetables", "Vegetables"]].map(([id, name], food) => ({id, name, mk: "food", food})),
-  {id: "wood", name: "Wood", mk: "wood", layers: ["wood"]},
-  ...[["limestone", "Limestone"], ["sandstone", "Sandstone"], ["granite", "Granite"], ["volcanic", "Basalt"], ["marble", "Marble"], ["slate", "Slate"], ["clay", "Clay"], ["obsidian", "Obsidian"]].map(([id, name]) => ({id, name, mk: "stone", layers: [id]})),
-  {id: "peat", name: "Peat", mk: "fuel", layers: ["peat"]}, {id: "bitumen", name: "Bitumen", mk: "fuel", layers: ["bitumen"]}, {id: "coal", name: "Coal", mk: "fuel", layers: ["coal", "coalSurface"]},
-  ...HG_MARKETS.filter(m => m.cat === 2 || m.cat === 3).map(m => ({id: m.id, name: m.name, mk: m.id, ...(m.cat === 2 ? {layers: [m.layer || m.id.slice(4)]} : {})})),
-  ...[["diamonds", "Diamonds"], ["emerald", "Emeralds"], ["opal", "Opal"], ["turquoise", "Turquoise"], ["lapis", "Lapis lazuli"], ["jade", "Jade"], ["garnet", "Garnet"], ["amethyst", "Amethyst"], ["agate", "Agate"]].map(([id, name]) => ({id, name, mk: "gems", layers: [id]})),
+  ...[["fruit", "Fruit", 0], ["meat", "Meat", 0], ["fish", "Fish", 0], ["wheat", "Wheat", 1], ["rice", "Rice", 2], ["maize", "Maize", 1], ["vegetables", "Vegetables", 1]].map(([id, name, r], food) => ({id, name, cls: 0, r, food})),
+  {id: "wood", name: "Wood", cls: 1, r: 0, layers: ["wood"]},
+  ...[["limestone", "Limestone", 0], ["sandstone", "Sandstone", 0], ["granite", "Granite", 0], ["volcanic", "Basalt", 1], ["marble", "Marble", 2], ["slate", "Slate", 2], ["clay", "Clay", 0], ["obsidian", "Obsidian", 3]].map(([id, name, r]) => ({id, name, cls: 1, r, layers: [id]})),
+  {id: "peat", name: "Peat", cls: 2, r: 2, layers: ["peat"]}, {id: "bitumen", name: "Bitumen", cls: 2, r: 2, layers: ["bitumen"]}, {id: "coal", name: "Coal", cls: 2, r: 1, layers: ["coal", "coalSurface"]},
+  ...[["iron", "Iron ore", 0], ["copper", "Copper ore", 0], ["tin", "Tin ore", 2], ["gold", "Gold ore", 1], ["silver", "Silver ore", 1], ["aluminium", "Aluminium ore", 2], ["nickel", "Nickel ore", 2], ["arsenic", "Arsenic ore", 2, "bzArsenic"]]
+    .map(([id, name, r, layer]) => ({id: "ore_" + id, name, cls: 3, r, layers: [layer || id]})), // arsenic: the map has only its Bronze Age reach (owner, 2026-12-11)
+  // crafts: 1 ore + 1 fuel make 1 metal; bronze takes copper and tin or arsenic. A craft is one rarity above its ore; bronze is always Very rare
+  ...[["wrought", "Wrought iron", ["ore_iron"]], ["tin", "Tin", ["ore_tin"]], ["copper", "Copper", ["ore_copper"]], ["bronze", "Bronze", ["ore_copper"], ["ore_tin", "ore_arsenic"]], ["silver", "Silver", ["ore_silver"]], ["gold", "Gold", ["ore_gold"]]]
+    .map(([id, name, from, alt]) => ({id: "met_" + id, name, cls: 4, r: id === "bronze" ? 4 : null, from, alt: alt || null})),
+  ...[["diamonds", "Diamonds", 3], ["emerald", "Emeralds", 3], ["opal", "Opal", 3], ["turquoise", "Turquoise", 3], ["lapis", "Lapis lazuli", 4], ["jade", "Jade", 2], ["garnet", "Garnet", 1], ["amethyst", "Amethyst", 4], ["agate", "Agate", 2]].map(([id, name, r]) => ({id, name, cls: 5, r, layers: [id]})),
   // a layer that lumps several stones together is split: each run picks, per hex, which one of them that hex holds; the amount stays the same (owner, 2026-12-11)
-  ...[["ruby", "Rubies"], ["sapphire", "Sapphires"]].map(([id, name], k) => ({id, name, mk: "gems", layers: ["rubySapphire"], pick: k})),
-  ...[["aquamarine", "Aquamarine"], ["tourmaline", "Tourmaline"], ["topaz", "Topaz"]].map(([id, name], k) => ({id, name, mk: "gems", layers: ["pegmatite"], pick: k})),
-  {id: "salt", name: "Salt", mk: "salt", layers: ["salt"]}];
-HG_GOODS.forEach(g => { g.m = HG_MARKETS.findIndex(m => m.id === g.mk); });
+  ...[["ruby", "Rubies"], ["sapphire", "Sapphires"]].map(([id, name], k) => ({id, name, cls: 5, r: 2, layers: ["rubySapphire"], pick: k})),
+  ...[["aquamarine", "Aquamarine"], ["tourmaline", "Tourmaline"], ["topaz", "Topaz"]].map(([id, name], k) => ({id, name, cls: 5, r: 2, layers: ["pegmatite"], pick: k})),
+  {id: "salt", name: "Salt", cls: 5, r: 2, layers: ["salt"]}];
+const HG_GI = Object.fromEntries(HG_GOODS.map((g, z) => [g.id, z]));
+HG_GOODS.forEach(g => { if (g.from){ g.fromI = g.from.map(id => HG_GI[id]); g.altI = g.alt ? g.alt.map(id => HG_GI[id]) : null; } });
+// economy levels (owner, 2026-12-12): what each needs, stacking on the levels below; counts of goods by class, plus particular goods
+const HG_REQ_DEF = [{food: 3}, {build: 2, fuel: 1}, {food: 4, build: 4, fuel: 2, ore: 3}, {craft: 2, build: 6, ore: 4}, {goods: ["met_bronze", "met_gold", "met_silver", "salt"], lux: 2}, {food: 6, lux: 6}];
+// the run's goods settings from world.hg: each good's class and rarity (crafts follow their ore), and each level's needs, as indices
+function hgGoodsCfg(h){ const o = (h && h.goods) || {}, cls = [], rar = [];
+  HG_GOODS.forEach((g, z) => { const x = o[g.id] || {}; cls[z] = g.cls === 4 ? 4 : HG_CLS[x.cls] && HG_CLS[x.cls].id !== "craft" ? x.cls : g.cls; rar[z] = HG_RAR[x.r] ? x.r : g.r; });
+  HG_GOODS.forEach((g, z) => { if (g.cls === 4) rar[z] = g.r != null ? g.r : Math.min(4, rar[g.fromI[0]] + 1); });
+  const rq = Array.isArray(h && h.req) && h.req.length === 6 ? h.req : HG_REQ_DEF;
+  const req = rq.map(q => ({c: HG_CLS.map(c => Math.max(0, Math.round(+(q || {})[c.id] || 0))), g: ((q || {}).goods || []).map(id => HG_GI[id]).filter(z => z != null)}));
+  return {cls, rar, req}; }
+// a municipality's economy level from the goods it has access to (acc: 1 for each good it has), as level + progress toward the next (0 to 0.99);
+// each level needs its own goods and every level's below (owner, 2026-12-12). Also what it still lacks for the next. Shared with the run's worker
+function hgEconCheck(acc, gc){ const NC = 6, have = new Array(NC).fill(0); for (let z = 0; z < acc.length; z++) if (acc[z]) have[gc.cls[z]]++;
+  const need = new Array(NC).fill(0), spec = new Set(); let lv = 0;
+  const met = () => need.every((x, c) => have[c] >= x) && [...spec].every(z => acc[z]);
+  for (let k = 0; k < 6; k++){ const q = gc.req[k]; q.c.forEach((x, c) => { if (x > need[c]) need[c] = x; }); q.g.forEach(z => spec.add(z)); if (!met()) break; lv = k + 1; }
+  let f = 0; const miss = {c: new Array(NC).fill(0), g: []};
+  if (lv < 6){ let tot = 0, got = 0; need.forEach((x, c) => { tot += x; got += Math.min(x, have[c]); miss.c[c] = Math.max(0, x - have[c]); });
+    spec.forEach(z => { tot++; if (acc[z]) got++; else miss.g.push(z); }); f = tot > 0 ? Math.min(0.99, got / tot) : 0; }
+  return {lv, f, e: lv + f, miss}; }
 const HG_SPLIT = {}; HG_GOODS.forEach(g => { if (g.pick != null) HG_SPLIT[g.layers[0]] = Math.max(HG_SPLIT[g.layers[0]] || 0, g.pick + 1); }); // lumped layer → how many it splits into
 // the run's split of the lumped layers: per map cell, which stone it holds (its own random stream from the run's seed)
 function hgSplitRoll(seed){ const r = mulberry(seed * 7727 + 59), out = {};
@@ -8891,12 +8918,6 @@ function hgSplitRoll(seed){ const r = mulberry(seed * 7727 + 59), out = {};
 // does good g draw on layer L at cell v in this run (split layers count only for the stone the cell rolled)
 const hgPickOk = (g, v, split) => g.pick == null || !split || !split[g.layers[0]] || split[g.layers[0]][v] === g.pick;
 const EC_LV = ["Destitute", "Meager", "Surviving", "Comfortable", "Wealthy", "Extravagant", "Opulent"];
-// food grades (owner, 2026-12-11): where ●●○ and ●●● begin for each food. Defaults: the thirds of the municipalities that have it on an
-// 8,000-year test run (seed 683105). Fruit, meat and fish: people fed a year per peopled domain hex; the crops: people fed a year by the domain
-const FOOD_GRADE_ROWS = [["Fruit", 45, 70], ["Meat", 50, 100], ["Fish", 50, 130], ["Wheat", 2500, 11500], ["Rice", 4000, 13000], ["Maize", 2500, 11500], ["Vegetables", 1500, 5000]]
-  .flatMap(([n, a, b], f) => { const wild = f < 3, u = wild ? "fed per hex" : "people fed", st = wild ? 1 : 100;
-    return [["grade" + n + "1", `${n} ●●○ from`, u, wild ? `${n} grades ●●○ where the domain yields enough to feed this many people a year for each peopled hex` : `${n} grades ●●○ where the domain grows enough to feed this many people a year`, 0, 1e7, st, a],
-      ["grade" + n + "2", `${n} ●●● from`, u, `${n} grades ●●● from this many`, 0, 1e7, st, b]]; });
 const HG_SECTIONS = [
   {name: "Time and the world", fields: [
     ["span", "End year", "", "The year the run ends. The run starts at year 0, when the origin species are born unless the timeline places them later.", 1000, 200000, 100, 20000],
@@ -8983,11 +9004,7 @@ const HG_SECTIONS = [
     ["reachC", "City reach", "hexes", "How far its domain can reach at the City size", 0, 30, 0.5, 6],
     ["reachS", "City-State reach", "hexes", "How far its domain can reach at the City-State size and above", 0, 30, 0.5, 9],
     ["pullFall", "Pull falloff", "power", "How fast a municipality's pull fades with distance: pull = city population ÷ (1 + hexes away)^this. Each hex goes to the municipality that pulls it hardest. Higher keeps a big city's hold close to home, so smaller municipalities survive inside its Reach (at 3, a city of a million pulls a hex 9 away like a village of 1,000 next door). 1 lets big cities take everything in Reach.", 0, 6, 0.1, 3],
-    "Farming in a domain",
-    ["ceilV", "Village farming ceiling", "0 to 1", "The Farming level a municipality at the Founding minimum raises its own hex toward; it falls off evenly to nothing one hex past its Reach. Between sizes it rises smoothly. Where the culture's own Farming level is higher, that holds.", 0, 1, 0.005, 0.05],
-    ["ceilT", "Town farming ceiling", "0 to 1", "As for villages, at the Town size", 0, 1, 0.005, 0.15],
-    ["ceilC", "City farming ceiling", "0 to 1", "As for villages, at the City size", 0, 1, 0.005, 0.35],
-    ["ceilS", "City-State farming ceiling", "0 to 1", "As for villages, at the City-State size and above", 0, 1, 0.005, 0.7],
+    "Farming in a domain (its ceiling follows the Economy Level: see Economy)",
     ["farmUp", "Farming improvement", "% per century", "Each century a domain hex's farming level closes this share of the gap to its target", 0, 100, 1, 5],
     ["farmDown", "Farming decline", "% per century", "Each century a hex outside every domain loses this share of the farming it gained, back toward its culture's own Farming level. Land that no longer pays to farm goes back to foraging. Set by the hex's ruling culture.", 0, 100, 1, 2],
     "Gravity and food",
@@ -8999,56 +9016,37 @@ const HG_SECTIONS = [
     ["abandonPop", "Abandonment population", "people", "A municipality whose city population stays below this for the abandonment time is abandoned. So is one whose own hex a stronger municipality pulls harder (absorbed).", 0, 10000000, 10, 50],
     ["abandonYrs", "Abandonment time", "years", "How long the city population must stay below the abandonment population, or the municipality absorbed. Checked each century.", 100, 5000, 100, 300],
   ]},
-  {name: "Trade", note: "Municipalities trade with one another (owner, 2026-12-10); foraging peoples don't. Each trade update, every living municipality's market area spreads out from its hex in travel days; two municipalities whose areas meet are neighbours, joined by the way their areas met. Each keeps what it needs and offers the rest; each short of a good buys it from the nearest that offers it along the network.", fields: [
-    ["tradeOn", "Trade", "", "Off: no trade, roads or Economy Levels", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
-    ["tradeYrs", "Trade interval", "years", "How often trade is worked out again (rounded to whole steps). Between updates the last trade holds.", 50, 2000, 50, 200],
+  {name: "Trade", note: "Municipalities trade goods for goods (owner, 2026-12-12); foraging peoples don't. Each trade update, every living municipality's market area spreads out from its hex in travel days; two municipalities whose areas meet are neighbours, and goods travel over any number of neighbours, by the quickest way.", fields: [
+    ["tradeOn", "Trade", "", "Off: no trade, roads or Economy Levels (every municipality stays Destitute)", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
+    ["tradeYrs", "Trade interval", "years", "How often trade is worked out again (rounded to whole steps): a turn. Between updates the last trade holds.", 50, 2000, 50, 200],
     "The network",
     ["tradeFoot", "Overland pace", "miles a day", "Pace on open, level ground; hills, mountains, altitude, forest, jungle, snow, ice and desert slow it, as in the Route tool. Roads speed it.", 1, 100, 1, 20],
     ["tradeBoat", "Boat pace", "miles a day", "Pace across open water, up to the generator's Water crossing. Boarding and landing cost half a day.", 1, 300, 1, 40],
     ["tradeDays", "Neighbours within", "days", "Two municipalities are trade neighbours only if the way between them takes at most this long", 1, 200, 1, 20],
     ["tradeRange", "Trade reach", "days", "The longest trip a good makes, over any number of neighbours", 1, 1000, 1, 90],
-    "Keeping and losing",
-    ["reserve", "Reserve", "%", "Each municipality keeps what it needs plus this share before it offers any of a good for trade: what keeps it solvent and healthy", 0, 500, 5, 20],
-    ["lossFood", "Food spoilage", "% a day", "Food lost for every day it travels", 0, 20, 0.1, 1],
-    ["lossGoods", "Goods lost", "% a day", "Other goods lost for every day they travel", 0, 20, 0.05, 0.3],
-    ["laborPop", "Workers for full output", "people", "A domain hex yields its resources in full with this many people on it, less with fewer", 1, 100000, 1, 50],
-    ["resYield", "Resource yield", "loads a year", "What a domain hex yields of a resource graded at the top (●●●), worked in full. A load is a unit of trade.", 0, 100000, 1, 20],
-    "Food grades: the dots the Goods tab gives each food. Fruit, meat and fish by how rich the domain is in them (people fed a year for each peopled hex); wheat, rice, maize and vegetables by how much the domain grows. Each pair is where ●●○ and ●●● begin; the defaults split a test run's municipalities into thirds.",
-    ...FOOD_GRADE_ROWS,
-    "Excess food: beyond what its people eat, a domain grows a little more of each kind of food to trade, never eaten at home. How much depends on that food's grade. Each is linkable to a culture dial.",
-    ["excess1", "Excess food at ●○○", "× its yield", "A food graded ●○○ yields this much more of it to trade (0.02 is 2%)", 0, 5, 0.005, 0.02],
-    ["excess2", "Excess food at ●●○", "× its yield", "A food graded ●●○", 0, 5, 0.005, 0.05],
-    ["excess3", "Excess food at ●●●", "× its yield", "A food graded ●●●", 0, 5, 0.005, 0.1],
-    "Roads: a hex's traffic is the value of goods passing a year, smoothed over time; roads speed overland travel (Track ×1.15, Trade route ×1.35, Major trade route ×1.6)",
-    ["roadRate", "Road building and decay", "% per century", "Each century a hex's traffic closes this share of the gap to the trade now passing, so roads grow where trade runs and decay where it stops", 0, 100, 1, 30],
-    ["roadTrack", "Track from", "value a year", "Traffic that makes a track", 0, 1e9, 10, 1000],
-    ["roadRoute", "Trade route from", "value a year", "Traffic that makes a trade route", 0, 1e9, 10, 8000],
-    ["roadMajor", "Major trade route from", "value a year", "Traffic that makes a major trade route", 0, 1e9, 100, 30000],
+    "Haul loss: a shipment loses one unit for every so many days on the road, by its rarity; the buyer still pays for every unit sent (the trader takes the profit). Payments lose units the same way.",
+    ...HG_RAR.map((n, k) => ["loss" + k, `${n}: a unit lost every`, "days", `A shipment of a ${n.toLowerCase()} good loses one unit for every this many days it travels`, 0.1, 1000, 0.1, k + 1]),
+    "Roads grow where trade runs and decay where it stops. Each speeds overland travel (Beaten path ×1.15, Cobbled road ×1.35, Brick road ×1.6) and cuts haul loss.",
+    ["roadRate", "Road building and decay", "% per century", "Each century a hex's traffic closes this share of the gap to the trade now passing", 0, 100, 1, 30],
+    ["roadTrack", "Beaten path from", "worth a turn", "Traffic (worth of goods passing a turn, both ways) that makes a beaten path", 0, 1e9, 1, 150],
+    ["roadRoute", "Cobbled road from", "worth a turn", "Traffic that makes a cobbled road", 0, 1e9, 1, 600],
+    ["roadMajor", "Brick road from", "worth a turn", "Traffic that makes a brick road", 0, 1e9, 1, 2000],
+    ["roadMit1", "Beaten path cuts haul loss by", "%", "", 0, 100, 1, 15],
+    ["roadMit2", "Cobbled road cuts haul loss by", "%", "", 0, 100, 1, 30],
+    ["roadMit3", "Brick road cuts haul loss by", "%", "", 0, 100, 1, 50],
   ]},
-  {name: "Economy", note: "Each municipality's Economy Level (owner, 2026-12-10) is separate from its size: a village can be rich and a city-state poor. It comes from the wealth per person of what it has: food, the goods it uses (its own and bought) up to what it would use at the most, and the value of what it sells. Destitute 0, Meager 1, Surviving 2, Comfortable 3, Wealthy 4, Extravagant 5, Opulent 6; it blends between them. It decides what it seeks: basic goods first, luxuries as it grows richer.", fields: [
-    ["econBase", "Meager at", "wealth a person", "Wealth a person that makes an economy Meager (level 1); food alone, enough for everyone, is worth 1", 0.01, 1000, 0.01, 1],
-    ["econStep", "Each level", "× wealth", "How much more wealth a person each level above needs", 1.05, 10, 0.05, 1.6],
-    ["tradeProfit", "Trade profit", "%", "Share of the value of what it sells a municipality earns", 0, 500, 5, 100],
-    "What each kind of good is worth, a load (food: a person fed for a year)",
-    ["valFood", "Food", "value", "", 0, 1000, 0.1, 1],
-    ["valBuild", "Construction", "value", "Wood, stone and fuel", 0, 100000, 1, 100],
-    ["valInd", "Industry", "value", "Ores", 0, 100000, 1, 150],
-    ["valMetal", "Metals", "value", "", 0, 100000, 1, 300],
-    ["valLux", "Luxury", "value", "Precious stones, salt and crafts", 0, 100000, 1, 400],
-    "What it seeks: each kind of good from the Economy Level shown, fully one level later. Food is always sought.",
-    ["openBuild", "Construction from", "level", "", 0, 6, 0.1, 1],
-    ["openInd", "Industry from", "level", "", 0, 6, 0.1, 2],
-    ["openMetal", "Metals from", "level", "", 0, 6, 0.1, 3],
-    ["openLux", "Luxury from", "level", "", 0, 6, 0.1, 4],
-    ["luxGrow", "Luxury appetite", "+ per level", "Past full, the appetite for luxuries grows by this much for each level higher", 0, 10, 0.1, 0.5],
-    "How much it uses at full appetite, loads a year for every 1,000 people",
-    ["needWood", "Wood", "loads", "", 0, 1000, 0.1, 4],
-    ["needStone", "Stone", "loads", "Any kind of stone", 0, 1000, 0.1, 3],
-    ["needFuel", "Fuel", "loads", "Oil, bitumen or coal", 0, 1000, 0.1, 1],
-    ["needOre", "Each ore", "loads", "Times each ore's weight: iron, copper and tin 1; gold, silver, lead and zinc 0.5; aluminium, nickel, platinum 0.1", 0, 1000, 0.1, 1],
-    ["needMetal", "Each metal", "loads", "Metals come with metalworking", 0, 1000, 0.1, 1],
-    ["needGems", "Precious stones", "loads", "Any gem or crystal", 0, 1000, 0.1, 1],
-    ["needSalt", "Salt", "loads", "", 0, 1000, 0.1, 1],
+  {name: "Economy", note: "No money: goods for goods (owner, 2026-12-12). A municipality's Economy Level is a checklist of the goods it has access to (in its domain, made, or at least one unit bought that arrived), each level needing its own goods and every level's below. Every municipality trades for what its next level needs, paying with goods of its own domain; rarity sets what a unit is worth. The goods and the levels' needs are in the tables below.", fields: [
+    "What a unit is worth, by rarity",
+    ...HG_RAR.map((n, k) => ["worth" + k, n, "worth", "", 0, 100000, 0.5, 2 ** k]),
+    "What a domain yields: each hex holds 1 to 15 units of a resource (its grade); a domain works all it holds",
+    ["yieldLow", "Yield at Destitute", "% of potential", "A Destitute domain yields this share of its potential, rising evenly by level to all of it at Opulent. Farmed crops are never held back (farming has its own gates).", 0, 100, 0.5, 14.3],
+    ["useOwn", "Its own use", "%", "Each municipality uses this share of each good its domain yields (rounded up); the rest it can trade or craft", 0, 100, 1, 30],
+    ["useFood", "More food a size", "%", "Food: its own use rises this much for each size above village (town, city, city-state)", 0, 100, 1, 10],
+    ["foodUnitWild", "Wild food a unit", "people fed", "A hex's fruit, meat or fish is one unit for every this many people it feeds a year (up to 15)", 0.1, 1e6, 0.5, 10],
+    ["foodUnitCrop", "Crops a unit", "people fed", "A hex's wheat, rice, maize or vegetables is one unit for every this many people it feeds a year (up to 15)", 0.1, 1e6, 1, 60],
+    "Farming: each domain hex moves toward its municipality's farming ceiling, which follows its Economy Level, falling off evenly to nothing one hex past its Reach",
+    ["ceilLo", "Farming ceiling at Destitute", "0 to 1", "Rising evenly by level to the Opulent ceiling", 0, 1, 0.005, 0.02],
+    ["ceilHi", "Farming ceiling at Opulent", "0 to 1", "", 0, 1, 0.005, 0.16],
   ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
@@ -9071,14 +9069,21 @@ function hgCfg(){
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   // founding by crowding (2026-12-09): a file from before it keeps abandonment at the old default of 500 people, more than many new villages hold; move it to 50
   if (h.foundMin === undefined && h.popV !== undefined && h.abandonPop === 500) h.abandonPop = 50;
-  delete h.popV; delete h.foundPop; delete h.outsiders; delete h.needCrystals; // settings that are gone
+  delete h.popV; delete h.foundPop; delete h.outsiders; delete h.needCrystals;
+  for (const k of ["reserve", "lossFood", "lossGoods", "laborPop", "resYield", "excess1", "excess2", "excess3", "econBase", "econStep", "tradeProfit", "valFood", "valBuild", "valInd", "valMetal", "valLux", "openBuild", "openInd", "openMetal", "openLux", "luxGrow", "needWood", "needStone", "needFuel", "needOre", "needMetal", "needGems", "needSalt", "ceilV", "ceilT", "ceilC", "ceilS"]) delete h[k];
+  for (const k of Object.keys(h)) if (/^grade[A-Z][a-z]+[12]$/.test(k)) delete h[k]; // the goods-for-goods economy (2026-12-12) replaced these // settings that are gone
   for (const [k, f] of Object.entries(HG_FIELDS)){
     if (f[8]){ if (!f[8].some(o => o[0] === h[k])) h[k] = f[7]; continue; }
     if (!(typeof h[k] === "number" && isFinite(h[k]))) h[k] = f[7]; h[k] = Math.max(f[4], Math.min(f[5], h[k])); }
   if (typeof h.newSeed !== "boolean") h.newSeed = true;
   h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; h.hearthAuto = h.hearthAuto || {}; h.off = h.off && typeof h.off === "object" ? h.off : {}; h.hold = h.hold && typeof h.hold === "object" ? h.hold : {}; // hold: markers set to At (held back until their year) rather than By
   if (!("farmAt" in h)) h.farmAt = typeof h.farmForce === "number" ? h.farmForce : null; delete h.farmForce; // Force farming from year became the timeline's Farming marker (2026-12-08)
-  if (!(typeof h.farmAt === "number" && isFinite(h.farmAt) && h.farmAt >= 0)) h.farmAt = null; return h;
+  if (!(typeof h.farmAt === "number" && isFinite(h.farmAt) && h.farmAt >= 0)) h.farmAt = null;
+  // the goods-for-goods economy (2026-12-12): each good's class and rarity, each level's needs; road traffic is now counted in worth, so the old thresholds go
+  if (h.econV !== 2){ for (const k of ["roadTrack", "roadRoute", "roadMajor"]) h[k] = HG_FIELDS[k][7]; h.econV = 2; }
+  if (!h.goods || typeof h.goods !== "object" || Array.isArray(h.goods)) h.goods = {};
+  if (!Array.isArray(h.req) || h.req.length !== 6) h.req = clone(HG_REQ_DEF);
+  return h;
 }
 // every species, its lineage's origin species first: {id, name, lineage, lineageName, fam, core, origin (index), color}
 function hgPeoples(){
@@ -9138,9 +9143,9 @@ const hgPrefs = id => { const h = speciesHabitat(id) || {}; return HAB_DIMS.filt
 
 // run hgCore in a worker built from this page's own code (no separate file); resolves true when it finishes, false if stopped
 function hgWorkerSrc(){
-  const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, HG_CMAX, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO, HG_GOODS, HG_MARKETS};
+  const data = {HG_LINKABLE, HG_GAME_KEYS, HG_IDLE, HG_CMAX, CULTURE_SUP, SUPERSTITIONS, CG_FEATURES_MIN, HG_ON, HG_VO, HG_CO, HG_GOODS};
   const arrows = {clone, featW, featNum, featIsSet, featSet, parVal, valTxt, featMult, dialVars, featureFx, varName, hgField, multTxt, cgSlice, cgWrap};
-  const fns = [MinHeap, mulberry, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
+  const fns = [MinHeap, mulberry, hgEconCheck, hgFoodFns, hgCore, cgAxes, cultureParams, cgRead, cgSupRoll, cgDrift, hgRollCulture, hgCultureNameRoll];
   return `"use strict";\nlet lib = {cultureDials: []}, cgTime = {}; const HG_FIELDS = {};\n` +
     Object.entries(data).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};\n`).join("") +
     Object.entries(arrows).map(([k, f]) => `const ${k} = ${f};\n`).join("") + fns.map(String).join("\n") +
@@ -9278,7 +9283,7 @@ function hgCore(I, post){
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
     const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands"];
-    const CAP1 = new Set(["farmLevel", "ceilV", "ceilT", "ceilC", "ceilS"]); // settings that can't pass 1
+    const CAP1 = new Set(["farmLevel", "ceilLo", "ceilHi"]); // settings that can't pass 1
     const PCTS = new Set(PCT); let eb = null; // eb: the generator's own settings, capped; a culture's are those with its drivers applied
     const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); CAP1.forEach(k => eb[k] = Math.min(1, eb[k])); }
       const o = {...eb}; for (const mk in m){ const k = mk[0] === "=" ? mk.slice(1) : mk; if (!(k in eb)) continue; let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); o[k] = v; } return o; };
@@ -9322,7 +9327,7 @@ function hgCore(I, post){
     const muRnd = mulberry(C.seed * 3571 + 13), muNames = new Set(); // names, from their own stream
     const muPs = m => m.cu >= 0 && CU[m.cu] ? CU[m.cu].ps : base0; // the controlling culture's settings
     const muLvOf = t => t >= C.popS ? 3 : t >= C.popC ? 2 : t >= C.popT ? 1 : 0; // the size's name: 0 Village, 1 Town, 2 City, 3 City-State
-    const REACH = ["reachV", "reachT", "reachC", "reachS"], CEIL = ["ceilV", "ceilT", "ceilC", "ceilS"];
+    const REACH = ["reachV", "reachT", "reachC", "reachS"];
     // Reach and farming ceiling rise smoothly with city population (owner, 2026-12-09): each setting belongs to a size (the Founding minimum,
     // Town, City, City-State), and between two sizes it follows the logarithm of the population; past City-State it holds
     const muSize = (q, t, keys) => { const xs = [Math.max(1, C.foundMin), C.popT, C.popC, C.popS];
@@ -9371,10 +9376,10 @@ function hgCore(I, post){
       // a municipality holding its own hex inside a larger one's Reach counts within it, for the accounts (the larger one pulling hardest there after itself)
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue; const p = DOM[m.i] === n ? DOM2[m.i] : -1; m.par = p >= 0 && T[MU[p].i] > T[m.i] ? p : -1; }
       if (KD.length < MU.length){ KD = new Float64Array(MU.length * 2); TD = new Float64Array(MU.length * 2); }
-      // farming: a domain hex moves toward its municipality's ceiling, falling off evenly to nothing one hex past its Reach;
-      // a hex outside every domain loses what it gained, back toward its culture's own Farming level
+      // farming: a domain hex moves toward its municipality's ceiling, which follows its Economy Level (owner, 2026-12-12: Destitute to Opulent,
+      // evenly), falling off evenly to nothing one hex past its Reach; a hex outside every domain loses what it gained, back toward its culture's own Farming level
       for (let i = 0; i < nL; i++){ const n = DOM[i];
-        if (n >= 0){ const m = MU[n], q = muPs(m), tg = Math.min(1, muSize(q, T[m.i], CEIL)) * Math.max(0, 1 - DD[i] / (m.reach + 1)), o = LV[i];
+        if (n >= 0){ const m = MU[n], q = muPs(m), e = Math.max(0, Math.min(6, (trOn && n < EC.length ? EC[n] : 0) || 0)), tg = Math.min(1, q.ceilLo + (q.ceilHi - q.ceilLo) * e / 6) * Math.max(0, 1 - DD[i] / (m.reach + 1)), o = LV[i];
           LV[i] += (tg - LV[i]) * Math.min(1, q.farmUp / 100); if (LV[i] > o && ekQ){ const e = ekAt(ekQ, i); if (e > EK[i]) EK[i] = e; } }
         else if (LV[i] > 0){ LV[i] -= LV[i] * Math.min(1, QH(i).farmDown / 100); if (LV[i] < 1e-5) LV[i] = 0; } }
     };
@@ -9404,15 +9409,18 @@ function hgCore(I, post){
         const fr = mv / T[i]; each(i, s => { const j = i * NS + s, v = P[j] * fr; P[j] -= v; P[c * NS + s] += v; setBit(c, s); });
         T[i] -= mv; T[c] += mv; prune(i); }
       flushPend(); };
-    // ---- trade and economy (owner, 2026-12-10): see the Trade and Economy settings ----
-    const trOn = muOn && C.tradeOn === "on", NG = HG_GOODS.length, NMK = HG_MARKETS.length, hexKm = hexMi * 1.609344, ROADM = [1, 1.15, 1.35, 1.6];
-    const GM = HG_GOODS.map(g => g.m), FOODG = [-1, -1, -1, -1, -1, -1, -1]; HG_GOODS.forEach((g, z) => { if (g.food != null) FOODG[g.food] = z; });
-    const VAL = [C.valFood, C.valBuild, C.valInd, C.valMetal, C.valLux], OPEN = [0, C.openBuild, C.openInd, C.openMetal, C.openLux];
-    const MKC = HG_MARKETS.map(m => m.cat), MKNEED = HG_MARKETS.map(m => m.req ? 0 : m.need ? C[m.need] * (m.w || 1) : 0); // loads a year per 1,000 people at full appetite
+    // ---- trade and economy: goods for goods (owner, 2026-12-12); see the Trade and Economy settings ----
+    const trOn = muOn && C.tradeOn === "on", NG = HG_GOODS.length, hexKm = hexMi * 1.609344, ROADM = [1, 1.15, 1.35, 1.6];
+    const FOODG = [-1, -1, -1, -1, -1, -1, -1]; HG_GOODS.forEach((g, z) => { if (g.food != null) FOODG[g.food] = z; });
+    const GC = I.gc, GCLS = GC.cls, VAL = HG_GOODS.map((g, z) => Math.max(1e-6, C["worth" + GC.rar[z]])), LOSSD = HG_GOODS.map((g, z) => Math.max(0.01, C["loss" + GC.rar[z]])); // worth of a unit; days per unit lost
+    const MIT = [0, C.roadMit1, C.roadMit2, C.roadMit3].map(x => Math.max(0, Math.min(1, x / 100))), CROP = HG_GOODS.map(g => g.food != null && g.food >= 3);
+    const UNITF = HG_GOODS.map(g => g.food == null ? 0 : Math.max(0.01, g.food < 3 ? C.foodUnitWild : C.foodUnitCrop)); // people fed a year by a unit of a food
+    const FUEL = [], CRAFTS = []; HG_GOODS.forEach((g, z) => { if (GCLS[z] === 2) FUEL.push(z); if (g.fromI) CRAFTS.push(z); });
+    FUEL.sort((a, b) => VAL[a] - VAL[b]); CRAFTS.sort((a, b) => VAL[b] - VAL[a]); // cheapest fuel burns first; the worthiest craft is made first
+    const ORDER = HG_GOODS.map((g, z) => z).sort((a, b) => VAL[a] - VAL[b] || a - b); // goods are traded cheapest first, so a need is met as cheaply as it can be
     const ROAD = new Uint8Array(nL), TRF = new Float32Array(nL), CF = new Float64Array(nL); // each hex's road level, smoothed traffic, and the traffic of this update
     const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
-    let EC = new Float32Array(64).fill(1), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and net food bought (people fed); the latest trade, for snapshots
-    const appetite = (E, c) => { if (c === 0) return 1; const a = Math.max(0, Math.min(1, E - OPEN[c] + 1)); return c === 4 ? a * (1 + C.luxGrow * Math.max(0, E - OPEN[c])) : a; };
+    let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
     // what hex i's food comes from under its ruler: 0 gathering, 1 hunting (and herding), 2 fishing, 3 grain, 4 rice, as shares
     const foodParts = i => { const k = RU[i], q = k >= 0 ? CU[k].ps : base0, farms = k >= 0 && CU[k].farms, z = zone[i]; FP.fill(0); let g = 0, h = 0;
       if (z >= 0){ const tf = Math.max(0, 1 - q.snowW / 100 * I.snw[i]) / (1 + rel[i] / q.reliefHalf); g = tf * q.peakGather * I.npp[i] * (1 - q.soilW / 100 * (1 - I.soil[i])); h = tf * q.peakGame * I.snpp[i] * q[GAME_KEYS[z]]; }
@@ -9421,7 +9429,7 @@ function hgCore(I, post){
       FP[0] = g; FP[1] = h; FP[2] = s; if (f > 0){ const c = I.stp[i]; if (c === 1) FP[4] = f; else if (I.fl[i] > 0 && c !== 5) FP[c === 2 ? 3 : c === 3 ? 5 : 6] = f; else FP[1] += f; }
       const t = g + h + s + f; if (t > 0) for (let z = 0; z < 7; z++) FP[z] /= t; else FP[0] = 1; };
     const trade = (y, yrs) => {
-      const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2).fill(1); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
+      const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
       FI.fill(0);
       // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
       const kmDay = C.tradeFoot * 1.609344, boat = C.tradeBoat * 1.609344, half = C.tradeDays / 2, wr = Math.floor(C.waterMi / hexMi + 1e-9) + 1;
@@ -9444,69 +9452,96 @@ function hgCore(I, post){
       for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
       const adjN = new Int32Array(2 * NE), adjE = new Int32Array(2 * NE), fillAt = deg.slice(0, NM);
       for (let e = 0; e < NE; e++){ let q = fillAt[EA[e]]++; adjN[q] = EB[e]; adjE[q] = e; q = fillAt[EB[e]]++; adjN[q] = EA[e]; adjE[q] = e; }
-      // what each domain yields: food by kind (the people its land feeds), and its resources, worked by the people there
-      const S = new Float64Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM), NH = new Int32Array(NM);
-      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const t = T[i]; if (!(t > 0)) continue; POP[n] += t; NH[n]++;
-        const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let z = 0; z < 7; z++) if (FP[z] > 0 && FOODG[z] >= 0) S[n * NG + FOODG[z]] += K * FP[z]; }
-        const lab = Math.min(1, t / C.laborPop); for (let z = I.resS[i]; z < I.resS[i + 1]; z++) S[n * NG + I.resG[z]] += I.resX[z] * C.resYield * lab; }
-      // each market: what it would use now, what it keeps, what it offers, and what it is short of
-      const D = new Float64Array(NM * NMK), OF = new Float64Array(NM * NMK), SH = new Float64Array(NM * NMK), SM = new Float64Array(NM * NMK), IMP = new Float64Array(NM * NMK), EXP = new Float64Array(NM * NMK);
-      const OFG = new Float64Array(NM * NG), XS = new Float64Array(NM * NG), XF = new Float64Array(NM); // what it offers of each good; its excess food by kind, and in all
-      // food grades (owner, 2026-12-11): fruit, meat and fish by how rich the domain is in them (people fed a year per peopled hex);
-      // wheat, rice, maize and vegetables by how much the domain grows. 0 to 1: ●○○ below the first threshold, ●●○ below the second, ●●● above
-      const FQ = new Float32Array(NM * 7), fqOf = (r, a, b) => r <= 0 ? 0 : r < a ? 0.34 * r / a : r < b ? 0.34 + 0.33 * (r - a) / Math.max(1e-9, b - a) : Math.min(1, 0.67 + 0.33 * (r - b) / Math.max(1e-9, b));
-      const FQT = ["Fruit", "Meat", "Fish", "Wheat", "Rice", "Maize", "Vegetables"].map(k => [C["grade" + k + "1"], C["grade" + k + "2"]]);
-      for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(NH[n] > 0)) continue;
-        for (let f = 0; f < 7; f++){ const z = FOODG[f], x = z >= 0 ? S[n * NG + z] : 0; if (x > 0) FQ[n * 7 + f] = fqOf(f < 3 ? x / NH[n] : x, FQT[f][0], FQT[f][1]); } }
-      for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(POP[n] > 0)) continue; const E = EC[n];
-        for (let z = 0; z < NG; z++){ const x = S[n * NG + z]; if (x > 0) SM[n * NMK + GM[z]] += x; }
-        for (let m = 0; m < NMK; m++){ const j = n * NMK + m, c = MKC[m], d = m === 0 ? POP[n] : POP[n] / 1000 * MKNEED[m] * appetite(E, c); D[j] = d;
-          const keep = Math.min(SM[j], d * (1 + C.reserve / 100)); OF[j] = SM[j] - keep; SH[j] = Math.max(0, d - SM[j]); }
-        for (let z = 0; z < NG; z++){ const x = S[n * NG + z], j = n * NMK + GM[z]; if (x > 0 && OF[j] > 0) OFG[n * NG + z] = OF[j] * x / SM[j]; }
-        // excess food (owner, 2026-12-10): each kind grows a little more to trade, by its food grade (●○○, ●●○, ●●●), at the controlling culture's
-        // Excess food; never eaten at home. None where its people are short of food: they eat first
-        const q = muPs(MU[n]), F = SM[n * NMK]; if (F > 0 && !(SH[n * NMK] > 0)) for (let f = 0; f < 7; f++){ const z = FOODG[f]; if (z < 0) continue; const x = S[n * NG + z]; if (!(x > 0)) continue;
-          const sh = FQ[n * 7 + f], e = x * (sh < 0.34 ? q.excess1 : sh < 0.67 ? q.excess2 : q.excess3); if (!(e > 0)) continue;
-          XS[n * NG + z] = e; XF[n] += e; OF[n * NMK] += e; OFG[n * NG + z] += e; } }
-      // each market in turn: everyone short buys from the nearest that offers, nearest first, in up to three rounds
-      const EF = new Float64Array(NE), dist = new Float64Array(NM), src = new Int32Array(NM), pe = new Int32Array(NM), dn = new Uint8Array(NM);
-      const ship = {a: [], b: [], g: [], x: [], d: []}, ord = [];
-      for (let m = 0; m < NMK; m++){ const loss = Math.min(0.99, (m === 0 ? C.lossFood : C.lossGoods) / 100), val = VAL[MKC[m]];
-        for (let round = 0; round < 3; round++){
-          let any = false; for (let n = 0; n < NM; n++) if (OF[n * NMK + m] > 1e-6){ any = true; break; } if (!any) break;
-          let short = false; for (let n = 0; n < NM; n++) if (SH[n * NMK + m] > 1e-6){ short = true; break; } if (!short) break;
-          dist.fill(Infinity); src.fill(-1); pe.fill(-1); dn.fill(0); const h = new MinHeap();
-          for (let n = 0; n < NM; n++) if (OF[n * NMK + m] > 1e-6){ dist[n] = 0; src[n] = n; h.push(0, n); }
+      // each link's haul-loss days: its days, less what the roads along it cut (each hex's cut, averaged over the link's hexes)
+      const ELD = new Float64Array(NE), mitW = u => { let c = 0, x = 0; for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++){ c++; x += MIT[ROAD[u]]; } return [c, x]; };
+      for (let e = 0; e < NE; e++){ const p = mitW(EU[e]), q = mitW(EV[e]), c = p[0] + q[0]; ELD[e] = ED[e] * (1 - (c ? (p[1] + q[1]) / c : 0)); }
+      // what each domain yields, in units: a resource is its grade (1 to 15) in every domain hex, worked in full; a food is the people the hex's
+      // land feeds with it ÷ the people a unit feeds (up to 15). Below Opulent only part of the potential is yielded (farmed crops excepted);
+      // the municipality uses its share (rounded up) and can trade or craft the rest (owner, 2026-12-12)
+      const RAW = new Float64Array(NM * NG), U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = new Float64Array(NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
+      const ACC = new Uint8Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM), HUN = new Float64Array(NM);
+      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
+        if (T[i] > 0){ POP[n] += T[i]; const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
+        for (let z = I.resS[i]; z < I.resS[i + 1]; z++) RAW[b + I.resG[z]] += Math.round(I.resX[z] * 15); }
+      const live = []; for (let n = 0; n < NM; n++) if (MU[n].end == null) live.push(n);
+      for (const n of live){ const b = n * NG, gate = Math.min(1, (C.yieldLow + (100 - C.yieldLow) * Math.floor(Math.min(6, EC[n] || 0)) / 6) / 100);
+        for (let z = 0; z < NG; z++){ const r = RAW[b + z]; if (!(r > 0)) continue; ACC[b + z] = 1; const u = CROP[z] ? r : r * gate;
+          const sh = Math.min(1, (C.useOwn + (HG_GOODS[z].food != null ? C.useFood * MU[n].lv : 0)) / 100), c = Math.min(u, Math.ceil(u * sh - 1e-9));
+          U[b + z] = u; USE[b + z] = c; NAT[b + z] = u - c; }
+        HUN[n] = Math.max(0, POP[n] - FOOD[n]); }
+      const accOf = n => ACC.subarray(n * NG, n * NG + NG), hasCls = (n, c) => { const b = n * NG; for (let z = 0; z < NG; z++) if (ACC[b + z] && GCLS[z] === c) return true; return false; };
+      const canCraft = n => hasCls(n, 2) && hasCls(n, 1) && hasCls(n, 3); // crafting begins with a fuel, a construction good and an ore (owner, 2026-12-12)
+      const have = (n, z) => NAT[n * NG + z] + HOLD[n * NG + z];
+      const take = (n, z, x) => { const j = n * NG + z, h = Math.min(HOLD[j], x); HOLD[j] -= h; NAT[j] = Math.max(0, NAT[j] - (x - h)); };
+      // what it seeks: for its next level, each class it lacks goods of (any of that class it hasn't got, so many of them) and each particular
+      // good; for a craft it needs, the ore it lacks and a fuel if it has none. Each want: {gs: the goods that answer it, k: how many more}
+      const wantsOf = n => { const ec = hgEconCheck(accOf(n), GC), W = [], b = n * NG; if (ec.lv >= 6) return W;
+        ec.miss.c.forEach((k, c) => { if (!(k > 0)) return; const gs = new Set(); for (let z = 0; z < NG; z++) if (GCLS[z] === c && !ACC[b + z]) gs.add(z); if (gs.size) W.push({gs, k}); });
+        for (const z of ec.miss.g) W.push({gs: new Set([z]), k: 1});
+        const need = CRAFTS.filter(c => !ACC[b + c] && W.some(w => w.gs.has(c)));
+        if (need.length){ for (const c of need){ const g = HG_GOODS[c];
+            for (const z of g.fromI) if (have(n, z) < 1) W.push({gs: new Set([z]), k: 1, inp: true});
+            if (g.altI && g.altI.reduce((x, z) => x + have(n, z), 0) < 1) W.push({gs: new Set(g.altI), k: 1, inp: true}); }
+          if (FUEL.reduce((x, z) => x + have(n, z), 0) < 1) W.push({gs: new Set(FUEL), k: 1, inp: true}); }
+        return W; };
+      const met = (W, z) => { for (const w of W) if (w.k > 0 && w.gs.has(z)) w.k--; };
+      // crafting: 1 ore + 1 fuel make 1 metal (bronze: copper and tin or arsenic); a craft it decides on uses up all it can. First only the crafts its
+      // next level needs; in the last round any craft worth more than what goes into it. A craft counts as its own good, to sell or pay with
+      const craft = (n, all, W) => { if (!FUEL.length || !canCraft(n)) return; const b = n * NG;
+        for (const c of CRAFTS){ const g = HG_GOODS[c], needed = !!W && !ACC[b + c] && W.some(w => w.k > 0 && w.gs.has(c));
+          if (!needed){ if (!all) continue; const inV = g.fromI.reduce((x, z) => x + VAL[z], 0) + (g.altI ? Math.min(...g.altI.map(z => VAL[z])) : 0) + VAL[FUEL[0]]; if (VAL[c] <= inV) continue; }
+          let x = Math.min(FUEL.reduce((t, z) => t + have(n, z), 0), ...g.fromI.map(z => have(n, z)), g.altI ? g.altI.reduce((t, z) => t + have(n, z), 0) : Infinity); x = Math.floor(x + 1e-9); if (x < 1) continue;
+          for (const z of g.fromI) take(n, z, x);
+          if (g.altI){ let r = x; for (const z of g.altI){ const t = Math.min(have(n, z), r); take(n, z, t); r -= t; } }
+          { let r = x; for (const z of FUEL){ const t = Math.min(have(n, z), r); take(n, z, t); r -= t; if (r <= 1e-9) break; } }
+          NAT[b + c] += x; MADE[b + c] += x; ACC[b + c] = 1; if (W) met(W, c); } };
+      // trade: for each good, cheapest first, everyone who seeks it buys from the nearest that has a unit to spare, nearest first. A shipment loses a
+      // unit for every so many days (by rarity; roads cut it); the buyer pays for every unit sent, in its own goods (those the seller lacks first,
+      // then the cheapest), and those lose units on the way the same way. What arrives counts toward access from one unit, and food feeds
+      const EF = new Float64Array(NE), key = new Float64Array(NM), dist = new Float64Array(NM), ld = new Float64Array(NM), src = new Int32Array(NM), pe = new Int32Array(NM), dn = new Uint8Array(NM);
+      const ship = {a: [], b: [], g: [], x: [], d: [], k: []}, seeks = new Uint8Array(NM), ord = [], pl = [];
+      const pay = (n, s, P, L) => { const b = n * NG; pl.length = 0; for (let z = 0; z < NG; z++) if (NAT[b + z] > 1e-9) pl.push(z);
+        pl.sort((p, q) => (ACC[s * NG + p] - ACC[s * NG + q]) || (VAL[p] - VAL[q])); let rem = P;
+        for (const h of pl){ if (rem <= 1e-9) break; const x = Math.min(NAT[b + h], rem / VAL[h]); NAT[b + h] -= x; rem -= x * VAL[h];
+          const a = x - L / LOSSD[h]; ship.a.push(n); ship.b.push(s); ship.g.push(h); ship.x.push(x); ship.d.push(Math.max(0, a)); ship.k.push(1);
+          if (a > 0){ HOLD[s * NG + h] += a; if (a >= 1) ACC[s * NG + h] = 1; if (UNITF[h]) FI[s] += a * UNITF[h]; } } };
+      const worth = n => { const b = n * NG; let w = 0; for (let z = 0; z < NG; z++) w += NAT[b + z] * VAL[z]; return w; };
+      for (let round = 0; round < 3; round++){
+        const W = []; for (const n of live) W[n] = wantsOf(n);
+        for (const n of live) craft(n, round === 2, W[n]);
+        for (const z of ORDER){ const isF = UNITF[z] > 0; let anyB = false, anyS = false; seeks.fill(0);
+          for (const n of live){ if (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0)){ seeks[n] = 1; anyB = true; } if (NAT[n * NG + z] >= 1) anyS = true; }
+          // each buyer finds the seller that can land the most of it: one search from every seller at once, keyed by haul-loss days less the
+          // seller's spare units (in days of loss), within the trade reach; twice, so a buyer whose seller ran out tries again
+          for (let pass = 0; pass < 2 && anyB && anyS; pass++){
+          key.fill(Infinity); dist.fill(Infinity); ld.fill(0); src.fill(-1); pe.fill(-1); dn.fill(0); const h = new MinHeap();
+          for (const n of live) if (NAT[n * NG + z] >= 1){ key[n] = -NAT[n * NG + z] * LOSSD[z]; dist[n] = 0; src[n] = n; h.push(key[n], n); }
           ord.length = 0;
-          while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (SH[u * NMK + m] > 1e-6 && src[u] !== u) ord.push(u);
-            for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = dist[u] + ED[e]; if (nd <= C.tradeRange && nd < dist[v]){ dist[v] = nd; src[v] = src[u]; pe[v] = e; h.push(nd, v); } } }
-          let moved = false;
-          for (const n of ord){ const s = src[n], js = s * NMK + m, jn = n * NMK + m; if (!(OF[js] > 1e-6)) continue;
-            const keep = Math.pow(1 - loss, dist[n]), amt = Math.min(SH[jn] / keep, OF[js]); if (!(amt > 1e-6)) continue;
-            const f = amt / OF[js]; OF[js] -= amt; SH[jn] -= amt * keep; IMP[jn] += amt * keep; EXP[js] += amt; moved = true;
-            for (let z = 0; z < NG; z++){ if (GM[z] !== m) continue; const o = OFG[s * NG + z]; if (!(o > 0)) continue; const gx = o * f; OFG[s * NG + z] -= gx;
-              ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(gx); ship.d.push(gx * keep); }
-            for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += amt * val; u = EA[e] === u ? EB[e] : EA[e]; } }
-          if (!moved) break; } }
-      // Economy Level: wealth a person from food, the goods it uses up to the most it would use, and what it earns selling
-      for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(POP[n] > 0)) continue; let w = 0;
-        for (let m = 0; m < NMK; m++){ const j = n * NMK + m, c = MKC[m], have = SM[j] - (m === 0 ? Math.max(0, EXP[j] - XF[n]) : EXP[j]) + IMP[j], sat = m === 0 ? POP[n] : POP[n] / 1000 * MKNEED[m] * appetite(6, c);
-          w += VAL[c] * (Math.min(have, sat) + C.tradeProfit / 100 * EXP[j]); }
-        const pp = w / POP[n]; EC[n] = Math.max(0, Math.min(6, 1 + Math.log(Math.max(1e-9, pp) / C.econBase) / Math.log(C.econStep)));
-        FI[n] = IMP[n * NMK] - Math.max(0, EXP[n * NMK] - XF[n]); } // food sold out of its excess takes nothing from its people
-      // roads: each hex's traffic moves toward the value passing it a year; the level follows
+          while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (seeks[u] && src[u] !== u) ord.push(u);
+            for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = dist[u] + ED[e], nk = key[u] + ELD[e]; if (nd <= C.tradeRange && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
+          for (const n of ord){ const s = src[n], js = s * NG + z; if (!(NAT[js] >= 1)) continue;
+            const acc = W[n].some(w => w.k > 0 && w.gs.has(z)), lost = ld[n] / LOSSD[z];
+            let want = acc ? 1 : 0; if (isF && HUN[n] > 0) want = Math.max(want, HUN[n] / UNITF[z]); if (!(want > 0)) continue;
+            const q = Math.min(NAT[js], want + lost, worth(n) / VAL[z]), arr = q - lost; if (!(arr > 1e-6) || (acc && !(isF && HUN[n] > 0) && arr < 1 - 1e-9)) continue;
+            NAT[js] -= q; pay(n, s, q * VAL[z], ld[n]);
+            HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
+            ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(q); ship.d.push(arr); ship.k.push(0);
+            const tv = 2 * q * VAL[z]; for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
+          anyB = false; anyS = false; for (const n of live){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
+      for (const n of live) craft(n, true, null); // what is left: made into crafts worth more, for access
+      for (const n of live) EC[n] = hgEconCheck(accOf(n), GC).e;
+      // roads: each hex's traffic moves toward the worth passing it a turn; the level follows
       CF.fill(0);
       const walk = (u, x) => { for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++) CF[u] += x; };
       for (let e = 0; e < NE; e++){ if (!(EF[e] > 0)) continue; walk(EU[e], EF[e]); walk(EV[e], EF[e]); }
       const r = 1 - Math.pow(1 - Math.min(1, C.roadRate / 100), yrs / 100);
       for (let i = 0; i < nL; i++){ TRF[i] += (CF[i] - TRF[i]) * r; const t = TRF[i]; ROAD[i] = t >= C.roadMajor ? 3 : t >= C.roadRoute ? 2 : t >= C.roadTrack ? 1 : 0; }
-      // what each domain yields, for the popups: only goods it has
-      const na = [], ng = [], nx = [], nxx = [], nq = []; for (let n = 0; n < NM; n++){ if (MU[n].end != null) continue; for (let z = 0; z < NG; z++){ const x = S[n * NG + z]; if (x > 1e-3){ na.push(n); ng.push(z); nx.push(x); nxx.push(XS[n * NG + z]); nq.push(HG_GOODS[z].food != null ? FQ[n * 7 + HG_GOODS[z].food] : 0); } } }
-      const nd = [], dg = []; for (let n = 0; n < NM; n++){ if (MU[n].end != null || !(POP[n] > 0)) continue; for (let m = 0; m < NMK; m++){ const d = D[n * NMK + m]; if (d > 1e-3){ nd.push(n); dg.push(m); } } }
+      // for the popups: each domain's goods (its potential, what it yields, what it uses) and what each made
+      const na = [], ng = [], nr = [], nu = [], nc = [], ca = [], cg = [], cx = [];
+      for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (RAW[b + z] > 0){ na.push(n); ng.push(z); nr.push(RAW[b + z]); nu.push(U[b + z]); nc.push(USE[b + z]); } if (MADE[b + z] > 0){ ca.push(n); cg.push(z); cx.push(MADE[b + z]); } } }
       TRD = {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
-        sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d),
-        na: Int32Array.from(na), ng: Uint8Array.from(ng), nx: Float32Array.from(nx), nxx: Float32Array.from(nxx), nq: Float32Array.from(nq), nh: Int32Array.from(NH), dn: Int32Array.from(nd), dm: Uint8Array.from(dg),
-        dv: Float32Array.from(nd.map((n, q) => D[n * NMK + dg[q]])), pop: Float32Array.from(POP)};
+        sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d), sk: Uint8Array.from(ship.k),
+        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), pop: Float32Array.from(POP)};
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
@@ -9784,10 +9819,10 @@ async function hgRun(hearthsOnly){
     resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
-      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
+      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
-    const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
+    const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
       auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], live}; HG.rev++; HG.view = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
@@ -9899,19 +9934,23 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // ---------- trade in a run (owner, 2026-12-10) ----------
 // an Economy Level by name: the nearest marker, or between two when it sits between them
 const ecName = x => { const lo = Math.min(6, Math.floor(x)), f = x - lo; return lo >= 6 || f < 0.25 ? EC_LV[lo] : f > 0.75 ? EC_LV[lo + 1] : `${EC_LV[lo]}, nearing ${EC_LV[lo + 1]}`; };
-const goodUnit = g => HG_GOODS[g].m === 0 ? "people fed a year" : "loads a year";
-const fmtAmt = x => x >= 100 ? fmtPop(x) : x >= 10 ? Math.round(x).toString() : x >= 1 ? x.toFixed(1) : x.toFixed(2);
-// the trade in the snapshot on the slider, by municipality: what its domain yields, what it seeks, what it buys and sells
+const goodUnit = () => "units"; // a unit: a hex's grade of a resource, or so many people fed by a food (owner, 2026-12-12)
+const fmtAmt = x => !(x > 0.005) ? "0" : x >= 100 ? fmtPop(x) : x >= 10 ? Math.round(x).toString() : x >= 1 ? x.toFixed(1) : x.toFixed(2);
+// the trade in the snapshot on the slider, by municipality: what its domain yields, what it made, what it bought and sold, and what it has access to
 function hgTr(){
   const vw = hgView(); if (!vw) return null; if (vw.tr !== undefined) return vw.tr;
-  const tr = HG.res.snaps[HG.at].tr; if (!tr) return vw.tr = null;
-  const nat = new Map(), dem = new Map(), imp = new Map(), exp = new Map(), get = (mp, n) => mp.get(n) || mp.set(n, new Map()).get(n);
-  const xs = new Map(), fq = new Map(); for (let q = 0; q < tr.na.length; q++){ get(nat, tr.na[q]).set(tr.ng[q], tr.nx[q]); if (tr.nq) get(fq, tr.na[q]).set(tr.ng[q], tr.nq[q]); if (tr.nxx && tr.nxx[q] > 0) get(xs, tr.na[q]).set(tr.ng[q], tr.nxx[q]); }
-  for (let q = 0; q < tr.dn.length; q++) get(dem, tr.dn[q]).set(tr.dm[q], tr.dv[q]);
+  const tr = HG.res.snaps[HG.at].tr; if (!tr || !tr.nu) return vw.tr = null;
+  const nat = new Map(), made = new Map(), imp = new Map(), exp = new Map(), get = (mp, n) => mp.get(n) || mp.set(n, new Map()).get(n);
+  for (let q = 0; q < tr.na.length; q++) get(nat, tr.na[q]).set(tr.ng[q], {r: tr.nr[q], u: tr.nu[q], c: tr.nc[q]});
+  for (let q = 0; q < tr.ca.length; q++) get(made, tr.ca[q]).set(tr.cg[q], tr.cx[q]);
   const add = (mp, n, g, o) => { const m = get(mp, n); (m.get(g) || m.set(g, []).get(g)).push(o); };
-  for (let q = 0; q < tr.sa.length; q++){ add(imp, tr.sb[q], tr.sg[q], {n: tr.sa[q], x: tr.sx[q], d: tr.sd[q]}); add(exp, tr.sa[q], tr.sg[q], {n: tr.sb[q], x: tr.sx[q], d: tr.sd[q]}); }
-  return vw.tr = {tr, nat, dem, imp, exp, xs, fq, adj: null, cells: new Map()};
+  for (let q = 0; q < tr.sa.length; q++){ const k = tr.sk ? tr.sk[q] : 0; add(imp, tr.sb[q], tr.sg[q], {n: tr.sa[q], x: tr.sx[q], d: tr.sd[q], k}); add(exp, tr.sa[q], tr.sg[q], {n: tr.sb[q], x: tr.sx[q], d: tr.sd[q], k}); }
+  return vw.tr = {tr, nat, made, imp, exp, adj: null, cells: new Map()};
 }
+// what municipality n had access to in this snapshot (in its domain, made, or a unit or more arrived), and its economy check
+function hgAcc(T, n){ const a = new Uint8Array(HG_GOODS.length);
+  for (const g of (T.nat.get(n) || new Map()).keys()) a[g] = 1; for (const g of (T.made.get(n) || new Map()).keys()) a[g] = 1;
+  for (const [g, l] of T.imp.get(n) || new Map()) if (l.some(o => o.d >= 1 - 1e-6)) a[g] = 1; return a; }
 // a link's hexes (map cells), from its first municipality to its second: back along the way each market area grew, from where they met
 function hgTrCells(T, e){
   let c = T.cells.get(e); if (c) return c; const tr = T.tr, L = HG.res.landList;
@@ -9966,35 +10005,33 @@ function hgTradeDraw(ctx, pj, cellPx){
   ctx.lineWidth = 2.5 * d; ctx.strokeStyle = "#ffd166";
   for (const o of list){ const m = HG.res.munis[o.n]; if (!m) continue; for (const p of cellCentreScreen(pj, m.cell)){ ctx.beginPath(); ctx.arc(p[0], p[1], 9 * d, 0, 2 * Math.PI); ctx.stroke(); } }
 }
-// the hex popup's Goods tab for a municipality: its Economy Level, what its domain yields, what it buys and sells
+// the hex popup's Goods tab for a municipality: its Economy Level and what its next one needs, what its domain yields, what it made, bought and sold
 function hgGoodsHTML(v){
   const mu = hgMu(), e = mu && mu.at.get(v); if (!e || e.ruin) return ""; const T = hgTr(), r = HG.res;
   if (!T || e.ec == null) return `<p class="faint" style="margin:0">No trade in this snapshot${HG.res.snaps[HG.at].tr ? "" : " (trade is worked out once municipalities have traded once)"}.</p>`;
-  const n = e.n, xf = T.xs.get(n) || new Map(), nat = T.nat.get(n) || new Map(), dem = T.dem.get(n) || new Map(), imp = T.imp.get(n) || new Map(), exp = T.exp.get(n) || new Map(), sel = HG.trSel && HG.trSel.n === n ? HG.trSel : null;
-  // the best deposit of each resource in the domain, as the hex popup grades it
-  const doms = [v]; for (const [w, k] of mu.dom) if (k === n && w !== v) doms.push(w);
-  const split = r.seed != null ? (r._split || (r._split = hgSplitRoll(r.seed))) : null;
-  const best = g => { let x = 0; for (const id of HG_GOODS[g].layers || []){ const L = M.layerById[id]; if (!L) continue; for (const w of doms) if (L.data[w] && hgPickOk(HG_GOODS[g], w, split)) x = Math.max(x, realValue(L, w) || 0); } return Math.min(1, x); };
-  let food = 0; for (const [g, x] of nat) if (HG_GOODS[g].m === 0) food += x;
-  const sum = l => l.reduce((a, o) => a + o.x, 0), sumD = l => l.reduce((a, o) => a + o.d, 0);
-  const ord = (a, b) => HG_MARKETS[HG_GOODS[a[0]].m].cat - HG_MARKETS[HG_GOODS[b[0]].m].cat || b[1] - a[1];
-  const fq = (T.fq && T.fq.get(n)) || new Map();
-  const nats = [...nat].sort(ord).map(([g, x]) => { const isF = HG_GOODS[g].m === 0, sh = food > 0 ? x / food : 0, gx = isF ? (fq.has(g) ? fq.get(g) : sh) : best(g);
-    return `<span class="mres hg-good" title="${esc(`${fmtAmt(x)} ${goodUnit(g)}${isF ? `, ${gradeWord(gx)} (${Math.round(sh * 100)}% of its food)${xf.get(g) ? `, and ${fmtAmt(xf.get(g))} more grown to trade` : ""}` : `; the best deposit is ${gradeWord(gx)}`}`)}"><span>${esc(HG_GOODS[g].name)}</span><b>${grade(Math.max(0.01, gx))}</b></span>`; });
-  const chip = (g, list, dir) => { const isIn = dir === "in", amt = isIn ? sumD(list) : sum(list), D = dem.get(HG_GOODS[g].m) || 0, own = nat.get(g) || 0;
-    const x = isIn ? (D > 0 ? amt / D : 1) : (own > 0 ? amt / own : 1), on = sel && sel.g === g && sel.dir === dir;
-    const tip = isIn ? `${fmtAmt(amt)} ${goodUnit(g)} arrive from ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${D > 0 ? `, ${Math.round(Math.min(1, x) * 100)}% of what it seeks of ${HG_MARKETS[HG_GOODS[g].m].name.toLowerCase()}` : ""}` : `${fmtAmt(amt)} ${goodUnit(g)} sent to ${list.length} municipalit${list.length === 1 ? "y" : "ies"}, ${Math.round(Math.min(1, x) * 100)}% of what its domain yields`;
-    return `<button class="mres hg-good hg-tr ${dir}${on ? " on" : ""}" data-hgtr="${dir}:${g}" aria-pressed="${!!on}" title="${esc(tip + ". Click to see where it moves.")}"><span>${isIn ? "↓" : "↑"} ${esc(HG_GOODS[g].name)}</span><b>${grade(Math.max(0.01, Math.min(1, x)))}</b></button>`; };
-  const trs = (mp, dir) => [...mp].map(([g, l]) => [g, sum(l), l]).sort(ord).map(([g, , l]) => chip(g, l, dir));
-  const seeks = [...new Set([...dem.keys()].map(m => HG_MARKETS[m].cat))].sort().map(c => HG_CATS[c].toLowerCase());
+  const n = e.n, gc = r.gc || hgGoodsCfg(null), nat = T.nat.get(n) || new Map(), made = T.made.get(n) || new Map(), imp = T.imp.get(n) || new Map(), exp = T.exp.get(n) || new Map(), sel = HG.trSel && HG.trSel.n === n ? HG.trSel : null;
+  const ec = hgEconCheck(hgAcc(T, n), gc), rar = g => HG_RAR[gc.rar[g]], ord = (a, b) => gc.cls[a] - gc.cls[b] || gc.rar[b] - gc.rar[a] || a - b;
+  const sum = l => l.reduce((a, o) => a + o.x, 0), sumD = l => l.reduce((a, o) => a + o.d, 0), cn = c => HG_CLS[c].name.toLowerCase();
+  const tag = (g, b, tip, extra = "") => `<span class="mres hg-good" title="${esc(tip)}" ${extra}><span>${esc(HG_GOODS[g].name)}</span><b>${b}</b></span>`;
+  const nats = [...nat.keys()].sort(ord).map(g => { const o = nat.get(g), left = Math.max(0, o.u - o.c);
+    return tag(g, esc(fmtAmt(left)), `${rar(g)}. Its domain holds ${fmtAmt(o.r)} units a turn; at this level it yields ${fmtAmt(o.u)}, uses ${fmtAmt(o.c)} itself, and has ${fmtAmt(left)} to trade or craft.`); });
+  const mades = [...made.keys()].sort(ord).map(g => tag(g, esc(fmtAmt(made.get(g))), `${rar(g)}. ${fmtAmt(made.get(g))} made this turn, from its ores and fuel`));
+  const chip = (g, list, dir) => { const isIn = dir === "in", amt = isIn ? sumD(list) : sum(list), on = sel && sel.g === g && sel.dir === dir, pays = list.filter(o => o.k === 1).length;
+    const tip = isIn ? `${fmtAmt(amt)} units arrive from ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${pays ? `, ${pays === list.length ? "all" : pays} as payment for what it sold` : ""}` : `${fmtAmt(amt)} units sent to ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${pays ? `, ${pays === list.length ? "all" : pays} as payment for what it bought` : ""}`;
+    return `<button class="mres hg-good hg-tr ${dir}${on ? " on" : ""}" data-hgtr="${dir}:${g}" aria-pressed="${!!on}" title="${esc(tip + ". Click to see where it moves.")}"><span>${isIn ? "↓" : "↑"} ${esc(HG_GOODS[g].name)}</span><b>${esc(fmtAmt(amt))}</b></button>`; };
+  const trs = (mp, dir) => [...mp.keys()].sort(ord).map(g => chip(g, mp.get(g), dir));
+  const lacks = ec.lv < 6 ? [...ec.miss.c.map((k, c) => k > 0 ? `${k} more ${cn(c)}` : "").filter(Boolean), ...ec.miss.g.map(g => HG_GOODS[g].name)] : [];
+  const lvl = Math.floor(e.ec), gate = Math.min(100, Math.round((r.yieldLow != null ? r.yieldLow : 14.3) + (100 - (r.yieldLow != null ? r.yieldLow : 14.3)) * Math.min(6, lvl) / 6));
   let detail = "";
   if (sel){ const list = ((sel.dir === "in" ? imp : exp).get(sel.g) || []).slice().sort((a, b) => b.x - a.x);
-    detail = `<div class="hg-trlist"><div class="faint">${esc(HG_GOODS[sel.g].name)} ${sel.dir === "in" ? "bought from" : "sold to"}:</div>${list.map(o => { const m = r.munis[o.n], me = mu.byN.get(o.n);
-      return `<div><button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me && !me.ruin ? ` <span class="faint">${esc(MU_LV[me.lv].toLowerCase())}</span>` : ""} <b>${fmtAmt(sel.dir === "in" ? o.d : o.x)}</b> <span class="faint">${esc(goodUnit(sel.g))}${o.d < o.x * 0.995 ? ` (${fmtAmt(o.x)} sent, ${fmtAmt(o.d)} arrive)` : ""}</span></div>`; }).join("")}</div>`; }
-  return `<div class="hg-econ"><span class="faint">Economy</span> <b>${esc(ecName(e.ec))}</b> <span class="faint">· ${e.ec.toFixed(1)} of 6${seeks.length ? ` · seeks ${esc(seeks.join(", "))}` : ""}</span></div>
-    <div class="hg-gh">From its domain</div><div class="mres-list">${nats.join("") || `<span class="faint">Nothing worked yet</span>`}</div>
-    ${imp.size ? `<div class="hg-gh">Bought <span class="faint">· click one to see where it comes from</span></div><div class="mres-list">${trs(imp, "in").join("")}</div>` : ""}
-    ${exp.size ? `<div class="hg-gh">Sold <span class="faint">· click one to see where it goes</span></div><div class="mres-list">${trs(exp, "out").join("")}</div>` : ""}
+    detail = `<div class="hg-trlist"><div class="faint">${esc(HG_GOODS[sel.g].name)} ${sel.dir === "in" ? "from" : "to"}:</div>${list.map(o => { const m = r.munis[o.n], me = mu.byN.get(o.n);
+      return `<div><button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me && !me.ruin ? ` <span class="faint">${esc(MU_LV[me.lv].toLowerCase())}</span>` : ""} <b>${fmtAmt(sel.dir === "in" ? o.d : o.x)}</b> <span class="faint">units${o.k ? ", as payment" : ""}${o.d < o.x - 0.005 ? ` (${fmtAmt(o.x)} sent, ${fmtAmt(o.d)} arrive)` : ""}</span></div>`; }).join("")}</div>`; }
+  return `<div class="hg-econ"><span class="faint">Economy</span> <b>${esc(ecName(e.ec))}</b> <span class="faint">· yields ${gate}% of its potential</span></div>
+    ${lacks.length ? `<div class="faint" style="margin:2px 0 4px">${esc(EC_LV[Math.min(6, lvl + 1)])} needs ${esc(lacks.join(", "))}</div>` : ""}
+    <div class="hg-gh">From its domain <span class="faint">· units to trade or craft</span></div><div class="mres-list">${nats.join("") || `<span class="faint">Nothing in its domain</span>`}</div>
+    ${made.size ? `<div class="hg-gh">Made</div><div class="mres-list">${mades.join("")}</div>` : ""}
+    ${imp.size ? `<div class="hg-gh">Received <span class="faint">· click one to see where it comes from</span></div><div class="mres-list">${trs(imp, "in").join("")}</div>` : ""}
+    ${exp.size ? `<div class="hg-gh">Sent <span class="faint">· click one to see where it goes</span></div><div class="mres-list">${trs(exp, "out").join("")}</div>` : ""}
     ${!imp.size && !exp.size ? `<p class="faint" style="margin:6px 0 0">It neither buys nor sells in this snapshot.</p>` : ""}${detail}`;
 }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-hgtr]"); if (!b || !HG.res) return;
@@ -10077,6 +10114,23 @@ document.addEventListener("input", e => { const t = e.target; if (!t.dataset || 
   HG.at = +t.value; const sn = HG.res.snaps[HG.at], y = $("#hgYear"); if (y) y.textContent = fmt(sn.y); hgLegRedraw();
   mapDraw(); if (mapSel >= 0) renderLibEditor(); });
 
+// the Economy section's tables (owner, 2026-12-12): each good's class and rarity, and what each economy level needs
+function hgGoodsSetHTML(cfg){ const gc = hgGoodsCfg(cfg), byC = HG_CLS.map((c, ci) => HG_GOODS.map((g, z) => z).filter(z => gc.cls[z] === ci));
+  const rsel = z => { const g = HG_GOODS[z]; if (g.cls === 4) return `<span class="faint">${esc(HG_RAR[gc.rar[z]])} ${g.r != null ? "(always)" : `(one above ${esc(HG_GOODS[g.fromI[0]].name.toLowerCase())})`}</span>`;
+    return `<select data-hggood="${esc(g.id)}:r" aria-label="${esc(g.name)} rarity">${HG_RAR.map((n, k) => `<option value="${k}"${gc.rar[z] === k ? " selected" : ""}>${esc(n)} (${esc(cfg["worth" + k])})</option>`).join("")}</select>`; };
+  const csel = z => { const g = HG_GOODS[z]; if (g.cls === 4) return `<span class="faint">Crafts</span>`;
+    return `<select data-hggood="${esc(g.id)}:cls" aria-label="${esc(g.name)} class">${HG_CLS.map((c, ci) => c.id === "craft" ? "" : `<option value="${ci}"${gc.cls[z] === ci ? " selected" : ""}>${esc(HG_CATS[c.cat] === c.name ? c.name : HG_CATS[c.cat] + ": " + c.name)}</option>`).join("")}</select>`; };
+  const goods = `<h5 class="hg-h5">Goods <span class="faint">· class and rarity; a craft is made from 1 ore + 1 fuel, and is one rarity above its ore</span> <button type="button" class="linkbtn" data-hggoodsreset>Reset</button></h5>
+    <div class="hg-goods">${byC.map((zs, ci) => zs.length ? `<div><div class="hg-gcls">${esc(HG_CLS[ci].cat === 2 ? "Industry: " + HG_CLS[ci].name : HG_CLS[ci].name)}</div>${zs.map(z => `<div class="hg-grow"><span>${esc(HG_GOODS[z].name)}</span>${csel(z)}${rsel(z)}</div>`).join("")}</div>` : "").join("")}</div>`;
+  const cols = HG_CLS.map((c, ci) => [c.id, c.cat === 2 ? c.name : HG_CATS[c.cat]]);
+  const req = `<h5 class="hg-h5">Economy levels <span class="faint">· how many kinds of each class it needs access to, and particular goods; each level also needs everything below it</span> <button type="button" class="linkbtn" data-hgreqreset>Reset</button></h5>
+    <div class="hg-scroll"><table class="mtab hg-tab hg-req"><thead><tr><th>Level</th>${cols.map(([, n]) => `<th>${esc(n)}</th>`).join("")}<th>Particular goods</th></tr></thead><tbody>
+    <tr><th class="rn">${esc(EC_LV[0])}</th><td colspan="${cols.length + 1}" class="faint">No resources</td></tr>
+    ${cfg.req.map((q, k) => `<tr><th class="rn">${esc(EC_LV[k + 1])}</th>${cols.map(([id, n]) => `<td><input type="number" min="0" max="60" step="1" value="${esc(q[id] || 0)}" data-hgreq="${k}:${id}" aria-label="${esc(EC_LV[k + 1])}: ${esc(n)} kinds"></td>`).join("")}
+      <td>${(q.goods || []).filter(id => HG_GI[id] != null).map(id => `<span class="hg-pg">${esc(HG_GOODS[HG_GI[id]].name)}<button type="button" data-hgreqx="${k}:${esc(id)}" aria-label="Remove ${esc(HG_GOODS[HG_GI[id]].name)}">×</button></span>`).join("")}
+        <select data-hgreqadd="${k}" aria-label="Add a particular good to ${esc(EC_LV[k + 1])}"><option value="">Add…</option>${HG_GOODS.filter(g => !(q.goods || []).includes(g.id)).map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}</select></td></tr>`).join("")}
+    </tbody></table></div>`;
+  return goods + req; }
 // ---------- the History generator panel (above the map) ----------
 function renderWorldPanel(){
   const el = $("#worldPanel"); if (!el) return; el.hidden = !HS.open; const tg = $("#worldToggle"); if (tg){ tg.classList.toggle("on", HS.open); tg.setAttribute("aria-expanded", HS.open); }
@@ -10088,7 +10142,9 @@ function renderWorldPanel(){
       ? `<select data-hgset="${k}">${opts.map(([v, t]) => `<option value="${v}"${cfg[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`
       : k === "seed" ? `<span class="hg-seed"><input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}"><span class="hlc"><input type="checkbox" data-hgnewseed ${cfg.newSeed ? "checked" : ""}> New seed each run</span></span>`
       : `<input type="number" data-hgset="${k}" min="${lo}" max="${hi}" step="${st}" value="${esc(cfg[k])}">`}</label>`;
-  const sec = (i, extra = "", lead = "") => { const S = HG_SECTIONS[i]; return `<section class="hg-sec"><h4 class="hg-h">${esc(S.name)}</h4>${S.note ? `<p class="faint hg-note">${esc(S.note)}</p>` : ""}${lead}<div class="hg-fields">${S.fields.map(f => Array.isArray(f) ? field(f) : `<h5 class="hg-h5 hg-sub">${esc(f)}</h5>`).join("")}</div>${extra}</section>`; };
+  // each section folds (owner, 2026-12-12); which are open is remembered in this browser
+  const open = store.get("hgSecOpen", {"Time and the world": true, "Hearths": true});
+  const sec = (i, extra = "", lead = "") => { const S = HG_SECTIONS[i]; return `<details class="hg-sec" data-hgsec="${esc(S.name)}"${open[S.name] ? " open" : ""}><summary class="hg-h">${esc(S.name)}</summary>${S.note ? `<p class="faint hg-note">${esc(S.note)}</p>` : ""}${lead}<div class="hg-fields">${S.fields.map(f => Array.isArray(f) ? field(f) : `<h5 class="hg-h5 hg-sub">${esc(f)}</h5>`).join("")}</div>${extra}</details>`; };
   const origins = peoples.filter(p => p.core), subs = peoples.filter(p => !p.core), nAuto = origins.filter(p => cfg.hearths[p.id] == null || cfg.hearthAuto[p.id]).length;
   function hgPlaceBtn(){ return `<div class="hg-place" style="margin-top:8px"><button class="btn small" id="hgPlaceAuto" ${nAuto && !HS.run ? "" : "disabled"} data-tip="Pick a hearth now for every origin species set to Auto, by the same rule the run uses, so you can see them before running. Click again to re-pick the ones it placed. Hearths you set on the map stay where they are.">Place auto hearths${nAuto ? ` (${nAuto})` : ""}</button></div>`; }
   const hearthRow = p => { const c = cfg.hearths[p.id], placing = HS.placing === p.id;
@@ -10096,7 +10152,7 @@ function renderWorldPanel(){
       <td>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(ll(c))}</button>` : `<span class="faint">Picked at the run, from its habitat preferences</span>`}</td>
       <td><button class="btn small ${placing ? "primary" : ""}" data-hplace="${esc(p.id)}">${placing ? "Click the map…" : "Set on the map"}</button>${c == null || cfg.hearthAuto[p.id] ? ` <span class="faint" title="Picked by the run or Place auto hearths, and re-picked by Place auto hearths">Auto</span>` : ` <button class="btn small ghost" data-hunplace="${esc(p.id)}" title="Let the run pick this hearth">Auto</button>`}</td></tr>`; };
   // Hearths always comes last, with Place auto hearths at its foot, so the run button and the map are close by (owner, 2026-12-07)
-  const secExtra = {}, secLead = {"Time and the world": hgTimelineHTML(cfg, peoples)};
+  const secExtra = {Economy: hgGoodsSetHTML(cfg)}, secLead = {"Time and the world": hgTimelineHTML(cfg, peoples)};
   el.innerHTML = `<div class="hlpanel hg-panel">
     ${HS.placing ? `<p class="hplace">Click a land hex to set the ${esc((peoples.find(p => p.id === HS.placing) || {}).name || "")} hearth. <button class="linkbtn" data-hcancel>Cancel</button></p>` : ""}
     <p class="note" style="margin:0 0 10px">For now only population growth and outward expansion drive the run, with their culture changing the settings marked with a driver. A species brings only its habitat preferences and its hearth; everything else is culture. Every number the run uses is below; hover one for what it does.${HG.res ? " Changes apply to the next run." : ""}</p>
@@ -10230,6 +10286,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#hgSumP
 function worldPanelClick(e){
   const t = e.target, cfg = hgCfg();
   if (hgDragged) return;
+  const rx = t.closest("[data-hgreqx]"); if (rx){ const [k, id] = rx.dataset.hgreqx.split(":"), q = cfg.req[+k]; q.goods = (q.goods || []).filter(x => x !== id); saveWorld(); renderWorldPanel(); return; }
+  if (t.closest("[data-hgreqreset]")){ cfg.req = clone(HG_REQ_DEF); saveWorld(); renderWorldPanel(); return; }
+  if (t.closest("[data-hggoodsreset]")){ cfg.goods = {}; saveWorld(); renderWorldPanel(); return; }
   const md = t.closest("[data-hgmkmode]"); if (md){ const k = md.dataset.hgmkmode; if (cfg.hold[k]) delete cfg.hold[k]; else cfg.hold[k] = true; saveWorld(); renderWorldPanel(); return; }
   const mo = t.closest("[data-hgmkon]"); if (mo){ const k = mo.dataset.hgmkon; if (cfg.off[k]) delete cfg.off[k]; else cfg.off[k] = true; saveWorld(); renderWorldPanel(); return; }
   if (t.closest("[data-hgtlreset]")){ hgMarks(cfg, hgPeoples()).forEach(m => hgMarkSet(cfg, m.key, null)); saveWorld(); renderWorldPanel(); return; }
@@ -10254,6 +10313,10 @@ function worldPanelChange(e){
   if (t.dataset.hgmkyin){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ hgMarkSet(cfg, t.dataset.hgmkyin, Math.round(x)); saveWorld(); } renderWorldPanel(); return; }
   if (t.dataset.hgstart){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ if (x) cfg.hearthStart[t.dataset.hgstart] = Math.round(x); else delete cfg.hearthStart[t.dataset.hgstart]; saveWorld(); } return; }
   if (t.dataset.hgnewseed !== undefined){ cfg.newSeed = t.checked; saveWorld(); return; }
+  if (t.dataset.hggood){ const [id, f] = t.dataset.hggood.split(":"), o = cfg.goods[id] = cfg.goods[id] || {}; o[f] = +t.value; const g = HG_GOODS[HG_GI[id]];
+    if (o.cls === g.cls) delete o.cls; if (o.r === g.r) delete o.r; if (!Object.keys(o).length) delete cfg.goods[id]; saveWorld(); renderWorldPanel(); return; }
+  if (t.dataset.hgreq){ const [k, c] = t.dataset.hgreq.split(":"), x = Math.round(+t.value); if (t.value !== "" && isFinite(x) && x >= 0){ cfg.req[+k][c] = Math.min(60, x); if (!x) delete cfg.req[+k][c]; saveWorld(); } renderWorldPanel(); return; }
+  if (t.dataset.hgreqadd){ const k = +t.dataset.hgreqadd, id = t.value; if (HG_GI[id] != null){ const q = cfg.req[k]; q.goods = [...new Set([...(q.goods || []), id])]; saveWorld(); } renderWorldPanel(); return; }
   if (t.dataset.hgforce){ const id = t.dataset.hgforce; if (t.checked) cfg.force[id] = 0; else delete cfg.force[id]; saveWorld(); renderWorldPanel(); return; }
   if (t.dataset.hgforcey){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ cfg.force[t.dataset.hgforcey] = Math.round(x); saveWorld(); } return; }
 }
