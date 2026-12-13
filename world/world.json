@@ -406,7 +406,7 @@
     "illLeth1": 60,
     "illSat0": 30,
     "illSat1": 80,
-    "illSpr0": 40,
+    "illSpr0": 10,
     "illSpr1": 70,
     "famFull": 90,
     "famPop": 1000,
