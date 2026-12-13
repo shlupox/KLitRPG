@@ -403,7 +403,7 @@
     "illRate": 0.1,
     "illMax": 3,
     "illLeth0": 10,
-    "illLeth1": 40,
+    "illLeth1": 50,
     "illSat0": 20,
     "illSat1": 70,
     "illSpr0": 15,
