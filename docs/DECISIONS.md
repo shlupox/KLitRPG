@@ -877,6 +877,14 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
     - 107 illnesses and 131 famines, the first illness in year 6,200 and the first famine in 5,300.
     - Illnesses reached 10 hexes at the median and 582 at most, active 1 to 3 years, and killed 7.3M in all. 2,246 municipality strikes in all.
     - Battles fell from 122,233 to 107,738. World population at the end was the same, 385M, because hexes regrow within a step or two.
+- **Disease, follow-ups (2026-12-13, owner):**
+  - **Illness slows growth after it strikes, longer the more saturated it is.** A struck hex's growth rate is cut by Growth cut (50%, my number) for Saturation × Recovery at full saturation (400 years, my number). An outbreak infecting 40% of each hex therefore slows growth for 160 years. People still grow back toward what the land feeds, only more slowly. If a hex is struck again while recovering, the longer recovery and the deeper cut apply.
+  - **Diseases map layer:** a Diseases switch in Layers.
+    - **What shows:** each outbreak since the previous snapshot, and older ones still in effect (an illness still slowing growth, a famine still short of food).
+    - **How it's drawn:** the outbreak's hexes are shaded red for illness and ochre for famine, fainter with age. The area is outlined in the same colour, and a mark shows where it began.
+    - **Legend:** a Diseases row lists them, each a button that goes where it began.
+    - **Hex popup:** says until when growth is slowed or food is short.
+  - Test (seed 457511, 12,000 years, 21 snapshots): no errors. World population at the end was 369M with the growth cut and 366M without; the difference between runs is mostly chance, since an outbreak's toll changes what follows.
 - **Mining gates for precious stones (2026-12-13, owner):** a precious stone is mined only by a municipality with the tools its rarity needs; otherwise its domain's stone stays in the ground (the hex popup's Goods tab lists it under Not mined). Defaults: Uncommon needs stone tools, Rare needs copper, Very rare needs wrought iron and copper; Abundant and Common are open. Set in the Economy section's Mining gates table (Reset restores these). Each rarity row can take any goods other than precious stones, and the gate follows each stone's current rarity setting.
   - **Copper counts however the municipality had it (owner):** made, bought, or used up the same turn for bronze or weapons. Since metals are made and bought after mining, a requirement is met by access last turn, or by the good in its own domain this turn. The check is per municipality.
   - **Stone tools (my call):** any worked stone in the domain or had last turn (limestone, sandstone, granite, basalt, marble, slate, obsidian).

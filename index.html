@@ -6795,11 +6795,11 @@ function mapWorkerMain(){
 // MAP_VER changes whenever the map files are rebuilt, so browsers fetch the new ones instead of a cached copy.
 const MAP_VER = "?1960", MAP_DATA_URL = "world/cells-f180.bin" + MAP_VER, MAP_SAT_URL = "maps/satellite-4096.jpg" + MAP_VER, MAP_SAT_HD_URL = "maps/satellite-8192.jpg" + MAP_VER, WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true, showDisease: true},
   store.get("mapView", {}));
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders, showDisease: mapSt.showDisease});
 mapSt.grid = false; mapSt.fade = true; mapSt.fadeLat = 66; // no longer switches (owner, 2026-12-13): the hex grid is always hidden, and the map fades past 66°
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
@@ -7206,6 +7206,7 @@ function mapRenderOverlay(cellPx){
   if ((mapSt.vLang || mapSt.vScript) && HS.res && HS.landIx) drawMixMarks(ctx, pj, cellPx, inView);
   settleDraw(ctx, pj, cellPx);
   hgTradeDraw(ctx, pj, cellPx);
+  hgDiseaseDraw(ctx, pj, cellPx, inView);
   hgWarDraw(ctx, pj, cellPx, inView);
   hgWonderDraw(ctx, pj, cellPx, inView);
   hgMuniDraw(ctx, pj, cellPx, inView);
@@ -7278,7 +7279,7 @@ function renderMapSide(){
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${tog("rivers", "Rivers")}${tog("places", "Places")}
     <label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>
-    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showRuins", "Ruins")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showWonders", "Wonders")}
+    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showRuins", "Ruins")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showWonders", "Wonders")}${tog("showDisease", "Diseases")}
     ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); the hex grid is fixed off and the polar fade on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
@@ -9114,6 +9115,8 @@ const HG_SECTIONS = [
     ["illLeth0", "Lethality from", "%", "", 0, 100, 1, 10], ["illLeth1", "Lethality to", "%", "", 0, 100, 1, 40],
     ["illSat0", "Saturation from", "%", "", 0, 100, 1, 20], ["illSat1", "Saturation to", "%", "", 0, 100, 1, 70],
     ["illSpr0", "Spread from", "%", "The chance it passes from a struck hex to each neighbouring hex with people, and from a struck municipality to each one it traded with on the last trade turn (carried by merchants)", 0, 100, 1, 15], ["illSpr1", "Spread to", "%", "", 0, 100, 1, 35],
+    ["illCut", "Growth cut", "%", "After illness strikes a hex, its growth rate is cut by this much while it recovers (people still grow back toward what the land feeds, only more slowly)", 0, 100, 1, 50],
+    ["illRec", "Recovery at full saturation", "years", "How long the growth cut lasts: the outbreak's Saturation × this (an outbreak infecting 40% of each hex slows growth for 40% of it)", 0, 100000, 10, 400],
     "Famine strikes food: in each hex it reaches, Saturation is the share of its food sources struck (crops, game, fish), and Lethality the chance a struck source fails. The hex feeds that much less for the famine's length, and its people starve down to what is left.",
     ["famFull", "Arises in farmed hexes at", "% of what the land feeds", "Famine arises where a farming people has filled its land to this point", 0, 1000, 1, 90],
     ["famPop", "…holding at least", "people", "", 0, 1e9, 100, 1000],
@@ -9623,7 +9626,7 @@ function hgCore(I, post){
     // once, then immune to that kind for a while. All within the century it starts (each hop takes Spread time). Struck municipalities sit out
     // the next trade turn and launch no attacks in it ----
     const disOn = C.disOn === "on", DIS = [], dRnd = mulberry(C.seed * 7727 + 29), dNameRnd = mulberry(C.seed * 6131 + 43), disNames = new Set();
-    const IMM = [new Float32Array(nL), new Float32Array(nL)], FEND = new Float32Array(nL), DSTP = new Int32Array(nL), QUAR = new Uint8Array(nL); let disStamp = 0, TPART = new Map();
+    const IMM = [new Float32Array(nL), new Float32Array(nL)], FEND = new Float32Array(nL), DSTP = new Int32Array(nL), QUAR = new Uint8Array(nL), GEND = new Float32Array(nL), GCF = new Float32Array(nL).fill(1); let disStamp = 0, TPART = new Map();
     const DADJ = [["Red", "Grey", "Black", "White", "Pale", "Sweating", "Weeping", "Burning", "Shaking", "Spotted", "Bloody", "Creeping", "Yellow", "Blue", "Silent", "Laughing"], ["Black", "Long", "Grey", "Bitter", "Hollow", "Silent", "Red", "White", "Dry", "Brown", "Great", "Lean", "Ashen", "Cold"]];
     const DNOUN = [["Fever", "Cough", "Pox", "Flux", "Rot", "Plague", "Sickness", "Wasting", "Chill", "Ague", "Blains", "Sweat", "Throat", "Lung"], ["Blight", "Rust", "Hunger", "Withering", "Rot", "Dearth", "Drought", "Smut", "Murrain", "Want", "Years", "Harvest"]];
     const disName = t => { for (let g = 0; g < 50; g++){ const n = "The " + DADJ[t][Math.floor(dNameRnd() * DADJ[t].length)] + " " + DNOUN[t][Math.floor(dNameRnd() * DNOUN[t].length)]; if (!disNames.has(n) || g === 49){ disNames.add(n); return n; } } };
@@ -9635,12 +9638,13 @@ function hgCore(I, post){
       while (fr.length && gen < 5000){ const p = spr * Math.pow(fade, gen), nx = [];
         for (const u of fr){ hexes.push(u); before += T[u]; IMM[t][u] = y + C.disImm;
           const mi = MAT[u], live = mi >= 0 && MU[mi].end == null && MU[mi].i === u; if (live){ munis.push(mi); QUAR[u] = 1; }
-          if (t === 0){ const f = Math.min(1, hit), t0 = T[u]; each(u, s => { const j = u * NS + s; P[j] *= 1 - f; if (P[j] < 1){ P[j] = 0; clrBit(u, s); } }); T[u] = 0; each(u, s => { T[u] += P[u * NS + s]; }); scaleC(u, t0 > 0 ? T[u] / t0 : 0); dead += t0 - T[u]; }
+          if (t === 0){ const f = Math.min(1, hit), t0 = T[u], rec = y + sat * Math.max(0, C.illRec); // growth cut while it recovers, longer the more saturated (owner, 2026-12-13)
+            if (rec > y && C.illCut > 0){ GCF[u] = GEND[u] > y ? Math.min(GCF[u], 1 - Math.min(1, C.illCut / 100)) : 1 - Math.min(1, C.illCut / 100); GEND[u] = Math.max(GEND[u], rec); } each(u, s => { const j = u * NS + s; P[j] *= 1 - f; if (P[j] < 1){ P[j] = 0; clrBit(u, s); } }); T[u] = 0; each(u, s => { T[u] += P[u * NS + s]; }); scaleC(u, t0 > 0 ? T[u] / t0 : 0); dead += t0 - T[u]; }
           else { FMUL[u] = Math.min(FMUL[u], Math.max(0, 1 - hit)); FEND[u] = Math.max(FEND[u], y + Math.max(STEP, C.famYrs)); }
           for (let e = 0; e < 6; e++) tryHex(nb[u * 6 + e], p, nx);
           if (live) for (const m of TPART.get(mi) || []) if (MU[m].end == null) tryHex(MU[m].i, p, nx); }
         fr = nx; gen++; }
-      const o = {t, name: disName(t), y, cell: landList[i0], leth, sat, spr, hexes: hexes.length, gens: gen, yrs: Math.max(1, Math.ceil(gen * C.disHop / 12)), before, dead: t ? 0 : dead, munis, cells: hexes.map(i => landList[i])};
+      const o = {t, name: disName(t), y, cell: landList[i0], leth, sat, spr, rec: t ? 0 : Math.round(sat * Math.max(0, C.illRec)), hexes: hexes.length, gens: gen, yrs: Math.max(1, Math.ceil(gen * C.disHop / 12)), before, dead: t ? 0 : dead, munis, cells: hexes.map(i => landList[i])};
       DIS.push(o); if (t) famLive.push({o, hexes, end: y + Math.max(STEP, C.famYrs)}); };
     const disease = y => {
       for (let t = 0; t < 2; t++){ const k = t ? "fam" : "ill", ch = Math.max(0, C[k + "Rate"]) / 100, most = Math.max(0, Math.round(C[k + "Max"])); if (!(ch > 0) || !most) continue;
@@ -9847,7 +9851,7 @@ function hgCore(I, post){
       if (muLive) muPool();
       // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler:
       // x × (1 + g) ÷ (1 + g × (everyone ÷ what it feeds that species)^crowding), so an empty hex grows at the full rate and a full one holds
-      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = RU[i] >= 0 ? gr[RU[i]] : gr0, cv = QH(i).crowd, foL = foodR(i, RU[i]), fo = muLive && SIG[i] >= 0 ? foL * SIG[i] : foL; let t = 0, hk = 0, n = 0;
+      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const t0 = T[i], g = (RU[i] >= 0 ? gr[RU[i]] : gr0) * (GEND[i] > y ? GCF[i] : 1), cv = QH(i).crowd, foL = foodR(i, RU[i]), fo = muLive && SIG[i] >= 0 ? foL * SIG[i] : foL; let t = 0, hk = 0, n = 0;
         for (let m = mLo[i]; m; m &= m - 1) SB[n++] = 31 - Math.clz32(m & -m); for (let m = mHi[i]; m; m &= m - 1) SB[n++] = 63 - Math.clz32(m & -m);
         for (let q = 0; q < n; q++){ const s = SB[q], j = i * NS + s, K = fo * fm[s][i]; let x = P[j]; hk += x * K;
           // Beverton–Holt (owner, 2026-12-08): never overshoots what the hex feeds or goes below zero, however long the step
@@ -10452,10 +10456,11 @@ function hgLegList(){
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
   const pick = only != null || onlyC != null || HG.onlyN != null, W = hgWar();
   const wons = hgWonders().map(w => `<button class="hg-legsp" data-hgwonder="${w.cell}" title="${esc(`${w.name}: year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? ", " + r.munis[w.muni].name : ""}. Click to go there.`)}"><span class="hg-wico" aria-hidden="true"></span>${esc(w.name)} <span class="faint">${fmt(w.y)}</span></button>`);
+  const dis = hgDisShown().sort((a, b) => b.y - a.y || b.dead - a.dead).map(o => `<button class="hg-legsp" data-hgdis="${o.cell}" title="${esc(`${o.name} (${o.t ? "famine" : "illness"}), year ${fmt(o.y)}: ${hgDisEffect(o, r.famYrs != null ? r.famYrs : 50)}. ${fmt(o.hexes)} hex${o.hexes === 1 ? "" : "es"}${o.t ? "" : `, ${fmtPop(o.dead)} dead`}. Click to go where it began.`)}"><span class="hg-disk ${o.t ? "fam" : "ill"}" aria-hidden="true"></span>${esc(o.name)} <span class="faint">${fmt(o.y)}</span></button>`);
   // nations (owner, 2026-12-13): the people of each nation's domains, largest first; picking one shows only its territory and marks its capital
   const nats = W ? [...W.nats.values()].sort((a, b) => b.pop - a.pop).map(o => btn(HG.onlyN === o.r, `data-hgonlyn="${o.r}"`, W.col.get(o.r), W.name(o.r).replace(/^the /, ""), o.pop,
     `${W.name(o.r).replace(/^t/, "T")}: ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}, capital ${r.munis[o.cap].name}, of the ${hgCultureName(r, o.cu)}.`)) : [];
-  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + (dis.length ? row("d", "Diseases", dis) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -10643,10 +10648,36 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
 }
 // disease (owner, 2026-12-13): what an outbreak does, how long and how far, and what came of it
 const hgDisEffect = (o, famYrs) => o.t ? `Strikes ${Math.round(o.sat * 100)}% of a hex's food sources, ${Math.round(o.leth * 100)}% of them fail: ${Math.round(o.sat * o.leth * 100)}% less food for ${fmt(famYrs)} years`
-  : `Infects ${Math.round(o.sat * 100)}% of a hex's people and kills ${Math.round(o.leth * 100)}% of them: ${Math.round(o.sat * o.leth * 100)}% of each hex it reaches`;
+  : `Infects ${Math.round(o.sat * 100)}% of a hex's people and kills ${Math.round(o.leth * 100)}% of them: ${Math.round(o.sat * o.leth * 100)}% of each hex it reaches${o.rec ? `; growth slowed for ${fmt(o.rec)} years after` : ""}`;
 function hgDiseaseHexHTML(v){ const r = HG.res, y = r && r.snaps[HG.at] ? r.snaps[HG.at].y : 0; if (!r || !r.diseases) return "";
   const ds = r.diseases.filter(o => o.y <= y && o.cells.includes(v)); if (!ds.length) return "";
-  return `<div class="hg-dis">${ds.slice(-4).map(o => `<div><span class="hg-disk ${o.t ? "fam" : "ill"}"></span>Struck by <b>${esc(o.name)}</b> <span class="faint">(${o.t ? "famine" : "illness"}) in year ${fmt(o.y)}${o.cell === v ? ", where it began" : ""}</span></div>`).join("")}${ds.length > 4 ? `<div class="faint">and ${ds.length - 4} earlier</div>` : ""}</div>`; }
+  return `<div class="hg-dis">${ds.slice(-4).map(o => `<div><span class="hg-disk ${o.t ? "fam" : "ill"}"></span>Struck by <b>${esc(o.name)}</b> <span class="faint">(${o.t ? "famine" : "illness"}) in year ${fmt(o.y)}${o.cell === v ? ", where it began" : ""}${!o.t && o.rec && o.y + o.rec > y ? `; growth slowed until year ${fmt(o.y + o.rec)}` : ""}${o.t && (o.end == null || o.end > y) ? "; food still short" : ""}</span></div>`).join("")}${ds.length > 4 ? `<div class="faint">and ${ds.length - 4} earlier</div>` : ""}</div>`; }
+// the Diseases layer (owner, 2026-12-13): outbreaks since the previous snapshot, and older ones still in effect (illness slowing growth, famine
+// still short of food), shaded over the hexes they struck, red for illness and ochre for famine, fainter with age; a mark where each began
+const HG_DIS_COL = [[214, 64, 88], [222, 160, 40]];
+function hgDisShown(){ const r = HG.res; if (!r || !r.diseases || !r.snaps[HG.at]) return []; const Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
+  return r.diseases.filter(o => o.y <= Y && (o.y > Y - win || (o.t ? (o.end == null || o.end > Y) : o.y + (o.rec || 0) > Y))); }
+function cellPolyScreen(pj, v){ const n = M.cnt[v], o = v * 6, cs = []; for (let j = 0; j < n; j++) cs.push(M.ring[o + j]);
+  if (pj.globe){ const pts = cs.map(a => pj.xyz(M.TC[a * 3], M.TC[a * 3 + 1], M.TC[a * 3 + 2])); return pts.every(Boolean) ? [pts] : []; }
+  const lc = M.clon[v], x = t => { let d = M.tlon[t] - lc; if (d > 180) d -= 360; else if (d < -180) d += 360; return lc + d + 180; };
+  return pj.copies.map(off => cs.map(a => pj.map(x(a), 90 - M.tlat[a], off))); }
+function hgDiseaseDraw(ctx, pj, cellPx, inView){
+  if (!HG.res || !HG.show || !M || !mapSt.showDisease) return; const ds = hgDisShown(); if (!ds.length) return; const d = mapDpr, r = HG.res, Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
+  for (const o of ds.slice().sort((a, b) => a.y - b.y)){ const fresh = o.y > Y - win, a = fresh ? 0.3 + 0.3 * (1 - (Y - o.y) / win) : 0.18, c = HG_DIS_COL[o.t];
+    ctx.beginPath(); for (const v of o.cells) for (const poly of cellPolyScreen(pj, v)){ if (!poly.some(inView)) continue; let far = false; for (let k = 1; k < poly.length; k++) if (Math.abs(poly[k][0] - poly[0][0]) > 60 * d * Math.max(1, cellPx)) far = true; if (far) continue;
+      ctx.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]); ctx.closePath(); }
+    ctx.fillStyle = `rgba(${c.join(",")},${a.toFixed(3)})`; ctx.fill();
+    // its edge: every side of a struck hex facing one it didn't strike, in its colour over a dark halo
+    if (cellPx >= 1){ const set = new Set(o.cells); ctx.beginPath();
+      for (const v of o.cells) for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (w < 0 || set.has(w)) continue;
+        for (const [p, q] of edgeScreen(pj, v, w)){ if (!inView(p) || Math.hypot(q[0] - p[0], q[1] - p[1]) > 60 * d * Math.max(1, cellPx)) continue; ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } }
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(10,12,20,.7)"; ctx.lineWidth = 3.2 * d; ctx.stroke(); ctx.strokeStyle = `rgba(${c.join(",")},${fresh ? 1 : 0.6})`; ctx.lineWidth = 1.6 * d; ctx.stroke(); } }
+  const R = Math.max(3, Math.min(7, cellPx * 0.3)) * d;
+  for (const o of ds) for (const p of cellCentreScreen(pj, o.cell)){ if (!inView(p)) continue; const c = HG_DIS_COL[o.t];
+    ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, 2 * Math.PI); ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(p[0], p[1], R * 0.4, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); }
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgdis]"); if (!b || !M) return; const v = +b.dataset.hgdis; mapSel = v; renderLibEditor(); mapRecentre(v); });
 function hgDiseaseSumHTML(go){
   const r = HG.res, ds = (r.diseases || []).slice(); if (!ds.length) return `<h4 class="hg-h" style="margin-top:12px">Diseases</h4><p class="faint">None in this run.</p>`;
   const km = 510064472 / (M ? M.N : 1), ms = r.munis || [], famY = r.famYrs != null ? r.famYrs : 50, nI = ds.filter(o => !o.t).length;
