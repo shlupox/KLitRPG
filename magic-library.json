@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T15:37:10.585Z",
+  "savedAt": "2026-12-13T16:08:25.995Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5286,7 +5286,8 @@
         "cohesionMi",
         "splitChance",
         "assim",
-        "mix"
+        "mix",
+        "conqRuin"
       ],
       "features": [
         {
@@ -5295,7 +5296,8 @@
             "xeno": 0,
             "cohesionMi": 1.5,
             "splitChance": 1.1,
-            "assim": 0
+            "assim": 0,
+            "conqRuin": 0
           },
           "eq": {
             "xeno": true
@@ -5308,7 +5310,8 @@
             "cohesionMi": 0.5,
             "splitChance": 0.5,
             "assim": 3,
-            "mix": 0.2
+            "mix": 0.2,
+            "conqRuin": 3
           },
           "eq": {
             "xeno": true
