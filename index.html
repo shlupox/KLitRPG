@@ -9108,7 +9108,7 @@ const HG_SECTIONS = [
 ];
 const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
-const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null};
+const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null};
 function hgCfg(){
   if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
@@ -10020,6 +10020,9 @@ function hgColouring(){
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v) ?? (mu.at.get(v) && !mu.at.get(v).ruin ? mu.at.get(v).n : null), k = n == null ? 0 : A.st.get(n) || 0;
       if (k){ const c = HG_ACC_COL[k]; return [c[0], c[1], c[2], mu.at.has(v) ? 240 : 185]; }
       return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0]; }}; }
+  const WN = HG.onlyN != null ? hgWar() : null; if (WN && WN.nats.has(HG.onlyN)){ const mu = hgMu(), g = HG.onlyN, key = `natone:${HG.rev}:${HG.at}:${g}`, c = WN.col.get(g);
+    return {key, alpha: 1, color: v => { const n = mu.dom.get(v); if (n == null || WN.na[n] !== g) return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0];
+      const f = hgNatTone(v, WN.pat.get(g)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 245 : 215]; }}; }
   const W = mapSt.showNations ? hgWar() : null; if (W){ const mu = hgMu(), key = `nat:${HG.rev}:${HG.at}`;
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v), r = n == null ? -1 : W.na[n]; if (r < 0) return vw.tot[v] >= 1 ? [28, 30, 38, 110] : [0, 0, 0, 0];
       const c = W.col.get(r), f = hgNatTone(v, W.pat.get(r)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 240 : 200]; }}; }
@@ -10165,6 +10168,15 @@ function hgWarDraw(ctx, pj, cellPx, inView){
     for (const b of W.bat) for (const p of cellCentreScreen(pj, L[b.v])){ if (!inView(p)) continue;
       ctx.beginPath(); ctx.moveTo(p[0] - R, p[1] - R); ctx.lineTo(p[0] + R, p[1] + R); ctx.moveTo(p[0] + R, p[1] - R); ctx.lineTo(p[0] - R, p[1] + R);
       ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.lineWidth = 3.6 * d; ctx.stroke(); ctx.strokeStyle = b.win ? "#ff4a3d" : "#f6f1e6"; ctx.lineWidth = 1.8 * d; ctx.stroke(); } }
+  // a picked nation's capital (owner, 2026-12-13): a gold ring and star over it at every zoom, with "Capital" under its name
+  const sel = HG.onlyN != null ? W.nats.get(HG.onlyN) : null;
+  if (sel){ const cell = HG.res.munis[sel.cap].cell, R = Math.max(11, Math.min(26, cellPx * 0.75)) * d;
+    for (const p of cellCentreScreen(pj, cell)){ if (!inView(p)) continue;
+      ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, 2 * Math.PI); ctx.lineWidth = 6 * d; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.stroke(); ctx.lineWidth = 3 * d; ctx.strokeStyle = "#ffd54a"; ctx.stroke();
+      const sy = p[1] - R - 9 * d, sr = 7 * d; ctx.beginPath(); for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * 0.45 : sr; ctx.lineTo(p[0] + rr * Math.cos(a), sy + rr * Math.sin(a)); } ctx.closePath();
+      ctx.fillStyle = "#ffd54a"; ctx.fill(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "rgba(10,12,20,.9)"; ctx.stroke();
+      ctx.font = `700 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      const t = "Capital: " + HG.res.munis[sel.cap].name; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.strokeText(t, p[0], p[1] + R + 4 * d); ctx.fillStyle = "#ffd54a"; ctx.fillText(t, p[0], p[1] + R + 4 * d); ctx.textAlign = "start"; } }
 }
 // the popup's war lines for a living municipality: its nation, weapons (power), walls and the latest turn's battles
 function hgWarHTML(e){
@@ -10321,8 +10333,11 @@ function hgLegList(){
   const btn = (on, data, sw, name, n, tip) => `<button class="hg-legsp${on ? " on" : ""}" ${data} aria-pressed="${on}" title="${esc(tip + (on ? " Click to show everyone again." : ` Click to show only the ${name} on the map.`))}"><i style="background:rgb(${sw.join(",")})"></i>${esc(name)} ${fmtPop(n)}</button>`;
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
-  const pick = only != null || onlyC != null;
-  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+  const pick = only != null || onlyC != null || HG.onlyN != null, W = hgWar();
+  // nations (owner, 2026-12-13): the people of each nation's domains, largest first; picking one shows only its territory and marks its capital
+  const nats = W ? [...W.nats.values()].sort((a, b) => b.pop - a.pop).map(o => btn(HG.onlyN === o.r, `data-hgonlyn="${o.r}"`, W.col.get(o.r), W.name(o.r).replace(/^the /, ""), o.pop,
+    `${W.name(o.r).replace(/^t/, "T")}: ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}, capital ${r.munis[o.cap].name}, of the ${hgCultureName(r, o.cu)}.`)) : [];
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -10343,10 +10358,11 @@ function hgAccLegHTML(){
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.hgacc === undefined || !HG.res) return;
   HG.accG = t.value === "" ? null : +t.value; hgLegRedraw(); mapDraw(); });
 function hgLegRedraw(){ const l = $("#hgLegList"); if (l){ l.innerHTML = hgLegList(); hgLegFit(); } }
-document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hglegmore]"); if (!t || !HG.res) return;
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hgonlyn],[data-hglegmore]"); if (!t || !HG.res) return;
   if (t.dataset.hglegmore){ const o = HG.legOpen = HG.legOpen || {}; o[t.dataset.hglegmore] = !o[t.dataset.hglegmore]; hgLegRedraw(); return; }
-  if (t.dataset.hgonlyc !== undefined){ const k = +t.dataset.hgonlyc; HG.onlyC = HG.onlyC === k ? null : k; HG.only = null; }
-  else { const s = t.dataset.hgonly === "" ? null : +t.dataset.hgonly; HG.only = HG.only === s ? null : s; HG.onlyC = null; }
+  if (t.dataset.hgonlyn !== undefined){ const g = +t.dataset.hgonlyn; HG.onlyN = HG.onlyN === g ? null : g; HG.only = null; HG.onlyC = null; }
+  else if (t.dataset.hgonlyc !== undefined){ const k = +t.dataset.hgonlyc; HG.onlyC = HG.onlyC === k ? null : k; HG.only = null; HG.onlyN = null; }
+  else { const s = t.dataset.hgonly === "" ? null : +t.dataset.hgonly; HG.only = HG.only === s ? null : s; HG.onlyC = null; HG.onlyN = null; }
   hgLegRedraw(); mapDraw(); });
 window.addEventListener("resize", () => { if (HG.res) hgLegFit(); });
 document.addEventListener("input", e => { const t = e.target; if (!t.dataset || t.dataset.hgat === undefined || !HG.res) return;
