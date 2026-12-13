@@ -2444,6 +2444,10 @@ function cleanLib(){
   // driving one of them by one multiplier) fold into the dials that used them: a feature's multiplier goes to every setting
   // its driver linked, inverted where the driver divided.
   if (!Array.isArray(lib.cultureDials)) lib.cultureDials = [];
+  // Water crossing (miles) became Days at sea by Economy Level (owner, 2026-12-13): a dial driving it drives Seafaring (× Days at sea) instead;
+  // a feature's multiplier carries over, a set number of miles doesn't
+  lib.cultureDials.forEach(d => { if (Array.isArray(d.vars) && d.vars.includes("waterMi")){ d.vars = d.vars.filter(k => k !== "waterMi"); if (!d.vars.includes("seaX")) d.vars.push("seaX"); }
+    (d.features || []).forEach(f => { if (f.mults && "waterMi" in f.mults){ const x = f.mults.waterMi, set = f.eq && f.eq.waterMi; delete f.mults.waterMi; if (f.eq) delete f.eq.waterMi; if (!set && !("seaX" in f.mults)) f.mults.seaX = x; } }); });
   { const drv = Array.isArray(lib.simDrivers) ? lib.simDrivers : [];
     lib.cultureDials.forEach(d => { if (!Array.isArray(d.features)) d.features = [];
       if (!Array.isArray(d.vars)){ d.vars = [];
@@ -3744,7 +3748,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "seaX", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -9033,7 +9037,6 @@ const HG_SECTIONS = [
     ["crowd", "Crowding curve", "", "How quickly growth slows as a hex fills: the crowding term is (everyone ÷ what the hex feeds)^this. At 1 it slows evenly (over short steps, half full grows at about half speed). Below 1 it slows sooner, so hexes stay further from full for longer (at 0.5, half full grows at about 29% speed; at 0.25, 16%). Above 1 it stays fast until nearly full (at 2, half full grows at about 75% speed).", 0.05, 5, 0.05, 1],
   ]},
   {name: "Outward expansion", fields: [
-    ["waterMi", "Water crossing", "miles", "The widest stretch of open water a band can cross. Bands cross only when no land in reach over land has room for them, and then take the nearest land across the water with room: empty land that can feed them at all, however poor, or settled land where they'd have room (see Settle among others). Set by the hex's ruling culture, so dials can drive it.", 0, 2000, 10, 100],
     ["scoutMi", "Scout distance", "miles", "How far over land a band can go to settle, counted in hexes walked over land (any land, settled or not). At one hex's width or less it sees only its neighbours. Set by the hex's ruling culture, so dials can drive it.", 0, 1000, 5, 75],
     ["threshold", "Settler pressure threshold", "% full", "A hex starts sending out settlers once it holds this share of what it feeds its people (on average, by species). Set by the hex's ruling culture.", 1, 100, 1, 40],
     ["share", "Settler share", "%", "The share of the hex's people that leaves each turn, as one band: a cross-section of everyone there, every species and culture in proportion. Set by the hex's ruling culture.", 1, 100, 1, 25],
@@ -9049,12 +9052,22 @@ const HG_SECTIONS = [
     ["normMin", "Normalization minimum", "% of the hex", "A species with less than this share of a hex's people takes no part in its normalization: it isn't lifted toward the even split, and it doesn't count in it. Without it, the few people neighbour mixing leaks into every hex would be raised to an equal share, and every hex would end up holding every species nearby. 0 blends everyone present.", 0, 100, 0.5, 10],
     ["assim", "Assimilation", "% per century", "Each century this share of every other culture's people in a hex take up the ruling culture, their species unchanged: a ruling culture slowly absorbs everyone it rules. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
   ]},
+  {name: "Sea travel", note: "How far ships go out of sight of land (owner, 2026-12-13; replaces Water crossing). Every crossing is timed in days, sea hex by sea hex, by the boat's pace, the wind behind or against it and the current, so a voyage downwind is quicker than the way back, and ships take the quickest way rather than the straightest. A hex's Days at sea come from the Economy Level of the municipality whose domain holds it (Destitute outside any domain: foragers and new settlements), times its ruling culture's Seafaring. Settlers, trade, nations and war, culture splitting and language splits all cross the sea this way.", fields: [
+    ["tradeBoat", "Boat pace", "miles a day", "Pace across open water in still air and still sea. Boarding and landing cost half a day in trade.", 1, 300, 1, 40],
+    ["seaX", "Seafaring", "×", "Multiplies the Days at sea of every hex the culture rules. Set by the hex's ruling culture, so dials can drive it.", 0, 10, 0.05, 1],
+    "Days at sea by Economy Level: the longest voyage out of sight of land",
+    ...EC_LV.map((n, k) => ["seaDays" + k, n, "days", `The longest crossing ships of a ${n} municipality make. Outside any municipality's domain, Destitute's.`, 0, 120, 0.5, [7, 8, 10, 12, 15, 20, 30][k]]),
+    "Wind and current: the map's yearly mean wind and ocean current along each sea hex's heading",
+    ["windEff", "Wind", "% per m/s", "Each m/s of wind behind a ship adds this share of its pace; each m/s against takes it away. 0: wind doesn't count.", 0, 100, 1, 10],
+    ["curEff", "Current", "%", "How much of the current's speed along the heading counts (1 m/s is about 54 miles a day). 100: in full.", 0, 300, 5, 100],
+    ["seaSlow", "Slowest", "% of pace", "The slowest a ship goes against wind and current (it tacks), as a share of its pace. Ships go at most 3 times their pace.", 5, 100, 5, 50],
+  ]},
   {name: "Culture splitting", note: "Cultures fracture with distance and with changes in how people live (owner, 2026-12-08). Every so often each culture finds its heartland (the hex holding most of its people) and how strained each hex it rules is: contact distance from the heartland ÷ Cohesion range, plus Way-of-life strain where people live differently from the heartland, plus Climate strain in another climate zone. Neighbouring hexes strained over 1 form a region; a region with enough of the culture's people may break away as a new culture, starting from the parent's dial values, moved a little. Each setting but Check every is the parent culture's, so dials can drive it.", fields: [
     ["splitChance", "Split chance", "% per century", "The chance a strained region breaks away, per century at a strain of 1; more strained regions break away sooner (the chance is compounded over the strain × the centuries checked). 0: cultures never split.", 0, 100, 1, 10],
-    ["cohesionMi", "Cohesion range", "miles", "How far contact holds a culture together: contact distance ÷ this is a hex's strain from distance. Contact distance runs from the heartland over land the culture rules (and across water within its Water crossing), with each hex costing its width × Rough-land cost × River travel, and open water its width × Sea travel. Land it can't reach that way, or beyond twice this, counts as a strain of 2.", 0, 5000, 10, 600],
+    ["cohesionMi", "Cohesion range", "miles", "How far contact holds a culture together: contact distance ÷ this is a hex's strain from distance. Contact distance runs from the heartland over land the culture rules (and across water within its Days at sea), with each hex costing its width × Rough-land cost × River travel, and open water its width × Sea travel. Land it can't reach that way, or beyond twice this, counts as a strain of 2.", 0, 5000, 10, 600],
     ["roughM", "Rough-land cost", "m of relief", "Relief at which a hex counts as twice as far to cross (a hex costs 1 + relief ÷ this)", 1, 10000, 50, 1000],
     ["riverTravel", "River travel", "×", "A hex on a stream or river counts this much of its width: rivers carry contact", 0, 5, 0.05, 0.5],
-    ["seaTravel", "Sea travel", "×", "Each hex of open water crossed counts this many hexes", 0, 20, 0.1, 2],
+    ["seaTravel", "Sea travel", "×", "Each day at sea counts as this many days on foot: open water crossed counts its sailing days × Boat pace × this, in miles", 0, 20, 0.1, 2],
     ["wolStrain", "Way-of-life strain", "", "Added to a hex's strain where its people live mostly differently from the heartland's: gathering, hunting, fishing or farming, whichever gives most of its food", 0, 5, 0.05, 0.5],
     ["climStrain", "Climate strain", "", "Added to a hex's strain where its climate zone differs from the heartland's (rainforest, savanna, desert, steppe, temperate, continental, subarctic, tundra)", 0, 5, 0.05, 0.25],
     ["splinterPop", "Splinter population", "people", "A strained region breaks away only if at least this many of the culture's people live in it", 0, 10000000, 100, 5000],
@@ -9093,7 +9106,6 @@ const HG_SECTIONS = [
     ["tradeYrs", "Trade interval", "years", "How often trade is worked out again (rounded to whole steps): a turn. Between updates the last trade holds.", 50, 2000, 50, 200],
     "The network",
     ["tradeFoot", "Overland pace", "miles a day", "Pace on open, level ground; hills, mountains, altitude, forest, jungle, snow, ice and desert slow it, as in the Route tool. Roads speed it.", 1, 100, 1, 20],
-    ["tradeBoat", "Boat pace", "miles a day", "Pace across open water, up to the generator's Water crossing. Boarding and landing cost half a day.", 1, 300, 1, 40],
     ["tradeDays", "Neighbours within", "days", "Two municipalities are trade neighbours only if the way between them takes at most this long", 1, 200, 1, 20],
     ["tradeRange", "Trade reach", "days", "The longest trip a good makes, over any number of neighbours", 1, 1000, 1, 90],
     "Haul loss: a shipment loses one unit for every so many days on the road, by its rarity; the buyer still pays for every unit sent (the trader takes the profit). Payments lose units the same way.",
@@ -9120,7 +9132,7 @@ const HG_SECTIONS = [
     ["ceilLo", "Farming ceiling at Destitute", "0 to 1", "Rising evenly by level to the Opulent ceiling", 0, 1, 0.005, 0.02],
     ["ceilHi", "Farming ceiling at Opulent", "0 to 1", "", 0, 1, 0.005, 0.16],
   ]},
-  {name: "War", note: "Weapons, walls and conquest (owner, 2026-12-13), worked out each trade turn. A nation is the contiguous domains (over land or across water within Water crossing) whose majority culture matches. Nations of one culture never attack each other. Armament, Aggression and Fortification can be driven by culture dials.", fields: [
+  {name: "War", note: "Weapons, walls and conquest (owner, 2026-12-13), worked out each trade turn. A nation is the contiguous domains (over land or across water within Days at sea) whose majority culture matches. Nations of one culture never attack each other. Armament, Aggression and Fortification can be driven by culture dials.", fields: [
     ["warOn", "War", "", "Off: no weapons, walls, nations or attacks. Needs trade on.", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
     "Weapons: one unit makes one weapon (wood and stone takes one of each; copper and bronze are the crafted metals). They are kept from turn to turn and spent in battle.",
     ["wpn0", "Wood weapon", "power", "", 0, 10000, 0.5, 1],
@@ -9203,7 +9215,7 @@ function hgCfg(){
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   // founding by crowding (2026-12-09): a file from before it keeps abandonment at the old default of 500 people, more than many new villages hold; move it to 50
   if (h.foundMin === undefined && h.popV !== undefined && h.abandonPop === 500) h.abandonPop = 50;
-  delete h.popV; delete h.foundPop; delete h.outsiders; delete h.needCrystals;
+  delete h.popV; delete h.waterMi; delete h.foundPop; delete h.outsiders; delete h.needCrystals;
   for (const k of ["reserve", "lossFood", "lossGoods", "laborPop", "resYield", "excess1", "excess2", "excess3", "econBase", "econStep", "tradeProfit", "valFood", "valBuild", "valInd", "valMetal", "valLux", "openBuild", "openInd", "openMetal", "openLux", "luxGrow", "needWood", "needStone", "needFuel", "needOre", "needMetal", "needGems", "needSalt", "ceilV", "ceilT", "ceilC", "ceilS"]) delete h[k];
   for (const k of Object.keys(h)) if (/^grade[A-Z][a-z]+[12]$/.test(k)) delete h[k]; // the goods-for-goods economy (2026-12-12) replaced these // settings that are gone
   for (const [k, f] of Object.entries(HG_FIELDS)){
@@ -9315,7 +9327,7 @@ function hgLiveDraw(){
 // its input I and the helpers listed in hgWorkerSrc, and reports by post(message, transfer): {t: "prog", y}, {t: "snap", snap, meta}
 // at each snapshot, {t: "done", meta} at the end. The page works out the land, the food, the sea crossings and the hearths first.
 function hgCore(I, post){
-  const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN, peA, riv, lake, fz, rel, zone,
+  const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN, peA, riv, lake, fz, rel, zone,
     area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery} = I;
   const LV = new Float32Array(nL); // each hex's farming level as municipalities raised it (owner, 2026-12-09); the culture's own Farming level holds where higher
   const {wildAt, foodAt, lifeAt, lvAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
@@ -9405,7 +9417,7 @@ function hgCore(I, post){
     // its speakers take up their hex's (or a neighbour's) largest other language, which keeps it as a substrate.
     const lmove = (i, from, to) => { const b = i * LMAX; for (let z = 0; z < LGN[i]; z++) if (LGK[b + z] === from){ const x = LGV[b + z]; ldel(i, z); ladd(i, to, x); return x; } return 0; };
     const lgEnd = (k, y, how) => { const L = LG[k]; L.end = y; L.how = how; };
-    const lgWr = () => Math.max(1, Math.floor((C.waterMi || 0) / hexMi + 1e-9) + 1);
+    const lgWr = () => 0; // unused: each hex crosses the sea within its own Days at sea (2026-12-13)
     const lgCount = () => { const sp = new Float64Array(LG.length), hx = new Map(); for (let i = 0; i < nL; i++){ const b = i * LMAX; for (let z = 0; z < LGN[i]; z++){ const k = LGK[b + z], x = LGV[b + z]; sp[k] += x; let a = hx.get(k); if (!a) hx.set(k, a = []); a.push(i); } } return {sp, hx}; };
     // a language's death: in each hex its speakers take up the hex's largest other language, else a neighbouring hex's. Where neither has one,
     // it lives on, unless forced (to keep to the target): then they take up its nearest living relative (up its family tree), else the largest
@@ -9421,7 +9433,7 @@ function hgCore(I, post){
       lgEnd(k, y, "died"); L.into = [...sub].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 3); return true; };
     // a set of hexes as parts: connected over land and over water within reach; then any part wider than lim hops halved around its two farthest hexes
     const lgParts = (hexes, wr, lim) => { const set = new Set(hexes), seen = new Map(), parts = [];
-      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && set.has(v)) fn(v); } for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (set.has(v)) fn(v); } };
+      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && set.has(v)) fn(v); } const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (set.has(v)) fn(v); } };
       const bfs = (src, inPart) => { const d = new Map(); let q = src.slice(), far = src[0]; for (const s0 of src) d.set(s0, 0);
         while (q.length){ const nq = []; for (const u of q){ far = u; nbrs(u, v => { if (inPart(v) && !d.has(v)){ d.set(v, d.get(u) + 1); nq.push(v); } }); } q = nq; } return {d, far}; };
       for (const s0 of hexes){ if (seen.has(s0)) continue; const id = parts.length, h = []; const r = bfs([s0], v => !seen.has(v)); for (const v of r.d.keys()){ seen.set(v, id); h.push(v); } parts.push(h); }
@@ -9507,15 +9519,15 @@ function hgCore(I, post){
       let made = 0;
       for (let k = 0; k < nC; k++){ const q = CU[k].ps, h = heart[k], a0 = cnt[k], a1 = cnt[k + 1];
         if (h < 0 || a1 - a0 < 2 || !(q.splitChance > 0) || !(q.cohesionMi > 0)) continue;
-        const R = q.cohesionMi, lim = 2 * R, wr = Math.floor(q.waterMi / hexMi + 1e-9) + 1;
+        const R = q.cohesionMi, lim = 2 * R;
         // contact distance from the heartland, over land the culture rules and across water within its crossing reach
         dstamp++; hn = 0; DS[h] = 0; DST[h] = dstamp; hpush(h, 0);
         while (hn){ const d = hpop(), u = popV; if (d > DS[u]) continue;
           for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || RU[v] !== k) continue;
             const nd = d + hexMi * (1 + rel[v] / q.roughM) * (riv[v] ? q.riverTravel : 1);
             if (nd <= lim && (DST[v] !== dstamp || nd < DS[v])){ DST[v] = dstamp; DS[v] = nd; hpush(v, nd); } }
-          for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (RU[v] !== k) continue;
-            const nd = d + seaD[z] * hexMi * q.seaTravel;
+          const dl = seaDaysAt(u, q); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (RU[v] !== k) continue;
+            const nd = d + seaT[z] * C.tradeBoat * q.seaTravel; // days at sea as miles at Boat pace
             if (nd <= lim && (DST[v] !== dstamp || nd < DS[v])){ DST[v] = dstamp; DS[v] = nd; hpush(v, nd); } } }
         const farms = CU[k].farms, hl = lifeAt(q, h, farms), hz = zone[h];
         for (let a = a0; a < a1; a++){ const i = hord[a]; SS[i] = (DST[i] === dstamp ? DS[i] / R : 2) + (lifeAt(q, i, farms) !== hl ? q.wolStrain : 0) + (zone[i] !== hz ? q.climStrain : 0); }
@@ -9681,6 +9693,11 @@ function hgCore(I, post){
     const ROAD = new Uint8Array(nL), TRF = new Float32Array(nL), CF = new Float64Array(nL); // each hex's road level, smoothed traffic, and the traffic of this update
     const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
     let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null, PACC = new Uint8Array(0); // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
+    // Days at sea (owner, 2026-12-13): by the Economy Level of the municipality whose domain holds the hex (Destitute outside any domain),
+    // × the Seafaring of the culture whose settings apply (the hex's ruler unless given)
+    const SEAD = [0, 1, 2, 3, 4, 5, 6].map(k => Math.max(0, C["seaDays" + k] || 0)), seaLvOf = n => Math.max(0, Math.min(6, Math.round(EC[n] || 0)));
+    const seaDaysMu = n => SEAD[seaLvOf(n)] * muPs(MU[n]).seaX;
+    const seaDaysAt = (i, q) => { const n = DOM[i]; return SEAD[n >= 0 && MU[n].end == null ? seaLvOf(n) : 0] * (q || QH(i)).seaX; };
     // what hex i's food comes from under its ruler: 0 gathering, 1 hunting (and herding), 2 fishing, 3 grain, 4 rice, as shares
     const foodParts = i => { const k = RU[i], q = k >= 0 ? CU[k].ps : base0, farms = k >= 0 && CU[k].farms, z = zone[i]; FP.fill(0); let g = 0, h = 0;
       if (z >= 0){ const tf = Math.max(0, 1 - q.snowW / 100 * I.snw[i]) / (1 + rel[i] / q.reliefHalf); g = tf * q.peakGather * I.npp[i] * (1 - q.soilW / 100 * (1 - I.soil[i])); h = tf * q.peakGame * I.snpp[i] * q[GAME_KEYS[z]]; }
@@ -9719,17 +9736,17 @@ function hgCore(I, post){
     // weapons worth x lost from pool A of n, cheapest first (only from the share sh of it that was used)
     const lose = (A, n, x, sh) => { for (let t = 0; t < 4 && x > 1e-9; t++){ const j = n * 4 + t, have = A[j] * sh; if (!(have > 0) || !(WPV[t] > 0)) continue; const c = Math.min(have, x / WPV[t]); A[j] -= c; x -= c * WPV[t]; } };
     const wallsOn = i => { let c = 0; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v >= 0 && WALL.has(wkey(i, v))) c++; } return c; };
-    const war = (y, live, wr) => {
+    const war = (y, live) => {
       const NM = MU.length; if (NA.length < NM){ NA = new Int32Array(NM * 2); NCU = new Int32Array(NM * 2); }
       // nations: each living municipality's majority culture across its domain (a conquered one counts for its conqueror while held),
-      // joined with every neighbouring domain of the same culture, over land or across water within Water crossing
+      // joined with every neighbouring domain of the same culture, over land or across water within Days at sea
       const sums = new Map(); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; let m = sums.get(n); if (!m) sums.set(n, m = new Map()); eachC(i, (k, z) => m.set(k, (m.get(k) || 0) + CV[i * CMAX + z])); }
       for (const n of live){ const m = sums.get(n); let best = MU[n].cu, bx = -1; if (m) for (const [k, x] of m) if (x > bx){ bx = x; best = k; } NCU[n] = MU[n].held >= 0 ? MU[n].held : best; NA[n] = n; }
       const root = n => { while (NA[n] !== n){ NA[n] = NA[NA[n]]; n = NA[n]; } return n; };
       const join = (a, b) => { if (a === b || NCU[a] !== NCU[b]) return; a = root(a); b = root(b); if (a !== b) NA[Math.max(a, b)] = Math.min(a, b); };
       for (let u = 0; u < nL; u++){ const a = DOM[u]; if (a < 0 || MU[a].end != null) continue;
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u && DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); }
-        for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (v > u && DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); } }
+        const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); } }
       for (const n of live) root(n); for (const n of live) NA[n] = root(n);
       const natOf = i => { const n = DOM[i]; return n >= 0 && MU[n].end == null ? NA[n] : -1; };
       const domHex = new Map(); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null){ let a = domHex.get(n); if (!a) domHex.set(n, a = []); a.push(i); } }
@@ -9755,7 +9772,7 @@ function hgCore(I, post){
       for (let k = roots.length - 1; k > 0; k--){ const j = Math.floor(warRnd() * (k + 1)); [roots[k], roots[j]] = [roots[j], roots[k]]; }
       const members = new Map(); for (const n of live){ let a = members.get(NA[n]); if (!a) members.set(NA[n], a = []); a.push(n); }
       const enemy = (v, r, cu) => { const o = natOf(v); return o >= 0 && o !== r && NCU[o] !== cu && T[v] >= 1; };
-      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0) fn(v); } for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++) fn(sea[z]); };
+      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0) fn(v); } const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) fn(sea[z]); };
       for (const r of roots){ const cu = NCU[r]; if (cu < 0 || !CU[cu]) continue; if (!(warRnd() < Math.min(1, CU[cu].ps.aggr / 100))) continue;
         for (const n of members.get(r) || []){ if (MU[n].end != null || NA[n] !== r || !(ap(WA, n) > 0) || QUAR[MU[n].i]) continue; // struck by disease: no attack this turn
           let best = -1, bp = Infinity; for (const u of domHex.get(n) || []) nbrs(u, v => { if (enemy(v, r, cu)){ const d = defOf(v).p; if (d < bp){ bp = d; best = v; } } });
@@ -9830,13 +9847,13 @@ function hgCore(I, post){
       const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
       FI.fill(0);
       // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
-      const kmDay = C.tradeFoot * 1.609344, boat = C.tradeBoat * 1.609344, half = C.tradeDays / 2, wr = Math.floor(C.waterMi / hexMi + 1e-9) + 1;
+      const kmDay = C.tradeFoot * 1.609344, half = C.tradeDays / 2, MD = new Float32Array(NM); for (let n = 0; n < NM; n++) MD[n] = MU[n].end == null ? seaDaysMu(n) : 0; // each municipality's ships: its Days at sea
       const cost = i => I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity;
       tg.fill(Infinity); town.fill(-1); tpar.fill(-1); tdone.fill(0); const hp = new MinHeap();
       for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; hp.push(0, m.i); }
       while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = cost(u), gu = tg[u];
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + cost(v)) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
-        for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (tdone[v] || !(I.foot[v] > 0)) continue; const nd = gu + seaD[z] * hexKm / boat + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
+        const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(I.foot[v] > 0)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
       // neighbours: where two market areas meet, the quickest way across
       const ek = new Map(), EA = [], EB = [], ED = [], EU = [], EV = [];
       const meet = (u, v, step) => { const a = town[u], b = town[v]; if (b < 0 || a === b) return; const d = tg[u] + step + tg[v]; if (d > C.tradeDays) return;
@@ -9845,7 +9862,7 @@ function hgCore(I, post){
         else if (d < ED[x]){ ED[x] = d; EA[x] = a; EB[x] = b; EU[x] = u; EV[x] = v; } };
       for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = cost(u);
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + cost(v)) / 2); }
-        for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (v > u) meet(u, v, seaD[z] * hexKm / boat + 0.5); } }
+        const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) meet(u, sea[z], seaT[z] + 0.5); } // each way by its own winds
       const NE = EA.length, deg = new Int32Array(NM + 1); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
       for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
       const adjN = new Int32Array(2 * NE), adjE = new Int32Array(2 * NE), fillAt = deg.slice(0, NM);
@@ -9943,7 +9960,7 @@ function hgCore(I, post){
       if (warOn) warArmMetal(live, NAT, y);
       PACC = ACC; // what each had this turn, for next turn's mining gates
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
-      if (warOn) war(y, live, wr);
+      if (warOn) war(y, live);
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
       TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
       QUAR.fill(0);
@@ -10082,8 +10099,8 @@ function hgCore(I, post){
           let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else { a = rs[d + 1]; b = rs[d + 2]; H = RB; }
           const n = b - a; if (!n) continue; const r0 = n > 1 ? Math.floor(srnd() * n) : 0;
           for (let z = 0; z < n && wa < good && seen < cap; z++){ const x = H[a + (r0 + z) % n]; if (x >= 0) look(x); } }
-        const wr = Math.floor(q.waterMi / hexMi + 1e-9) + 1; // the farthest land across the water this ruler's bands reach, in hexes
-        if (w < 0 && wr >= 2) for (let z = seaS[i]; z < seaS[i + 1] && seaD[z] <= wr; z++){ const x = sea[z]; if (incT[x] > 0 || !(EK[x] > 0) || (T[x] > 0 && !(jw > 0))) continue; if (roomAt(x, T[x] > 0 ? need : 0) > (T[x] > 0 ? need : 0)){ w = x; break; } }
+        const dl = seaDaysAt(i, q); // the longest voyage this hex's bands make: its Days at sea
+        if (w < 0 && dl > 0) for (let z = seaS[i]; z < seaS[i + 1] && seaT[z] <= dl; z++){ const x = sea[z]; if (incT[x] > 0 || !(EK[x] > 0) || (T[x] > 0 && !(jw > 0))) continue; if (roomAt(x, T[x] > 0 ? need : 0) > (T[x] > 0 ? need : 0)){ w = x; break; } }
         if (w < 0){ idle[i] = y + HG_IDLE; continue; } // nowhere to go: look again in a while
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
@@ -10197,30 +10214,50 @@ async function hgRun(hearthsOnly){
     // per hex, the largest habitat multiplier any species gets there, and the largest over the smallest: bounds for settlers' quick checks
     const fmMax = new Float32Array(nL), fmR = new Float32Array(nL); for (let i = 0; i < nL; i++){ let a = 0, b = Infinity; for (const f of fm){ if (f[i] > a) a = f[i]; if (f[i] < b) b = f[i]; } fmMax[i] = a; fmR[i] = b > 0 ? a / b : 1; }
     status("Charting the sea crossings…", 0.02); await tick();
-    // land a band can reach over open water from each coastal hex, within the crossing distance
-    // charted out to the widest crossing any culture's dials could allow; each band then uses its ruler's own Water crossing
-    // the widest any culture could get: the largest of the setting and every value a feature sets, times the largest multipliers
+    // the sea chart (owner, 2026-12-13: Days at sea replace Water crossing): from each coastal hex, every land hex ships reach across open
+    // water within the longest voyage any hex could make (the largest Days at sea × the largest Seafaring the dials allow), in days, quickest
+    // first. Each sea hex is timed along its heading: Boat pace, plus Wind % of the pace for each m/s of wind behind (less against), plus the
+    // current's speed along the heading × Current %, kept between Slowest and 3× the pace. Each hex then uses only its own Days at sea.
     const hexMi = hgHexMi(), maxMult = k => cgAxes().reduce((p, ax) => ax.vars.includes(k) ? p * Math.max(1, ...ax.features.map(f => featMult(f, k))) : p, 1);
     const maxVal = k => Math.max(C[k], ...cgAxes().flatMap(ax => ax.vars.includes(k) ? ax.features.map(f => featSet(f, k) ?? -Infinity) : [])) * maxMult(k);
-    const reach = Math.floor(maxVal("waterMi") / hexMi + 1e-9), seaS = new Int32Array(nL + 1), seaL = [], seaDL = [];
-    // too wide to chart (2026-12-09): a crossing or scouting range of thousands of miles makes every coast reach every other one, which
-    // runs out of memory and hangs. Stop and say which dial feature does it. The bound: about 50 million sea links, near 1,800 miles here
+    const seaMax = Math.max(...EC_LV.map((n, k) => C["seaDays" + k] || 0)) * maxVal("seaX"), SEA_MAX = 60;
+    if (seaMax > SEA_MAX) throw new Error(`Days at sea can reach ${+seaMax.toFixed(1)} days (the longest Days at sea × the largest Seafaring the culture dials allow), too far to chart; keep it under ${SEA_MAX} days.`);
+    // too wide to chart (2026-12-09): a scouting range of thousands of miles makes every hex reach every other one, which runs out of
+    // memory and hangs. Stop and say which dial feature does it. The bound: about 50 million links, near 1,800 miles here
     { let nCo = 0; for (let i = 0; i < nL; i++) nCo += coast[i];
-      const links = r => nCo * Math.min(nL, 3 * r * r * nL / N), limR = Math.floor(Math.sqrt(5e7 / Math.max(1, nCo) / 3 * N / nL)), limMi = Math.round(limR * hexMi / 50) * 50;
+      const limR = Math.floor(Math.sqrt(5e7 / Math.max(1, nCo) / 3 * N / nL)), limMi = Math.round(limR * hexMi / 50) * 50;
       const tooFar = (k, label) => { const mi = maxVal(k); if (mi / hexMi <= limR) return;
         const who = []; cgAxes().forEach(ax => { if (!ax.vars.includes(k)) return; ax.features.forEach(f => { const s = featSet(f, k), x = featMult(f, k); if (s != null && s > C[k]) who.push(`${ax.name}: ${f.name} = ${s}`); else if (x > 1) who.push(`${ax.name}: ${f.name} ×${x}`); }); });
         throw new Error(`${label} can reach ${Math.round(mi).toLocaleString()} miles (the setting is ${Math.round(C[k]).toLocaleString()} mi${who.length ? "; culture dials: " + who.join(", ") : ""}), too far to chart; keep it under about ${limMi.toLocaleString()} miles. × multiplies the setting (×2 doubles it); = sets it.`); };
-      if (links(reach) > 5e7) tooFar("waterMi", "Water crossing"); tooFar("scoutMi", "Scout distance"); }
-    if (reach >= 1){ const seen = new Int32Array(N).fill(-1);
+      tooFar("scoutMi", "Scout distance"); }
+    const seaS = new Int32Array(nL + 1), seaL = [], seaTL = [];
+    if (seaMax > 0){
+      const L = id => M.layerById[id], WU = L("windu"), WV = L("windv"), CX = L("curu"), CY = L("curv"), CP = M.CP, kmDay = Math.max(1, C.tradeBoat) * 1.609344;
+      const wE = C.windEff / 100, cE = C.curEff / 100 * 86.4 / kmDay, slow = Math.max(0.05, C.seaSlow / 100); // 1 m/s = 86.4 km a day
+      const ET = new Float32Array(N * 6); // days from each hex to each neighbour: sea hexes by their wind and current, land into the sea in still air
+      for (let a = 0; a < N; a++){ const ax = CP[a * 3], ay = CP[a * 3 + 1], az = CP[a * 3 + 2], sea0 = !M.land[a];
+        const U = sea0 ? realValue(WU, a) || 0 : 0, V = sea0 ? realValue(WV, a) || 0 : 0, CU0 = sea0 ? realValue(CX, a) || 0 : 0, CV0 = sea0 ? realValue(CY, a) || 0 : 0;
+        let ex = -ay, ey = ax; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el; const nx = -az * ey, ny = az * ex, nz = ax * ey - ay * ex; // east, north at a
+        for (let k = 0; k < M.cnt[a]; k++){ const b = M.nb[a * 6 + k], dx = CP[b * 3] - ax, dy = CP[b * 3 + 1] - ay, dz = CP[b * 3 + 2] - az, dl = Math.hypot(dx, dy, dz) || 1;
+          const dE = (dx * ex + dy * ey) / dl, dN = (dx * nx + dy * ny + dz * nz) / dl;
+          const f = Math.max(slow, Math.min(3, 1 + wE * (U * dE + V * dN) + cE * (CU0 * dE + CV0 * dN)));
+          ET[a * 6 + k] = arcKm(a, b) / (kmDay * f); } }
+      const dist = new Float64Array(N), stamp = new Int32Array(N).fill(-1); let hk = new Float64Array(1 << 16), hv = new Int32Array(1 << 16), hn = 0;
+      const push = (key, v) => { if (hn >= hk.length){ const k2 = new Float64Array(hk.length * 2), v2 = new Int32Array(hk.length * 2); k2.set(hk); v2.set(hv); hk = k2; hv = v2; }
+        let i = hn++; while (i){ const p = (i - 1) >> 1; if (hk[p] <= key) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = key; hv[i] = v; };
+      const pop = () => { const v = hv[0], key = hk[--hn], x = hv[hn]; let i = 0; for (;;){ let c = 2 * i + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= key) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = key; hv[i] = x; return v; };
       for (let i = 0; i < nL; i++){ seaS[i] = seaL.length; if (!coast[i]) continue; const v0 = landList[i];
-        let front = []; seen[v0] = i; for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; if (!M.land[w] && seen[w] !== i){ seen[w] = i; front.push(w); } }
-        const own = new Set(); for (let k = 0; k < 6; k++) if (nb[i * 6 + k] >= 0) own.add(nb[i * 6 + k]);
-        for (let d = 1; d <= reach && front.length; d++){ const next = [];
-          for (const u of front) for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k]; if (seen[w] === i) continue; seen[w] = i;
-            if (li[w] >= 0){ if (!own.has(li[w])){ seaL.push(li[w]); seaDL.push(d + 1); } } else if (!M.land[w] && d < reach) next.push(w); }
-          front = next; } }
-      seaS[nL] = seaL.length; } else seaS.fill(0);
-    const sea = Int32Array.from(seaL), seaD = Uint16Array.from(seaDL); // seaD: hexes away
+        if (i % 500 === 0){ status("Charting the sea crossings…", 0.02 + 0.03 * i / nL); await tick(); }
+        hn = 0; stamp[v0] = i; dist[v0] = 0;
+        for (let k = 0; k < M.cnt[v0]; k++){ const w = M.nb[v0 * 6 + k]; stamp[w] = i; dist[w] = M.land[w] ? -1 : ET[v0 * 6 + k]; if (!M.land[w] && dist[w] <= seaMax) push(dist[w], w); } // its land neighbours are walked to, not sailed to
+        while (hn){ const t = hk[0], u = pop(); if (t > dist[u]) continue;
+          if (M.land[u]){ seaL.push(li[u]); seaTL.push(t); continue; } // landed: quickest first
+          for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k], nd = t + ET[u * 6 + k]; if (nd > seaMax) continue;
+            if (M.land[w] && li[w] < 0) continue; // land no one lives on
+            if (stamp[w] !== i){ stamp[w] = i; dist[w] = Infinity; } else if (dist[w] < 0) continue;
+            if (nd < dist[w]){ dist[w] = nd; push(nd, w); } } } }
+      seaS[nL] = seaL.length; }
+    const sea = Int32Array.from(seaL), seaT = Float32Array.from(seaTL); // seaT: days at sea, quickest first
     // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
     const rsLen = Math.floor(maxVal("scoutMi") / hexMi + 1e-9) + 4;
     // landmasses, for picking hearths on land big enough to grow on
@@ -10256,7 +10293,7 @@ async function hgRun(hearthsOnly){
       for (const [z, ls] of gl){ if (!hgPickOk(HG_GOODS[z], v, split)) continue; let x = 0; for (const L of ls) if (L.data[v]) x = Math.max(x, realValue(L, v) || 0); if (x > 0){ resG.push(z); resX.push(Math.min(1, x)); } } }
     resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
-      origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
+      origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
       npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
