@@ -6798,7 +6798,7 @@ const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, riv
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
   fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders});
-mapSt.grid = true; mapSt.fade = true; mapSt.fadeLat = 66; // no longer switches (owner, 2026-12-13): the hex grid always shows, and the map fades past 66°
+mapSt.grid = false; mapSt.fade = true; mapSt.fadeLat = 66; // no longer switches (owner, 2026-12-13): the hex grid is always hidden, and the map fades past 66°
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -7277,7 +7277,7 @@ function renderMapSide(){
     ${tog("sat", "Satellite")}${tog("rivers", "Rivers")}${tog("places", "Places")}
     <label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>
     ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showRuins", "Ruins")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showWonders", "Wonders")}
-    ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); hex grid and polar fade are fixed on
+    ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); the hex grid is fixed off and the polar fade on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
       <label class="mlay ${mapLayer(cur) ? "" : "on"}"><input type="radio" name="mlay" value="" ${mapLayer(cur) ? "" : "checked"}> Nothing</label>
