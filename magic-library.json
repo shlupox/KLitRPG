@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T04:07:20.330Z",
+  "savedAt": "2026-12-13T04:07:28.940Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5307,7 +5307,8 @@
             "xeno": 100,
             "cohesionMi": 0.5,
             "splitChance": 0.5,
-            "assim": 3
+            "assim": 3,
+            "mix": 0.2
           },
           "eq": {
             "xeno": true
