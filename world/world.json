@@ -156,7 +156,7 @@
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
-    "seed": 670761,
+    "seed": 880194,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -379,11 +379,13 @@
     "aggr": 10,
     "pushMax": 3,
     "conqKeep": 25,
-    "conqSend": 1,
+    "conqSend": 2,
     "conqFrom": 6,
     "conqTake": 30,
     "fortShare": 30,
-    "wallCost": 2
+    "wallCost": 2,
+    "defBoost": 10,
+    "warV": 2
   },
   "sim": {
     "kind": "settlements",
