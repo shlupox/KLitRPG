@@ -410,7 +410,7 @@
     "illSpr1": 70,
     "famFull": 90,
     "famPop": 8000,
-    "famRate": 0.001,
+    "famRate": 0.005,
     "famMax": 2,
     "famLeth0": 30,
     "famLeth1": 80,
