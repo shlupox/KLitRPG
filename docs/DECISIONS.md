@@ -848,6 +848,35 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **Sacked into ruins (2026-12-13, owner: more ruins):** a War setting, the chance a conquered municipality is left in ruins instead of changing hands (default 20%, set by the conqueror's culture, so a dial can drive it). As with abandonment, only one that ever reached City can be ruined; smaller ones are always taken. Its people stay (those who remain and the settlers), and it can be founded again on the ruins. The ruin's popup says when and by whom it was sacked.
 - **Wonders (2026-12-13, owner):** monuments for the world's first great achievements, each on the hex where it happened and named for the municipality there (and the culture): first discovery of farming (where the first culture found it, before any municipality), first City, first City-State, first fully fortified municipality (walls on every land line of its own hex), first Extravagant, first Opulent, first to craft bronze, first to craft bronze weapons, first to craft copper weapons, first to craft gold, and first to mine each precious stone (the domain yielding the most of it, the first turn any does). Several in one turn go to the first found. On the map, a gold obelisk left of the municipality's mark (with a count when a hex holds several; Wonders switch in Layers); the hex popup lists its wonders; the legend under the map has a Wonders row (those built by the year on the slider), each a button that goes there.
 - **Map Layers panel (2026-12-13, owner):** the Hex grid and Fade the poles switches are gone; the hex grid is always hidden (owner, corrected the same day: first set always on) and the poles always fade past 66°. Every layer switch (History run, Trade routes, Municipalities, Ruins, Nations, Walls, Battles, Wonders, Languages, Orthographies) is always in the panel, not only once a run or library makes it relevant.
+- **Disease (2026-12-13, owner):** outbreaks sweep a region and die out; no world pandemics. There are two kinds: **Illness** strikes people and **Famine** strikes food. They are meant to disrupt municipalities, trade routes and war. Each outbreak rolls three numbers between per-kind limits (settings in the new Disease section):
+  - **Lethality:** for illness, the chance an infected person dies; for famine, the chance a struck food source fails.
+  - **Saturation:** the share of a hex's people infected, or of its food sources struck.
+  - **Spread:** the chance it passes to each neighbouring hex with people, and from a struck municipality to each municipality it traded with on the last trade turn (merchants).
+  - **My calls, all settings:**
+    - **Where outbreaks arise:**
+      - Illness arises in hexes of at least 10,000 people.
+      - Famine arises in farmed hexes holding at least 1,000 people and filled to 90% of what the land feeds.
+      - Each qualifying hex has a 0.1% chance a century, with at most 2 outbreaks of each kind a century.
+    - **How an outbreak plays out:** it plays out within the century it starts, hop by hop (2 months a hex, which gives the years active). Each hop out, Spread falls by 10% (Spread fades), so it burns out. Each hex is struck once per outbreak, then immune to that kind for 150 years.
+    - **What a strike does:**
+      - Illness kills Saturation × Lethality of each struck hex's people, across species and cultures alike.
+      - Famine cuts the hex's food by Saturation × Lethality for 50 years (at least one step), and its people starve down to it. Its food goods for trade fall the same way.
+    - **Disruption:** a struck municipality sits out the next trade turn (it neither buys, sells nor crafts for trade) and launches no attacks in it.
+    - **Default limits:**
+
+      | | Lethality | Saturation | Spread |
+      |---|---|---|---|
+      | Illness | 10–40% | 20–70% | 15–35% |
+      | Famine | 30–80% | 20–60% | 10–30% |
+
+    - Outbreaks get random names ("The Pale Ague", "The Long Hunger"), from their own random stream.
+  - **Where it shows:**
+    - The run summary has a Diseases table: kind, effect, spread, years active, area (hexes and km²), where it began, and the result. For illness the result is people killed of those in the hexes it reached; for famine, the people in its hexes before and after. Both list the municipalities struck, the largest, and how many were abandoned or ruined within a century.
+    - The hex popup lists the outbreaks that struck the hex.
+  - **Test** (seed 457511, 12,000 years, step 50; 109 s):
+    - 107 illnesses and 131 famines, the first illness in year 6,200 and the first famine in 5,300.
+    - Illnesses reached 10 hexes at the median and 582 at most, active 1 to 3 years, and killed 7.3M in all. 2,246 municipality strikes in all.
+    - Battles fell from 122,233 to 107,738. World population at the end was the same, 385M, because hexes regrow within a step or two.
 - **Mining gates for precious stones (2026-12-13, owner):** a precious stone is mined only by a municipality with the tools its rarity needs; otherwise its domain's stone stays in the ground (the hex popup's Goods tab lists it under Not mined). Defaults: Uncommon needs stone tools, Rare needs copper, Very rare needs wrought iron and copper; Abundant and Common are open. Set in the Economy section's Mining gates table (Reset restores these). Each rarity row can take any goods other than precious stones, and the gate follows each stone's current rarity setting.
   - **Copper counts however the municipality had it (owner):** made, bought, or used up the same turn for bronze or weapons. Since metals are made and bought after mining, a requirement is met by access last turn, or by the good in its own domain this turn. The check is per municipality.
   - **Stone tools (my call):** any worked stone in the domain or had last turn (limestone, sandstone, granite, basalt, marble, slate, obsidian).

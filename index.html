@@ -977,6 +977,8 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
+.hg-disk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.hg-disk.ill{background:#b5485a}.hg-disk.fam{background:#b38a2e}
+.hg-dis{margin:4px 0;font-size:12.5px}
 .hg-wonder{font-size:12.5px;margin:2px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.hg-wico{display:inline-block;width:8px;height:11px;margin-right:5px;vertical-align:-1px;background:#f2c94c;clip-path:polygon(50% 0,68% 18%,75% 86%,100% 86%,100% 100%,0 100%,0 86%,25% 86%,32% 18%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .hg-acc select{font:inherit;padding:2px 4px;max-width:12em}.hg-acc label{display:flex;align-items:center;gap:4px}
 .hg-time{display:flex;align-items:center;gap:8px;margin-bottom:6px;width:100%}.hg-time label{display:flex;align-items:center;gap:8px;flex:1}.hg-time input[type=range]{flex:1;min-width:160px}
@@ -9103,6 +9105,29 @@ const HG_SECTIONS = [
     ["fortShare", "Fortification", "% of spare stone", "The share of a wall-building municipality's spare stone that goes into walls each turn, before trade", 0, 100, 1, 30],
     ["wallCost", "Wall cost", "stone units a line", "Enclosing a hex takes 6 times this. A defender's power is multiplied by the number of walls on the hex's lines.", 0.1, 1000, 0.1, 2],
   ]},
+  {name: "Disease", note: "Illness and famine (owner, 2026-12-13): outbreaks arise under the conditions below, sweep through a region hex by hex and along trade routes, then die out. Each outbreak rolls its own Lethality, Saturation and Spread between the limits below. A hex it reaches is struck once; afterwards it is immune to that kind for a while. A struck municipality is cut off from the next trade turn and launches no attacks in it. The run summary lists every outbreak.", fields: [
+    ["disOn", "Disease", "", "Off: no illness or famine", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
+    "Illness strikes people: in each hex it reaches, Saturation is the share of its people infected, and Lethality the chance an infected person dies.",
+    ["illPop", "Arises in hexes of at least", "people", "Illness arises only where people crowd together", 0, 1e9, 100, 10000],
+    ["illRate", "Outbreak chance", "% a century, each such hex", "", 0, 100, 0.01, 0.1],
+    ["illMax", "Most outbreaks", "a century", "", 0, 1000, 1, 2],
+    ["illLeth0", "Lethality from", "%", "", 0, 100, 1, 10], ["illLeth1", "Lethality to", "%", "", 0, 100, 1, 40],
+    ["illSat0", "Saturation from", "%", "", 0, 100, 1, 20], ["illSat1", "Saturation to", "%", "", 0, 100, 1, 70],
+    ["illSpr0", "Spread from", "%", "The chance it passes from a struck hex to each neighbouring hex with people, and from a struck municipality to each one it traded with on the last trade turn (carried by merchants)", 0, 100, 1, 15], ["illSpr1", "Spread to", "%", "", 0, 100, 1, 35],
+    "Famine strikes food: in each hex it reaches, Saturation is the share of its food sources struck (crops, game, fish), and Lethality the chance a struck source fails. The hex feeds that much less for the famine's length, and its people starve down to what is left.",
+    ["famFull", "Arises in farmed hexes at", "% of what the land feeds", "Famine arises where a farming people has filled its land to this point", 0, 1000, 1, 90],
+    ["famPop", "…holding at least", "people", "", 0, 1e9, 100, 1000],
+    ["famRate", "Outbreak chance", "% a century, each such hex", "", 0, 100, 0.01, 0.1],
+    ["famMax", "Most outbreaks", "a century", "", 0, 1000, 1, 2],
+    ["famLeth0", "Lethality from", "%", "", 0, 100, 1, 30], ["famLeth1", "Lethality to", "%", "", 0, 100, 1, 80],
+    ["famSat0", "Saturation from", "%", "", 0, 100, 1, 20], ["famSat1", "Saturation to", "%", "", 0, 100, 1, 60],
+    ["famSpr0", "Spread from", "%", "As for illness: to neighbouring hexes with people, and along trade routes (blighted grain, seed and stock)", 0, 100, 1, 10], ["famSpr1", "Spread to", "%", "", 0, 100, 1, 30],
+    ["famYrs", "Famine lasts", "years", "How long a struck hex feeds less (at least one time step)", 1, 10000, 1, 50],
+    "Both",
+    ["disFade", "Spread fades", "% a hex", "Each hex further from where it began, the chance to spread falls by this share, so an outbreak sweeps a region and dies out", 0, 100, 1, 10],
+    ["disHop", "Spread time", "months a hex", "How long it takes to pass on: sets the years an outbreak is active", 0.1, 1200, 0.1, 2],
+    ["disImm", "Immunity", "years", "A struck hex can't be struck by the same kind again for this long", 0, 100000, 10, 150],
+  ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
     ["hearthLand", "Picked hearth: smallest landmass", "hexes", "A hearth the run picks must be on a landmass at least this big", 1, 100000, 100, 2000],
@@ -9338,7 +9363,7 @@ function hgCore(I, post){
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
-      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o}))});
+      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()}))});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
@@ -9361,7 +9386,8 @@ function hgCore(I, post){
     const QH = i => RU[i] >= 0 ? CU[RU[i]].ps : base0; // the settings hex i lives by
     const KfR = (s, i, k) => (k >= 0 ? foodAt(CU[k].ps, i, CU[k].farms) : foodAt(base0, i, 0)) * area * fm[s][i]; // what hex i feeds species s under culture k
     const Kf = (s, i) => KfR(s, i, RU[i]); // what hex i feeds species s's people under its ruler
-    const foodR = (i, k) => (k >= 0 ? foodAt(CU[k].ps, i, CU[k].farms) : foodAt(base0, i, 0)) * area; // what hex i feeds under culture k, before habitat
+    const FMUL = new Float32Array(nL).fill(1); // famine: the share of its food a struck hex still has
+    const foodR = (i, k) => (k >= 0 ? foodAt(CU[k].ps, i, CU[k].farms) : foodAt(base0, i, 0)) * area * FMUL[i]; // what hex i feeds under culture k, before habitat
     const rule = i => { const own = RU[i], b = i * CMAX; let best = -1, bx = 0;
       for (let z = 0; z < CN[i]; z++){ const k = CK[b + z], x = CV[b + z]; if (x > bx || (x === bx && (k === own || (best !== own && k < best)))){ bx = x; best = k; } } RU[i] = bx >= 1 ? best : -1; };
     // EK: the most hex i could feed anyone, under any culture now, farming or not: settlers skip hexes that can't beat the best they've found
@@ -9559,7 +9585,7 @@ function hgCore(I, post){
       const enemy = (v, r, cu) => { const o = natOf(v); return o >= 0 && o !== r && NCU[o] !== cu && T[v] >= 1; };
       const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0) fn(v); } for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++) fn(sea[z]); };
       for (const r of roots){ const cu = NCU[r]; if (cu < 0 || !CU[cu]) continue; if (!(warRnd() < Math.min(1, CU[cu].ps.aggr / 100))) continue;
-        for (const n of members.get(r) || []){ if (MU[n].end != null || NA[n] !== r || !(ap(WA, n) > 0)) continue;
+        for (const n of members.get(r) || []){ if (MU[n].end != null || NA[n] !== r || !(ap(WA, n) > 0) || QUAR[MU[n].i]) continue; // struck by disease: no attack this turn
           let best = -1, bp = Infinity; for (const u of domHex.get(n) || []) nbrs(u, v => { if (enemy(v, r, cu)){ const d = defOf(v).p; if (d < bp){ bp = d; best = v; } } });
           for (let push = 0; best >= 0 && push < Math.max(1, C.pushMax); push++){
             const d = defOf(best), A = ap(WA, n), D = d.p, b = d.n, win = A > D;
@@ -9592,6 +9618,41 @@ function hgCore(I, post){
       for (let n = 0; n < NM; n++){ if (MU[n].end != null) continue; for (let t = 0; t < 4; t++){ w[n * 12 + t] = WK[n * 4 + t] || 0; w[n * 12 + 4 + t] = WD[n * 4 + t] || 0; w[n * 12 + 8 + t] = WA[n * 4 + t] || 0; } na[n] = n < NA.length ? NA[n] : -1; nc[n] = n < NCU.length ? NCU[n] : -1; }
       const wu = [], wv = [], wb = []; for (const [key, n] of WALL){ wu.push(Math.floor(key / nL)); wv.push(key % nL); wb.push(n); }
       return {ww: w, wna: na, wnc: nc, wlu: Int32Array.from(wu), wlv: Int32Array.from(wv), wlb: Int32Array.from(wb), bat: Float32Array.from(BAT.flat()), wst: {...WSTAT}, wpv: WPV.slice()}; };
+    // ---- disease (owner, 2026-12-13): illness strikes people, famine strikes food. An outbreak arises in a hex meeting its kind's conditions and
+    // sweeps out hop by hop, to neighbouring hexes with people and along last turn's trade routes, its Spread fading each hop; a hex is struck
+    // once, then immune to that kind for a while. All within the century it starts (each hop takes Spread time). Struck municipalities sit out
+    // the next trade turn and launch no attacks in it ----
+    const disOn = C.disOn === "on", DIS = [], dRnd = mulberry(C.seed * 7727 + 29), dNameRnd = mulberry(C.seed * 6131 + 43), disNames = new Set();
+    const IMM = [new Float32Array(nL), new Float32Array(nL)], FEND = new Float32Array(nL), DSTP = new Int32Array(nL), QUAR = new Uint8Array(nL); let disStamp = 0, TPART = new Map();
+    const DADJ = [["Red", "Grey", "Black", "White", "Pale", "Sweating", "Weeping", "Burning", "Shaking", "Spotted", "Bloody", "Creeping", "Yellow", "Blue", "Silent", "Laughing"], ["Black", "Long", "Grey", "Bitter", "Hollow", "Silent", "Red", "White", "Dry", "Brown", "Great", "Lean", "Ashen", "Cold"]];
+    const DNOUN = [["Fever", "Cough", "Pox", "Flux", "Rot", "Plague", "Sickness", "Wasting", "Chill", "Ague", "Blains", "Sweat", "Throat", "Lung"], ["Blight", "Rust", "Hunger", "Withering", "Rot", "Dearth", "Drought", "Smut", "Murrain", "Want", "Years", "Harvest"]];
+    const disName = t => { for (let g = 0; g < 50; g++){ const n = "The " + DADJ[t][Math.floor(dNameRnd() * DADJ[t].length)] + " " + DNOUN[t][Math.floor(dNameRnd() * DNOUN[t].length)]; if (!disNames.has(n) || g === 49){ disNames.add(n); return n; } } };
+    const famLive = []; // famines whose food loss hasn't ended: their record, hexes and end year
+    const disRoll = (a, b) => { const lo = Math.min(C[a], C[b]), hi = Math.max(C[a], C[b]); return Math.max(0, Math.min(100, lo + (hi - lo) * dRnd())) / 100; };
+    const outbreak = (t, i0, y) => { const k = t ? "fam" : "ill", leth = disRoll(k + "Leth0", k + "Leth1"), sat = disRoll(k + "Sat0", k + "Sat1"), spr = disRoll(k + "Spr0", k + "Spr1"), hit = sat * leth;
+      const st = ++disStamp, hexes = [], munis = [], fade = 1 - Math.max(0, Math.min(1, C.disFade / 100)); let before = 0, dead = 0, fr = [i0], gen = 0; DSTP[i0] = st;
+      const tryHex = (v, p, nx) => { if (v < 0 || DSTP[v] === st || !(T[v] >= 1) || IMM[t][v] > y) return; if (dRnd() < p){ DSTP[v] = st; nx.push(v); } };
+      while (fr.length && gen < 5000){ const p = spr * Math.pow(fade, gen), nx = [];
+        for (const u of fr){ hexes.push(u); before += T[u]; IMM[t][u] = y + C.disImm;
+          const mi = MAT[u], live = mi >= 0 && MU[mi].end == null && MU[mi].i === u; if (live){ munis.push(mi); QUAR[u] = 1; }
+          if (t === 0){ const f = Math.min(1, hit), t0 = T[u]; each(u, s => { const j = u * NS + s; P[j] *= 1 - f; if (P[j] < 1){ P[j] = 0; clrBit(u, s); } }); T[u] = 0; each(u, s => { T[u] += P[u * NS + s]; }); scaleC(u, t0 > 0 ? T[u] / t0 : 0); dead += t0 - T[u]; }
+          else { FMUL[u] = Math.min(FMUL[u], Math.max(0, 1 - hit)); FEND[u] = Math.max(FEND[u], y + Math.max(STEP, C.famYrs)); }
+          for (let e = 0; e < 6; e++) tryHex(nb[u * 6 + e], p, nx);
+          if (live) for (const m of TPART.get(mi) || []) if (MU[m].end == null) tryHex(MU[m].i, p, nx); }
+        fr = nx; gen++; }
+      const o = {t, name: disName(t), y, cell: landList[i0], leth, sat, spr, hexes: hexes.length, gens: gen, yrs: Math.max(1, Math.ceil(gen * C.disHop / 12)), before, dead: t ? 0 : dead, munis, cells: hexes.map(i => landList[i])};
+      DIS.push(o); if (t) famLive.push({o, hexes, end: y + Math.max(STEP, C.famYrs)}); };
+    const disease = y => {
+      for (let t = 0; t < 2; t++){ const k = t ? "fam" : "ill", ch = Math.max(0, C[k + "Rate"]) / 100, most = Math.max(0, Math.round(C[k + "Max"])); if (!(ch > 0) || !most) continue;
+        const cand = []; for (let i = 0; i < nL; i++){ if (IMM[t][i] > y || !(T[i] >= 1)) continue;
+          if (t === 0){ if (T[i] < C.illPop) continue; }
+          else { if (T[i] < C.famPop || RU[i] < 0 || !CU[RU[i]].farms || !(I.fl[i] > 0) || FMUL[i] < 1) continue; const K = ownK(i); if (!(K > 0) || T[i] < C.famFull / 100 * K) continue; }
+          if (dRnd() < ch) cand.push(i); }
+        for (let q = cand.length - 1; q > 0; q--){ const j = Math.floor(dRnd() * (q + 1)); [cand[q], cand[j]] = [cand[j], cand[q]]; }
+        let n = 0; for (const i of cand){ if (n >= most) break; if (IMM[t][i] > y) continue; outbreak(t, i, y); n++; } } };
+    // a famine's food comes back once it ends; what it cost: the people of the hexes it struck, then and now
+    const famineEnd = y => { for (let q = famLive.length - 1; q >= 0; q--){ const f = famLive[q]; if (f.end > y) continue;
+      let after = 0; for (const u of f.hexes){ after += T[u]; if (FEND[u] <= y){ FMUL[u] = 1; FEND[u] = 0; } } f.o.after = after; f.o.dead = Math.max(0, f.o.before - after); f.o.end = y; famLive.splice(q, 1); } };
     const trade = (y, yrs) => {
       const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
       FI.fill(0);
@@ -9682,16 +9743,17 @@ function hgCore(I, post){
           const a = x - L / LOSSD[h]; ship.a.push(n); ship.b.push(s); ship.g.push(h); ship.x.push(x); ship.d.push(Math.max(0, a)); ship.k.push(1);
           if (a > 0){ HOLD[s * NG + h] += a; if (a >= 1) ACC[s * NG + h] = 1; if (UNITF[h]) FI[s] += a * UNITF[h]; } } };
       const worth = n => { const b = n * NG; let w = 0; for (let z = 0; z < NG; z++) w += NAT[b + z] * VAL[z]; return w; };
+      const liveT = live.filter(n => !QUAR[MU[n].i]); // struck by disease since the last trade turn: no trade this turn (owner, 2026-12-13)
       for (let round = 0; round < 3; round++){
-        const W = []; for (const n of live) W[n] = wantsOf(n);
-        for (const n of live) craft(n, round === 2, W[n]);
+        const W = []; for (const n of live) W[n] = QUAR[MU[n].i] ? [] : wantsOf(n);
+        for (const n of liveT) craft(n, round === 2, W[n]);
         for (const z of ORDER){ const isF = UNITF[z] > 0; let anyB = false, anyS = false; seeks.fill(0);
-          for (const n of live){ if (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0)){ seeks[n] = 1; anyB = true; } if (NAT[n * NG + z] >= 1) anyS = true; }
+          for (const n of liveT){ if (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0)){ seeks[n] = 1; anyB = true; } if (NAT[n * NG + z] >= 1) anyS = true; }
           // each buyer finds the seller that can land the most of it: one search from every seller at once, keyed by haul-loss days less the
           // seller's spare units (in days of loss), within the trade reach; twice, so a buyer whose seller ran out tries again
           for (let pass = 0; pass < 2 && anyB && anyS; pass++){
           key.fill(Infinity); dist.fill(Infinity); ld.fill(0); src.fill(-1); pe.fill(-1); dn.fill(0); const h = new MinHeap();
-          for (const n of live) if (NAT[n * NG + z] >= 1){ key[n] = -NAT[n * NG + z] * LOSSD[z]; dist[n] = 0; src[n] = n; h.push(key[n], n); }
+          for (const n of liveT) if (NAT[n * NG + z] >= 1){ key[n] = -NAT[n * NG + z] * LOSSD[z]; dist[n] = 0; src[n] = n; h.push(key[n], n); }
           ord.length = 0;
           while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (seeks[u] && src[u] !== u) ord.push(u);
             for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = dist[u] + ED[e], nk = key[u] + ELD[e]; if (nd <= C.tradeRange && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
@@ -9703,12 +9765,15 @@ function hgCore(I, post){
             HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
             ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(q); ship.d.push(arr); ship.k.push(0);
             const tv = 2 * q * VAL[z]; for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
-          anyB = false; anyS = false; for (const n of live){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
+          anyB = false; anyS = false; for (const n of liveT){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
       if (warOn) warArmMetal(live, NAT, y);
       PACC = ACC; // what each had this turn, for next turn's mining gates
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       if (warOn) war(y, live, wr);
+      // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
+      TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
+      QUAR.fill(0);
       // roads: each hex's traffic moves toward the worth passing it a turn; the level follows
       CF.fill(0);
       const walk = (u, x) => { for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++) CF[u] += x; };
@@ -9879,6 +9944,7 @@ function hgCore(I, post){
         for (let z = CN[i] - 1; z >= 0; z--){ const c = CK[b + z]; if (c === k) continue; const v = CV[b + z] * f; CV[b + z] -= v; moved += v; if (CV[b + z] < 0.5){ moved += CV[b + z]; cdel(i, z); } }
         cadd(i, k, moved); }
       if (passed(y, C.splitEvery)) splitCheck(y);
+      if (disOn){ famineEnd(y); if (passed(y, 100)) disease(y); }
       if (muOn && passed(y, 100)) muniTick(y);
       if (trOn && muLive && passed(y, TY)) trade(y, TY);
       // culture drifts each century
@@ -10002,7 +10068,7 @@ async function hgRun(hearthsOnly){
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
-      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], live}; HG.rev++; HG.view = null; };
+      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], famYrs: C.famYrs, live}; HG.rev++; HG.view = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
@@ -10092,7 +10158,7 @@ function hgWonderDraw(ctx, pj, cellPx, inView){
 function hgPeopleHTML(v){
   const list = hgHex(v), r = HG.res; if (!r) return "";
   const t = list.reduce((a, x) => a + x[1], 0);
-  return `<div class="minfo-pop">${hgWonderHTML(v)}${hgMuniHTML(v)}${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
+  return `<div class="minfo-pop">${hgWonderHTML(v)}${hgMuniHTML(v)}${hgDiseaseHexHTML(v)}${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
     ${hgRuleHTML(v, list)}
     <div class="hg-mix"><span class="faint">Species</span>${list.map(([s, x]) => `<span><i style="background:rgb(${r.peoples[s].color.join(",")})"></i>${esc(r.peoples[s].name)} <b>${fmtPop(x)}</b></span>`).join("")}</div>`
     : `<div class="minfo-n faint">No one lives here in year ${fmt(r.snaps[HG.at].y)}</div>`}</div>`;
@@ -10573,7 +10639,30 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
         : `Year ${fmt(c.farmYear)} ${go(c.farmCell, "Where it discovered farming")}`}</td>
       ${r.drivers.map(d => `<td>${esc(valTxt((last.par[k] || {})[d.id] ?? 0))}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
     ${liveK.length > shownK.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(liveK.length)} living cultures</button>` : ""}` : `<p class="faint">None yet.</p>`}
-    ${hgMuniSumHTML(last, go)}`;
+    ${hgMuniSumHTML(last, go)}${hgDiseaseSumHTML(go)}`;
+}
+// disease (owner, 2026-12-13): what an outbreak does, how long and how far, and what came of it
+const hgDisEffect = (o, famYrs) => o.t ? `Strikes ${Math.round(o.sat * 100)}% of a hex's food sources, ${Math.round(o.leth * 100)}% of them fail: ${Math.round(o.sat * o.leth * 100)}% less food for ${fmt(famYrs)} years`
+  : `Infects ${Math.round(o.sat * 100)}% of a hex's people and kills ${Math.round(o.leth * 100)}% of them: ${Math.round(o.sat * o.leth * 100)}% of each hex it reaches`;
+function hgDiseaseHexHTML(v){ const r = HG.res, y = r && r.snaps[HG.at] ? r.snaps[HG.at].y : 0; if (!r || !r.diseases) return "";
+  const ds = r.diseases.filter(o => o.y <= y && o.cells.includes(v)); if (!ds.length) return "";
+  return `<div class="hg-dis">${ds.slice(-4).map(o => `<div><span class="hg-disk ${o.t ? "fam" : "ill"}"></span>Struck by <b>${esc(o.name)}</b> <span class="faint">(${o.t ? "famine" : "illness"}) in year ${fmt(o.y)}${o.cell === v ? ", where it began" : ""}</span></div>`).join("")}${ds.length > 4 ? `<div class="faint">and ${ds.length - 4} earlier</div>` : ""}</div>`; }
+function hgDiseaseSumHTML(go){
+  const r = HG.res, ds = (r.diseases || []).slice(); if (!ds.length) return `<h4 class="hg-h" style="margin-top:12px">Diseases</h4><p class="faint">None in this run.</p>`;
+  const km = 510064472 / (M ? M.N : 1), ms = r.munis || [], famY = r.famYrs != null ? r.famYrs : 50, nI = ds.filter(o => !o.t).length;
+  const killed = ds.filter(o => !o.t).reduce((a, o) => a + o.dead, 0);
+  const byHarm = HG.sumAll ? ds : ds.slice().sort((a, b) => b.dead - a.dead).slice(0, 100).sort((a, b) => a.y - b.y);
+  const row = o => { const pct = o.before > 0 ? Math.round(o.dead / o.before * 100) : 0, big = o.munis.slice().sort((a, b) => (ms[b] && ms[b].peak || 0) - (ms[a] && ms[a].peak || 0))[0];
+    const fell = o.munis.filter(n => ms[n] && ms[n].end != null && ms[n].end > o.y && ms[n].end <= o.y + 100).length;
+    const yrs = o.t ? (o.end != null ? `year ${fmt(o.y)} to ${fmt(o.end)}` : `from year ${fmt(o.y)}, still short of food when the run ends`) : `year ${fmt(o.y)} to ${fmt(o.y + o.yrs)}`;
+    const res = o.t ? (o.end != null ? `People in the hexes it struck ${fmtPop(o.before)} → ${fmtPop(o.after)}${o.dead > 0 ? ` (${pct}% fewer)` : ""}` : `${fmtPop(o.before)} people in the hexes it struck`)
+      : `Killed ${fmtPop(o.dead)} of ${fmtPop(o.before)} (${pct}%)`;
+    const mu = o.munis.length ? `; struck ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}${big != null && ms[big] ? ` (the largest ${esc(ms[big].name)})` : ""}, cut off from the next trade turn and its attacks${fell ? `; ${fmt(fell)} abandoned or ruined within a century` : ""}` : "";
+    return `<tr><th class="rn"><span class="hg-disk ${o.t ? "fam" : "ill"}"></span>${esc(o.name)}</th><td>${o.t ? "Famine" : "Illness"}</td><td>${esc(hgDisEffect(o, famY))}</td><td>${Math.round(o.spr * 100)}%</td>
+      <td>${esc(yrs)}${o.t ? "" : ` <span class="faint">(${fmt(o.yrs)} yr${o.yrs === 1 ? "" : "s"})</span>`}</td><td>${fmt(o.hexes)} hex${o.hexes === 1 ? "" : "es"} <span class="faint">≈ ${fmt(Math.round(o.hexes * km / 1000) * 1000)} km²</span></td><td>${go(o.cell)}</td><td>${esc(res)}${mu}</td></tr>`; };
+  return `<h4 class="hg-h" style="margin-top:12px">Diseases <span class="faint">${fmt(nI)} illnesses killing ${fmtPop(killed)} in all; ${fmt(ds.length - nI)} famines${ds.length > byHarm.length ? `; the ${fmt(byHarm.length)} deadliest shown, by year` : ""}</span></h4>
+    <table class="mtab hg-tab hg-sum"><thead><tr><th>Outbreak</th><th>Kind</th><th>Effect</th><th>Spread</th><th>Active</th><th>Area</th><th>Began</th><th>Result</th></tr></thead><tbody>${byHarm.map(row).join("")}</tbody></table>
+    ${ds.length > byHarm.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(ds.length)}</button>` : ""}`;
 }
 // the run summary's municipalities: the living at the end, largest first, then the ruins
 function hgMuniSumHTML(last, go){
