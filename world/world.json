@@ -397,7 +397,31 @@
       "4": [
         "met_wrought"
       ]
-    }
+    },
+    "disOn": "on",
+    "illPop": 10000,
+    "illRate": 0.1,
+    "illMax": 4,
+    "illLeth0": 10,
+    "illLeth1": 40,
+    "illSat0": 20,
+    "illSat1": 70,
+    "illSpr0": 15,
+    "illSpr1": 35,
+    "famFull": 90,
+    "famPop": 1000,
+    "famRate": 0.1,
+    "famMax": 2,
+    "famLeth0": 30,
+    "famLeth1": 80,
+    "famSat0": 20,
+    "famSat1": 60,
+    "famSpr0": 10,
+    "famSpr1": 30,
+    "famYrs": 50,
+    "disFade": 10,
+    "disHop": 2,
+    "disImm": 150
   },
   "sim": {
     "kind": "settlements",
