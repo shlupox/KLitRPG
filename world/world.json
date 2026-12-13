@@ -306,7 +306,7 @@
     "tradeFoot": 20,
     "tradeBoat": 40,
     "tradeDays": 60,
-    "tradeRange": 180,
+    "tradeRange": 365,
     "roadRate": 30,
     "roadTrack": 150,
     "roadRoute": 600,
