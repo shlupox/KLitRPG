@@ -425,7 +425,15 @@
     "illCut": 50,
     "illRec": 400,
     "lShift": 7,
-    "lShiftBelow": 25
+    "lShiftBelow": 25,
+    "wrOn": "on",
+    "wSpread": 50,
+    "lTarget": 60,
+    "lGens": 6,
+    "lSplitMi": 1200,
+    "lMinPop": 20000,
+    "lDie": 2000,
+    "lContact": 20
   },
   "sim": {
     "kind": "settlements",
