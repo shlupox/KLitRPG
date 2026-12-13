@@ -854,11 +854,14 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .map-legend > span{display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
 .map-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.35)}
 .map-legend .faint{color:var(--muted)}
+.mleg-pick{display:inline-flex;align-items:center;gap:5px;color:var(--ink);background:none;border:1px solid transparent;border-radius:6px;padding:1px 5px;font:inherit;cursor:pointer}
+.mleg-pick:hover{border-color:var(--line2)}.mleg-pick.on{background:var(--accent-soft);border-color:var(--accent)}
 .mside-sec{margin-bottom:12px}
 .mside-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
 .mchk,.mlay{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer}
 .mlay{padding:2px 4px;border-radius:5px}
 .mlay.on{background:var(--accent-soft)}
+.mside-sel{width:100%;font:inherit;font-size:12.5px;padding:3px 4px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink)}
 .mfade{display:flex;align-items:center;gap:6px;margin:2px 0 4px 22px;color:var(--muted);font-size:12px}
 .mfade input{width:100px}
 .mgrp summary{cursor:pointer;padding:3px 0;font-weight:600;color:var(--ink)}
@@ -7283,8 +7286,7 @@ function renderMapSide(){
     ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); the hex grid is fixed off and the polar fade on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
-      <label class="mlay ${mapLayer(cur) ? "" : "on"}"><input type="radio" name="mlay" value="" ${mapLayer(cur) ? "" : "checked"}> Nothing</label>
-      ${HAB_LAYERS.map(id => { const m = M.layerById[id]; return m ? `<label class="mlay ${id === cur ? "on" : ""}"><input type="radio" name="mlay" value="${id}" ${id === cur ? "checked" : ""}> ${esc(HAB_DIMS.find(d => d.layer === id).name)}</label>` : ""; }).join("")}</div>`;
+      <select class="mside-sel" name="mlay" aria-label="Habitat layer"><option value="">Nothing</option>${HAB_LAYERS.map(id => M.layerById[id] ? `<option value="${id}"${id === cur ? " selected" : ""}>${esc(HAB_DIMS.find(d => d.layer === id).name)}</option>` : "").join("")}</select></div>`;
     const m = mapLayer(cur);
     if (m) h += `<div class="mside-sec"><div class="mside-h">Opacity</div><input type="range" min="0.1" max="1" step="0.05" value="${mapSt.opacity}" data-mopt="opacity" aria-label="Layer opacity"></div>
       <div class="mside-sec"><div class="mside-h">${esc(m.name)}</div>${mapLegend(m)}</div>`;
@@ -7300,6 +7302,8 @@ function renderMapSide(){
     if (m) h += `<div class="mside-sec"><div class="mside-h">Opacity</div><input type="range" min="0.1" max="1" step="0.05" value="${mapSt.opacity}" data-mopt="opacity" aria-label="Layer opacity"></div>
       <div class="mside-sec"><div class="mside-h">${esc(m.name)}</div>${mapLegend(m)}</div>`;
   }
+  // access to a good (owner, 2026-12-13: in the side panel, always offered; it shows once a run has traded, by the snapshot on the slider)
+  h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Access to</div><select class="mside-sel" data-hgacc aria-label="Show on the map which municipalities have access to a good"${HG.res ? "" : " disabled"}>${hgAccOpts()}</select>${HG.res ? "" : `<div class="mleg-note">Run the History generator first</div>`}</div>`;
   el.innerHTML = h + `</div>`;
 }
 function renderMapLegend(){
@@ -8629,8 +8633,14 @@ const langRGB = L => { const h = (hashHue(langRoot(L).id) + (hashHue(L.id) / 360
 const scriptRGB = S => hsl2rgb(hashHue(S.id), .65, .5);
 const hexLang = v => { const x = hexLangs(v)[0]; return x ? x[0] : null; };
 const hexScript = v => { const x = hexWriting(v)[0]; return x ? x[0] : null; };
+const MV = {lang: null, script: null}; // a language or orthography picked in the legend under the map (owner, 2026-12-13: it alone shows, the rest dims)
 function mapViewColouring(){
-  if (!mapSt.vLang || !HS.res || !HS.landIx) return null;
+  if (!HS.res || !HS.landIx) return null;
+  const selL = mapSt.vLang && MV.lang ? langById(MV.lang) : null, selS = !selL && mapSt.vScript && MV.script ? lib.scripts.find(x => x.id === MV.script) : null;
+  if (selL || selS){ const it = selL || selS, rgb = selL ? langRGB(selL) : scriptRGB(selS), list = selL ? hexLangs : hexWriting;
+    return {key: `view:one:${selL ? "l" : "s"}:${it.id}:${HS.rev}`, alpha: 1, color: v => { const x = list(v).find(e => e[0].id === it.id);
+      if (x) return [rgb[0], rgb[1], rgb[2], Math.round(150 + 100 * Math.min(1, x[1]))]; return hexLangs(v).length ? [28, 30, 38, 120] : [0, 0, 0, 0]; }}; }
+  if (!mapSt.vLang) return null;
   const cache = new Map(), col = L => { let c = cache.get(L.id); if (!c){ c = langRGB(L); cache.set(L.id, c); } return c; };
   return {key: `view:lang:${HS.rev}:${lib.languages.length}`, alpha: 0.38, color: v => { const ls = hexLangs(v); if (!ls.length) return [0, 0, 0, 0];
     let r = 0, g = 0, b = 0; for (const [L, x] of ls){ const c = col(L); r += c[0] * x; g += c[1] * x; b += c[2] * x; } return [Math.round(r), Math.round(g), Math.round(b), 255]; }};
@@ -8683,7 +8693,8 @@ function mapViewLegend(){
     const n = new Map(), items = new Map(); for (let v = 0; v < M.N; v++){ if (!M.land[v]) continue; const it = item(v); if (!it) continue; items.set(it.id, it); n.set(it.id, (n.get(it.id) || 0) + 1); }
     const top = [...items.values()].sort((a, b) => n.get(b.id) - n.get(a.id)), shown = top.slice(0, dotted ? 30 : 20);
     if (!top.length) return `<span class="faint">${dotted ? "No writing on the map yet" : "No languages on the map yet"}</span>`;
-    return shown.map(it => `<span title="${esc(it.name || "Unnamed")}: the main ${dotted ? "orthography" : "language"} in ${n.get(it.id)} hex${n.get(it.id) === 1 ? "" : "es"}"><i style="${dotted ? `background:none;border:2px dotted rgb(${rgb(it).join(",")})` : `background:rgb(${rgb(it).join(",")})`}"></i>${esc(it.name || "Unnamed")}</span>`).join("")
+    const sel = dotted ? MV.script : MV.lang;
+    return shown.map(it => `<button class="mleg-pick${sel === it.id ? " on" : ""}" data-mvsel="${dotted ? "s" : "l"}:${esc(it.id)}" aria-pressed="${sel === it.id}" title="${esc(`${it.name || "Unnamed"}: the main ${dotted ? "orthography" : "language"} in ${n.get(it.id)} hex${n.get(it.id) === 1 ? "" : "es"}. ${sel === it.id ? "Click to show them all again." : "Click to show only where it is used."}`)}"><i style="${dotted ? `background:none;border:2px dotted rgb(${rgb(it).join(",")})` : `background:rgb(${rgb(it).join(",")})`}"></i>${esc(it.name || "Unnamed")}</button>`).join("")
       + (top.length > shown.length ? `<span class="faint">and ${top.length - shown.length} more</span>` : ""); };
   return part(mapSt.vLang, hexLang, langRGB, false) + (mapSt.vLang && mapSt.vScript ? `<span class="mleg-sep"></span>` : "") + part(mapSt.vScript && (HS.res.W || HS.res.WS), hexScript, scriptRGB, true);
 }
@@ -9146,7 +9157,7 @@ const HG_SECTIONS = [
 ];
 const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
-const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null};
+const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null, onlyD: null};
 function hgCfg(){
   if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
@@ -10072,13 +10083,13 @@ async function hgRun(hearthsOnly){
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
-      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], famYrs: C.famYrs, live}; HG.rev++; HG.view = null; };
+      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], famYrs: C.famYrs, live}; HG.rev++; HG.view = null; HG.onlyD = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
       if (m.t === "snap"){ follow = !snaps.length || HG.res && HG.at >= snaps.length - 1; snaps.push(m.snap); build(m.meta, true);
         if (snaps.length === 1){ HG.show = true; HG.only = null; HG.onlyC = null; } if (follow) HG.at = snaps.length - 1; hgLiveDraw(); }
-      if (m.t === "done"){ build(m.meta, false); if (follow) HG.at = snaps.length - 1; } });
+      if (m.t === "done"){ build(m.meta, false); if (follow) HG.at = snaps.length - 1; } else if (snaps.length === 1 && typeof renderMapSide === "function") renderMapSide(); });
     if (!done && HG.res && HG.res.snaps === snaps) HG.res.live = false; // stopped: keep what it got to
     // keep the hearths it chose, so the next run starts from them unless moved
     Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
@@ -10123,6 +10134,8 @@ function hgColouring(){
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v) ?? (mu.at.get(v) && !mu.at.get(v).ruin ? mu.at.get(v).n : null), k = n == null ? 0 : A.st.get(n) || 0;
       if (k){ const c = HG_ACC_COL[k]; return [c[0], c[1], c[2], mu.at.has(v) ? 240 : 185]; }
       return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0]; }}; }
+  const D = hgDisPicked(); if (D){ const set = new Set(D.cells), c = HG_DIS_COL[D.t], key = `disone:${HG.rev}:${HG.at}:${HG.onlyD}`; // a picked outbreak: its hexes, everyone else dimmed
+    return {key, alpha: 1, color: v => set.has(v) ? [c[0], c[1], c[2], 200] : vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0]}; }
   const WN = HG.onlyN != null ? hgWar() : null; if (WN && WN.nats.has(HG.onlyN)){ const mu = hgMu(), g = HG.onlyN, key = `natone:${HG.rev}:${HG.at}:${g}`, c = WN.col.get(g);
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v); if (n == null || WN.na[n] !== g) return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0];
       const f = hgNatTone(v, WN.pat.get(g)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 245 : 215]; }}; }
@@ -10142,9 +10155,10 @@ function hgColouring(){
     vw.shade = {key, n, k, lo, span: hi - lo};
   }
   const sh = vw.shade;
-  return {key, alpha: 1, color: v => { const x = sh.n[v]; if (!(x >= 1)) return [0, 0, 0, 0];
+  const pick = HG.only != null || HG.onlyC != null; // a picked species or culture: everyone else's land dims, as for a picked nation (owner, 2026-12-13)
+  return {key, alpha: 1, color: v => { const x = sh.n[v]; if (!(x >= 1)) return pick && vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0];
     const f = sh.span > 0 ? Math.max(0, Math.min(1, (x - sh.lo) / sh.span)) : 1, c = hgCultureColor(sh.k[v]);
-    return [c[0], c[1], c[2], Math.round(255 * (HG_A_MIN + (HG_A_MAX - HG_A_MIN) * f))]; }};
+    return [c[0], c[1], c[2], Math.round(255 * (pick ? 0.62 + 0.36 * f : HG_A_MIN + (HG_A_MAX - HG_A_MIN) * f))]; }};
 }
 // wonders (owner, 2026-12-13): those built by the year on the slider; the hex popup lists a hex's, and the map marks them
 const hgWonders = () => { const r = HG.res; if (!r || !r.wonders) return []; const y = r.snaps[HG.at] ? r.snaps[HG.at].y : 0; return r.wonders.filter(w => w.y <= y); };
@@ -10454,9 +10468,9 @@ function hgLegList(){
   const btn = (on, data, sw, name, n, tip) => `<button class="hg-legsp${on ? " on" : ""}" ${data} aria-pressed="${on}" title="${esc(tip + (on ? " Click to show everyone again." : ` Click to show only the ${name} on the map.`))}"><i style="background:rgb(${sw.join(",")})"></i>${esc(name)} ${fmtPop(n)}</button>`;
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
-  const pick = only != null || onlyC != null || HG.onlyN != null, W = hgWar();
+  const pick = only != null || onlyC != null || HG.onlyN != null || HG.onlyD != null, W = hgWar();
   const wons = hgWonders().map(w => `<button class="hg-legsp" data-hgwonder="${w.cell}" title="${esc(`${w.name}: year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? ", " + r.munis[w.muni].name : ""}. Click to go there.`)}"><span class="hg-wico" aria-hidden="true"></span>${esc(w.name)} <span class="faint">${fmt(w.y)}</span></button>`);
-  const dis = hgDisShown().sort((a, b) => b.y - a.y || b.dead - a.dead).map(o => `<button class="hg-legsp" data-hgdis="${o.cell}" title="${esc(`${o.name} (${o.t ? "famine" : "illness"}), year ${fmt(o.y)}: ${hgDisEffect(o, r.famYrs != null ? r.famYrs : 50)}. ${fmt(o.hexes)} hex${o.hexes === 1 ? "" : "es"}${o.t ? "" : `, ${fmtPop(o.dead)} dead`}. Click to go where it began.`)}"><span class="hg-disk ${o.t ? "fam" : "ill"}" aria-hidden="true"></span>${esc(o.name)} <span class="faint">${fmt(o.y)}</span></button>`);
+  const dis = hgDisShown().sort((a, b) => b.y - a.y || b.dead - a.dead).map(o => { const q = r.diseases.indexOf(o), on = HG.onlyD === q; return `<button class="hg-legsp${on ? " on" : ""}" data-hgdis="${q}" aria-pressed="${on}" title="${esc(`${o.name} (${o.t ? "famine" : "illness"}), year ${fmt(o.y)}: ${hgDisEffect(o, r.famYrs != null ? r.famYrs : 50)}. ${fmt(o.hexes)} hex${o.hexes === 1 ? "" : "es"}${o.t ? "" : `, ${fmtPop(o.dead)} dead`}. ${on ? "Click to show everyone again." : "Click to show only it on the map and go where it began."}`)}"><span class="hg-disk ${o.t ? "fam" : "ill"}" aria-hidden="true"></span>${esc(o.name)} <span class="faint">${fmt(o.y)}</span></button>`; });
   // nations (owner, 2026-12-13): the people of each nation's domains, largest first; picking one shows only its territory and marks its capital
   const nats = W ? [...W.nats.values()].sort((a, b) => b.pop - a.pop).map(o => btn(HG.onlyN === o.r, `data-hgonlyn="${o.r}"`, W.col.get(o.r), W.name(o.r).replace(/^the /, ""), o.pop,
     `${W.name(o.r).replace(/^t/, "T")}: ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}, capital ${r.munis[o.cap].name}, of the ${hgCultureName(r, o.cu)}.`)) : [];
@@ -10470,19 +10484,23 @@ function hgLegFit(){
     row.classList.remove("open"); const over = row.scrollHeight > row.clientHeight + 2; if (open) row.classList.add("open"); b.hidden = !over; });
 }
 // the legend's Access to row: pick a good to see who has it (owner, 2026-12-13)
+function hgAccOpts(){ const cls = HG.res && HG.res.gc ? HG.res.gc.cls : HG_GOODS.map(g => g.cls);
+  return `<option value="">Nothing</option>` + HG_CLS.map((c, ci) => { const zs = HG_GOODS.map((g, z) => z).filter(z => cls[z] === ci); return zs.length ? `<optgroup label="${esc(c.cat === 2 ? "Industry: " + c.name : c.name)}">${zs.map(z => `<option value="${z}"${HG.accG === z ? " selected" : ""}>${esc(HG_GOODS[z].name)}</option>`).join("")}</optgroup>` : ""; }).join(""); }
 function hgAccLegHTML(){
-  if (!hgTr()) return ""; const A = hgAccess(), cls = HG.res.gc ? HG.res.gc.cls : HG_GOODS.map(g => g.cls);
-  const opts = HG_CLS.map((c, ci) => { const zs = HG_GOODS.map((g, z) => z).filter(z => cls[z] === ci); return zs.length ? `<optgroup label="${esc(c.cat === 2 ? "Industry: " + c.name : c.name)}">${zs.map(z => `<option value="${z}"${HG.accG === z ? " selected" : ""}>${esc(HG_GOODS[z].name)}</option>`).join("")}</optgroup>` : ""; }).join("");
+  if (!hgTr()) return ""; const A = hgAccess(); if (!(A && A.st)) return "";
   const sw = k => `<i style="background:rgb(${HG_ACC_COL[k].join(",")})"></i>`;
   const tot = A && A.st ? A.n[1] + A.n[2] + A.n[3] : 0;
-  return `<div class="hg-mix hg-acc"><label><span class="faint">Access to</span> <select data-hgacc aria-label="Show on the map which municipalities have access to a good"><option value="">Nothing</option>${opts}</select></label>
+  return `<div class="hg-mix hg-acc"><span class="faint">Access to ${esc(HG_GOODS[A.g].name)}</span>
     ${A && A.st ? `<span><b>${fmt(tot)}</b> of ${fmt(A.live)} municipalities</span>${[1, 2, 3].filter(k => k !== 1 || HG_GOODS[A.g].cls !== 4).map(k => `<span>${sw(k)}${HG_ACC_TXT[k]} <b>${fmt(A.n[k])}</b></span>`).join("")}<span>${`<i style="background:rgb(70,72,80)"></i>`}no access <b>${fmt(A.live - tot)}</b></span>` : ""}</div>`;
 }
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.hgacc === undefined || !HG.res) return;
   HG.accG = t.value === "" ? null : +t.value; hgLegRedraw(); mapDraw(); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mvsel]"); if (!b) return; const [k, id] = [b.dataset.mvsel.slice(0, 1), b.dataset.mvsel.slice(2)];
+  if (k === "l"){ MV.lang = MV.lang === id ? null : id; MV.script = null; } else { MV.script = MV.script === id ? null : id; MV.lang = null; } renderMapLegend(); mapDraw(); });
 function hgLegRedraw(){ const l = $("#hgLegList"); if (l){ l.innerHTML = hgLegList(); hgLegFit(); } }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hgonlyn],[data-hglegmore]"); if (!t || !HG.res) return;
   if (t.dataset.hglegmore){ const o = HG.legOpen = HG.legOpen || {}; o[t.dataset.hglegmore] = !o[t.dataset.hglegmore]; hgLegRedraw(); return; }
+  HG.onlyD = null;
   if (t.dataset.hgonlyn !== undefined){ const g = +t.dataset.hgonlyn; HG.onlyN = HG.onlyN === g ? null : g; HG.only = null; HG.onlyC = null; }
   else if (t.dataset.hgonlyc !== undefined){ const k = +t.dataset.hgonlyc; HG.onlyC = HG.onlyC === k ? null : k; HG.only = null; HG.onlyN = null; }
   else { const s = t.dataset.hgonly === "" ? null : +t.dataset.hgonly; HG.only = HG.only === s ? null : s; HG.onlyC = null; HG.onlyN = null; }
@@ -10655,14 +10673,16 @@ function hgDiseaseHexHTML(v){ const r = HG.res, y = r && r.snaps[HG.at] ? r.snap
 // the Diseases layer (owner, 2026-12-13): outbreaks since the previous snapshot, and older ones still in effect (illness slowing growth, famine
 // still short of food), shaded over the hexes they struck, red for illness and ochre for famine, fainter with age; a mark where each began
 const HG_DIS_COL = [[214, 64, 88], [222, 160, 40]];
-function hgDisShown(){ const r = HG.res; if (!r || !r.diseases || !r.snaps[HG.at]) return []; const Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
-  return r.diseases.filter(o => o.y <= Y && (o.y > Y - win || (o.t ? (o.end == null || o.end > Y) : o.y + (o.rec || 0) > Y))); }
+function hgDisShown(){ const r = HG.res; if (!r || !r.diseases || !r.snaps[HG.at]) return []; const Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100), D = hgDisPicked();
+  return r.diseases.filter(o => o.y <= Y && (o === D || o.y > Y - win || (o.t ? (o.end == null || o.end > Y) : o.y + (o.rec || 0) > Y))); }
+// the outbreak picked in the legend (owner, 2026-12-13: like a nation, it alone shows and the rest of the map dims), while the slider is past its year
+const hgDisPicked = () => { const r = HG.res; if (!r || HG.onlyD == null || !r.diseases || !r.snaps[HG.at]) return null; const o = r.diseases[HG.onlyD]; return o && o.y <= r.snaps[HG.at].y ? o : null; };
 function cellPolyScreen(pj, v){ const n = M.cnt[v], o = v * 6, cs = []; for (let j = 0; j < n; j++) cs.push(M.ring[o + j]);
   if (pj.globe){ const pts = cs.map(a => pj.xyz(M.TC[a * 3], M.TC[a * 3 + 1], M.TC[a * 3 + 2])); return pts.every(Boolean) ? [pts] : []; }
   const lc = M.clon[v], x = t => { let d = M.tlon[t] - lc; if (d > 180) d -= 360; else if (d < -180) d += 360; return lc + d + 180; };
   return pj.copies.map(off => cs.map(a => pj.map(x(a), 90 - M.tlat[a], off))); }
 function hgDiseaseDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !HG.show || !M || !mapSt.showDisease) return; const ds = hgDisShown(); if (!ds.length) return; const d = mapDpr, r = HG.res, Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
+  if (!HG.res || !HG.show || !M || (!mapSt.showDisease && !hgDisPicked())) return; const ds = hgDisPicked() ? [hgDisPicked()] : hgDisShown(); if (!ds.length) return; const d = mapDpr, r = HG.res, Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
   for (const o of ds.slice().sort((a, b) => a.y - b.y)){ const fresh = o.y > Y - win, a = fresh ? 0.3 + 0.3 * (1 - (Y - o.y) / win) : 0.18, c = HG_DIS_COL[o.t];
     ctx.beginPath(); for (const v of o.cells) for (const poly of cellPolyScreen(pj, v)){ if (!poly.some(inView)) continue; let far = false; for (let k = 1; k < poly.length; k++) if (Math.abs(poly[k][0] - poly[0][0]) > 60 * d * Math.max(1, cellPx)) far = true; if (far) continue;
       ctx.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]); ctx.closePath(); }
@@ -10677,7 +10697,8 @@ function hgDiseaseDraw(ctx, pj, cellPx, inView){
     ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, 2 * Math.PI); ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke();
     ctx.beginPath(); ctx.arc(p[0], p[1], R * 0.4, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); }
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgdis]"); if (!b || !M) return; const v = +b.dataset.hgdis; mapSel = v; renderLibEditor(); mapRecentre(v); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgdis]"); if (!b || !M || !HG.res) return; const q = +b.dataset.hgdis, o = HG.res.diseases[q]; if (!o) return;
+  if (HG.onlyD === q){ HG.onlyD = null; } else { HG.onlyD = q; HG.only = null; HG.onlyC = null; HG.onlyN = null; mapSel = o.cell; renderLibEditor(); mapRecentre(o.cell); } hgLegRedraw(); mapDraw(); });
 function hgDiseaseSumHTML(go){
   const r = HG.res, ds = (r.diseases || []).slice(); if (!ds.length) return `<h4 class="hg-h" style="margin-top:12px">Diseases</h4><p class="faint">None in this run.</p>`;
   const km = 510064472 / (M ? M.N : 1), ms = r.munis || [], famY = r.famYrs != null ? r.famYrs : 50, nI = ds.filter(o => !o.t).length;

@@ -877,6 +877,12 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
     - 107 illnesses and 131 famines, the first illness in year 6,200 and the first famine in 5,300.
     - Illnesses reached 10 hexes at the median and 582 at most, active 1 to 3 years, and killed 7.3M in all. 2,246 municipality strikes in all.
     - Battles fell from 122,233 to 107,738. World population at the end was the same, 385M, because hexes regrow within a step or two.
+- **Picking dims the rest of the map (2026-12-13, owner):** as picking a nation already did, picking a species, culture, disease outbreak, language or orthography in the legend under the map shows only its area and dims everyone else's land. Click it again to show everyone.
+  - **Diseases:** the legend buttons now pick an outbreak: it alone is drawn, and the map goes to where it began.
+  - **Languages and orthographies:** their legend entries are now buttons; one is picked at a time. These views appear only while the old History generator runs; it is switched off for now.
+- **Side panel dropdowns (2026-12-13, owner):**
+  - The Habitat choice is a dropdown.
+  - **Access to** moved from under the map into the side panel as a dropdown, always shown. It is greyed out until a History run exists. The legend under the map keeps the counts for the good picked.
 - **Disease, follow-ups (2026-12-13, owner):**
   - **Illness slows growth after it strikes, longer the more saturated it is.** A struck hex's growth rate is cut by Growth cut (50%, my number) for Saturation × Recovery at full saturation (400 years, my number). An outbreak infecting 40% of each hex therefore slows growth for 160 years. People still grow back toward what the land feeds, only more slowly. If a hex is struck again while recovering, the longer recovery and the deeper cut apply.
   - **Diseases map layer:** a Diseases switch in Layers.
