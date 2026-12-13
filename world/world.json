@@ -400,7 +400,7 @@
     },
     "disOn": "on",
     "illPop": 60000,
-    "illRate": 0.001,
+    "illRate": 0.02,
     "illMax": 2,
     "illLeth0": 10,
     "illLeth1": 60,
