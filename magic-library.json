@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T04:02:14.771Z",
+  "savedAt": "2026-12-13T04:02:22.119Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5290,12 +5290,18 @@
           "name": "Progressive",
           "mults": {
             "xeno": 0
+          },
+          "eq": {
+            "xeno": true
           }
         },
         {
           "name": "Conservative",
           "mults": {
             "xeno": 100
+          },
+          "eq": {
+            "xeno": true
           }
         }
       ]
