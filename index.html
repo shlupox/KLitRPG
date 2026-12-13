@@ -130,6 +130,8 @@ nav.tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .roster{margin-top:16px}
 .roster-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .roster-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.roster-hh{margin:22px 0 2px;font-size:15px}
+.roster-list>.empty{grid-column:1/-1}
 .rcard{border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer;background:var(--bg);position:relative}
 .rcard:hover{border-color:var(--faint)}
 .rcard.active{outline:2px solid var(--accent);outline-offset:-1px}
@@ -434,6 +436,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .stree .sbox:hover rect{filter:brightness(1.1)}
 .stree .sbox.on rect{stroke:var(--ink);stroke-width:2.5}
 .stree .sbox text{font-size:12px;font-weight:600;fill:#fff;pointer-events:none}
+.stree .sbox.past rect{opacity:.4}.stree .sbox .ldot{fill:#fff;stroke:#1f7a3a;stroke-width:2.5;pointer-events:none}
+.legend .ldotk{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;border:2.5px solid #1f7a3a;vertical-align:-1px;margin-right:4px}
+.litem .live{color:#1f7a3a;font-weight:600}
 .stree .sbox text.n{font-weight:700;opacity:.95}
 .stree .sbox tspan.nl{font-size:11px;font-weight:500;opacity:.85}
 .stree .sedge{fill:none;stroke:var(--muted);stroke-width:1.4}
@@ -958,7 +963,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .hg-tl-tray{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;min-height:26px;padding:4px;border:1px dashed var(--line);border-radius:8px}
 .hg-mk{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:1.35;padding:1px 7px 1px 3px;border-radius:10px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--bg));cursor:grab;white-space:nowrap;user-select:none;touch-action:none}
 .hg-tl-track .hg-mk{position:absolute}.hg-tl-track .hg-mk::after{content:"";position:absolute;left:var(--stem-x,50%);top:100%;width:2px;margin-left:-1px;height:var(--stem-h,8px);background:var(--c)}
-.hg-mk-origin{border-width:2px;font-weight:600;padding:0 6px 0 2px}.hg-mk-tech{border-radius:2px}
+.hg-mk-origin{border-width:2px;font-weight:600;padding:0 6px 0 2px}.hg-mk-tech{border-radius:2px}.hg-mk-research{border-radius:2px;border-style:dashed}
 .hg-mk.off{opacity:.45;border-style:dashed}.hg-mk.off .hg-mk-n{text-decoration:line-through}.hg-mk-src{opacity:.25}
 .hg-mk-ghost{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .hg-mk-md{border:1px dashed var(--c);background:none;border-radius:4px;padding:0 4px;margin:0 3px 0 2px;font:inherit;font-size:10.5px;color:var(--muted);cursor:pointer;line-height:1.3}.hg-mk-md.hold{border-style:solid;background:var(--c);color:#fff}
@@ -1215,6 +1220,9 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
         </div>
         <p class="note">Each saved character has their own sheet. Open one to add the magic, skills and spells they know.</p>
         <div class="roster-list" id="roster"></div>
+        <h3 class="roster-hh">Historical characters</h3>
+        <p class="note">Made by the History generator at landmark moments of a run, and replaced by every new run. Your own characters above are never touched by a run.</p>
+        <div class="roster-list" id="rosterHist"></div>
       </div>
     </div>
     <div id="sheet" hidden>
@@ -1307,7 +1315,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
     <div class="panel libbar" id="libBar"></div>
     <div class="seg" id="libSeg" role="tablist">
       <button data-libview="lineages" data-group="lineages culture monsters">Anthropology</button>
-      <button data-libview="map">Map<span class="n"></span></button>
+      <button data-libview="map">Map</button>
       <button data-libview="languages" data-group="languages scripts">Linguistics</button>
       <button data-libview="spells" data-group="spells schools">Magic</button>
       <button data-libview="skills">Skills<span class="n"></span></button>
@@ -1688,12 +1696,14 @@ function renderRosterView(){
   $("#rosterList").hidden = !!c; $("#sheet").hidden = !c;
   if (c) renderSheet(c); else renderRoster();
 }
+// historical characters (owner, 2026-12-13): made by the History generator (c.hist) and replaced by every run; the owner's own are never touched
+const isHist = c => !!(c && c.hist);
 function renderRoster(){
-  $("#rosterCount").textContent = roster.length ? `${roster.length} saved` : "";
-  $("#clearRoster").hidden = !roster.length;
-  if (!roster.length){ $("#roster").innerHTML = `<div class="empty">No saved characters yet. Roll someone interesting in the Generator and save them here.</div>`; return; }
+  const own = roster.filter(c => !isHist(c)), hist = roster.filter(isHist);
+  $("#rosterCount").textContent = own.length ? `${own.length} saved` : "";
+  $("#clearRoster").hidden = !own.length;
   const sys = curSystem();
-  $("#roster").innerHTML = roster.map((r,ri)=>{
+  const card = (r, ri) => {
     const ex = (r.exps||[]).map(id=>(EXPS.find(x=>x.id===id)||{name:id}).name);
     const nSch = knownSchoolIds(r, sys).length;
     const nSk = lib.skills.filter(sk => r.skills && sk.id in r.skills).length;
@@ -1706,8 +1716,10 @@ function renderRoster(){
       <div class="rid">${identityLine(r)}</div>
       <div class="mini">${r.latents.map(l=>`<span class="${tierClass(l.tier)}" title="${esc(l.label)}">${pair(l.cur, l.v)}</span>`).join("")}</div>
       <div class="meta"><span>${ex.map(esc).join(" · ")}</span></div>
-      <div class="known ${nSch + nSk + nSp ? "" : "none"}">${known}</div></div>`;
-  }).join("");
+      <div class="known ${nSch + nSk + nSp ? "" : "none"}">${known}</div>${isHist(r) && r.hist.why ? `<div class="known">${esc(r.hist.why)}</div>` : ""}</div>`;
+  };
+  $("#roster").innerHTML = own.length ? roster.map((r, ri) => isHist(r) ? "" : card(r, ri)).join("") : `<div class="empty">No saved characters yet. Roll someone interesting in the Generator and save them here.</div>`;
+  $("#rosterHist").innerHTML = hist.length ? roster.map((r, ri) => isHist(r) ? card(r, ri) : "").join("") : `<div class="empty">None yet. Which landmark moments make them is still to be decided.</div>`;
 }
 $("#save").onclick = () => {
   const c = {id:uid("char"), name:(ch.name||"").trim(), species:ch.species||"", age:ageOf(ch) ? ch.age : null,
@@ -1731,11 +1743,11 @@ function openCard(e){
   const c = e.target.closest("[data-open]"); if (!c) return;
   setOpen(c.dataset.open); renderRosterView(); window.scrollTo(0,0);
 }
-$("#roster").addEventListener("click", openCard);
-$("#roster").addEventListener("keydown", e => { if ((e.key==="Enter" || e.key===" ") && e.target.matches("[data-open]")){ e.preventDefault(); openCard(e); } });
+for (const el of [$("#roster"), $("#rosterHist")]){ el.addEventListener("click", openCard);
+  el.addEventListener("keydown", e => { if ((e.key==="Enter" || e.key===" ") && e.target.matches("[data-open]")){ e.preventDefault(); openCard(e); } }); }
 $("#clearRoster").onclick = () => {
-  if (!roster.length || !confirm(`Remove all ${roster.length} saved characters? This cannot be undone unless you exported them.`)) return;
-  roster = []; setOpen(null); saveRoster(); renderRosterView();
+  const own = roster.filter(c => !isHist(c)); if (!own.length || !confirm(`Remove all ${own.length} of your saved characters? This cannot be undone unless you exported them. Historical characters stay until the next History run.`)) return;
+  roster = roster.filter(isHist); setOpen(null); saveRoster(); renderRosterView();
 };
 
 // ---- one character's sheet ----
@@ -5410,7 +5422,7 @@ function renderScriptItems(el){
   el.innerHTML = SCRIPT_TYPES.map(t => {
     const list = lib.scripts.filter(s => scriptType(s).id === t.id); if (!list.length) return "";
     return `<div class="lgroup">${esc(t.name)}</div>` + list.map(s => { const ls = scriptLangs(s.id);
-      return `<button class="litem ${libSel.scripts === s.id ? "on" : ""}" data-pick="${esc(s.id)}"><div class="t">${esc(s.name || "Unnamed")}</div><div class="m">${ls.length ? ls.map(l => esc(l.name || "Unnamed")).join(", ") : "Not used by any language yet"}</div></button>`; }).join("");
+      return `<button class="litem ${libSel.scripts === s.id ? "on" : ""}" data-pick="${esc(s.id)}"><div class="t">${esc(s.name || "Unnamed")}</div><div class="m">${(lv => lv.length ? `<span class="live">In use today:</span> ${lv.map(l => esc(l.name || "Unnamed")).join(", ")}` : ls.length ? `No longer in use · ${ls.map(l => esc(l.name || "Unnamed")).join(", ")}` : "Not used by any language yet")(ls.filter(l => langLife(l).id === "living"))}</div></button>`; }).join("");
   }).join("");
 }
 function langPickerOptions(exclude){
@@ -5917,9 +5929,10 @@ function runHistory(P, clearRoster, given){
   lib.scripts = res.scripts; lib.histLing = JSON.parse(JSON.stringify({...HL_DEFAULTS, ...P}));
   const pl = hlProtoLineage(P); // the proto-language takes its lineage's name
   if (pl) lib.proto = {...protoLang(), name:"Proto-" + (pl.name || "Unnamed"), lineage:pl.id};
-  if (clearRoster) roster = [];
+  if (clearRoster === "history"){ roster = roster.filter(c => !isHist(c)); if (!sheetChar()) setOpen(null); } // the History generator: renew its historical characters, leave the owner's alone
+  else if (clearRoster) roster = [];
   else roster.forEach(c => { c.languages = {}; c.scripts = {}; if (c.prog){ delete c.prog.lang; delete c.prog.script; } });
-  if (clearRoster) setOpen(null);
+  if (clearRoster === true) setOpen(null);
   langCache.clear(); langBaked = false; libSel.languages = null; libSel.scripts = null;
   saveRoster(); saveLib();
   return res;
@@ -6035,6 +6048,8 @@ function renderScriptViz(){
   // a box grows with the number of languages using it; rows are laid out top to bottom, each tree's leaves in order,
   // and a parent sits level with the middle of its subtree
   const CG = 250, GAP = 8, X0 = 10, Y0 = 34, cw = 6.4;
+  // in use today (owner, 2026-12-13): written by at least one living language; the rest are faded
+  const liveUse = new Map(lib.scripts.map(s => [s.id, scriptLangs(s.id).filter(l => langLife(l).id === "living").length]));
   const nUse = new Map(lib.scripts.map(s => [s.id, scriptLangs(s.id).length])), grow = s => Math.sqrt(Math.max(1, nUse.get(s.id))) - 1;
   const bh = s => Math.min(130, Math.round(26 + 16 * grow(s))), bw = s => Math.min(206, Math.round(128 + 20 * grow(s)));
   const top = new Map(); let cur = Y0;
@@ -6055,12 +6070,13 @@ function renderScriptViz(){
     const count = tall
       ? `<text class="n" x="${x + BW - 9}" y="${y + BH - 10}" text-anchor="end" style="font-size:${fs}px">${n || "–"}<tspan class="nl" dx="4">language${n === 1 ? "" : "s"}</tspan></text>`
       : `<text class="n" x="${x + BW - 8}" y="${y + BH / 2}" text-anchor="end" dominant-baseline="central" style="font-size:${fs}px">${n || "–"}</text>`;
-    boxes += `<g class="sbox${libSel.scripts === s.id ? " on" : ""}" data-spick="${esc(s.id)}"><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="7" style="fill:${SCRIPT_COLORS[t.id]}" data-tip="${esc(`${s.name || "Unnamed"}: ${t.name}, ${n ? `used by ${n} language${n > 1 ? "s" : ""}` : "no longer used"}`)}"/>
-      <text x="${x + 9}" y="${tall ? y + 17 : y + BH / 2}" dominant-baseline="central">${esc(name)}</text>${count}</g>`; });
+    const lu = liveUse.get(s.id);
+    boxes += `<g class="sbox${libSel.scripts === s.id ? " on" : ""}${lu ? " live" : " past"}" data-spick="${esc(s.id)}"><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="7" style="fill:${SCRIPT_COLORS[t.id]}" data-tip="${esc(`${s.name || "Unnamed"}: ${t.name}, ${lu ? `written by ${lu} living language${lu === 1 ? "" : "s"} today, ` : "no longer written by any living language, "}${n ? `used by ${n} language${n > 1 ? "s" : ""}` : "no longer used"}`)}"/>
+      <text x="${x + 9}" y="${tall ? y + 17 : y + BH / 2}" dominant-baseline="central">${esc(name)}</text>${count}${lu ? `<circle class="ldot" cx="${x}" cy="${y}" r="5"/>` : ""}</g>`; });
   const W = X0 + nCols * CG, H = cur + 4;
   el.innerHTML = bar + `<div class="swrap"><svg class="stree" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Orthography family tree">
     <defs><marker id="sarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sarrowh"/></marker></defs>${heads}${edges}${boxes}</svg></div>
-    <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>size and number: languages using it</span></div>`;
+    <div class="legend">${SCRIPT_TYPES.map(t => `<span><i class="lg" style="background:${SCRIPT_COLORS[t.id]}"></i>${esc(t.name)}</span>`).join("")}<span><i class="ldotk"></i>written by a living language (${fmt([...liveUse.values()].filter(Boolean).length)} of ${fmt(lib.scripts.length)}); faded: no longer in use</span><span>— evolved</span><span>– – borrowed</span><span>··· inspired by</span><span>size and number: languages using it</span></div>`;
 }
 
 // ---------------- the skill lanes (2026-12-06) ----------------
@@ -7287,7 +7303,7 @@ function renderMapSide(){
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${tog("rivers", "Rivers")}${tog("places", "Places")}
     ${tog("showCulture", "Culture")}${tog("showSpecies", "Species")}${tog("showPop", "Population")}
-    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showRuins", "Ruins")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showWonders", "Wonders")}${tog("showDisease", "Diseases")}
+    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showDisease", "Diseases")}
     ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); the hex grid is fixed off and the polar fade on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
@@ -9003,6 +9019,9 @@ const HG_SECTIONS = [
     ["farmScale", "Farm yield", "× the map's farmers", "Farming = the map's People layer (how many farmers a km² could feed, from its farmland, water, soil, growing season and staple crops) × this", 0, 10, 0.05, 1],
     ["farmLevel", "Farming level", "0 to 1", "How good a culture's farming is: the farmed part of a farmed hex is the map's farmers × Farm yield × this. 1 is the map's mature pre-industrial farming (about 267× the wild food on a typical farmed hex); 0.01 is about 3–4×. A hex is farmed only where that beats foraging it, so farming never costs a hex food. A culture's dials can raise or lower it, up to 1. Near a municipality a hex's level rises toward the municipality's farming ceiling (see Municipalities); this holds wherever it is higher.", 0, 1, 0.001, 0.01],
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map the richest hex feeds 200; 175 is reached by 20 hexes, 150 by 222, 125 by 710, 100 by 1,729, 75 by 4,033 (the richest 4% of farmland).", 0, 1000, 1, 75],
+    ["farmPct", "Discovery chance", "% a century, each hex", "From the timeline's Farming research marker (year 0 if it is off the line), each century every hex where a culture's people live on farmland reaching the discovery threshold has this chance of that culture discovering farming (owner, 2026-12-13). Every such hex rolls, so a culture on a thousand of them at 0.002% has about a 2% chance a century", 0, 100, 0.001, 0.002],
+    ["farmTeach", "Teaches at most", "cultures a century", "A farming culture passes farming on to at most this many other cultures a century, through its people living among them (owner, 2026-12-13)", 0, 50, 1, 1],
+    ["farmLearn", "Learning period", "years", "A culture that learned farming from another teaches no one else for this long. Discovering it on its own in that time ends the period (owner, 2026-12-13)", 0, 10000, 50, 500],
     "Everywhere",
     ["foodYield", "Food yield", "×", "Multiplies all the food a hex gives a culture's people, whatever its source (gathering, hunting, fishing, farming and the least food). Link it to a driver to let culture change it.", 0, 10, 0.05, 1],
     ["foodMin", "Least food", "people per km²", "What any land feeds at least, even desert and ice", 0, 10, 0.005, 0.01],
@@ -9178,7 +9197,7 @@ const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filte
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
 const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null, onlyD: null, onlyL: null, onlyW: null};
 function hgCfg(){
-  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null};
+  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null, farmResAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   // founding by crowding (2026-12-09): a file from before it keeps abandonment at the old default of 500 people, more than many new villages hold; move it to 50
   if (h.foundMin === undefined && h.popV !== undefined && h.abandonPop === 500) h.abandonPop = 50;
@@ -9192,6 +9211,7 @@ function hgCfg(){
   h.force = h.force || {}; h.hearths = h.hearths || {}; h.hearthStart = h.hearthStart || {}; h.hearthAuto = h.hearthAuto || {}; h.off = h.off && typeof h.off === "object" ? h.off : {}; h.hold = h.hold && typeof h.hold === "object" ? h.hold : {}; // hold: markers set to At (held back until their year) rather than By
   if (!("farmAt" in h)) h.farmAt = typeof h.farmForce === "number" ? h.farmForce : null; delete h.farmForce; // Force farming from year became the timeline's Farming marker (2026-12-08)
   if (!(typeof h.farmAt === "number" && isFinite(h.farmAt) && h.farmAt >= 0)) h.farmAt = null;
+  if (!(typeof h.farmResAt === "number" && isFinite(h.farmResAt) && h.farmResAt >= 0)) h.farmResAt = null; // the timeline's Farming research marker (2026-12-13)
   // the goods-for-goods economy (2026-12-12): each good's class and rarity, each level's needs; road traffic is now counted in worth, so the old thresholds go
   if (h.econV !== 2){ for (const k of ["roadTrack", "roadRoute", "roadMajor"]) h[k] = HG_FIELDS[k][7]; h.econV = 2; }
   if (h.warV !== 2){ h.conqSend = HG_FIELDS.conqSend[7]; h.warV = 2; } // settlers are 2× those who remain (owner, 2026-12-13)
@@ -9294,7 +9314,7 @@ function hgLiveDraw(){
 // at each snapshot, {t: "done", meta} at the end. The page works out the land, the food, the sea crossings and the hearths first.
 function hgCore(I, post){
   const {nL, NS, C, cfg, peoples, origins, hearths, li, landList, nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN, peA, riv, lake, fz, rel, zone,
-    area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery} = I;
+    area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery} = I;
   const LV = new Float32Array(nL); // each hex's farming level as municipalities raised it (owner, 2026-12-09); the culture's own Farming level holds where higher
   const {wildAt, foodAt, lifeAt, lvAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
   const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
@@ -9474,7 +9494,7 @@ function hgCore(I, post){
     const splitOff = (k, len, y, rh) => { const p = CU[k], q = p.ps, roll = clone(p.roll);
       Object.values(roll.axes).forEach(v => { v.a = Math.round(cgWrap(v.a + (splitRnd() * 2 - 1) * q.splitShift) * 10) / 10; });
       const par = cultureParams(roll), n = CU.length;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom, farmLearn: p.farmLearn || 0});
       for (let a = 0; a < len; a++){ const i = RL[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++) if (CK[b + z] === k){ CK[b + z] = n; break; } if (RU[i] === k) RU[i] = n; }
       events.push({y, kind: "split", culture: n, from: k, cell: landList[rh]}); };
     const splitCheck = y => {
@@ -9525,8 +9545,9 @@ function hgCore(I, post){
     const DRIVEN = [...new Set(cgAxes().flatMap(ax => ax.vars))];
     const reEff = (ps, m) => { for (const k of DRIVEN){ let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); ps[k] = v; } };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
+    const farmRnd = mulberry(C.seed * 2654435 + 97);
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
-    const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from});
+    const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; c.farmLearn = from >= 0 ? y + Math.max(0, C.farmLearn) : 0; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from});
       if (from < 0) wonder("farming", "First discovery of farming", y, c.farmCell >= 0 ? c.farmCell : c.cell, -1, k); };
     // The ruling culture of each hex (owner, 2026-12-07): the culture with the most people there rules it, and a tie keeps the
     // ruler. Everyone in the hex lives by the ruler's settings: food (its yield, and farming if it farms), growth, crowding,
@@ -9940,7 +9961,7 @@ function hgCore(I, post){
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1, farmLearn: p ? p.farmLearn || 0 : 0});
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
       const lp = peoples[s].core ? -1 : ltop(i), nk = newLang(y, i, lp, s, lp < 0 ? "root" : "species"); if (lp >= 0) LG[nk].gen = LG[lp].gen + 1; ladd(i, nk, n); // a sub-species' language is already a daughter of the next generation (a founder event): the next boundary passes it by // a species' first language (owner, 2026-12-13)
@@ -9984,15 +10005,21 @@ function hgCore(I, post){
     const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     for (let y = STEP; y <= span; y += STEP){
-      // farming, a discovery of cultures: forced on every culture from its year; before that, a culture discovers it
-      // where its people live on rich enough farmland
-      if (farmOn && (passed(y, 100) || y >= farmAt) && !(farmHold && y < farmAt)) CU.forEach((c, k) => { if (c.farms) return;
-        if (y >= farmAt) return farmStart(k, Math.max(farmAt, c.born), -1);
-        const need = c.ps.farmFind / Math.max(1e-9, c.ps.farmScale);
-        for (const i of farmOrder){ if (peA[i] < need) break; if (cget(i, k) >= 1){ farmStart(k, y, i); break; } } });
-      // ...or learns it from a farming culture: any of its people living in a hex a farming culture rules bring farming to the whole culture
-      if (farmOn && passed(y, 100) && y < farmAt) for (let i = 0; i < nL; i++){ const k = RU[i]; if (k < 0 || !CU[k].farms) continue;
-        eachC(i, (c, z) => { if (!CU[c].farms && CV[i * CMAX + z] >= 1) farmStart(c, y, i, k); }); }
+      // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
+      // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
+      // culture discovering it (a culture still learning it from others also counts as discovering it then: its learning period ends)
+      if (farmOn && y >= farmAt && !(farmHold && y < farmAt)) CU.forEach((c, k) => { if (!c.farms) farmStart(k, Math.max(farmAt, c.born), -1); });
+      if (farmOn && passed(y, 100) && y < farmAt && y >= farmRes && !(farmHold && y < farmAt) && C.farmPct > 0){ const pf = Math.min(1, C.farmPct / 100), done = new Set();
+        for (const i of farmOrder){ if (peA[i] <= 0) break; const b = i * CMAX;
+          for (let z = 0; z < CN[i]; z++){ const k = CK[b + z], c = CU[k]; if (CV[b + z] < 1 || done.has(k) || (c.farms && !(c.farmLearn > y))) continue;
+            if (peA[i] < c.ps.farmFind / Math.max(1e-9, c.ps.farmScale) || farmRnd() >= pf) continue; done.add(k);
+            if (c.farms){ c.farmLearn = 0; c.farmOwn = y; events.push({y, kind: "farming", culture: k, cell: landList[i], from: -1, own: true}); } else farmStart(k, y, i); } } }
+      // ...or learns it from a farming culture: people living in a hex a farming culture rules bring farming to their whole culture. Each
+      // century a farming culture teaches at most C.farmTeach cultures, and one that learned it from others teaches no one until its
+      // learning period (C.farmLearn years) is over
+      if (farmOn && passed(y, 100) && y < farmAt && !(farmHold && y < farmAt)){ const taught = new Map(), lim = Math.max(0, Math.round(C.farmTeach)), o = Math.floor(farmRnd() * nL);
+        for (let q = 0; q < nL; q++){ const i = (q + o) % nL, k = RU[i]; if (k < 0 || !CU[k].farms || CU[k].farmLearn > y || (taught.get(k) || 0) >= lim) continue;
+          eachC(i, (c, z) => { if ((taught.get(k) || 0) < lim && !CU[c].farms && CV[i * CMAX + z] >= 1){ farmStart(c, y, i, k); taught.set(k, (taught.get(k) || 0) + 1); } }); } }
       // hearths whose start year has come
       origins.forEach(s => { if (born[s] == null && hearths[s] != null && start[s] <= y) birth(s, li[hearths[s]], C.startPop, y); });
       ruleAll();
@@ -10199,6 +10226,7 @@ async function hgRun(hearthsOnly){
       while (q.length){ const x = q.pop(); n++; for (let k = 0; k < 6; k++){ const y = nb[x * 6 + k]; if (y >= 0 && comp[y] < 0){ comp[y] = c; q.push(y); } } } compN.push(n); }
     const hearths = {}, auto = {}, origins = peoples.map((p, s) => s).filter(s => peoples[s].core && !cfg.off[peoples[s].id]); // an origin switched off on the timeline is left out
     const farmOn = !cfg.off.farming, farmAt = farmOn && cfg.farmAt != null ? cfg.farmAt : Infinity; // the timeline's Farming marker
+    const farmRes = farmOn && !cfg.off.farmRes ? (cfg.farmResAt != null ? cfg.farmResAt : 0) : Infinity; // the Farming research marker: independent discovery from this year
     const farmHold = farmAt < Infinity && !!cfg.hold.farming; // At: no farming before its year (owner, 2026-12-09); By: it may come earlier
     const gcd = (a, b) => { const la = M.clat[a] * MAP_D, lb = M.clat[b] * MAP_D, dl = (M.clon[a] - M.clon[b]) * MAP_D;
       return Math.acos(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dl)))) * 6371; };
@@ -10227,7 +10255,7 @@ async function hgRun(hearthsOnly){
     resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaD, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
-      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
+      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
@@ -10250,7 +10278,7 @@ async function hgRun(hearthsOnly){
 // it gives every language its sounds, words and name, works out each orthography's form, and replaces the Library's languages and
 // orthographies. Kept: every living language and its ancestors, and the notable extinct branches (at most the Historical
 // Linguistics settings' most extinct branches, by speakers at their height); small dead ones with no descendants are only counted.
-// Characters keep their place but now speak their home hex's largest language (Native).
+// Historical characters (c.hist) are renewed by every run and speak their home hex's largest language (Native); the owner's own are left alone.
 function hgBake(){
   const r = HG.res, Ls = r && r.langs; if (!Ls || !Ls.length) return null;
   const P = {...HL_DEFAULTS, ...hlMigrate(lib.histLing || {}), seed: r.seed};
@@ -10285,10 +10313,10 @@ function hgBake(){
     else { const parent = o.from >= 0 ? ws(o.from) : -1; id = wscripts.length; wscripts.push({how: o.via === "invented" ? "invented" : o.via === "conquest" ? "imposed" : "trade", parent, node: node.get(o.lang) || null, cell: o.cell}); }
     wsOf.set(q, id); return id; };
   W.forEach((o, q) => { const n = node.get(o.lang); if (n) n.wr = [ws(q)]; });
-  const res = runHistory(P, false, {nodes, D, wscripts});
-  // the run's languages take their baked names; characters speak their home hex's language
+  const res = runHistory(P, "history", {nodes, D, wscripts});
+  // the run's languages take their baked names; historical characters speak their home hex's language (the owner's own are left alone)
   nodes.forEach(n => { const L = Ls[n.hk]; L.libId = n.lang.id; L.name = n.lang.name || L.name; });
-  roster.forEach(c => { if (!(c.home >= 0)) return; const ls = hgHexLangs(c.home, last), k = ls.length ? ls[0][0] : -1, L = k >= 0 ? Ls[k] : null; if (L && L.libId) c.languages = {[L.libId]: 4}; });
+  roster.forEach(c => { if (!isHist(c) || !(c.home >= 0)) return; const ls = hgHexLangs(c.home, last), k = ls.length ? ls[0][0] : -1, L = k >= 0 ? Ls[k] : null; if (L && L.libId) c.languages = {[L.libId]: 4}; });
   saveRoster(); HG.rev++;
   return {res, lost, kept: keep.size, branches: branches.length};
 }
@@ -10410,7 +10438,7 @@ const hgWonders = () => { const r = HG.res; if (!r || !r.wonders) return []; con
 function hgWonderHTML(v){ const ws = hgWonders().filter(w => w.cell === v), r = HG.res; if (!ws.length) return "";
   return `<div class="hg-wonder">${ws.map(w => `<div><span class="hg-wico" aria-hidden="true"></span><b>${esc(w.name)}</b> <span class="faint">· year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? `, ${esc(r.munis[w.muni].name)}` : ""}${w.culture >= 0 ? `, by the ${esc(hgCultureName(r, w.culture))}` : ""}</span></div>`).join("")}</div>`; }
 function hgWonderDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !M || !mapSt.showWonders) return; const ws = hgWonders(); if (!ws.length) return; const d = mapDpr, by = new Map();
+  if (!HG.res || !M || !mapSt.places) return; /* with Places (owner, 2026-12-13) */ const ws = hgWonders(); if (!ws.length) return; const d = mapDpr, by = new Map();
   for (const w of ws) by.set(w.cell, (by.get(w.cell) || 0) + 1);
   const h = Math.max(9, Math.min(18, cellPx * 0.55)) * d, wd = h * 0.42;
   for (const [cell, k] of by) for (const s of cellCentreScreen(pj, cell)){ if (!inView(s)) continue; const x = s[0] - h * 0.9, y = s[1] + h * 0.35; // an obelisk on a step, left of the municipality's mark
@@ -10666,7 +10694,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 // on the map: a mark for each municipality, sized by level and coloured by the culture that holds it, ruins as grey crosses;
 // smaller ones only as you zoom in. The selected municipality's domain is outlined (owner: only when one is clicked).
 function hgMuniDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !M || !(mapSt.showMuni || mapSt.showRuins)) return; const mu = hgMu(); if (!mu || !mu.at.size) return; // each can be hidden from the Layers panel (owner, 2026-12-10)
+  if (!HG.res || !M || !(mapSt.showMuni || mapSt.places)) return; const mu = hgMu(); if (!mu || !mu.at.size) return; // each can be hidden from the Layers panel (owner, 2026-12-10)
   const r = HG.res, d = mapDpr, sel = mapSel >= 0 ? mu.at.get(mapSel) : null;
   if (sel && !sel.ruin && mapSt.showMuni){ // the domain's edge: every side of a domain hex that borders a hex outside it
     ctx.beginPath();
@@ -10684,7 +10712,7 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++){ const c = grid.get((gx + a) * 65536 + gy + b); if (c && c.some(p => Math.hypot(p[0] - x, p[1] - y) < gap)) return false; }
     const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); return true; };
   ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  for (const [v, e] of list){ if (!(e.ruin ? mapSt.showRuins : mapSt.showMuni)) continue; const lv = e.ruin ? 3 : e.lv, vis = lv; if (vis < minLv && e !== sel) continue;
+  for (const [v, e] of list){ if (!(e.ruin ? mapSt.places : mapSt.showMuni)) continue; /* ruins show with Places (owner, 2026-12-13) */ const lv = e.ruin ? 3 : e.lv, vis = lv; if (vis < minLv && e !== sel) continue;
     for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel && !e.ruin)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
       if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
         ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = (small ? 2.6 : 3.5) * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = (small ? 1.1 : 1.6) * d; ctx.stroke(); }
@@ -10836,12 +10864,15 @@ function hgMarks(cfg, peoples){
     ...peoples.filter(p => !p.core).map(p => { const pr = hgPrefs(p.id), own = (speciesInfo(p.id) || {}).species || {}, n = hgMatchCount(p.id);
       return {key: p.id, name: p.name, what: "diverge", kind: "sub", color: col(p), y: cfg.force[p.id] ?? null, warn: n === 0,
         tip: `By: the ${p.name} may split off on their own earlier; from this year they split off at the latest. At: not before this year. Either way, from this year they split off in the best hex holding enough ${peoples[p.origin].name} even if none matches their preferences. Off the line: they wait for a hex matching all their preferences. Switched off: never born. Preferences: ${pr.length ? pr.map(([d, k]) => habName(d.list, k) + (own[d.key] ? "" : ` (from ${p.lineageName})`)).join(", ") : "none, any hex suits them"}.${n === 0 ? " No land hex matches all of these, so they split off only if placed on the line." : n != null ? ` ${fmt(n)} land hexes match.` : ""}`}; }),
+    {key: "farmRes", name: "Farming research", what: "begins", kind: "research", color: "rgb(150,190,80)", y: cfg.farmResAt,
+      tip: "From this year every hex where a culture's people live on rich enough farmland (Farming discovery threshold) has the Discovery chance each century of that culture discovering farming. Off the line: from year 0. Switched off: no culture discovers farming on its own (only the Farming marker brings it)."},
     {key: "farming", name: "Farming", what: "for all", kind: "tech", color: "rgb(106,159,58)", y: cfg.farmAt,
       tip: "Every culture farms from this year. By: cultures may discover or learn farming earlier. At: no culture farms before this year. Off the line: cultures discover farming on rich enough farmland and learn it from farming cultures they live among. Switched off: no culture ever farms."},
   ];
 }
 function hgMarkSet(cfg, key, y){
   if (key === "farming"){ cfg.farmAt = y; return; }
+  if (key === "farmRes"){ cfg.farmResAt = y; return; }
   const p = hgPeoples().find(x => x.id === key); if (!p) return; const o = p.core ? cfg.hearthStart : cfg.force;
   if (y == null) delete o[key]; else o[key] = y;
 }
@@ -10852,7 +10883,7 @@ function hgTimelineHTML(cfg, peoples){
   const chip = (m, placed) => { const off = !!cfg.off[m.key];
     return `<span class="hg-mk hg-mk-${m.kind}${off ? " off" : ""}" data-hgmk="${esc(m.key)}" style="--c:${m.color}${placed ? `;--x:${Math.min(100, m.y / span * 100)}` : ""}" data-tip="${esc(m.tip)}">`
       + `<button class="hg-mk-tg" data-hgmkon="${esc(m.key)}" aria-pressed="${!off}" aria-label="${esc(`${m.name} ${m.what}: ${off ? "off, left out of the run" : "on"}`)}">${off ? "○" : "●"}</button>`
-      + `<span class="hg-mk-n">${esc(m.name)} ${esc(m.what)}</span>${placed && m.kind !== "origin" ? `<button class="hg-mk-md${cfg.hold[m.key] ? " hold" : ""}" data-hgmkmode="${esc(m.key)}" aria-pressed="${!!cfg.hold[m.key]}" data-tip="${esc(cfg.hold[m.key] ? `At: held back until this year, then forced. Click for By: it may happen on its own earlier, and is forced in this year if it hasn't.` : `By: it may happen on its own earlier, and is forced in this year if it hasn't. Click for At: held back until this year, then forced.`)}">${cfg.hold[m.key] ? "at" : "by"}</button>` : ""}${placed ? `<button class="hg-mk-y${m.y > span ? " past" : ""}" data-hgmky="${esc(m.key)}" aria-label="${esc(`${m.name} ${m.what}: year ${m.y}, click to type a year`)}">${fmt(m.y)}</button>` : m.warn && !off ? `<span class="hg-warn" aria-hidden="true">!</span>` : ""}</span>`; };
+      + `<span class="hg-mk-n">${esc(m.name)} ${esc(m.what)}</span>${placed && m.kind !== "origin" && m.kind !== "research" ? `<button class="hg-mk-md${cfg.hold[m.key] ? " hold" : ""}" data-hgmkmode="${esc(m.key)}" aria-pressed="${!!cfg.hold[m.key]}" data-tip="${esc(cfg.hold[m.key] ? `At: held back until this year, then forced. Click for By: it may happen on its own earlier, and is forced in this year if it hasn't.` : `By: it may happen on its own earlier, and is forced in this year if it hasn't. Click for At: held back until this year, then forced.`)}">${cfg.hold[m.key] ? "at" : "by"}</button>` : ""}${placed ? `<button class="hg-mk-y${m.y > span ? " past" : ""}" data-hgmky="${esc(m.key)}" aria-label="${esc(`${m.name} ${m.what}: year ${m.y}, click to type a year`)}">${fmt(m.y)}</button>` : m.warn && !off ? `<span class="hg-warn" aria-hidden="true">!</span>` : ""}</span>`; };
   const on = ms.filter(m => m.y != null), loose = ms.filter(m => m.y == null);
   return `<div class="hg-tl">
     <div class="hg-tl-row"><div class="hg-tl-end"><b>Start</b><span class="faint">Year 0</span></div>
@@ -10971,7 +11002,7 @@ function hgLangSumHTML(last, go){
   const rows = live.map(k => { const L = Ls[k], ln = line(k);
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${hgLangColor(k).join(",")})"></i> ${esc(L.name)}</th><td>${from(L)}</td><td>${ln.length ? esc(ln.join(" › ")) : `<span class="faint">—</span>`}</td>
       <td>${fmt(L.born)}</td><td>${fmtPop(last.ltot[k])}</td><td>${fmt(hx.get(k) || 0)}</td><td>${L.sub && L.sub.length ? esc(L.sub.map(hgLangName).join(", ")) : `<span class="faint">—</span>`}</td><td>${go(L.cell)}</td></tr>`; }).join("");
-  return `<h4 class="hg-h" style="margin-top:12px">Languages <span class="faint">${fmt(live.length)} living in ${fmt(fam.size)} famil${fam.size === 1 ? "y" : "ies"}; ${fmt(Ls.length)} in all: ${fmt(n("split"))} split into daughters, ${fmt(n("died") + n("gone"))} died, ${fmt(nc)} contact languages</span></h4>${r.bake ? `<p class="faint">Baked into the Library: ${fmt(r.bake.kept)} languages on the family chart (${fmt(r.bake.lost)} small lost languages counted here only) and ${fmt(lib.scripts.length)} orthographies; characters speak their home hex's language.</p>` : ""}
+  return `<h4 class="hg-h" style="margin-top:12px">Languages <span class="faint">${fmt(live.length)} living in ${fmt(fam.size)} famil${fam.size === 1 ? "y" : "ies"}; ${fmt(Ls.length)} in all: ${fmt(n("split"))} split into daughters, ${fmt(n("died") + n("gone"))} died, ${fmt(nc)} contact languages</span></h4>${r.bake ? `<p class="faint">Baked into the Library: ${fmt(r.bake.kept)} languages on the family chart (${fmt(r.bake.lost)} small lost languages counted here only) and ${fmt(lib.scripts.length)} orthographies; historical characters speak their home hex's language, your own characters are left as they are.</p>` : ""}
     <table class="mtab hg-tab hg-sum"><thead><tr><th>Language</th><th>From</th><th>Descent</th><th>Born</th><th>Speakers at the end</th><th>Hexes</th><th>Substrates</th><th>Began</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 // the summary's writing (owner, 2026-12-13): the inventions, then every written language in the order it took writing up
@@ -11070,14 +11101,20 @@ function histClick(v){ // placing a hearth
   hgCfg().hearths[HS.placing] = v; delete hgCfg().hearthAuto[HS.placing]; HS.placing = null; saveWorld(); renderWorldPanel(); renderMapViz(); mapDraw(); return true;
 }
 function histDraw(ctx, pj){ // hearth markers, while the panel is open; hidden with Places (owner, 2026-12-10)
-  if (!HS.open || !world || !mapSt.places) return;
+  if (!world || !mapSt.places) return;
   const cfg = hgCfg(), d = mapDpr;
   ctx.font = `700 ${10 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (const p of hgPeoples()){ if (!p.core) continue;
+  if (HS.open) for (const p of hgPeoples()){ if (!p.core) continue;
     const c = cfg.hearths[p.id]; if (c == null || c >= M.N) continue;
     for (const s of cellCentreScreen(pj, c)){ ctx.beginPath(); ctx.arc(s[0], s[1], 10 * d, 0, 2 * Math.PI); ctx.fillStyle = `rgb(${p.color.join(",")})`; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = "#fff"; ctx.stroke();
       ctx.fillStyle = "#111"; ctx.fillText((p.name || "?").slice(0, 2), s[0], s[1] + 0.5 * d); }
   }
+  // each sub-species' birthplace in the run, once it is born by the year on the slider: a diamond, where a hearth is round (owner, 2026-12-13)
+  const r = HG.res, sn = r && r.snaps[HG.at];
+  if (r && sn && r.bornAt) r.peoples.forEach((p, k) => { if (p.core) return; const c = r.bornAt[k]; if (!(c >= 0) || !(r.born[k] <= sn.y)) return;
+    for (const s of cellCentreScreen(pj, c)){ const R = 11 * d; ctx.beginPath(); ctx.moveTo(s[0], s[1] - R); ctx.lineTo(s[0] + R, s[1]); ctx.lineTo(s[0], s[1] + R); ctx.lineTo(s[0] - R, s[1]); ctx.closePath();
+      ctx.fillStyle = `rgb(${p.color.join(",")})`; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.fillStyle = "#111"; ctx.fillText((p.name || "?").slice(0, 2), s[0], s[1] + 0.5 * d); } });
   ctx.textAlign = "start";
 }
 
