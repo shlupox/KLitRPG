@@ -156,7 +156,7 @@
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
-    "seed": 322103,
+    "seed": 443901,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -417,13 +417,15 @@
     "famSat0": 40,
     "famSat1": 90,
     "famSpr0": 40,
-    "famSpr1": 30,
+    "famSpr1": 80,
     "famYrs": 50,
     "disFade": 10,
     "disHop": 2,
     "disImm": 150,
     "illCut": 50,
-    "illRec": 400
+    "illRec": 400,
+    "lShift": 7,
+    "lShiftBelow": 25
   },
   "sim": {
     "kind": "settlements",
