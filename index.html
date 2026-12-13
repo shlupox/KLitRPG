@@ -977,6 +977,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
+.hg-wonder{font-size:12.5px;margin:2px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.hg-wico{display:inline-block;width:8px;height:11px;margin-right:5px;vertical-align:-1px;background:#f2c94c;clip-path:polygon(50% 0,68% 18%,75% 86%,100% 86%,100% 100%,0 100%,0 86%,25% 86%,32% 18%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .hg-acc select{font:inherit;padding:2px 4px;max-width:12em}.hg-acc label{display:flex;align-items:center;gap:4px}
 .hg-time{display:flex;align-items:center;gap:8px;margin-bottom:6px;width:100%}.hg-time label{display:flex;align-items:center;gap:8px;flex:1}.hg-time input[type=range]{flex:1;min-width:160px}
 .hg-legsp{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:0 6px 0 3px;cursor:pointer}.hg-legsp:hover{border-color:var(--line)}.hg-legsp.on{border-color:var(--accent,#9b87f5);background:color-mix(in srgb,var(--accent,#9b87f5) 18%,transparent)}
@@ -3722,7 +3723,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "waterMi", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -6792,11 +6793,11 @@ function mapWorkerMain(){
 // MAP_VER changes whenever the map files are rebuilt, so browsers fetch the new ones instead of a cached copy.
 const MAP_VER = "?1960", MAP_DATA_URL = "world/cells-f180.bin" + MAP_VER, MAP_SAT_URL = "maps/satellite-4096.jpg" + MAP_VER, MAP_SAT_HD_URL = "maps/satellite-8192.jpg" + MAP_VER, WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true},
   store.get("mapView", {}));
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders});
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -7203,6 +7204,7 @@ function mapRenderOverlay(cellPx){
   settleDraw(ctx, pj, cellPx);
   hgTradeDraw(ctx, pj, cellPx);
   hgWarDraw(ctx, pj, cellPx, inView);
+  hgWonderDraw(ctx, pj, cellPx, inView);
   hgMuniDraw(ctx, pj, cellPx, inView);
   // places
   if (mapSt.places && world){
@@ -7274,7 +7276,7 @@ function renderMapSide(){
     ${tog("sat", "Satellite")}${simReady() || (HG.res && HG.show && HG.res.snaps.some(x => x.tr)) ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
     ${HG.res ? `<label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>` : ""}
     ${HG.res && HG.show && (HG.res.munis || []).length ? tog("showMuni", "Municipalities") + tog("showRuins", "Ruins") : ""}
-    ${HG.res && HG.show && HG.res.snaps.some(x => x.tr && x.tr.ww) ? tog("showNations", "Nations") + tog("showWalls", "Walls") + tog("showBattles", "Battles") : ""}
+    ${HG.res && HG.show && HG.res.snaps.some(x => x.tr && x.tr.ww) ? tog("showNations", "Nations") + tog("showWalls", "Walls") + tog("showBattles", "Battles") : ""}${HG.res && HG.show && (HG.res.wonders || []).length ? tog("showWonders", "Wonders") : ""}
     ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
     ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
@@ -9085,6 +9087,7 @@ const HG_SECTIONS = [
     ["aggr", "Aggression", "% a turn", "The chance a nation attacks in a turn. Every municipality of it with attack weapons on a border attacks the weakest enemy hex beside its domain.", 0, 100, 1, 10],
     ["defBoost", "Defence boost", "%", "Every defender's power is raised by this much, walls or not (after the walls multiply it)", 0, 1000, 1, 10],
     ["pushMax", "Hexes an attack can take", "hexes", "A winning attack pushes on toward the enemy municipality with what weapons it has left, up to this many hexes in a turn", 1, 50, 1, 3],
+    ["conqRuin", "Sacked into ruins", "%", "The chance a conquered municipality that ever reached City is left in ruins instead of changing hands (set by the conqueror's culture). Smaller ones are always taken.", 0, 100, 1, 20],
     ["conqKeep", "Conquered who remain", "%", "This share of a conquered hex's people stays", 0, 100, 1, 25],
     ["conqSend", "Settlers", "× those who remain", "The conquering nation sends this many times those who remain (owner: 2, so 100 who stay bring 200), a cross-section of its people (species and cultures) taken from its hexes nearest the conquered one. Not created from nothing.", 0, 100, 0.1, 2],
     ["conqFrom", "Settlers come from within", "hexes", "How far from the conquered hex the settlers are gathered", 1, 30, 1, 6],
@@ -9322,13 +9325,16 @@ function hgCore(I, post){
           const pr = 1 - Math.pow(1 - Math.min(1, q.splitChance / 100), C.splitEvery / 100 * ss / len);
           if (splitRnd() < pr){ splitOff(k, len, y, rh); made++; } } }
       if (made) updEK(); };
+    // wonders (owner, 2026-12-13): monuments for the world's first great achievements, each on the hex where it happened
+    const WON = [], WSEEN = new Set();
+    const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
-      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from}))});
+      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o}))});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare"];
+    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
     const CAP1 = new Set(["farmLevel", "ceilLo", "ceilHi"]); // settings that can't pass 1
     const PCTS = new Set(PCT); let eb = null; // eb: the generator's own settings, capped; a culture's are those with its drivers applied
     const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); CAP1.forEach(k => eb[k] = Math.min(1, eb[k])); }
@@ -9338,7 +9344,8 @@ function hgCore(I, post){
     const reEff = (ps, m) => { for (const k of DRIVEN){ let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); ps[k] = v; } };
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
-    const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from}); };
+    const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from});
+      if (from < 0) wonder("farming", "First discovery of farming", y, c.farmCell >= 0 ? c.farmCell : c.cell, -1, k); };
     // The ruling culture of each hex (owner, 2026-12-07): the culture with the most people there rules it, and a tie keeps the
     // ruler. Everyone in the hex lives by the ruler's settings: food (its yield, and farming if it farms), growth, crowding,
     // mixing and settlers. Habitat preferences stay with each species, so food still favours the species that prefers the land.
@@ -9389,6 +9396,7 @@ function hgCore(I, post){
       // the living: who controls each (most people on its hex), its size, and whether it is abandoned
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue;
         const k = topC(m.i); if (m.held != null && m.held >= 0 && cget(m.i, m.held) >= 1) m.cu = m.held; else { m.held = -1; if (k >= 0) m.cu = k; } const t = T[m.i]; m.lv = muLvOf(t); if (m.lv > m.peak) m.peak = m.lv;
+        if (m.lv >= 2) wonder("city", "First City", y, landList[m.i], n, m.cu); if (m.lv >= 3) wonder("citystate", "First City-State", y, landList[m.i], n, m.cu);
         // abandoned after the abandonment time below the abandonment population, or with its own hex pulled harder by a stronger one (absorbed)
         m.low = t < C.abandonPop || (DOM[m.i] >= 0 && DOM[m.i] !== n) ? m.low + 100 : 0;
         if (m.low >= C.abandonYrs){ m.end = y; m.ruin = m.peak >= 2; if (!m.ruin) MAT[m.i] = -1; events.push({y, kind: m.ruin ? "ruin" : "abandoned", muni: n, cell: landList[m.i]}); } }
@@ -9499,8 +9507,9 @@ function hgCore(I, post){
         const w = NAT[b + WOOD] * f, st = takeStone(NAT, n, Math.min(stoneOf(NAT, n) * f, w)); NAT[b + WOOD] -= w;
         arm(n, 1, st); arm(n, 0, w - st); } };
     // after the last crafting: copper and bronze weapons from the metals it can spare
-    const warArmMetal = (live, NAT) => { for (const n of live){ const f = Math.min(1, muPs(MU[n]).armShare / 100); if (!(f > 0)) continue;
-      [2, 3].forEach((t, k) => { const z = WARC[k]; if (z == null) return; const j = n * NG + z, x = NAT[j] * f; NAT[j] -= x; arm(n, t, x); }); } };
+    const warArmMetal = (live, NAT, y) => { for (const n of live){ const f = Math.min(1, muPs(MU[n]).armShare / 100); if (!(f > 0)) continue;
+      [2, 3].forEach((t, k) => { const z = WARC[k]; if (z == null) return; const j = n * NG + z, x = NAT[j] * f; NAT[j] -= x; arm(n, t, x);
+        if (x >= 0.5) wonder(t === 3 ? "bronzewpn" : "copperwpn", t === 3 ? "First to craft bronze weapons" : "First to craft copper weapons", y, landList[MU[n].i], n, MU[n].cu); }); } };
     // weapons worth x lost from pool A of n, cheapest first (only from the share sh of it that was used)
     const lose = (A, n, x, sh) => { for (let t = 0; t < 4 && x > 1e-9; t++){ const j = n * 4 + t, have = A[j] * sh; if (!(have > 0) || !(WPV[t] > 0)) continue; const c = Math.min(have, x / WPV[t]); A[j] -= c; x -= c * WPV[t]; } };
     const wallsOn = i => { let c = 0; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v >= 0 && WALL.has(wkey(i, v))) c++; } return c; };
@@ -9527,6 +9536,7 @@ function hgCore(I, post){
       // building: around its own hex first, then its domain's lines facing another nation, nearest first, as far as its stone goes
       for (const n of live){ if (!wallsOK(n) || !(WST[n] > 0)) continue; let can = Math.floor(WST[n] / Math.max(0.1, C.wallCost) + 1e-9); if (!can) continue; const m = MU[n];
         for (let e = 0; e < 6 && can; e++){ const v = nb[m.i * 6 + e]; if (v < 0) continue; const k = wkey(m.i, v); if (!WALL.has(k)){ WALL.set(k, n); can--; } }
+        { let land = 0; for (let e = 0; e < 6; e++) if (nb[m.i * 6 + e] >= 0) land++; if (land && wallsOn(m.i) >= land) wonder("fort", "First fully fortified municipality", y, landList[m.i], n, m.cu); }
         if (!can) continue; const lines = [];
         for (const i of domHex.get(n) || []){ if (i === m.i) continue; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v < 0) continue; const o = natOf(v); if (o >= 0 && o !== NA[n] && !WALL.has(wkey(i, v))) lines.push([DD[i], wkey(i, v)]); } }
         lines.sort((a, b) => a[0] - b[0]); for (const [, k] of lines){ if (!can) break; if (!WALL.has(k)){ WALL.set(k, n); can--; } } }
@@ -9565,7 +9575,10 @@ function hgCore(I, post){
           eachC(w, (k, z) => pend(v, k, CV[w * CMAX + z] * f)); scaleC(w, 1 - f); T[w] -= x; T[v] += x; want -= x; }
         fr = nx; }
       flushPend(); prune(v); rule(v);
-      const mi = MAT[v]; if (mi >= 0 && MU[mi].end == null && MU[mi].i === v){ MU[mi].cu = cu; MU[mi].held = cu; NCU[mi] = cu; events.push({y, kind: "conquest", muni: mi, culture: cu, by: n, cell: landList[v]}); } };
+      const mi = MAT[v]; if (mi >= 0 && MU[mi].end == null && MU[mi].i === v){ const m = MU[mi];
+        // sacked (owner, 2026-12-13): by the conqueror culture's chance, one that ever reached City is left in ruins (as abandonment, only City or above)
+        if (m.peak >= 2 && warRnd() < Math.min(1, Math.max(0, CU[cu].ps.conqRuin) / 100)){ m.end = y; m.ruin = true; m.sack = {y, cu, by: n}; WSTAT.sacked = (WSTAT.sacked || 0) + 1; events.push({y, kind: "ruin", muni: mi, culture: cu, by: n, cell: landList[v], sacked: true}); }
+        else { m.cu = cu; m.held = cu; NCU[mi] = cu; events.push({y, kind: "conquest", muni: mi, culture: cu, by: n, cell: landList[v]}); } } };
     // for snapshots: each municipality's weapons (kept, domain, attack: 4 types each), its nation and the nation's culture; the walls; this turn's battles
     const warSnap = NM => { const w = new Float32Array(NM * 12), na = new Int32Array(NM).fill(-1), nc = new Int32Array(NM).fill(-1);
       for (let n = 0; n < NM; n++){ if (MU[n].end != null) continue; for (let t = 0; t < 4; t++){ w[n * 12 + t] = WK[n * 4 + t] || 0; w[n * 12 + 4 + t] = WD[n * 4 + t] || 0; w[n * 12 + 8 + t] = WA[n * 4 + t] || 0; } na[n] = n < NA.length ? NA[n] : -1; nc[n] = n < NCU.length ? NCU[n] : -1; }
@@ -9612,6 +9625,9 @@ function hgCore(I, post){
           const sh = Math.min(1, (C.useOwn + (HG_GOODS[z].food != null ? C.useFood * MU[n].lv : 0)) / 100), c = Math.min(u, Math.ceil(u * sh - 1e-9));
           U[b + z] = u; USE[b + z] = c; NAT[b + z] = u - c; }
         HUN[n] = Math.max(0, POP[n] - FOOD[n]); }
+      // the first to mine each precious stone: the domain yielding the most of it, the first turn any does
+      HG_GOODS.forEach((g, z) => { if (g.cls !== 5 || g.id === "salt" || WSEEN.has("gem:" + g.id)) return; let best = -1, bx = 0; for (const n of live){ const x = RAW[n * NG + z]; if (x > bx){ bx = x; best = n; } }
+        if (best >= 0) wonder("gem:" + g.id, "First to mine " + g.name.toLowerCase(), y, landList[MU[best].i], best, MU[best].cu); });
       if (warOn) warArm(live, NAT);
       const accOf = n => ACC.subarray(n * NG, n * NG + NG), hasCls = (n, c) => { const b = n * NG; for (let z = 0; z < NG; z++) if (ACC[b + z] && GCLS[z] === c) return true; return false; };
       const canCraft = n => hasCls(n, 2) && hasCls(n, 1) && hasCls(n, 3); // crafting begins with a fuel, a construction good and an ore (owner, 2026-12-12)
@@ -9638,7 +9654,8 @@ function hgCore(I, post){
           for (const z of g.fromI) take(n, z, x);
           if (g.altI){ let r = x; for (const z of g.altI){ const t = Math.min(have(n, z), r); take(n, z, t); r -= t; } }
           { let r = x; for (const z of FUEL){ const t = Math.min(have(n, z), r); take(n, z, t); r -= t; if (r <= 1e-9) break; } }
-          NAT[b + c] += x; MADE[b + c] += x; ACC[b + c] = 1; if (W) met(W, c); } };
+          NAT[b + c] += x; MADE[b + c] += x; ACC[b + c] = 1; if (W) met(W, c);
+          if (g.id === "met_bronze") wonder("bronze", "First to craft bronze", y, landList[MU[n].i], n, MU[n].cu); else if (g.id === "met_gold") wonder("gold", "First to craft gold", y, landList[MU[n].i], n, MU[n].cu); } };
       // trade: for each good, cheapest first, everyone who seeks it buys from the nearest that has a unit to spare, nearest first. A shipment loses a
       // unit for every so many days (by rarity; roads cut it); the buyer pays for every unit sent, in its own goods (those the seller lacks first,
       // then the cheapest), and those lose units on the way the same way. What arrives counts toward access from one unit, and food feeds
@@ -9673,8 +9690,8 @@ function hgCore(I, post){
             const tv = 2 * q * VAL[z]; for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
           anyB = false; anyS = false; for (const n of live){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
-      if (warOn) warArmMetal(live, NAT);
-      for (const n of live) EC[n] = hgEconCheck(accOf(n), GC).e;
+      if (warOn) warArmMetal(live, NAT, y);
+      for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       if (warOn) war(y, live, wr);
       // roads: each hex's traffic moves toward the worth passing it a turn; the level follows
       CF.fill(0);
@@ -9969,7 +9986,7 @@ async function hgRun(hearthsOnly){
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
-      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], live}; HG.rev++; HG.view = null; };
+      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], live}; HG.rev++; HG.view = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
@@ -10043,10 +10060,23 @@ function hgColouring(){
     const f = sh.span > 0 ? Math.max(0, Math.min(1, (x - sh.lo) / sh.span)) : 1, c = hgCultureColor(sh.k[v]);
     return [c[0], c[1], c[2], Math.round(255 * (HG_A_MIN + (HG_A_MAX - HG_A_MIN) * f))]; }};
 }
+// wonders (owner, 2026-12-13): those built by the year on the slider; the hex popup lists a hex's, and the map marks them
+const hgWonders = () => { const r = HG.res; if (!r || !r.wonders) return []; const y = r.snaps[HG.at] ? r.snaps[HG.at].y : 0; return r.wonders.filter(w => w.y <= y); };
+function hgWonderHTML(v){ const ws = hgWonders().filter(w => w.cell === v), r = HG.res; if (!ws.length) return "";
+  return `<div class="hg-wonder">${ws.map(w => `<div><span class="hg-wico" aria-hidden="true"></span><b>${esc(w.name)}</b> <span class="faint">· year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? `, ${esc(r.munis[w.muni].name)}` : ""}${w.culture >= 0 ? `, by the ${esc(hgCultureName(r, w.culture))}` : ""}</span></div>`).join("")}</div>`; }
+function hgWonderDraw(ctx, pj, cellPx, inView){
+  if (!HG.res || !HG.show || !M || !mapSt.showWonders) return; const ws = hgWonders(); if (!ws.length) return; const d = mapDpr, by = new Map();
+  for (const w of ws) by.set(w.cell, (by.get(w.cell) || 0) + 1);
+  const h = Math.max(9, Math.min(18, cellPx * 0.55)) * d, wd = h * 0.42;
+  for (const [cell, k] of by) for (const s of cellCentreScreen(pj, cell)){ if (!inView(s)) continue; const x = s[0] - h * 0.9, y = s[1] + h * 0.35; // an obelisk on a step, left of the municipality's mark
+    ctx.beginPath(); ctx.moveTo(x - wd * 0.9, y); ctx.lineTo(x + wd * 0.9, y); ctx.lineTo(x + wd * 0.9, y - h * 0.14); ctx.lineTo(x + wd * 0.5, y - h * 0.14); ctx.lineTo(x + wd * 0.32, y - h * 0.82); ctx.lineTo(x, y - h); ctx.lineTo(x - wd * 0.32, y - h * 0.82); ctx.lineTo(x - wd * 0.5, y - h * 0.14); ctx.lineTo(x - wd * 0.9, y - h * 0.14); ctx.closePath();
+    ctx.lineJoin = "round"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.fillStyle = "#f2c94c"; ctx.fill(); ctx.lineWidth = 1 * d; ctx.strokeStyle = "#fff6d6"; ctx.stroke();
+    if (k > 1){ ctx.font = `700 ${9 * d}px ui-sans-serif, -apple-system, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.9)"; ctx.strokeText("×" + k, x, y + 6 * d); ctx.fillStyle = "#f2c94c"; ctx.fillText("×" + k, x, y + 6 * d); ctx.textAlign = "start"; } }
+}
 function hgPeopleHTML(v){
   const list = hgHex(v), r = HG.res; if (!r) return "";
   const t = list.reduce((a, x) => a + x[1], 0);
-  return `<div class="minfo-pop">${hgMuniHTML(v)}${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
+  return `<div class="minfo-pop">${hgWonderHTML(v)}${hgMuniHTML(v)}${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
     ${hgRuleHTML(v, list)}
     <div class="hg-mix"><span class="faint">Species</span>${list.map(([s, x]) => `<span><i style="background:rgb(${r.peoples[s].color.join(",")})"></i>${esc(r.peoples[s].name)} <b>${fmtPop(x)}</b></span>`).join("")}</div>`
     : `<div class="minfo-n faint">No one lives here in year ${fmt(r.snaps[HG.at].y)}</div>`}</div>`;
@@ -10080,7 +10110,7 @@ function hgMu(){
 function hgMuniHTML(v){
   const mu = hgMu(); if (!mu) return ""; const r = HG.res, e = mu.at.get(v), sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
   if (e){ const m = r.munis[e.n];
-    if (e.ruin) return `<div class="hg-muni"><b>Ruins of ${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[m.peak] || "")} at its height, founded in year ${fmt(m.born)}, abandoned in year ${fmt(m.end)}</span></div>`;
+    if (e.ruin) return `<div class="hg-muni"><b>Ruins of ${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[m.peak] || "")} at its height, founded in year ${fmt(m.born)}, ${m.sack ? `sacked in year ${fmt(m.sack.y)} by the ${esc(hgCultureName(r, m.sack.cu))}${r.munis[m.sack.by] ? ` of ${esc(r.munis[m.sack.by].name)}` : ""}` : `abandoned in year ${fmt(m.end)}`}</span></div>`;
     return `<div class="hg-muni"><div><b>${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[e.lv])}${e.ec != null ? ` · ${esc(ecName(e.ec))} economy` : ""} · founded in year ${fmt(m.born)} by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? `, on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name` : ""}${e.par >= 0 && r.munis[e.par] ? `; within the Reach of <button class="linkbtn" data-hgmu="${r.munis[e.par].cell}">${esc(r.munis[e.par].name)}</button>` : ""}</span></div>
       <div class="hg-mix"><span>${esc(MU_LV[e.lv])} population <b>${fmtPop(e.pop)}</b></span><span>Domain population <b>${fmtPop(e.dom)}</b> <span class="faint">in ${fmt(e.nd)} other hex${e.nd === 1 ? "" : "es"}</span></span>${e.ns ? `<span>Within its Reach <b>${fmtPop(e.sub || 0)}</b> <span class="faint">more in ${fmt(e.ns)} smaller municipalit${e.ns === 1 ? "y" : "ies"} and their domains</span></span>` : ""}<span>Reach <b>${e.reach}</b> hex${e.reach === 1 ? "" : "es"}</span>${e.cu >= 0 ? `<span>${sw(e.cu)}Held by the <b>${esc(hgCultureName(r, e.cu))}</b></span>` : ""}</div>${hgWarHTML(e)}</div>`; }
   const n = mu.dom.get(v); if (n == null) return ""; const m = r.munis[n], me = mu.byN.get(n);
@@ -10088,6 +10118,7 @@ function hgMuniHTML(v){
   return `<div class="hg-muni">In the domain of <button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me ? ` <span class="faint">(${esc(MU_LV[me.lv].toLowerCase())})</span>` : ""}${g >= 0 ? `, of ${esc(W.name(g))}` : ""}${wl ? ` · <b>${wl}</b> wall${wl === 1 ? "" : "s"} on its lines` : ""}${bt.length ? ` · ${bt.map(b => b.win ? "taken last turn" : "held last turn").join(", ")}` : ""}</div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgmu]"); if (!b || !M) return; const v = +b.dataset.hgmu; mapSel = v; mapDraw(); renderLibEditor(); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgwonder]"); if (!b || !M) return; const v = +b.dataset.hgwonder; mapSel = v; renderLibEditor(); mapRecentre(v); });
 // ---------- trade in a run (owner, 2026-12-10) ----------
 // an Economy Level by name: the nearest marker, or between two when it sits between them
 const ecName = x => { const lo = Math.min(6, Math.floor(x)), f = x - lo; return lo >= 6 || f < 0.25 ? EC_LV[lo] : f > 0.75 ? EC_LV[lo + 1] : `${EC_LV[lo]}, nearing ${EC_LV[lo + 1]}`; };
@@ -10334,10 +10365,11 @@ function hgLegList(){
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
   const pick = only != null || onlyC != null || HG.onlyN != null, W = hgWar();
+  const wons = hgWonders().map(w => `<button class="hg-legsp" data-hgwonder="${w.cell}" title="${esc(`${w.name}: year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? ", " + r.munis[w.muni].name : ""}. Click to go there.`)}"><span class="hg-wico" aria-hidden="true"></span>${esc(w.name)} <span class="faint">${fmt(w.y)}</span></button>`);
   // nations (owner, 2026-12-13): the people of each nation's domains, largest first; picking one shows only its territory and marks its capital
   const nats = W ? [...W.nats.values()].sort((a, b) => b.pop - a.pop).map(o => btn(HG.onlyN === o.r, `data-hgonlyn="${o.r}"`, W.col.get(o.r), W.name(o.r).replace(/^the /, ""), o.pop,
     `${W.name(o.r).replace(/^t/, "T")}: ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}, capital ${r.munis[o.cap].name}, of the ${hgCultureName(r, o.cu)}.`)) : [];
-  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
