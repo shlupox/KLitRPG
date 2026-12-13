@@ -399,7 +399,7 @@
       ]
     },
     "disOn": "on",
-    "illPop": 60000,
+    "illPop": 40000,
     "illRate": 0.01,
     "illMax": 4,
     "illLeth0": 10,
