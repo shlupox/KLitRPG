@@ -6798,6 +6798,7 @@ const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, riv
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
   fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders});
+mapSt.grid = true; mapSt.fade = true; mapSt.fadeLat = 66; // no longer switches (owner, 2026-12-13): the hex grid always shows, and the map fades past 66°
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
 let MGL = null, mapW = 0, mapH = 0, mapDpr = 1, mapDragging = false, mapRaf = 0;
@@ -7273,12 +7274,10 @@ function renderMapSide(){
   const groups = mapLayerGroups(), cur = mapSt.layer;
   const tog = (k, label) => `<label class="mtog"><span>${label}</span><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}></label>`;
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
-    ${tog("sat", "Satellite")}${simReady() || (HG.res && HG.show && HG.res.snaps.some(x => x.tr)) ? tog("showTrade", "Trade routes") : ""}${tog("rivers", "Rivers")}${tog("places", "Places")}${tog("grid", "Hex grid")}
-    ${HG.res ? `<label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>` : ""}
-    ${HG.res && HG.show && (HG.res.munis || []).length ? tog("showMuni", "Municipalities") + tog("showRuins", "Ruins") : ""}
-    ${HG.res && HG.show && HG.res.snaps.some(x => x.tr && x.tr.ww) ? tog("showNations", "Nations") + tog("showWalls", "Walls") + tog("showBattles", "Battles") : ""}${HG.res && HG.show && (HG.res.wonders || []).length ? tog("showWonders", "Wonders") : ""}
-    ${HS.res ? tog("vLang", "Languages") + (HS.res.W || HS.res.WS ? tog("vScript", "Orthographies") : "") : ""}
-    ${mapSt.mode === "flat" ? tog("fade", "Fade the poles") + `<div class="mfade" style="margin-left:0" ${mapSt.fade ? "" : "hidden"}><input type="range" min="45" max="85" step="1" value="${mapSt.fadeLat}" data-mopt="fadeLat" aria-label="Fade hexes past this latitude"><span>past ${mapSt.fadeLat}°</span></div>` : ""}`;
+    ${tog("sat", "Satellite")}${tog("rivers", "Rivers")}${tog("places", "Places")}
+    <label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>
+    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showRuins", "Ruins")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showWonders", "Wonders")}
+    ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); hex grid and polar fade are fixed on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
       <label class="mlay ${mapLayer(cur) ? "" : "on"}"><input type="radio" name="mlay" value="" ${mapLayer(cur) ? "" : "checked"}> Nothing</label>
