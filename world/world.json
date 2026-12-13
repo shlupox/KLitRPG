@@ -152,7 +152,7 @@
     "origins": {}
   },
   "hg": {
-    "span": 100000,
+    "span": 20000,
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
@@ -365,7 +365,25 @@
         "food": 6,
         "lux": 6
       }
-    ]
+    ],
+    "warOn": "on",
+    "wpn0": 1,
+    "wpn1": 2,
+    "wpn2": 4,
+    "wpn3": 8,
+    "armShare": 15,
+    "wpnKeep": 30,
+    "wpnDom": 30,
+    "wpnAtk": 40,
+    "wpnFall": 1.5,
+    "aggr": 10,
+    "pushMax": 3,
+    "conqKeep": 25,
+    "conqSend": 1,
+    "conqFrom": 6,
+    "conqTake": 30,
+    "fortShare": 30,
+    "wallCost": 2
   },
   "sim": {
     "kind": "settlements",
