@@ -383,7 +383,7 @@
     "conqFrom": 6,
     "conqTake": 30,
     "fortShare": 30,
-    "wallCost": 2,
+    "wallCost": 4,
     "defBoost": 100,
     "warV": 2
   },
