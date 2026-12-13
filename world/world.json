@@ -419,7 +419,7 @@
     "famSpr0": 20,
     "famSpr1": 70,
     "famYrs": 50,
-    "disFade": 5,
+    "disFade": 10,
     "disHop": 2,
     "disImm": 150,
     "illCut": 50,
