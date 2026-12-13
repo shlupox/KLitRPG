@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T14:31:22.959Z",
+  "savedAt": "2026-12-13T14:31:47.017Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5318,7 +5318,7 @@
     },
     {
       "id": "dial-mxlxz1d5w7y",
-      "name": "New dial",
+      "name": "Reciprocity",
       "q": "",
       "vars": [],
       "features": [
