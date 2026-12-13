@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T23:07:43.585Z",
+  "savedAt": "2026-12-13T23:07:51.712Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5244,7 +5244,7 @@
             "scoutCap": 2,
             "crowd": 0.5,
             "scoutMi": 2,
-            "seaX": 1.2
+            "seaX": 1.3
           },
           "eq": {
             "farPref": true
