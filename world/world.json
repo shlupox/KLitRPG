@@ -437,7 +437,7 @@
     "farmPct": 0.002,
     "farmTeach": 1,
     "farmLearn": 500,
-    "farmResAt": 11300
+    "farmResAt": 21300
   },
   "sim": {
     "kind": "settlements",
