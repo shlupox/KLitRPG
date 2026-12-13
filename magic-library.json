@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T14:31:58.077Z",
+  "savedAt": "2026-12-13T14:32:12.923Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5327,7 +5327,11 @@
           "mults": {}
         },
         {
-          "name": "Feature 2",
+          "name": "Peaceful",
+          "mults": {}
+        },
+        {
+          "name": "Stoic",
           "mults": {}
         }
       ]
