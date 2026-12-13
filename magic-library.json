@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T14:31:47.017Z",
+  "savedAt": "2026-12-13T14:31:58.077Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5323,7 +5323,7 @@
       "vars": [],
       "features": [
         {
-          "name": "Feature 1",
+          "name": "War",
           "mults": {}
         },
         {
