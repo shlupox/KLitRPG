@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T04:01:31.637Z",
+  "savedAt": "2026-12-13T04:01:42.272Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5281,7 +5281,9 @@
       "id": "dial-mxlbg2b9uqg",
       "name": "Sentiment",
       "q": "",
-      "vars": [],
+      "vars": [
+        "xeno"
+      ],
       "features": [
         {
           "name": "Progressive",
