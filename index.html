@@ -980,6 +980,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
+.hg-popkey{display:inline-flex;align-items:center;gap:6px;margin-left:14px}.map-legend .hg-popkey i{display:inline-block;width:110px;height:9px;border-radius:5px;border:1px solid rgba(0,0,0,.25)}
 .hg-disk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.hg-disk.ill{background:#b5485a}.hg-disk.fam{background:#b38a2e}
 .hg-dis{margin:4px 0;font-size:12.5px}
 .hg-wonder{font-size:12.5px;margin:2px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.hg-wico{display:inline-block;width:8px;height:11px;margin-right:5px;vertical-align:-1px;background:#f2c94c;clip-path:polygon(50% 0,68% 18%,75% 86%,100% 86%,100% 100%,0 100%,0 86%,25% 86%,32% 18%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
@@ -6798,11 +6799,11 @@ function mapWorkerMain(){
 // MAP_VER changes whenever the map files are rebuilt, so browsers fetch the new ones instead of a cached copy.
 const MAP_VER = "?1960", MAP_DATA_URL = "world/cells-f180.bin" + MAP_VER, MAP_SAT_URL = "maps/satellite-4096.jpg" + MAP_VER, MAP_SAT_HD_URL = "maps/satellite-8192.jpg" + MAP_VER, WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true, showDisease: true},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true, showDisease: true, showCulture: true, showSpecies: false, showPop: false},
   store.get("mapView", {}));
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders, showDisease: mapSt.showDisease});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders, showDisease: mapSt.showDisease, showCulture: mapSt.showCulture, showSpecies: mapSt.showSpecies, showPop: mapSt.showPop});
 mapSt.grid = false; mapSt.fade = true; mapSt.fadeLat = 66; // no longer switches (owner, 2026-12-13): the hex grid is always hidden, and the map fades past 66°
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
@@ -7271,6 +7272,7 @@ function mapLayerGroups(){
   return groups;
 }
 // the map's three pieces of furniture: the layers sidebar (top right), the route window (top left) and the peoples bar below
+const HG_COLOUR_LAYERS = ["showCulture", "showSpecies", "showPop"];
 function renderMapSide(){
   const el = $("#mapSide"); if (!el || !M) return;
   simReady();
@@ -7281,7 +7283,7 @@ function renderMapSide(){
   const tog = (k, label) => `<label class="mtog"><span>${label}</span><input type="checkbox" data-mopt="${k}" ${mapSt[k] ? "checked" : ""}></label>`;
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${tog("rivers", "Rivers")}${tog("places", "Places")}
-    <label class="mtog"><span>History run</span><input type="checkbox" data-hgshow ${HG.show ? "checked" : ""}></label>
+    ${tog("showCulture", "Culture")}${tog("showSpecies", "Species")}${tog("showPop", "Population")}
     ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showRuins", "Ruins")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showWonders", "Wonders")}${tog("showDisease", "Diseases")}
     ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); the hex grid is fixed off and the polar fade on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
@@ -7309,7 +7311,7 @@ function renderMapSide(){
 function renderMapLegend(){
   const el = $("#mapLegend"); if (!el) return;
   if (HS.placing){ el.textContent = "Click a land hex to set the hearth."; return; }
-  if (HG.res && HG.show){ el.innerHTML = hgLegendHTML(); hgLegFit(); return; }
+  if (HG.res){ el.innerHTML = hgLegendHTML() + ((mapSt.vLang || mapSt.vScript) && HS.res && HS.landIx ? `<div class="hg-mix">${mapViewLegend()}</div>` : ""); hgLegFit(); return; } // always, after a run (owner, 2026-12-13)
   const r = HS.res; if (!r){ el.innerHTML = ""; return; }
   if ((mapSt.vLang || mapSt.vScript) && HS.landIx){ el.innerHTML = mapViewLegend(); return; }
   const n = new Map(); (world.sim ? world.sim.settlements : []).forEach(x => { if (x.mix && x.mix[0]) n.set(x.mix[0][0], (n.get(x.mix[0][0]) || 0) + 1); });
@@ -7389,9 +7391,11 @@ function mapBindEvents(){
   $("#mapSide").addEventListener("change", e => {
     const t = e.target;
     if (t.name === "mlay"){ mapSt.layer = t.value; saveMapSt(); renderMapSide(); mapDraw(); return; }
-    if (t.dataset.hgshow !== undefined){ HG.show = t.checked; renderMapSide(); mapDraw(); renderLibEditor(); return; }
     const k = t.dataset.mopt; if (!k) return;
-    if (t.type === "checkbox"){ mapSt[k] = t.checked; saveMapSt(); if (k === "fade") renderMapSide(); if (k === "vLang" || k === "vScript" || k === "showNations") renderMapLegend(); mapDraw(); }
+    if (t.type === "checkbox"){ mapSt[k] = t.checked;
+      // Culture, Species and Population each colour the hexes: one at a time (owner, 2026-12-13: the History run switch broken into layers)
+      if (t.checked && HG_COLOUR_LAYERS.includes(k)){ HG_COLOUR_LAYERS.forEach(o => { if (o !== k) mapSt[o] = false; }); renderMapSide(); }
+      saveMapSt(); if (k === "fade") renderMapSide(); if (k === "vLang" || k === "vScript" || k === "showNations" || HG_COLOUR_LAYERS.includes(k)) renderMapLegend(); mapDraw(); }
     else if (t.type === "range"){ mapSt[k] = +t.value; saveMapSt(); }
   });
   $("#mapSide").addEventListener("input", e => { const t = e.target, k = t.dataset.mopt; if (t.type !== "range" || !k) return; mapSt[k] = +t.value; if (k === "fadeLat") t.nextElementSibling.textContent = `past ${t.value}°`; mapDraw(); });
@@ -7476,7 +7480,7 @@ function renderMapCell(el){
   const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !poi) return;
   const v = mapSel;
   if (!M || v < 0 || mapSt.tool === "route" || HS.placing){ info.hidden = poi.hidden = true; return; }
-  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; const mu = HG.res && HG.show ? hgMu() : null, me = mu && mu.at.get(v); if (me && !me.ruin && me.ec != null) mapInfoTab = "goods"; } // every newly clicked hex opens on its resources; a municipality on its goods
+  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; const mu = HG.res ? hgMu() : null, me = mu && mu.at.get(v); if (me && !me.ruin && me.ec != null) mapInfoTab = "goods"; } // every newly clicked hex opens on its resources; a municipality on its goods
   const L = id => M.layerById[id], val = id => fmtValue(L(id), v), land = !!M.land[v], lake = land && L("lake").data[v] >= 50;
   const row = (label, text, html) => text && text !== "—" ? `<dt>${esc(label)}</dt><dd>${html ? text : esc(text)}</dd>` : "";
   const ri = M.riverAt[v], riverTxt = ri >= 0 ? (M.rivers.size[ri] >= 170 ? "Great river" : M.rivers.size[ri] >= 90 ? "River" : "Stream") : "";
@@ -7485,7 +7489,7 @@ function renderMapCell(el){
   const sim = simReady(), si = sim ? SS.at.get(v) : null, sett = si != null ? sim.settlements[si] : null, here = placesIn(v);
   // who lives here: the people of the hex (and its settlement) and the languages they speak
   let people = "";
-  if (land && !lake && HG.res && HG.show) people = hgPeopleHTML(v);
+  if (land && !lake && HG.res) people = hgPeopleHTML(v);
   else if (land && !lake){
     const country = sim ? SS.P[v] : 0, total = country + (sett ? sett.pop : 0);
     const mix = hexMix(v), t = mix.reduce((a, x) => a + x.pop, 0), list = mix.map(x => [x.p, x.l, Math.max(1, Math.round(x.pop / t * 100))]);
@@ -7508,7 +7512,7 @@ function renderMapCell(el){
     + row("Wind", `${val("wind")}${dir(windU, windV) ? ", from the " + dir(-windU, -windV) : ""}`);
   const terrain = row("Surface", lake ? "Lake" : land ? "Land" : "Sea") + row(land ? "Elevation" : "Depth", land ? val("elev") : fmtUnit(L("elev"), -realValue(L("elev"), v)).replace(/^-/, ""))
     + (land ? row("Highest point", val("peak")) + row("Relief", val("relief")) + row("Rock", val("rock")) + row("River", riverTxt) : "");
-  const goods = land && HG.res && HG.show ? hgGoodsHTML(v) : ""; // a municipality's goods and trade (2026-12-10)
+  const goods = land && HG.res ? hgGoodsHTML(v) : ""; // a municipality's goods and trade (2026-12-10)
   const tabs = [...(goods ? [["goods", "Goods"]] : []), ["res", "Resources"], ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
   if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "res";
   const body = {goods, res: resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
@@ -10128,8 +10132,11 @@ const hgCultureColor = k => { if (k < 0) return [140, 140, 140];
 // rest; the thinnest and densest 2% sit at the ends), in the colour texture's full 256 steps. With one species picked in the legend (HG.only), only the
 // hexes it lives in, by how many of it live there; with one culture picked (HG.onlyC), only the hexes its people live in, in its colour.
 const HG_A_MIN = 0.06, HG_A_MAX = 0.92;
+// the Population layer's colours: pale gold for a few people, through orange, to deep red for the most crowded
+const hgPopRamp = f => { const S = [[250, 236, 160], [246, 170, 70], [214, 80, 50], [140, 20, 50]], t = Math.max(0, Math.min(1, f)) * (S.length - 1), k = Math.min(S.length - 2, Math.floor(t)), u = t - k;
+  return S[k].map((a, j) => Math.round(a + (S[k + 1][j] - a) * u)); };
 function hgColouring(){
-  if (!HG.res || !HG.show) return null; const vw = hgView(); if (!vw) return null;
+  if (!HG.res) return null; const vw = hgView(); if (!vw) return null;
   const A = hgAccess(); if (A && A.st){ const mu = hgMu(), key = `acc:${HG.rev}:${HG.at}:${A.g}`;
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v) ?? (mu.at.get(v) && !mu.at.get(v).ruin ? mu.at.get(v).n : null), k = n == null ? 0 : A.st.get(n) || 0;
       if (k){ const c = HG_ACC_COL[k]; return [c[0], c[1], c[2], mu.at.has(v) ? 240 : 185]; }
@@ -10139,25 +10146,31 @@ function hgColouring(){
   const WN = HG.onlyN != null ? hgWar() : null; if (WN && WN.nats.has(HG.onlyN)){ const mu = hgMu(), g = HG.onlyN, key = `natone:${HG.rev}:${HG.at}:${g}`, c = WN.col.get(g);
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v); if (n == null || WN.na[n] !== g) return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0];
       const f = hgNatTone(v, WN.pat.get(g)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 245 : 215]; }}; }
-  const W = mapSt.showNations ? hgWar() : null; if (W){ const mu = hgMu(), key = `nat:${HG.rev}:${HG.at}`;
+  const W = mapSt.showNations ? hgWar() : null; if (W && !(HG.only != null || HG.onlyC != null)){ const mu = hgMu(), key = `nat:${HG.rev}:${HG.at}`;
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v), r = n == null ? -1 : W.na[n]; if (r < 0) return vw.tot[v] >= 1 ? [28, 30, 38, 110] : [0, 0, 0, 0];
       const c = W.col.get(r), f = hgNatTone(v, W.pat.get(r)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 240 : 200]; }}; }
   const r = HG.res, sn = r.snaps[HG.at], N = M.N, only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
-  const key = `hg:${HG.rev}:${HG.at}:${HG.only ?? ""}:${HG.onlyC ?? ""}`;
+  // what colours the hexes: a picked culture or species, else the Culture, Species or Population layer (owner, 2026-12-13), else nothing from the run
+  const mode = HG.onlyC != null ? "c1" : HG.only != null ? "s1" : mapSt.showCulture ? "cu" : mapSt.showSpecies ? "sp" : mapSt.showPop ? "pop" : null; if (!mode) return null;
+  const key = `hg:${HG.rev}:${HG.at}:${mode}:${HG.only ?? ""}:${HG.onlyC ?? ""}`;
   if (!vw.shade || vw.shade.key !== key){ // what each hex shows (people, culture) and the range to normalize over
     const n = new Float32Array(N), k = new Int16Array(N).fill(-1);
     for (let v = 0; v < N; v++){ if (vw.start[v] < 0) continue; const i = r.li[v]; let x = vw.tot[v], c = sn.rule && i >= 0 ? sn.rule[i] : -1;
       if (HG.onlyC != null){ x = 0; if (onlyC != null && vw.cstart[v] >= 0) for (let q = vw.cstart[v]; q < vw.cend[v]; q++) if (sn.cK[q] === onlyC) x = sn.cPop[q]; c = onlyC; }
-      else if (HG.only != null){ x = 0; if (only != null) for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) x = sn.pop[q]; if (c < 0) c = r.cuOf[only ?? 0]; }
+      else if (HG.only != null){ x = 0; if (only != null) for (let q = vw.start[v]; q < vw.end[v]; q++) if (sn.sp[q] === only) x = sn.pop[q]; c = only ?? -1; }
+      else if (mode === "sp") c = vw.dom[v];
       else if (c < 0) c = r.cuOf[vw.dom[v]] ?? -1;
       if (!(x >= 1)) continue; n[v] = x; k[v] = c; }
-    const xs = n.filter(x => x >= 1).sort(), m = xs.length, lo = m ? xs[Math.floor(0.02 * (m - 1))] : 0, hi = m ? xs[Math.floor(0.98 * (m - 1))] : 0;
+    if (mode === "pop") for (let v = 0; v < N; v++) if (n[v] >= 1) n[v] = Math.log(n[v]); // population: on a log scale, from a few people to the great cities
+    const xs = n.filter(x => x >= (mode === "pop" ? 1e-9 : 1)).sort(), m = xs.length, lo = m ? xs[Math.floor(0.02 * (m - 1))] : 0, hi = m ? xs[Math.floor(0.98 * (m - 1))] : 0;
     vw.shade = {key, n, k, lo, span: hi - lo};
   }
   const sh = vw.shade;
   const pick = HG.only != null || HG.onlyC != null; // a picked species or culture: everyone else's land dims, as for a picked nation (owner, 2026-12-13)
-  return {key, alpha: 1, color: v => { const x = sh.n[v]; if (!(x >= 1)) return pick && vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0];
-    const f = sh.span > 0 ? Math.max(0, Math.min(1, (x - sh.lo) / sh.span)) : 1, c = hgCultureColor(sh.k[v]);
+  return {key, alpha: 1, color: v => { const x = sh.n[v]; if (!(mode === "pop" ? x > 0 || vw.tot[v] >= 1 : x >= 1)) return pick && vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0];
+    const f = sh.span > 0 ? Math.max(0, Math.min(1, (x - sh.lo) / sh.span)) : 1;
+    if (mode === "pop"){ const c = hgPopRamp(f); return [c[0], c[1], c[2], Math.round(255 * (0.45 + 0.45 * f))]; }
+    const c = mode === "sp" || mode === "s1" ? (r.peoples[sh.k[v]] || {color: [200, 200, 200]}).color : hgCultureColor(sh.k[v]);
     return [c[0], c[1], c[2], Math.round(255 * (pick ? 0.62 + 0.36 * f : HG_A_MIN + (HG_A_MAX - HG_A_MIN) * f))]; }};
 }
 // wonders (owner, 2026-12-13): those built by the year on the slider; the hex popup lists a hex's, and the map marks them
@@ -10165,7 +10178,7 @@ const hgWonders = () => { const r = HG.res; if (!r || !r.wonders) return []; con
 function hgWonderHTML(v){ const ws = hgWonders().filter(w => w.cell === v), r = HG.res; if (!ws.length) return "";
   return `<div class="hg-wonder">${ws.map(w => `<div><span class="hg-wico" aria-hidden="true"></span><b>${esc(w.name)}</b> <span class="faint">· year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? `, ${esc(r.munis[w.muni].name)}` : ""}${w.culture >= 0 ? `, by the ${esc(hgCultureName(r, w.culture))}` : ""}</span></div>`).join("")}</div>`; }
 function hgWonderDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !HG.show || !M || !mapSt.showWonders) return; const ws = hgWonders(); if (!ws.length) return; const d = mapDpr, by = new Map();
+  if (!HG.res || !M || !mapSt.showWonders) return; const ws = hgWonders(); if (!ws.length) return; const d = mapDpr, by = new Map();
   for (const w of ws) by.set(w.cell, (by.get(w.cell) || 0) + 1);
   const h = Math.max(9, Math.min(18, cellPx * 0.55)) * d, wd = h * 0.42;
   for (const [cell, k] of by) for (const s of cellCentreScreen(pj, cell)){ if (!inView(s)) continue; const x = s[0] - h * 0.9, y = s[1] + h * 0.35; // an obelisk on a step, left of the municipality's mark
@@ -10278,7 +10291,7 @@ const hgWpn = (w, n, off) => [0, 1, 2, 3].map(t => w[n * 12 + off + t]);
 const hgWpnPow = (a, wpv) => a.reduce((x, c, t) => x + c * (wpv ? wpv[t] : 0), 0);
 // on the map: walls (a light stone line on each walled line between two hexes) and the latest turn's battles (red: taken, white: held)
 function hgWarDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !HG.show || !M) return; const W = hgWar(); if (!W) return; const d = mapDpr, L = HG.res.landList, tr = W.tr;
+  if (!HG.res || !M) return; const W = hgWar(); if (!W) return; const d = mapDpr, L = HG.res.landList, tr = W.tr;
   if (mapSt.showNations && cellPx >= 2.5){ const mu = hgMu(); ctx.beginPath(); // a dark line around each nation's territory
     for (const [v, n] of mu.dom){ const a = W.na[n]; if (a < 0) continue;
       for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (w < 0) continue; const m = mu.dom.get(w), b = m == null ? -1 : W.na[m]; if (b === a || (b >= 0 && w < v)) continue;
@@ -10360,7 +10373,7 @@ function hgTrLine(ctx, pj, cells, sea){
 }
 // on the map: the trade routes (links that carried goods, by how much: track, trade route, major trade route), and a picked good's journeys
 function hgTradeDraw(ctx, pj, cellPx){
-  if (!HG.res || !HG.show || !M) return; const T = hgTr(); if (!T) return; const tr = T.tr, d = mapDpr;
+  if (!HG.res || !M) return; const T = hgTr(); if (!T) return; const tr = T.tr, d = mapDpr;
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   if (mapSt.showTrade){ const minC = cellPx >= 4 ? 1 : cellPx >= 1.5 ? 2 : 3;
     for (const sea of [true, false]) for (let c = minC; c <= 3; c++){
@@ -10419,7 +10432,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 // on the map: a mark for each municipality, sized by level and coloured by the culture that holds it, ruins as grey crosses;
 // smaller ones only as you zoom in. The selected municipality's domain is outlined (owner: only when one is clicked).
 function hgMuniDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !HG.show || !M || !(mapSt.showMuni || mapSt.showRuins)) return; const mu = hgMu(); if (!mu || !mu.at.size) return; // each can be hidden from the Layers panel (owner, 2026-12-10)
+  if (!HG.res || !M || !(mapSt.showMuni || mapSt.showRuins)) return; const mu = hgMu(); if (!mu || !mu.at.size) return; // each can be hidden from the Layers panel (owner, 2026-12-10)
   const r = HG.res, d = mapDpr, sel = mapSel >= 0 ? mu.at.get(mapSel) : null;
   if (sel && !sel.ruin && mapSt.showMuni){ // the domain's edge: every side of a domain hex that borders a hex outside it
     ctx.beginPath();
@@ -10474,7 +10487,8 @@ function hgLegList(){
   // nations (owner, 2026-12-13): the people of each nation's domains, largest first; picking one shows only its territory and marks its capital
   const nats = W ? [...W.nats.values()].sort((a, b) => b.pop - a.pop).map(o => btn(HG.onlyN === o.r, `data-hgonlyn="${o.r}"`, W.col.get(o.r), W.name(o.r).replace(/^the /, ""), o.pop,
     `${W.name(o.r).replace(/^t/, "T")}: ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}, capital ${r.munis[o.cap].name}, of the ${hgCultureName(r, o.cu)}.`)) : [];
-  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + (dis.length ? row("d", "Diseases", dis) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+  const ramp = mapSt.showPop && !pick ? `<span class="hg-popkey"><span class="faint">few</span><i style="background:linear-gradient(90deg,${[0, 1 / 3, 2 / 3, 1].map(f => `rgb(${hgPopRamp(f).join(",")})`).join(",")})"></i><span class="faint">many people a hex</span></span>` : "";
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b>${ramp}</div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + (dis.length ? row("d", "Diseases", dis) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -10682,7 +10696,7 @@ function cellPolyScreen(pj, v){ const n = M.cnt[v], o = v * 6, cs = []; for (let
   const lc = M.clon[v], x = t => { let d = M.tlon[t] - lc; if (d > 180) d -= 360; else if (d < -180) d += 360; return lc + d + 180; };
   return pj.copies.map(off => cs.map(a => pj.map(x(a), 90 - M.tlat[a], off))); }
 function hgDiseaseDraw(ctx, pj, cellPx, inView){
-  if (!HG.res || !HG.show || !M || (!mapSt.showDisease && !hgDisPicked())) return; const ds = hgDisPicked() ? [hgDisPicked()] : hgDisShown(); if (!ds.length) return; const d = mapDpr, r = HG.res, Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
+  if (!HG.res || !M || (!mapSt.showDisease && !hgDisPicked())) return; const ds = hgDisPicked() ? [hgDisPicked()] : hgDisShown(); if (!ds.length) return; const d = mapDpr, r = HG.res, Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100);
   for (const o of ds.slice().sort((a, b) => a.y - b.y)){ const fresh = o.y > Y - win, a = fresh ? 0.3 + 0.3 * (1 - (Y - o.y) / win) : 0.18, c = HG_DIS_COL[o.t];
     ctx.beginPath(); for (const v of o.cells) for (const poly of cellPolyScreen(pj, v)){ if (!poly.some(inView)) continue; let far = false; for (let k = 1; k < poly.length; k++) if (Math.abs(poly[k][0] - poly[0][0]) > 60 * d * Math.max(1, cellPx)) far = true; if (far) continue;
       ctx.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]); ctx.closePath(); }

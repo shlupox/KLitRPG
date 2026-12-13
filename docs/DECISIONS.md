@@ -877,6 +877,23 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
     - 107 illnesses and 131 famines, the first illness in year 6,200 and the first famine in 5,300.
     - Illnesses reached 10 hexes at the median and 582 at most, active 1 to 3 years, and killed 7.3M in all. 2,246 municipality strikes in all.
     - Battles fell from 122,233 to 107,738. World population at the end was the same, 385M, because hexes regrow within a step or two.
+- **The History run switch is broken into layers (2026-12-13, owner):**
+  - **Culture**, **Species** and **Population** are layers that colour the hexes, one at a time (turning one on turns the others off).
+    - Culture: each hex's ruling culture.
+    - Species: each hex's largest species.
+    - Population: people a hex on a log scale, pale gold to deep red, with a key in the legend.
+  - Trade routes, Municipalities, Ruins, Nations, Walls, Battles, Wonders and Diseases no longer depend on a master switch. Picks in the legend (a species, culture, nation, outbreak or good) work whatever layers are on.
+  - The legend under the map is always shown once there is a run, and the hex popups always show the run.
+- **Languages and orthographies in the History generator (2026-12-13, owner; to build):**
+  - **Every History run replaces everything:** characters, languages, orthographies, and later spells. The owner saves a backup before rerunning a history they like.
+  - **Languages live in the hexes,** tracked like cultures but separately: a culture or nation can be multilingual.
+  - **People carry their languages:** settlers take a proportional mix of their hex's languages (owner), mixing and conquest carry speakers, and disease and famine kill them in proportion. Language shift follows its own rule, separate from culture assimilation.
+  - **Dominant language of a culture or nation:** the evenly mixed estimate (owner: good enough). Within a hex, a culture's people are taken to speak its languages in the hex's proportions, summed over the culture's hexes (or the nation's domains).
+  - **Fixed generations** (owner: keep it manageable for now): geography decides the splits at each boundary. Separate landmasses, or water beyond crossing reach, always split, and a large area splits around its farthest points; a part must reach a minimum size to become a daughter. Heavy overlap with another language makes a contact language.
+  - **A target number of living languages,** default 60, is a setting (owner).
+  - **Languages die** at a boundary when too small, leaving a substrate in the language their speakers shift to. Small short-lived dead languages with no descendants are counted but not drawn, and extinct branches are capped, so the tree stays readable.
+  - **Baking happens live during the run** (owner), in the run's worker. It was measured at about 1.5 ms a language (106 languages in 130–180 ms; the old generator's whole run took 286 ms), so under a second for a whole run.
+  - **Writing (owner):** invented by the first nation to both import and export goods by trade, up to three times, each a wonder ("1st / 2nd / 3rd invention of writing"). A people that takes writing up from others is not counted as inventing it. Writing then spreads along trade and by conquest, and the orthography engine (types, local forms, borrowing) is unchanged.
 - **Picking dims the rest of the map (2026-12-13, owner):** as picking a nation already did, picking a species, culture, disease outbreak, language or orthography in the legend under the map shows only its area and dims everyone else's land. Click it again to show everyone.
   - **Diseases:** the legend buttons now pick an outbreak: it alone is drawn, and the map goes to where it began.
   - **Languages and orthographies:** their legend entries are now buttons; one is picked at a time. These views appear only while the old History generator runs; it is switched off for now.
