@@ -386,7 +386,18 @@
     "wallCost": 5,
     "defBoost": 100,
     "warV": 2,
-    "conqRuin": 20
+    "conqRuin": 20,
+    "gates": {
+      "2": [
+        "stone"
+      ],
+      "3": [
+        "met_copper"
+      ],
+      "4": [
+        "met_wrought"
+      ]
+    }
   },
   "sim": {
     "kind": "settlements",
