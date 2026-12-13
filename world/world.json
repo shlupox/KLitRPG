@@ -152,11 +152,11 @@
     "origins": {}
   },
   "hg": {
-    "span": 20000,
+    "span": 30000,
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
-    "seed": 286883,
+    "seed": 343900,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
