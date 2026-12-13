@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-09T16:36:33.921Z",
+  "savedAt": "2026-12-13T04:00:46.171Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5275,6 +5275,22 @@
         "scoutCap",
         "waterMi",
         "scoutMi"
+      ]
+    },
+    {
+      "id": "dial-mxlbg2b9uqg",
+      "name": "New dial",
+      "q": "",
+      "vars": [],
+      "features": [
+        {
+          "name": "Feature 1",
+          "mults": {}
+        },
+        {
+          "name": "Feature 2",
+          "mults": {}
+        }
       ]
     }
   ],
