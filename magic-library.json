@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T04:02:33.023Z",
+  "savedAt": "2026-12-13T04:03:12.153Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5283,7 +5283,8 @@
       "q": "",
       "vars": [
         "xeno",
-        "cohesionMi"
+        "cohesionMi",
+        "splinterPop"
       ],
       "features": [
         {
