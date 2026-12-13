@@ -156,7 +156,7 @@
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
-    "seed": 220251,
+    "seed": 862640,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -385,7 +385,8 @@
     "fortShare": 30,
     "wallCost": 5,
     "defBoost": 100,
-    "warV": 2
+    "warV": 2,
+    "conqRuin": 20
   },
   "sim": {
     "kind": "settlements",
