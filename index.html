@@ -977,6 +977,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .cg-base{font-size:12px;max-width:22em}.hg-h .faint{font-weight:400;font-size:12px}
 .hg-tab{margin:0}.hg-tab td,.hg-tab th{vertical-align:middle}.hg-tab .cg-sw{vertical-align:-1px}
 .hg-sum{margin-top:12px}
+.hg-acc select{font:inherit;padding:2px 4px;max-width:12em}.hg-acc label{display:flex;align-items:center;gap:4px}
 .hg-time{display:flex;align-items:center;gap:8px;margin-bottom:6px;width:100%}.hg-time label{display:flex;align-items:center;gap:8px;flex:1}.hg-time input[type=range]{flex:1;min-width:160px}
 .hg-legsp{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:0 6px 0 3px;cursor:pointer}.hg-legsp:hover{border-color:var(--line)}.hg-legsp.on{border-color:var(--accent,#9b87f5);background:color-mix(in srgb,var(--accent,#9b87f5) 18%,transparent)}
 #hgLegList:has(.hg-legsp.on) .hg-legsp:not(.on){opacity:.5}
@@ -9063,7 +9064,7 @@ const HG_SECTIONS = [
 ];
 const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
-const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}};
+const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null};
 function hgCfg(){
   if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
@@ -9870,6 +9871,10 @@ const hgCultureColor = k => { if (k < 0) return [140, 140, 140];
 const HG_A_MIN = 0.06, HG_A_MAX = 0.92;
 function hgColouring(){
   if (!HG.res || !HG.show) return null; const vw = hgView(); if (!vw) return null;
+  const A = hgAccess(); if (A && A.st){ const mu = hgMu(), key = `acc:${HG.rev}:${HG.at}:${A.g}`;
+    return {key, alpha: 1, color: v => { const n = mu.dom.get(v) ?? (mu.at.get(v) && !mu.at.get(v).ruin ? mu.at.get(v).n : null), k = n == null ? 0 : A.st.get(n) || 0;
+      if (k){ const c = HG_ACC_COL[k]; return [c[0], c[1], c[2], mu.at.has(v) ? 240 : 185]; }
+      return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0]; }}; }
   const r = HG.res, sn = r.snaps[HG.at], N = M.N, only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
   const key = `hg:${HG.rev}:${HG.at}:${HG.only ?? ""}:${HG.onlyC ?? ""}`;
   if (!vw.shade || vw.shade.key !== key){ // what each hex shows (people, culture) and the range to normalize over
@@ -9951,6 +9956,18 @@ function hgTr(){
 function hgAcc(T, n){ const a = new Uint8Array(HG_GOODS.length);
   for (const g of (T.nat.get(n) || new Map()).keys()) a[g] = 1; for (const g of (T.made.get(n) || new Map()).keys()) a[g] = 1;
   for (const [g, l] of T.imp.get(n) || new Map()) if (l.some(o => o.d >= 1 - 1e-6)) a[g] = 1; return a; }
+// one good's access on the map (owner, 2026-12-13): which municipalities have it, and how (1 in their domain, 2 made it, 3 bought it:
+// a unit or more arrived). The map colours their domains by how, dims everyone else, and colours their marks the same way.
+const HG_ACC_COL = [null, [96, 190, 110], [236, 178, 60], [92, 170, 236]], HG_ACC_TXT = ["", "in its domain", "made it", "bought it"];
+function hgAccess(){
+  if (HG.accG == null) return null; const vw = hgView(); if (!vw) return null; if (vw.acc && vw.acc.g === HG.accG) return vw.acc;
+  const T = hgTr(), mu = hgMu(), g = HG.accG; if (!T || !mu) return vw.acc = {g, st: null};
+  const st = new Map(), n = [0, 0, 0, 0]; let live = 0;
+  for (const e of mu.at.values()){ if (e.ruin) continue; live++;
+    const k = (T.nat.get(e.n) || new Map()).has(g) ? 1 : (T.made.get(e.n) || new Map()).has(g) ? 2 : ((T.imp.get(e.n) || new Map()).get(g) || []).some(o => o.d >= 1 - 1e-6) ? 3 : 0;
+    if (k){ st.set(e.n, k); n[k]++; } }
+  return vw.acc = {g, st, n, live};
+}
 // a link's hexes (map cells), from its first municipality to its second: back along the way each market area grew, from where they met
 function hgTrCells(T, e){
   let c = T.cells.get(e); if (c) return c; const tr = T.tr, L = HG.res.landList;
@@ -10066,7 +10083,7 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
     for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel && !e.ruin)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
       if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
         ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = (small ? 2.6 : 3.5) * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = (small ? 1.1 : 1.6) * d; ctx.stroke(); }
-      else { const c = hgCultureColor(e.cu); ctx.beginPath(); if (lv >= 2) ctx.rect(s[0] - R, s[1] - R, 2 * R, 2 * R); else ctx.arc(s[0], s[1], R, 0, 2 * Math.PI);
+      else { const A = hgAccess(), ak = A && A.st ? A.st.get(e.n) || 0 : -1, c = ak > 0 ? HG_ACC_COL[ak] : ak === 0 ? [70, 72, 80] : hgCultureColor(e.cu); ctx.beginPath(); if (lv >= 2) ctx.rect(s[0] - R, s[1] - R, 2 * R, 2 * R); else ctx.arc(s[0], s[1], R, 0, 2 * Math.PI);
         ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill();
         if (small){ ctx.lineWidth = 1 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); } // a plain dark edge when small: the light ring would only add noise
         else { ctx.lineWidth = 3.5 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); }
@@ -10094,7 +10111,7 @@ function hgLegList(){
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
   const pick = only != null || onlyC != null;
-  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b></div>` + hgAccLegHTML() + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -10103,6 +10120,17 @@ function hgLegFit(){
   document.querySelectorAll("#hgLegList [data-legrow]").forEach(row => { const b = row.parentElement.querySelector("[data-hglegmore]"), open = row.classList.contains("open");
     row.classList.remove("open"); const over = row.scrollHeight > row.clientHeight + 2; if (open) row.classList.add("open"); b.hidden = !over; });
 }
+// the legend's Access to row: pick a good to see who has it (owner, 2026-12-13)
+function hgAccLegHTML(){
+  if (!hgTr()) return ""; const A = hgAccess(), cls = HG.res.gc ? HG.res.gc.cls : HG_GOODS.map(g => g.cls);
+  const opts = HG_CLS.map((c, ci) => { const zs = HG_GOODS.map((g, z) => z).filter(z => cls[z] === ci); return zs.length ? `<optgroup label="${esc(c.cat === 2 ? "Industry: " + c.name : c.name)}">${zs.map(z => `<option value="${z}"${HG.accG === z ? " selected" : ""}>${esc(HG_GOODS[z].name)}</option>`).join("")}</optgroup>` : ""; }).join("");
+  const sw = k => `<i style="background:rgb(${HG_ACC_COL[k].join(",")})"></i>`;
+  const tot = A && A.st ? A.n[1] + A.n[2] + A.n[3] : 0;
+  return `<div class="hg-mix hg-acc"><label><span class="faint">Access to</span> <select data-hgacc aria-label="Show on the map which municipalities have access to a good"><option value="">Nothing</option>${opts}</select></label>
+    ${A && A.st ? `<span><b>${fmt(tot)}</b> of ${fmt(A.live)} municipalities</span>${[1, 2, 3].filter(k => k !== 1 || HG_GOODS[A.g].cls !== 4).map(k => `<span>${sw(k)}${HG_ACC_TXT[k]} <b>${fmt(A.n[k])}</b></span>`).join("")}<span>${`<i style="background:rgb(70,72,80)"></i>`}no access <b>${fmt(A.live - tot)}</b></span>` : ""}</div>`;
+}
+document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.hgacc === undefined || !HG.res) return;
+  HG.accG = t.value === "" ? null : +t.value; hgLegRedraw(); mapDraw(); });
 function hgLegRedraw(){ const l = $("#hgLegList"); if (l){ l.innerHTML = hgLegList(); hgLegFit(); } }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hglegmore]"); if (!t || !HG.res) return;
   if (t.dataset.hglegmore){ const o = HG.legOpen = HG.legOpen || {}; o[t.dataset.hglegmore] = !o[t.dataset.hglegmore]; hgLegRedraw(); return; }
