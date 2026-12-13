@@ -152,7 +152,7 @@
     "origins": {}
   },
   "hg": {
-    "span": 30000,
+    "span": 40000,
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
@@ -433,7 +433,11 @@
     "lSplitMi": 1200,
     "lMinPop": 20000,
     "lDie": 2000,
-    "lContact": 20
+    "lContact": 20,
+    "farmPct": 0.002,
+    "farmTeach": 1,
+    "farmLearn": 500,
+    "farmResAt": null
   },
   "sim": {
     "kind": "settlements",
