@@ -5804,7 +5804,7 @@ function simulateHistory(P, given){
         const m = WS[mi], host = m.node && m.node.lang ? m.node : users(mi); if (!host){ base.set(mi, null); return null; }
         scripts.forEach(x => discovered.add(x.type));
         const par = m.parent >= 0 ? baseOf(m.parent) : null; let S;
-        if (m.how === "invented") S = make(host, firstType, null, `Invented by ${host.lang.name} speakers in one of the first cities${m.river ? ", on a river" : ", on the coast"}: pictures for ideas${firstType === "ideogram" ? ", with no sound values" : " that soon stood for words"}.`, "invented");
+        if (m.how === "invented") S = make(host, firstType, null, `Invented by ${host.lang.name} speakers in one of the first cities${m.river ? ", on a river" : m.river === false ? ", on the coast" : ""}: pictures for ideas${firstType === "ideogram" ? ", with no sound values" : " that soon stood for words"}.`, "invented");
         else if (!par || m.how === "inspired") S = make(host, freshType(host), par, `Invented by ${host.lang.name} speakers who had seen ${par ? `the writing of ${par.node.lang.name}` : "writing"} in use; only the idea of writing was borrowed.`, "inspired");
         else { // refitted by a new people; sometimes in two steps, as signs borrowed for their sounds lose their pictures
           const by = m.how === "imposed" ? "conquest" : "trade", how0 = host.lang.name === par.node.lang.name ? `Taken up by another people who spoke ${host.lang.name}, by ${by}.` : `Carried to ${host.lang.name} speakers by ${by} from ${par.node.lang.name}.`, t1 = deriveType(par, host, true);
@@ -9416,7 +9416,7 @@ function hgCore(I, post){
       let room = Math.max(0, Math.round(C.lTarget * g / (D - 1)) - living);
       // pieces: each living language starts as one; the best split is made while there is room. A split's kind and size are worked out
       // once per piece: 2 = its speakers lie apart (by land or by water beyond reach), 1 = one wide area halved, 0 = none
-      const pieces = []; for (const [k, h] of hx) if (LG[k].end == null) pieces.push({k, h, x: sp[k]});
+      const pieces = []; for (const [k, h] of hx) if (LG[k].end == null && LG[k].gen <= g) pieces.push({k, h, x: sp[k]});
       const plan = P => { if (P.op !== undefined) return P.op; P.op = null; if (P.x < 2 * minP) return null;
         const comps = lgParts(P.h, wr, 0).map(h => ({h, x: lgX(P.k, h)})).sort((a, b) => b.x - a.x), big = comps.filter(c => c.x >= minP);
         if (big.length >= 2){ const rest = comps.filter(c => c.x < minP); for (const c of rest) big[0].h.push(...c.h); return P.op = {kind: 2, parts: big, key: big[1].x}; }
@@ -9940,7 +9940,7 @@ function hgCore(I, post){
       CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1});
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
-      const lp = peoples[s].core ? -1 : ltop(i); ladd(i, newLang(y, i, lp, s, lp < 0 ? "root" : "species"), n); // a species' first language (owner, 2026-12-13)
+      const lp = peoples[s].core ? -1 : ltop(i), nk = newLang(y, i, lp, s, lp < 0 ? "root" : "species"); if (lp >= 0) LG[nk].gen = LG[lp].gen + 1; ladd(i, nk, n); // a sub-species' language is already a daughter of the next generation (a founder event): the next boundary passes it by // a species' first language (owner, 2026-12-13)
       P[i * NS + s] += n; T[i] += n; setBit(i, s); cadd(i, cuOf[s], n); updEK(); events.push({y, kind: peoples[s].core ? "origin" : "diverge", s, culture: cuOf[s], cell: landList[i], from: peoples[s].core ? -1 : o}); };
     const start = peoples.map(p => Math.max(0, +cfg.hearthStart[p.id] || 0));
     origins.forEach(s => { if (hearths[s] != null && start[s] <= 0) birth(s, li[hearths[s]], C.startPop, 0); });
@@ -10234,12 +10234,60 @@ async function hgRun(hearthsOnly){
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
       if (m.t === "snap"){ follow = !snaps.length || HG.res && HG.at >= snaps.length - 1; snaps.push(m.snap); build(m.meta, true);
         if (snaps.length === 1){ HG.show = true; HG.only = null; HG.onlyC = null; } if (follow) HG.at = snaps.length - 1; hgLiveDraw(); }
-      if (m.t === "done"){ build(m.meta, false); if (follow) HG.at = snaps.length - 1; } else if (snaps.length === 1 && typeof renderMapSide === "function") renderMapSide(); });
+      if (m.t === "done"){ build(m.meta, false); if (follow) HG.at = snaps.length - 1;
+        if (HG.res.langs && HG.res.langs.length){ status("Giving the languages their sounds and words…", 1); try { const t0 = performance.now(); HG.res.bake = hgBake(); if (HG.res.bake) HG.res.bake.ms = Math.round(performance.now() - t0); } catch (err){ console.error(err); alert("The languages couldn't be baked: " + (err.message || err)); } } } else if (snaps.length === 1 && typeof renderMapSide === "function") renderMapSide(); });
     if (!done && HG.res && HG.res.snaps === snaps) HG.res.live = false; // stopped: keep what it got to
     // keep the hearths it chose, so the next run starts from them unless moved
     Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
   } catch (e){ console.error(e); alert("The History generator stopped: " + (e && e.message || e)); }
   finally { HS.run = null; HS.prog = 0; const pb = $("#mapProg"); if (pb) pb.hidden = true; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); }
+}
+// ---- baking (owner, 2026-12-13: every History run replaces the languages, orthographies and the characters' languages) ----
+// The run's language tree and its writing records go to the language engine (simulateHistory, as the old History generator fed it):
+// it gives every language its sounds, words and name, works out each orthography's form, and replaces the Library's languages and
+// orthographies. Kept: every living language and its ancestors, and the notable extinct branches (at most the Historical
+// Linguistics settings' most extinct branches, by speakers at their height); small dead ones with no descendants are only counted.
+// Characters keep their place but now speak their home hex's largest language (Native).
+function hgBake(){
+  const r = HG.res, Ls = r && r.langs; if (!Ls || !Ls.length) return null;
+  const P = {...HL_DEFAULTS, ...hlMigrate(lib.histLing || {}), seed: r.seed};
+  const famIds = hlFamilyLineages(P).map(l => l.id), last = r.snaps[r.snaps.length - 1];
+  const lifeOf = id => { for (const ln of lib.lineages){ for (const s of ln.species || []) if (s.id === id) return +(s.lifespan ?? ln.lifespan) || 80; if (ln.id === id) return +ln.lifespan || 80; } return 80; };
+  const living = Ls.map((L, k) => k).filter(k => Ls[k].end == null && last.ltot && last.ltot[k] >= 1);
+  const keep = new Set(), up = k => { for (let q = k, g = 0; q >= 0 && g < 100 && !keep.has(q); q = Ls[q].parent, g++) keep.add(q); };
+  living.forEach(up);
+  const minP = (hgCfg().lMinPop || 20000), cap = Math.max(0, Math.round(P.branchMax || 12));
+  const branches = Ls.map((L, k) => k).filter(k => !keep.has(k) && Ls[k].end != null && !(Ls[k].daughters || []).length && (Ls[k].peak || 0) >= minP).sort((a, b) => (Ls[b].peak || 0) - (Ls[a].peak || 0)).slice(0, cap);
+  branches.forEach(up);
+  const lost = Ls.length - keep.size;
+  const D = Math.max(1, ...living.map(k => Ls[k].gen || 1));
+  // nodes in generation order; within one, a contact language after the language it is in contact with
+  const order = [...keep].sort((a, b) => (Ls[a].gen || 1) - (Ls[b].gen || 1) || a - b), node = new Map(), nodes = [];
+  const cpOf = v => [M.CP[v * 3], M.CP[v * 3 + 1], M.CP[v * 3 + 2]], arcU = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 6371 / 250;
+  const make = k => { if (node.has(k)) return node.get(k); const L = Ls[k], pe = r.peoples[L.s] || r.peoples[0], par = L.parent >= 0 && keep.has(L.parent) ? make(L.parent) : null;
+    if (L.contact != null && keep.has(L.contact)) make(L.contact);
+    const fam = Math.max(0, famIds.indexOf(pe.lineage)), cp = cpOf(L.cell);
+    const n = {gen: Math.min(D, L.gen || 1), fam, sp: {id: pe.id, name: pe.name, life: lifeOf(pe.id)}, people: L.s, parent: par, kids: [], born: L.born, cp, move: par ? arcU(par.cp, cp) : 0, hk: k};
+    if (L.kind === "root" || L.kind === "species") n.origin = pe.id;
+    if (L.kind === "species" || (L.founder != null && L.founder < 0.25 && par)) n.founder = true;
+    if (L.contact != null && keep.has(L.contact)){ n.contact = node.get(L.contact); n.influence = Math.max(12, Math.min(78, L.influence || 30)); }
+    else if (par){ const sb = (Ls[L.parent].sub || []).filter(q => keep.has(q)); if (sb.length){ n.contact = make(sb[0]); n.shift = true; } }
+    if (n.contact && n.contact.gen > n.gen) delete n.contact;
+    node.set(k, n); nodes.push(n); if (par) par.kids.push(n); return n; };
+  order.forEach(make);
+  // writing: one system for each invention or taking-up; a language that inherits keeps its parent's
+  const W = r.writing || [], wsOf = new Map(), wscripts = [];
+  const ws = q => { if (wsOf.has(q)) return wsOf.get(q); const o = W[q]; let id;
+    if (o.via === "inherited" && o.from >= 0) id = ws(o.from);
+    else { const parent = o.from >= 0 ? ws(o.from) : -1; id = wscripts.length; wscripts.push({how: o.via === "invented" ? "invented" : o.via === "conquest" ? "imposed" : "trade", parent, node: node.get(o.lang) || null, cell: o.cell}); }
+    wsOf.set(q, id); return id; };
+  W.forEach((o, q) => { const n = node.get(o.lang); if (n) n.wr = [ws(q)]; });
+  const res = runHistory(P, false, {nodes, D, wscripts});
+  // the run's languages take their baked names; characters speak their home hex's language
+  nodes.forEach(n => { const L = Ls[n.hk]; L.libId = n.lang.id; L.name = n.lang.name || L.name; });
+  roster.forEach(c => { if (!(c.home >= 0)) return; const ls = hgHexLangs(c.home, last), k = ls.length ? ls[0][0] : -1, L = k >= 0 ? Ls[k] : null; if (L && L.libId) c.languages = {[L.libId]: 4}; });
+  saveRoster(); HG.rev++;
+  return {res, lost, kept: keep.size, branches: branches.length};
 }
 // the run at the time on the slider: the people of each hex, largest first
 function hgView(){
@@ -10920,7 +10968,7 @@ function hgLangSumHTML(last, go){
   const rows = live.map(k => { const L = Ls[k], ln = line(k);
     return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${hgLangColor(k).join(",")})"></i> ${esc(L.name)}</th><td>${from(L)}</td><td>${ln.length ? esc(ln.join(" › ")) : `<span class="faint">—</span>`}</td>
       <td>${fmt(L.born)}</td><td>${fmtPop(last.ltot[k])}</td><td>${fmt(hx.get(k) || 0)}</td><td>${L.sub && L.sub.length ? esc(L.sub.map(hgLangName).join(", ")) : `<span class="faint">—</span>`}</td><td>${go(L.cell)}</td></tr>`; }).join("");
-  return `<h4 class="hg-h" style="margin-top:12px">Languages <span class="faint">${fmt(live.length)} living in ${fmt(fam.size)} famil${fam.size === 1 ? "y" : "ies"}; ${fmt(Ls.length)} in all: ${fmt(n("split"))} split into daughters, ${fmt(n("died") + n("gone"))} died, ${fmt(nc)} contact languages</span></h4>
+  return `<h4 class="hg-h" style="margin-top:12px">Languages <span class="faint">${fmt(live.length)} living in ${fmt(fam.size)} famil${fam.size === 1 ? "y" : "ies"}; ${fmt(Ls.length)} in all: ${fmt(n("split"))} split into daughters, ${fmt(n("died") + n("gone"))} died, ${fmt(nc)} contact languages</span></h4>${r.bake ? `<p class="faint">Baked into the Library: ${fmt(r.bake.kept)} languages on the family chart (${fmt(r.bake.lost)} small lost languages counted here only) and ${fmt(lib.scripts.length)} orthographies; characters speak their home hex's language.</p>` : ""}
     <table class="mtab hg-tab hg-sum"><thead><tr><th>Language</th><th>From</th><th>Descent</th><th>Born</th><th>Speakers at the end</th><th>Hexes</th><th>Substrates</th><th>Began</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 // the summary's writing (owner, 2026-12-13): the inventions, then every written language in the order it took writing up
