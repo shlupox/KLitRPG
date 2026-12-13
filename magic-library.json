@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T04:00:46.171Z",
+  "savedAt": "2026-12-13T04:01:16.763Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5279,16 +5279,16 @@
     },
     {
       "id": "dial-mxlbg2b9uqg",
-      "name": "New dial",
+      "name": "Sentiment",
       "q": "",
       "vars": [],
       "features": [
         {
-          "name": "Feature 1",
+          "name": "Progressive",
           "mults": {}
         },
         {
-          "name": "Feature 2",
+          "name": "Conservative",
           "mults": {}
         }
       ]
