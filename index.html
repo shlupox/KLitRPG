@@ -1382,6 +1382,9 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 <script>
 (() => {
 "use strict";
+const BOOT_T = Date.now(), booting = () => Date.now() - BOOT_T < 15000; // errors while the page loads are shown (see bootError, at the end)
+window.addEventListener("error", e => { if (booting()) bootError("error", e.error || e.message); });
+window.addEventListener("unhandledrejection", e => { if (booting()) bootError("promise", e.reason); });
 
 // ---------------- constants ----------------
 const ROWS = ["Physical","Mental","Emotional"];
@@ -11110,10 +11113,17 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   if (b.dataset.tab==="rules" && marchDirty) renderMarch();
 });
 
-renderRules(); renderEditor(); renderSkillRules(); renderChar(); renderLibrary(); runPop(); initSync();
-const savedTab = store.get("tab","char");
-const tb = document.querySelector(`nav.tabs button[data-tab="${savedTab}"]`); if (tb && savedTab!=="char") tb.click();
-const mapHash = /^#map\/(\d+)$/.exec(location.hash); if (mapHash) openMapAt(+mapHash[1]);
+// start-up: a part that fails to draw shows its error in a red box at the top instead of leaving the page blank (2026-12-13)
+function bootError(where, e){ console.error(where, e); let el = document.getElementById("bootErr");
+  if (!el){ el = document.createElement("div"); el.id = "bootErr"; el.setAttribute("role", "alert"); el.style.cssText = "margin:12px;padding:10px 14px;border:2px solid #c0392b;border-radius:8px;background:#fdecea;color:#7b1d14;font:13px/1.45 ui-monospace,monospace;white-space:pre-wrap"; document.body.prepend(el); el.textContent = "Something failed while the page loaded. Please send this to Claude:\n"; }
+  el.textContent += `\n${where}: ${e && e.message || e}\n${((e && e.stack) || "").split("\n").slice(1, 4).join("\n")}`; }
+for (const [name, f] of [["rules", renderRules], ["editor", renderEditor], ["skill rules", renderSkillRules], ["generator", renderChar], ["library", renderLibrary], ["population", runPop]]){ try { f(); } catch (e){ bootError(name, e); } }
+initSync().catch(e => bootError("sync", e));
+try {
+  const savedTab = store.get("tab","char");
+  const tb = document.querySelector(`nav.tabs button[data-tab="${savedTab}"]`); if (tb && savedTab!=="char") tb.click();
+  const mapHash = /^#map\/(\d+)$/.exec(location.hash); if (mapHash) openMapAt(+mapHash[1]);
+} catch (e){ bootError("opening the last tab", e); }
 })();
 </script>
 </body>
