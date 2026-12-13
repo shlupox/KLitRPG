@@ -7616,9 +7616,10 @@ window.addEventListener("resize", () => { if (libView === "map") mapResize(); })
 // ---------- routes: travel between hexes ----------
 // A route joins two or more stops. On foot and mounted it is the quickest way over land (A* over the hexes, moving to
 // the 6 neighbours or the 6 "diagonal" cells beyond them, so paths are within a few percent of straight), slowed by
-// the terrain of each hex. As the crow flies is the great-circle line. Sea travel comes with the History generator.
-const ROUTE_MODES = {foot: "On foot", mounted: "Mounted", crow: "As the crow flies"};
-const ROUTE_SPEED_DEFAULT = {foot: 20, mounted: 35, boat: 40}; // miles a day: about 8 hours on the move, human standard; boats coast by day under oar and sail
+// the terrain of each hex. By sea walks to the coast and sails, each sea hex timed by the wind and current along the heading
+// (the History generator's Sea travel settings; owner, 2026-12-13). As the crow flies is the great-circle line, for flying.
+const ROUTE_MODES = {foot: "On foot", mounted: "Mounted", sea: "By sea: on foot to the coast, then sailing with the wind and current", crow: "Flying, as the crow flies"};
+const ROUTE_SPEED_DEFAULT = {foot: 20, mounted: 35, boat: 40, fly: 60}; // miles a day: about 8 hours on the move, human standard; boats coast by day under oar and sail
 const RT = {cache: {}, legs: null, key: ""};
 function routeSt(){ if (!mapSt.route) mapSt.route = {stops: [], mode: "foot", speeds: {...ROUTE_SPEED_DEFAULT}}; const r = mapSt.route; r.speeds = {...ROUTE_SPEED_DEFAULT, ...r.speeds}; if (r.boats == null) r.boats = false; if (r.seaMi == null) r.seaMi = SET_DEFAULT.seaMi; return r; }
 // How much each hex slows travel: 1 is open, level ground; 0 is impassable (sea and lakes).
@@ -7678,10 +7679,17 @@ function compFor(hops){ // which hexes can reach which, over land and (within re
 const ROAD_MUL = [1, 1.15, 1.35, 1.6]; // none, track, trade route, major trade route
 const EMBARK_DAYS = 0.5;
 // opts: kmDay (pace on open ground), sea (hops, 0 for none), shipKmDay, road (per-hex road level, or null), tag (cache)
+// sailing (2026-12-13): how much the wind and current at sea hex v speed a ship heading from a to b, × its pace, as in the History generator
+function seaWindFn(){ const h = hgCfg(), L = id => M.layerById[id], WU = L("windu"), WV = L("windv"), CX = L("curu"), CY = L("curv"), CP = M.CP;
+  const wE = (+h.windEff || 0) / 100, slow = Math.max(0.05, (+h.seaSlow || 50) / 100), cPct = (+h.curEff || 0) / 100;
+  return {tag: [wE, cPct, slow].join("/"), f: (v, a, b, kmDay) => { const ax = CP[v * 3], ay = CP[v * 3 + 1], az = CP[v * 3 + 2], dx = CP[b * 3] - CP[a * 3], dy = CP[b * 3 + 1] - CP[a * 3 + 1], dz = CP[b * 3 + 2] - CP[a * 3 + 2], dl = Math.hypot(dx, dy, dz) || 1;
+    let ex = -ay, ey = ax; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el; const nx = -az * ey, ny = az * ex, nz = ax * ey - ay * ex, dE = (dx * ex + dy * ey) / dl, dN = (dx * nx + dy * ny + dz * nz) / dl;
+    return Math.max(slow, Math.min(3, 1 + wE * ((realValue(WU, v) || 0) * dE + (realValue(WV, v) || 0) * dN) + cPct * 86.4 / kmDay * ((realValue(CX, v) || 0) * dE + (realValue(CY, v) || 0) * dN))); }}; }
 function routeLeg(a, b, mode, opts){
-  if (!opts){ const st = routeSt(); opts = {kmDay: st.speeds[mode] * KM_MI, sea: st.boats ? seaHops(st.seaMi) : 0, shipKmDay: st.speeds.boat * KM_MI, road: simReady() ? SS.road : null, tag: "tool" + (SS.sim ? SS.sim.made + SS.sim.settings.seed : "")}; }
+  const isSea = mode === "sea";
+  if (!opts){ const st = routeSt(), sw = isSea ? seaWindFn() : null; opts = {kmDay: st.speeds[isSea ? "foot" : mode] * KM_MI, sea: st.boats || isSea ? seaHops(st.seaMi) : 0, shipKmDay: st.speeds.boat * KM_MI, road: simReady() ? SS.road : null, wind: sw, tag: "tool" + (SS.sim ? SS.sim.made + SS.sim.settings.seed : "") + (sw ? sw.tag : "")}; }
   const key = [mode, a, b, opts.kmDay, opts.sea, opts.shipKmDay, opts.tag || ""].join(":"); if (RT.cache[key]) return RT.cache[key];
-  const F = routeFactors(), fac = F[mode], kmDay = opts.kmDay, sd = opts.sea ? seaDist() : null, H = opts.sea, road = opts.road, ship = opts.shipKmDay || 60;
+  const F = routeFactors(), fac = F[isSea ? "foot" : mode], kmDay = opts.kmDay, sd = opts.sea ? seaDist() : null, H = opts.sea, road = opts.road, ship = opts.shipKmDay || 60, wf = opts.wind ? opts.wind.f : null;
   const spd = v => fac[v] ? kmDay * fac[v] * (road ? ROAD_MUL[road[v]] : 1) : (sd && !M.land[v] && sd[v] <= H ? ship : 0); // km a day, 0 = can't go
   const comp = compFor(H);
   let res;
@@ -7690,7 +7698,8 @@ function routeLeg(a, b, mode, opts){
   else {
     const N = M.N; if (!RT.g || RT.g.length !== N){ RT.g = new Float64Array(N); RT.stamp = new Uint32Array(N); RT.from = new Int32Array(N); RT.gen = 0; RT.done = new Uint32Array(N); }
     const g = RT.g, stamp = RT.stamp, from = RT.from, done = RT.done, gen = ++RT.gen;
-    const bx = M.CP[b * 3], by = M.CP[b * 3 + 1], bz = M.CP[b * 3 + 2], invMax = 1 / Math.max(kmDay * (road ? ROAD_MUL[3] : 1), H ? ship : 0);
+    const bx = M.CP[b * 3], by = M.CP[b * 3 + 1], bz = M.CP[b * 3 + 2], invMax = 1 / Math.max(kmDay * (road ? ROAD_MUL[3] : 1), H ? ship * (wf ? 3 : 1) : 0);
+    const tm = (v, s, f, t) => wf && !M.land[v] ? 1 / (ship * wf(v, f, t, ship)) : 1 / s; // days a km at hex v heading f → t: at sea by the wind and current
     const hDays = v => Math.acos(Math.max(-1, Math.min(1, M.CP[v * 3] * bx + M.CP[v * 3 + 1] * by + M.CP[v * 3 + 2] * bz))) * MAP_R_KM * invMax;
     let hk = new Float64Array(4096), hv = new Int32Array(4096), hn = 0;
     const push = (k, v) => { if (hn === hk.length){ const k2 = new Float64Array(hn * 2), v2 = new Int32Array(hn * 2); k2.set(hk); v2.set(hv); hk = k2; hv = v2; }
@@ -7703,13 +7712,13 @@ function routeLeg(a, b, mode, opts){
     stamp[a] = gen; g[a] = 0; from[a] = -1; push(hDays(a), a); let found = false;
     while (hn){
       const u = pop(); if (done[u] === gen) continue; done[u] = gen; if (u === b){ found = true; break; }
-      const iu = 1 / spd(u), n = M.cnt[u];
+      const su = spd(u), n = M.cnt[u];
       for (let k = 0; k < n; k++){
-        const w = M.nb[u * 6 + k], sw = done[w] !== gen ? spd(w) : 0; if (sw) relax(u, w, arcKm(u, w) * 0.5 * (iu + 1 / sw) + riverCrossing(u, w) + embark(u, w));
+        const w = M.nb[u * 6 + k], sw = done[w] !== gen ? spd(w) : 0; if (sw) relax(u, w, arcKm(u, w) * 0.5 * (tm(u, su, u, w) + tm(w, sw, u, w)) + riverCrossing(u, w) + embark(u, w));
         const d = F.diag[u * 6 + k]; if (d < 0 || done[d] === gen) continue; const s_d = spd(d); if (!s_d) continue;
         const p = F.dvia[u * 12 + k * 2], q2 = F.dvia[u * 12 + k * 2 + 1], sp = spd(p), sq = spd(q2); if (!sp || !sq) continue; // no cutting corners
         if (M.land[p] !== M.land[u] || M.land[q2] !== M.land[u] || M.land[d] !== M.land[u]) continue; // diagonals only within land or within sea
-        relax(u, d, arcKm(u, d) * 0.25 * (iu + 1 / sp + 1 / sq + 1 / s_d) + Math.max(riverCrossing(u, p), riverCrossing(u, q2), riverCrossing(p, d), riverCrossing(q2, d)));
+        relax(u, d, arcKm(u, d) * 0.25 * (tm(u, su, u, d) + tm(p, sp, u, d) + tm(q2, sq, u, d) + tm(d, s_d, u, d)) + Math.max(riverCrossing(u, p), riverCrossing(u, q2), riverCrossing(p, d), riverCrossing(q2, d)));
       }
     }
     if (!found) res = {fail: "apart"};
@@ -7725,7 +7734,7 @@ function routeCompute(){
   const st = routeSt(), stops = st.stops, legs = [];
   for (let i = 0; i + 1 < stops.length; i++){
     const a = stops[i], b = stops[i + 1], crowKm = arcKm(a, b);
-    legs.push({a, b, crow: {km: crowKm, daysFoot: crowKm / (st.speeds.foot * KM_MI), daysMounted: crowKm / (st.speeds.mounted * KM_MI)}, foot: routeLeg(a, b, "foot"), mounted: routeLeg(a, b, "mounted")});
+    legs.push({a, b, crow: {km: crowKm, days: crowKm / (st.speeds.fly * KM_MI), daysFoot: crowKm / (st.speeds.foot * KM_MI), daysMounted: crowKm / (st.speeds.mounted * KM_MI)}, foot: routeLeg(a, b, "foot"), mounted: routeLeg(a, b, "mounted"), sea: routeLeg(a, b, "sea")});
   }
   RT.legs = legs; return legs;
 }
@@ -7737,37 +7746,39 @@ function fmtDays(d){
   const r = d < 10 ? Math.round(d * 2) / 2 : Math.round(d); return `${r.toLocaleString()} day${r === 1 ? "" : "s"}`;
 }
 function stopName(v){ const p = placesIn(v)[0]; return p ? (p.name || p.type) : `${latS(M.clat[v])} ${lonS(M.clon[v])}`; }
-const ROUTE_ICON = {foot: "🚶", mounted: "🐎", crow: "🐦"};
-const ROUTE_TAB = {foot: "On foot", mounted: "Mounted", crow: "Straight line"};
+const ROUTE_ICON = {foot: "🚶", mounted: "🐎", sea: "⛵", crow: "🐦"};
+const ROUTE_TAB = {foot: "On foot", mounted: "Mounted", sea: "By sea", crow: "Flying"};
 function renderMapRoute(){
   const el = $("#mapRoute"); if (!el || !M) return;
   if (mapSt.tool !== "route"){ el.className = "mpill"; el.setAttribute("role", "button"); el.dataset.mroutetool = ""; el.innerHTML = `<span aria-hidden="true">↱</span><span>Route</span>`; return; }
   el.className = "mwin"; el.removeAttribute("role"); delete el.dataset.mroutetool;
   const st = routeSt(), stops = st.stops, legs = stops.length > 1 ? routeCompute() : [];
   const sum = (mode, k) => legs.reduce((s, l) => s + (l[mode].fail ? NaN : l[mode][k]), 0);
-  const failMsg = f => f === "water" ? (st.boats ? "a stop is out of reach at sea" : "a stop is on water") : st.boats ? "out of reach, even by boat" : "no way over land";
-  const fF = legs.find(l => l.foot.fail), fM = legs.find(l => l.mounted.fail);
+  const failMsg = (f, m) => m === "sea" ? (f === "water" ? "a stop is out of reach at sea" : "out of reach by sea: let boats cross more open sea under Pace") : f === "water" ? (st.boats ? "a stop is out of reach at sea" : "a stop is on water") : st.boats ? "out of reach, even by boat" : "no way over land";
+  const fF = legs.find(l => l.foot.fail), fM = legs.find(l => l.mounted.fail), fS = legs.find(l => l.sea.fail);
   const tot = {foot: legs.length && !fF ? [fmtDist(sum("foot", "km")), fmtDays(sum("foot", "days"))] : null,
     mounted: legs.length && !fM ? [fmtDist(sum("mounted", "km")), fmtDays(sum("mounted", "days"))] : null,
-    crow: legs.length ? [fmtDist(legs.reduce((s, l) => s + l.crow.km, 0)), ""] : null};
+    sea: legs.length && !fS ? [fmtDist(sum("sea", "km")), fmtDays(sum("sea", "days"))] : null,
+    crow: legs.length ? [fmtDist(legs.reduce((s, l) => s + l.crow.km, 0)), fmtDays(legs.reduce((s, l) => s + l.crow.days, 0))] : null};
   const head = `<div class="mwin-h"><span>Route</span>${st.min && tot[st.mode] ? `<span class="faint" style="font-weight:400;font-size:12.5px;white-space:nowrap">${esc(ROUTE_ICON[st.mode])} ${esc([tot[st.mode][1], tot[st.mode][0].split(" (")[0]].filter(Boolean).join(" · "))}</span>` : ""}<span class="spacer"></span>
     <button class="mico" data-rmin aria-label="${st.min ? "Expand" : "Collapse"} the route" title="${st.min ? "Expand" : "Collapse"}">${st.min ? "▾" : "▴"}</button><button class="mico" data-mroutetool aria-label="Close the route" title="Close">×</button></div>`;
   if (st.min){ el.innerHTML = head; return; }
-  let h = `<div class="mmodes">${["foot", "mounted", "crow"].map(m => `<button class="mmode ${st.mode === m ? "on" : ""}" data-rmode="${m}" title="${esc(ROUTE_MODES[m])}" aria-pressed="${st.mode === m}"><b aria-hidden="true">${ROUTE_ICON[m]}</b>${esc(ROUTE_TAB[m])}<span>${!legs.length ? "—" : m === "crow" ? esc(tot.crow[0]) : tot[m] ? esc(tot[m][1]) : "—"}</span></button>`).join("")}</div>`;
+  let h = `<div class="mmodes">${["foot", "mounted", "sea", "crow"].map(m => `<button class="mmode ${st.mode === m ? "on" : ""}" data-rmode="${m}" title="${esc(ROUTE_MODES[m])}" aria-pressed="${st.mode === m}"><b aria-hidden="true">${ROUTE_ICON[m]}</b>${esc(ROUTE_TAB[m])}<span>${!legs.length ? "—" : tot[m] ? esc(tot[m][1]) : "—"}</span></button>`).join("")}</div>`;
   h += `<ol class="mstops2">${stops.map((v, i) => `<li><b>${stopLetter(i)}</b><button class="linkbtn" data-rgo="${i}" title="Show it on the map">${esc(stopName(v))}</button><button class="mico" data-rrm="${i}" aria-label="Remove stop ${stopLetter(i)}" title="Remove">×</button></li>`).join("")}
     <li class="mnext"><b></b><span>${stops.length ? "Click the map to add a stop" : "Click the map to choose a starting point"}</span>${stops.length > 1 ? `<button class="mico" data-rrev aria-label="Reverse the route" title="Reverse">⇅</button>` : ""}${stops.length ? `<button class="mico" data-rclear aria-label="Clear the route" title="Clear">⌫</button>` : ""}</li></ol>`;
   if (legs.length){
-    const m = st.mode, x = tot[m], fail = m === "foot" ? fF : m === "mounted" ? fM : null;
+    const m = st.mode, x = tot[m], fail = m === "foot" ? fF : m === "mounted" ? fM : m === "sea" ? fS : null;
     h += `<div class="mrsum">`;
-    if (fail) h += `<div class="mrsum-t" style="font-size:14px">${esc(failMsg(fail[m].fail))}</div>`;
-    else h += `<div><span class="mrsum-t">${esc(m === "crow" ? x[0] : x[1])}</span>${m === "crow" ? "" : `<span class="mrsum-d">${esc(x[0])}</span>`}</div>`;
-    if (m === "crow") h += `<p class="mleg-note">Straight line: ${fmtDays(legs.reduce((s, l) => s + l.crow.daysFoot, 0))} on foot, ${fmtDays(legs.reduce((s, l) => s + l.crow.daysMounted, 0))} mounted with nothing in the way.</p>`;
+    if (fail) h += `<div class="mrsum-t" style="font-size:14px">${esc(failMsg(fail[m].fail, m))}</div>`;
+    else h += `<div><span class="mrsum-t">${esc(x[1])}</span><span class="mrsum-d">${esc(x[0])}</span></div>`;
+    if (m === "crow") h += `<p class="mleg-note">Flying at ${esc(String(st.speeds.fly))} mi a day. The same straight line would take ${fmtDays(legs.reduce((s, l) => s + l.crow.daysFoot, 0))} on foot, ${fmtDays(legs.reduce((s, l) => s + l.crow.daysMounted, 0))} mounted with nothing in the way.</p>`;
+    if (m === "sea" && !fail) h += `<p class="mleg-note">On foot to the coast, then under sail: each sea hex is timed by the wind and current along the heading (the History generator's Sea travel: Wind, Current, Slowest), so the way back can take longer.</p>`;
     const sel = m === "crow" ? null : m, ok = sel && !fail;
     if (ok){ const top = Math.max(...legs.map(l => l[sel].top)), rv = legs.reduce((s, l) => s + l[sel].rivers, 0), sk = legs.reduce((t, l) => t + (l[sel].seaKm || 0), 0);
       h += `<p class="mleg-note">Highest ground ${esc(fmtUnit(M.layerById.elev, top))}${rv ? ` · crosses ${rv} river${rv === 1 ? "" : "s"}` : ""}${sk > 0 ? ` · ${esc(fmtDist(sk))} by boat` : ""}</p>`; }
-    if ((fF || fM) && legs.some(l => l.foot.fail === "apart")) h += `<p class="mleg-note">Some stops are on different landmasses or cut off by water. ${st.boats ? "Let boats cross more open sea under Pace." : "Tick “Cross water by boat” under Pace."}</p>`;
+    if ((m === "foot" || m === "mounted") && (fF || fM) && legs.some(l => l.foot.fail === "apart")) h += `<p class="mleg-note">Some stops are on different landmasses or cut off by water. ${st.boats ? "Let boats cross more open sea under Pace." : "Tick “Cross water by boat” under Pace."}</p>`;
     if (legs.length > 1) h += `<div class="mlegs">${legs.map((l, i) => { const mm = sel || "foot", y = l[mm];
-      return `<div><b>${stopLetter(i)}→${stopLetter(i + 1)}</b> ${m === "crow" ? fmtDist(l.crow.km) : y.fail ? failMsg(y.fail) : `${fmtDist(y.km)}, ${fmtDays(y.days)}`}</div>`; }).join("")}</div>`;
+      return `<div><b>${stopLetter(i)}→${stopLetter(i + 1)}</b> ${m === "crow" ? `${fmtDist(l.crow.km)}, ${fmtDays(l.crow.days)}` : y.fail ? failMsg(y.fail, mm) : `${fmtDist(y.km)}, ${fmtDays(y.days)}`}</div>`; }).join("")}</div>`;
     h += `</div>`;
   }
   h += `<details class="mgrp mspeeds"><summary>Pace</summary>
@@ -7776,7 +7787,8 @@ function renderMapRoute(){
     <label class="mchk" style="margin:6px 0 0 12px"><input type="checkbox" data-rboats ${st.boats ? "checked" : ""}> Cross water by boat</label>
     <label class="mspeed">Boats cross up to <input type="number" min="20" max="3000" step="10" value="${st.seaMi}" data-rsea aria-label="Miles of open water a boat can cross"> mi of open sea</label>
     <label class="mspeed">By boat <input type="number" min="5" max="200" step="1" value="${st.speeds.boat}" data-rspeed="boat" aria-label="Miles a day by boat"> mi a day</label>
-    <p class="mleg-note">Paces on open, level ground: a day is about 8 hours on the move. Hills and mountains, high altitude, forest and jungle, snow and ice slow travel, and waterless desert is hard on horses. Fording or ferrying a river takes extra time. Roads from the settlement run speed travel: tracks a little, major trade routes by 60%. Boats follow coasts any distance but cross open sea only as far as set; boarding or landing takes half a day.</p></details>`;
+    <label class="mspeed">Flying <input type="number" min="5" max="200" step="1" value="${st.speeds.fly}" data-rspeed="fly" aria-label="Miles a day flying"> mi a day</label>
+    <p class="mleg-note">Paces on open, level ground: a day is about 8 hours on the move. Hills and mountains, high altitude, forest and jungle, snow and ice slow travel, and waterless desert is hard on horses. Fording or ferrying a river takes extra time. Roads from the settlement run speed travel: tracks a little, major trade routes by 60%. Boats follow coasts any distance but cross open sea only as far as set; boarding or landing takes half a day. By sea always uses boats, in still water at the boat's pace times the wind and current; on foot and mounted use them, in still water, only when ticked.</p></details>`;
   el.innerHTML = head + `<div class="mwin-b">${h}</div>`;
 }
 function routeAdd(v){ const st = routeSt(); if (st.stops[st.stops.length - 1] === v) return; st.stops.push(v); saveMapSt(); renderMapSide(); mapDraw(); }
@@ -8965,7 +8977,9 @@ function hgGoodsCfg(h){ const o = (h && h.goods) || {}, cls = [], rar = [];
   const req = rq.map(q => ({c: HG_CLS.map(c => Math.max(0, Math.round(+(q || {})[c.id] || 0))), g: ((q || {}).goods || []).map(id => HG_GI[id]).filter(z => z != null)}));
   const gt = h && h.gates && typeof h.gates === "object" ? h.gates : HG_GATE_DEF; // each rarity's gate: requirements, every one needed; each is a set of goods, any one will do
   const gate = HG_RAR.map((x, k) => (Array.isArray(gt[k]) ? gt[k] : []).map(id => id === "stone" ? HG_STONE_TOOLS.map(i => HG_GI[i]) : [HG_GI[id]]).filter(a => a.every(z => z != null)));
-  return {cls, rar, req, gate}; }
+  // what mining a source costs, per unit of Mining cost: one unit from each set; stone tools are wood and worked stone (owner, 2026-12-13)
+  const gatePay = HG_RAR.map((x, k) => (Array.isArray(gt[k]) ? gt[k] : []).flatMap(id => id === "stone" ? [HG_STONE_TOOLS.map(i => HG_GI[i]), [HG_GI.wood]] : [[HG_GI[id]]]).filter(a => a.every(z => z != null)));
+  return {cls, rar, req, gate, gatePay}; }
 // mining gates (owner, 2026-12-13): a precious stone of a gated rarity is mined only by a municipality with access to the gate's goods; "stone" is
 // stone tools: any worked stone (my call). Copper counts however it came and whatever was done with it (made, bought, then used for bronze or arms)
 const HG_STONE_TOOLS = ["limestone", "sandstone", "granite", "volcanic", "marble", "slate", "obsidian"];
@@ -9000,6 +9014,7 @@ const HG_SECTIONS = [
   {name: "Farming", note: "How cultures come to farm (owner, 2026-12-13). On the timeline: the Farming research marker starts independent discovery, and the Farming marker makes every culture farm from its year. How much a farm feeds is in Food.", fields: [
     ["farmFind", "Farming discovery threshold", "farmers per km²", "A culture discovers farming once its people live in a hex whose farming (the map's farmers per km² × farm yield) reaches this. Checked each century. On the 1960 map the richest hex feeds 200; 175 is reached by 20 hexes, 150 by 222, 125 by 710, 100 by 1,729, 75 by 4,033 (the richest 4% of farmland).", 0, 1000, 1, 75],
     ["farmPct", "Discovery chance", "% a century, each hex", "From the timeline's Farming research marker (year 0 if it is off the line), each century every hex where a culture's people live on farmland reaching the discovery threshold has this chance of that culture discovering farming (owner, 2026-12-13). Every such hex rolls, so a culture on a thousand of them at 0.002% has about a 2% chance a century", 0, 100, 0.001, 0.002],
+    ["farmPctX", "Each further discovery", "× the chance", "After each independent discovery of farming anywhere, Discovery chance is multiplied by this: at 0.5 and 0.001%, the first comes at 0.001%, the second at 0.0005%, the third at 0.00025% (owner, 2026-12-13). 1: every discovery as likely as the first.", 0, 1, 0.05, 0.5],
     ["farmTeach", "Teaches at most", "cultures a century", "A farming culture passes farming on to at most this many other cultures a century, through its people living among them (owner, 2026-12-13)", 0, 50, 1, 1],
     ["farmLearn", "Learning period", "years", "A culture that learned farming from another teaches no one else for this long. Discovering it on its own in that time ends the period (owner, 2026-12-13)", 0, 10000, 50, 500],
   ]},
@@ -9131,6 +9146,9 @@ const HG_SECTIONS = [
     "Farming: each domain hex moves toward its municipality's farming ceiling, which follows its Economy Level, falling off evenly to nothing one hex past its Reach",
     ["ceilLo", "Farming ceiling at Destitute", "0 to 1", "Rising evenly by level to the Opulent ceiling", 0, 1, 0.005, 0.02],
     ["ceilHi", "Farming ceiling at Opulent", "0 to 1", "", 0, 1, 0.005, 0.16],
+    "Mining precious stones: each source of a gated stone in a domain is paid for in the Mining gates' goods, richest first, out of the domain's yield before its own use and trade (copper, wrought iron and other crafts left over from the turn before count too)",
+    ["gemCost", "Mining cost", "units", "The first source of a rarity in a domain costs this many units of each good its gate asks for (stone tools: this many wood and this many worked stone)", 0, 1000, 0.5, 1],
+    ["gemMult", "Each further source", "×", "Every further source of the same rarity in the domain costs this many times the one before: at 2, 1, 2, 4, 8… A domain mines until it can't pay for the next", 1, 100, 0.1, 2],
   ]},
   {name: "War", note: "Weapons, walls and conquest (owner, 2026-12-13), worked out each trade turn. A nation is the contiguous domains (over land or across water within Days at sea) whose majority culture matches. Nations of one culture never attack each other. Armament, Aggression and Fortification can be driven by culture dials.", fields: [
     ["warOn", "War", "", "Off: no weapons, walls, nations or attacks. Needs trade on.", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
@@ -9692,7 +9710,10 @@ function hgCore(I, post){
     const ORDER = HG_GOODS.map((g, z) => z).sort((a, b) => VAL[a] - VAL[b] || a - b); // goods are traded cheapest first, so a need is met as cheaply as it can be
     const ROAD = new Uint8Array(nL), TRF = new Float32Array(nL), CF = new Float64Array(nL); // each hex's road level, smoothed traffic, and the traffic of this update
     const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
-    let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null, PACC = new Uint8Array(0); // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
+    // precious stones whose rarity has a mining gate, and the crafts any gate asks for (kept between turns for mining; owner, 2026-12-13)
+    const GATED = HG_GOODS.map((g, z) => g.cls === 5 && g.id !== "salt" && (GC.gatePay[GC.rar[z]] || []).length > 0);
+    const KEEPG = [...new Set(GC.gatePay.flat(2))].filter(z => HG_GOODS[z].cls === 4); let STK = new Float64Array(0);
+    let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
     // Days at sea (owner, 2026-12-13): by the Economy Level of the municipality whose domain holds the hex (Destitute outside any domain),
     // × the Seafaring of the culture whose settings apply (the hex's ruler unless given)
     const SEAD = [0, 1, 2, 3, 4, 5, 6].map(k => Math.max(0, C["seaDays" + k] || 0)), seaLvOf = n => Math.max(0, Math.min(6, Math.round(EC[n] || 0)));
@@ -9873,23 +9894,37 @@ function hgCore(I, post){
       // what each domain yields, in units: a resource is its grade (1 to 15) in every domain hex, worked in full; a food is the people the hex's
       // land feeds with it ÷ the people a unit feeds (up to 15). Below Opulent only part of the potential is yielded (farmed crops excepted);
       // the municipality uses its share (rounded up) and can trade or craft the rest (owner, 2026-12-12)
+      const SRN = [], SRG = [], SRX = []; // the sources of gated precious stones: municipality, stone, units
+      if (STK.length < NM * NG){ const a = new Float64Array(NM * NG * 2); a.set(STK); STK = a; }
       const RAW = new Float64Array(NM * NG), U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = new Float64Array(NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
       const ACC = new Uint8Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM), HUN = new Float64Array(NM);
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
         if (T[i] > 0){ POP[n] += T[i]; const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
-        for (let z = I.resS[i]; z < I.resS[i + 1]; z++) RAW[b + I.resG[z]] += Math.round(I.resX[z] * 15); }
+        for (let z = I.resS[i]; z < I.resS[i + 1]; z++){ const g = I.resG[z], x = Math.round(I.resX[z] * 15); if (!(x > 0)) continue;
+          if (GATED[g]){ SRN.push(n); SRG.push(g); SRX.push(x); } else RAW[b + g] += x; } } // a gated precious stone: one source, mined below if paid for
       const live = []; for (let n = 0; n < NM; n++) if (MU[n].end == null) live.push(n);
-      // mining gates: a precious stone of a gated rarity is mined only where the municipality has every requirement, in its domain this turn or
-      // with access last turn (crafts and purchases come after mining); otherwise its domain's stone stays in the ground (owner, 2026-12-13)
+      // what each domain yields this turn, before its own use and trade share: a Destitute domain only part of its potential (farmed crops in full)
+      const gateOf = n => Math.min(1, (C.yieldLow + (100 - C.yieldLow) * Math.floor(Math.min(6, EC[n] || 0)) / 6) / 100);
+      for (const n of live){ const b = n * NG, gate = gateOf(n); for (let z = 0; z < NG; z++){ const r = RAW[b + z]; if (!(r > 0)) continue; ACC[b + z] = 1; U[b + z] = CROP[z] ? r : r * gate; } }
+      // mining precious stones (owner, 2026-12-13): a gated stone's sources in a domain are mined richest first, each paid for in the gate's goods:
+      // Mining cost units of each (stone tools: that many wood and that many worked stone) for the first source of that rarity, × Each further
+      // source for every one already mined there this turn (1, 2, 4, 8…), until one can't be paid for. Payment comes out of the domain's yield
+      // before its own use and trade share, then out of the crafts (copper, wrought iron…) kept from last turn. Unmined sources stay in the ground
       const lkN = [], lkG = [], lkX = [];
-      { const hasP = (n, z) => RAW[n * NG + z] > 0 || (n * NG + z < PACC.length && PACC[n * NG + z] === 1);
-        for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (!(RAW[b + z] > 0) || HG_GOODS[z].cls !== 5 || HG_GOODS[z].id === "salt") continue;
-          const req = GC.gate[GC.rar[z]]; if (!req || !req.length || req.every(a => a.some(q => hasP(n, q)))) continue; lkN.push(n); lkG.push(z); lkX.push(RAW[b + z]); } }
-        for (let q = 0; q < lkN.length; q++) RAW[lkN[q] * NG + lkG[q]] = 0; }
-      for (const n of live){ const b = n * NG, gate = Math.min(1, (C.yieldLow + (100 - C.yieldLow) * Math.floor(Math.min(6, EC[n] || 0)) / 6) / 100);
-        for (let z = 0; z < NG; z++){ const r = RAW[b + z]; if (!(r > 0)) continue; ACC[b + z] = 1; const u = CROP[z] ? r : r * gate;
+      if (SRN.length){ const ord = Array.from(SRN.keys()).sort((p, q) => SRN[p] - SRN[q] || GC.rar[SRG[p]] - GC.rar[SRG[q]] || SRX[q] - SRX[p]);
+        const lock = new Map(), avail = (n, a) => { let t = 0; for (const q of a) t += U[n * NG + q] + STK[n * NG + q]; return t; };
+        const payOf = (n, a, x) => { for (const q of a){ const j = n * NG + q, h = Math.min(U[j], x); U[j] -= h; x -= h; const k2 = Math.min(STK[j], x); STK[j] -= k2; x -= k2; if (x <= 1e-9) return; } };
+        let pn = -1, pr = -1, j = 0;
+        for (const p of ord){ const n = SRN[p], z = SRG[p], r = GC.rar[z]; if (n !== pn || r !== pr){ pn = n; pr = r; j = 0; }
+          const c = Math.max(0, C.gemCost) * Math.max(0, C.gemMult) ** j, sets = GC.gatePay[r];
+          if (j >= 0 && sets.every(a => avail(n, a) >= c - 1e-9)){ for (const a of sets) payOf(n, a, c); RAW[n * NG + z] += SRX[p]; j++; }
+          else { j = -1; const key = n * NG + z; lock.set(key, (lock.get(key) || 0) + SRX[p]); } } // the rest of this rarity costs as much or more: none mined
+        for (const [key, x] of lock){ lkN.push(Math.floor(key / NG)); lkG.push(key % NG); lkX.push(x); } }
+      for (const n of live){ const b = n * NG, gate = gateOf(n);
+        for (let z = 0; z < NG; z++){ if (GATED[z] && RAW[b + z] > 0){ ACC[b + z] = 1; U[b + z] = RAW[b + z] * gate; }
+          const u = U[b + z]; if (!(u > 0)) continue;
           const sh = Math.min(1, (C.useOwn + (HG_GOODS[z].food != null ? C.useFood * MU[n].lv : 0)) / 100), c = Math.min(u, Math.ceil(u * sh - 1e-9));
-          U[b + z] = u; USE[b + z] = c; NAT[b + z] = u - c; }
+          USE[b + z] = c; NAT[b + z] = u - c; }
         HUN[n] = Math.max(0, POP[n] - FOOD[n]); }
       // the first to mine each precious stone: the domain yielding the most of it, the first turn any does
       HG_GOODS.forEach((g, z) => { if (g.cls !== 5 || g.id === "salt" || WSEEN.has("gem:" + g.id)) return; let best = -1, bx = 0; for (const n of live){ const x = RAW[n * NG + z]; if (x > bx){ bx = x; best = n; } }
@@ -9958,7 +9993,7 @@ function hgCore(I, post){
           anyB = false; anyS = false; for (const n of liveT){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
       if (warOn) warArmMetal(live, NAT, y);
-      PACC = ACC; // what each had this turn, for next turn's mining gates
+      for (const n of live){ const b = n * NG; for (const z of KEEPG) STK[b + z] += NAT[b + z] + HOLD[b + z]; } // crafts left over (copper, wrought iron…): kept for next turn's mining
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       if (warOn) war(y, live);
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
@@ -10023,15 +10058,16 @@ function hgCore(I, post){
     const perBlend = pct => pct > 0 ? 1 - Math.pow(Math.max(0, 1 - pct / 100), BL / 100) : 0;
     const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
+    let farmFound = 0; // independent discoveries of farming so far: each makes the next less likely (Discovery chance × Each further discovery^this)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
       // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
       // culture discovering it (a culture still learning it from others also counts as discovering it then: its learning period ends)
       if (farmOn && y >= farmAt && !(farmHold && y < farmAt)) CU.forEach((c, k) => { if (!c.farms) farmStart(k, Math.max(farmAt, c.born), -1); });
-      if (farmOn && passed(y, 100) && y < farmAt && y >= farmRes && !(farmHold && y < farmAt) && C.farmPct > 0){ const pf = Math.min(1, C.farmPct / 100), done = new Set();
+      if (farmOn && passed(y, 100) && y < farmAt && y >= farmRes && !(farmHold && y < farmAt) && C.farmPct > 0){ const done = new Set(); let pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
         for (const i of farmOrder){ if (peA[i] <= 0) break; const b = i * CMAX;
           for (let z = 0; z < CN[i]; z++){ const k = CK[b + z], c = CU[k]; if (CV[b + z] < 1 || done.has(k) || (c.farms && !(c.farmLearn > y))) continue;
-            if (peA[i] < c.ps.farmFind / Math.max(1e-9, c.ps.farmScale) || farmRnd() >= pf) continue; done.add(k);
+            if (peA[i] < c.ps.farmFind / Math.max(1e-9, c.ps.farmScale) || farmRnd() >= pf) continue; done.add(k); farmFound++; pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
             if (c.farms){ c.farmLearn = 0; c.farmOwn = y; events.push({y, kind: "farming", culture: k, cell: landList[i], from: -1, own: true}); } else farmStart(k, y, i); } } }
       // ...or learns it from a farming culture: people living in a hex a farming culture rules bring farming to their whole culture. Each
       // century a farming culture teaches at most C.farmTeach cultures, and one that learned it from others teaches no one until its
@@ -10706,8 +10742,8 @@ function hgGoodsHTML(v){
   const nats = [...nat.keys()].sort(ord).map(g => { const o = nat.get(g), left = Math.max(0, o.u - o.c);
     return tag(g, esc(fmtAmt(left)), `${rar(g)}. Its domain holds ${fmtAmt(o.r)} units a turn; at this level it yields ${fmtAmt(o.u)}, uses ${fmtAmt(o.c)} itself, and has ${fmtAmt(left)} to trade or craft.`); });
   const mades = [...made.keys()].sort(ord).map(g => tag(g, esc(fmtAmt(made.get(g))), `${rar(g)}. ${fmtAmt(made.get(g))} made this turn, from its ores and fuel`));
-  const lock = (T.lock && T.lock.get(n)) || new Map(), gneed = g => (gc.gate && gc.gate[gc.rar[g]] || []).map(a => a.length > 1 ? "stone tools" : HG_GOODS[a[0]].name.toLowerCase()).join(" and ");
-  const locks = [...lock.keys()].sort(ord).map(g => tag(g, "🔒", `${rar(g)}. Its domain holds ${fmtAmt(lock.get(g))} units a turn, but mining it needs ${gneed(g)} (had last turn, or stone in its domain)`));
+  const lock = (T.lock && T.lock.get(n)) || new Map(), gneed = g => (gc.gate && gc.gate[gc.rar[g]] || []).map(a => a.length > 1 ? "stone tools (wood and worked stone)" : HG_GOODS[a[0]].name.toLowerCase()).join(" and ");
+  const locks = [...lock.keys()].sort(ord).map(g => tag(g, "🔒", `${rar(g)}. ${fmtAmt(lock.get(g))} units a turn lie in sources it couldn't pay to mine: each source of this rarity costs ${gneed(g)}, more for every one already mined (Mining cost and Each further source)`));
   const chip = (g, list, dir) => { const isIn = dir === "in", amt = isIn ? sumD(list) : sum(list), on = sel && sel.g === g && sel.dir === dir, pays = list.filter(o => o.k === 1).length;
     const tip = isIn ? `${fmtAmt(amt)} units arrive from ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${pays ? `, ${pays === list.length ? "all" : pays} as payment for what it sold` : ""}` : `${fmtAmt(amt)} units sent to ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${pays ? `, ${pays === list.length ? "all" : pays} as payment for what it bought` : ""}`;
     return `<button class="mres hg-good hg-tr ${dir}${on ? " on" : ""}" data-hgtr="${dir}:${g}" aria-pressed="${!!on}" title="${esc(tip + ". Click to see where it moves.")}"><span>${isIn ? "↓" : "↑"} ${esc(HG_GOODS[g].name)}</span><b>${esc(fmtAmt(amt))}</b></button>`; };
@@ -10721,7 +10757,7 @@ function hgGoodsHTML(v){
   return `<div class="hg-econ"><span class="faint">Economy</span> <b>${esc(ecName(e.ec))}</b> <span class="faint">· yields ${gate}% of its potential</span></div>
     ${lacks.length ? `<div class="faint" style="margin:2px 0 4px">${esc(EC_LV[Math.min(6, lvl + 1)])} needs ${esc(lacks.join(", "))}</div>` : ""}
     <div class="hg-gh">From its domain <span class="faint">· units to trade or craft</span></div><div class="mres-list">${nats.join("") || `<span class="faint">Nothing in its domain</span>`}</div>
-    ${locks.length ? `<div class="hg-gh">Not mined <span class="faint">· it lacks the tools (Mining gates)</span></div><div class="mres-list">${locks.join("")}</div>` : ""}
+    ${locks.length ? `<div class="hg-gh">Not mined <span class="faint">· it couldn't pay for the tools (Mining gates)</span></div><div class="mres-list">${locks.join("")}</div>` : ""}
     ${made.size ? `<div class="hg-gh">Made</div><div class="mres-list">${mades.join("")}</div>` : ""}
     ${imp.size ? `<div class="hg-gh">Received <span class="faint">· click one to see where it comes from</span></div><div class="mres-list">${trs(imp, "in").join("")}</div>` : ""}
     ${exp.size ? `<div class="hg-gh">Sent <span class="faint">· click one to see where it goes</span></div><div class="mres-list">${trs(exp, "out").join("")}</div>` : ""}
@@ -10850,7 +10886,7 @@ function hgGoodsSetHTML(cfg){ const gc = hgGoodsCfg(cfg), byC = HG_CLS.map((c, c
     </tbody></table></div>`;
   const gt = cfg.gates, opt = ["stone", ...HG_GOODS.filter(g => !hgGem(g)).map(g => g.id)];
   const gems = k => HG_GOODS.map((g, z) => z).filter(z => hgGem(HG_GOODS[z]) && gc.rar[z] === k).map(z => HG_GOODS[z].name);
-  const gates = `<h5 class="hg-h5">Mining gates <span class="faint">· a precious stone of each rarity is mined only by a municipality with access to all of these (stone in its domain, or any of them last turn: made, bought, or used up); stone tools are any worked stone</span> <button type="button" class="linkbtn" data-hggatereset>Reset</button></h5>
+  const gates = `<h5 class="hg-h5">Mining gates <span class="faint">· each source of a precious stone of each rarity costs these goods to mine (Mining cost, more for each further source: see Mining precious stones above); stone tools are wood and any worked stone</span> <button type="button" class="linkbtn" data-hggatereset>Reset</button></h5>
     <div class="hg-scroll"><table class="mtab hg-tab hg-req"><thead><tr><th>Rarity</th><th>Needs</th><th>Its precious stones</th></tr></thead><tbody>
     ${HG_RAR.map((n, k) => { const l = Array.isArray(gt[k]) ? gt[k] : [], gs = gems(k); return `<tr><th class="rn">${esc(n)}</th>
       <td>${l.map(id => `<span class="hg-pg">${esc(hgGateName(id))}<button type="button" data-hggatex="${k}:${esc(id)}" aria-label="Remove ${esc(hgGateName(id))}">×</button></span>`).join("") || `<span class="faint">Nothing: anyone mines them</span> `}
