@@ -1,0 +1,39 @@
+# Publishes the site to GitHub Pages.
+# Takes over from GitHub's built-in "pages build and deployment" once the repo's
+# Settings > Pages > Source is set to "GitHub Actions".
+# Saves from the web app (world/world.json, magic-library.json) don't start a
+# publish, so they can no longer cancel one that is publishing new code; the
+# next code push publishes them too. A publish in progress is never cancelled.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "world/world.json"
+      - "magic-library.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm -rf .git .github
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
