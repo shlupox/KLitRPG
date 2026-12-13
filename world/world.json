@@ -377,7 +377,7 @@
     "wpnAtk": 40,
     "wpnFall": 1.5,
     "aggr": 10,
-    "pushMax": 3,
+    "pushMax": 6,
     "conqKeep": 25,
     "conqSend": 2,
     "conqFrom": 6,
