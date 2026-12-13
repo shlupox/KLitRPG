@@ -384,7 +384,7 @@
     "conqTake": 30,
     "fortShare": 30,
     "wallCost": 2,
-    "defBoost": 10,
+    "defBoost": 65,
     "warV": 2
   },
   "sim": {
