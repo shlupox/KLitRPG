@@ -156,7 +156,7 @@
     "step": 100,
     "snaps": 21,
     "waterMi": 300,
-    "seed": 49804,
+    "seed": 921954,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -397,7 +397,31 @@
       "4": [
         "met_wrought"
       ]
-    }
+    },
+    "disOn": "on",
+    "illPop": 10000,
+    "illRate": 0.1,
+    "illMax": 3,
+    "illLeth0": 10,
+    "illLeth1": 60,
+    "illSat0": 30,
+    "illSat1": 80,
+    "illSpr0": 15,
+    "illSpr1": 35,
+    "famFull": 90,
+    "famPop": 1000,
+    "famRate": 0.1,
+    "famMax": 3,
+    "famLeth0": 30,
+    "famLeth1": 80,
+    "famSat0": 40,
+    "famSat1": 90,
+    "famSpr0": 10,
+    "famSpr1": 30,
+    "famYrs": 50,
+    "disFade": 10,
+    "disHop": 2,
+    "disImm": 150
   },
   "sim": {
     "kind": "settlements",
