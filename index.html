@@ -7272,7 +7272,7 @@ function mapLayerGroups(){
   return groups;
 }
 // the map's three pieces of furniture: the layers sidebar (top right), the route window (top left) and the peoples bar below
-const HG_COLOUR_LAYERS = ["showCulture", "showSpecies", "showPop", "vLang"];
+const HG_COLOUR_LAYERS = ["showCulture", "showSpecies", "showPop", "vLang", "vScript"];
 function renderMapSide(){
   const el = $("#mapSide"); if (!el || !M) return;
   simReady();
@@ -9124,6 +9124,14 @@ const HG_SECTIONS = [
   {name: "Languages", note: "Languages live in the hexes, apart from cultures (owner, 2026-12-13): a culture or nation can speak several. Each species' birth brings a language (a sub-species' is a daughter of the language where it is born). People carry their languages wherever they go, settlers taking a proportional mix of their hex's.", fields: [
     ["lShift", "Language shift", "% a century", "Each century this share of the speakers of a minority language take up the prestige language of their hex: the language of the municipality whose domain it is (if spoken there), else the hex's largest", 0, 100, 0.5, 7],
     ["lShiftBelow", "Shift below", "% of the hex", "Only a language spoken by less than this share of its hex shifts; above it, the hex stays bilingual", 0, 100, 1, 25],
+    ["wrOn", "Writing", "", "Off: no one writes", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
+    ["wSpread", "Writing spreads", "% a trade turn", "The chance each trade turn that a municipality without writing takes it up from a trade partner that writes. A conquered municipality always takes up its conqueror's.", 0, 100, 1, 50],
+    ["lTarget", "Target living languages", "languages", "How many languages are alive at the end (owner, 2026-12-13: about 60): each generation may split up to its share of it. Too few splits where geography allows none; at the end, any over it die, the smallest first.", 1, 500, 1, 60],
+    ["lGens", "Generations", "", "The language family chart's rings: boundaries evenly spaced from the run's start, the last at its end. At each, every living language becomes one or more daughters. Below 2: languages never split.", 0, 12, 1, 5],
+    ["lSplitMi", "Splits beyond", "miles", "A language spread wider than this splits in two around its two farthest hexes. Land or water beyond its peoples' crossing reach between its speakers always splits it. 0: only gaps split.", 0, 20000, 50, 1200],
+    ["lMinPop", "Daughter at least", "speakers", "A part of a language needs this many speakers to become a language of its own; smaller parts go with the nearest daughter", 1, 10000000, 100, 20000],
+    ["lDie", "Dies below", "speakers", "A language with fewer speakers than this at a generation dies: its speakers take up the largest other language of their hex or a neighbouring one, which keeps a trace of it (a substrate). Where no other language is near, it lives on.", 0, 10000000, 100, 2000],
+    ["lContact", "Contact language at", "% of those around", "A daughter whose speakers live among this share of another language's speakers (on average, in their own hexes) is born a contact language of it. A sister born at the same boundary doesn't count. 0: none.", 0, 100, 1, 20],
   ]},
   {name: "Disease", note: "Illness and famine (owner, 2026-12-13): outbreaks arise under the conditions below, sweep through a region hex by hex and along trade routes, then die out. Each outbreak rolls its own Lethality, Saturation and Spread between the limits below. A hex it reaches is struck once; afterwards it is immune to that kind for a while. A struck municipality is cut off from the next trade turn and launches no attacks in it. The run summary lists every outbreak.", fields: [
     ["disOn", "Disease", "", "Off: no illness or famine", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
@@ -9165,7 +9173,7 @@ const HG_SECTIONS = [
 ];
 const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filter(Array.isArray).map(f => [f[0], f]))); // a string in fields is a sub-heading
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
-const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null, onlyD: null, onlyL: null};
+const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null, onlyD: null, onlyL: null, onlyW: null};
 function hgCfg(){
   if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
@@ -9337,7 +9345,107 @@ function hgCore(I, post){
     let lpCap = 1 << 16, lpW = new Int32Array(lpCap), lpK = new Int32Array(lpCap), lpX = new Float32Array(lpCap), lpn = 0;
     const lpend = (i, k, x) => { if (lpn === lpCap){ lpCap *= 2; const a = new Int32Array(lpCap), b = new Int32Array(lpCap), c = new Float32Array(lpCap); a.set(lpW); b.set(lpK); c.set(lpX); lpW = a; lpK = b; lpX = c; } lpW[lpn] = i; lpK[lpn] = k; lpX[lpn++] = x; };
     const lsend = (from, to, f) => { const b = from * LMAX; for (let z = 0; z < LGN[from]; z++) lpend(to, LGK[b + z], LGV[b + z] * f); }; // a share f of from's speakers, arriving at to (call before from is scaled)
-    const newLang = (y, i, parent, s, kind) => { LG.push({name: hgCultureNameRoll(lgNameRnd, lgNames), parent, born: y, cell: landList[i], s, kind, root: parent >= 0 ? LG[parent].root : LG.length}); return LG.length - 1; };
+    let LGEN = 1, lgDone = 0, HGY = 0; // the generation languages are born into now
+    const newLang = (y, i, parent, s, kind) => { LG.push({name: hgCultureNameRoll(lgNameRnd, lgNames), parent, born: y, cell: landList[i], s, kind, gen: LGEN, root: parent >= 0 ? LG[parent].root : LG.length}); return LG.length - 1; };
+    // ---- writing (owner, 2026-12-13): invented by the first municipality to both export and import by trade, up to three times
+    // (each a wonder), and only where no one it trades with, near or far along its trade network, already writes. Others take it up from
+    // a writing trade partner (C.wSpread a trade turn) or from their conqueror; adopters are not inventors. Writing belongs to languages:
+    // WN holds one record a written language, {lang, from (the record it was taken from; -1 invented), y, via, muni, cell, inv}, and each
+    // municipality writes its own language with it (WRI). A daughter language inherits its parent's writing at birth. ----
+    const WN = [], LWN = new Map(), wrRnd = mulberry(C.seed * 69069 + 11); let WRI = new Int32Array(64).fill(-1), wInv = 0;
+    const wrGrow = () => { if (WRI.length < MU.length){ const a = new Int32Array(MU.length * 2).fill(-1); a.set(WRI); WRI = a; } };
+    const wNode = (k, from, y, via, n, inv) => { const e = LWN.get(k); if (e != null) return e; WN.push({lang: k, from, y, via, muni: n, cell: n >= 0 ? landList[MU[n].i] : LG[k].cell, inv}); LWN.set(k, WN.length - 1); return WN.length - 1; };
+    const wrSet = (n, src, y, via) => { wrGrow(); const k = ltop(MU[n].i); WRI[n] = k >= 0 ? wNode(k, src, y, via, n, 0) : src; };
+    const writing = (y, live, ship) => { wrGrow();
+      const adopt = []; for (const n of live){ if (WRI[n] >= 0) continue; const ps = TPART.get(n); if (!ps) continue; let src = -1; for (const q of ps) if (WRI[q] >= 0){ src = WRI[q]; break; }
+        if (src >= 0 && wrRnd() < Math.max(0, C.wSpread) / 100) adopt.push([n, src]); }
+      for (const [n, src] of adopt) wrSet(n, src, y, "trade");
+      for (const n of live){ if (WRI[n] < 0) continue; const k = ltop(MU[n].i); if (k >= 0 && WN[WRI[n]].lang !== k) WRI[n] = wNode(k, WRI[n], y, "shift", n, 0); } // its people now speak another language
+      if (wInv >= 3) return;
+      const sent = new Set(), got = new Set(); for (let q = 0; q < ship.a.length; q++){ sent.add(ship.a[q]); got.add(ship.b[q]); }
+      const par = new Map(), find = a => { while (par.has(a) && par.get(a) !== a) a = par.get(a); return a; }; for (const [a, l] of TPART){ if (!par.has(a)) par.set(a, a); for (const b of l){ if (!par.has(b)) par.set(b, b); const x = find(a), z = find(b); if (x !== z) par.set(x, z); } }
+      const lit = new Set(); for (const n of par.keys()) if (WRI[n] >= 0) lit.add(find(n));
+      let best = -1, bp = -1; for (const n of live){ if (WRI[n] >= 0 || !sent.has(n) || !got.has(n) || lit.has(find(n)) || ltop(MU[n].i) < 0) continue; const np = (TPART.get(n) || []).length; if (np > bp){ bp = np; best = n; } }
+      if (best < 0) return; const k = ltop(MU[best].i);
+      if (LWN.has(k)){ WRI[best] = LWN.get(k); return; } // its language is already written elsewhere: not an invention
+      wInv++; WRI[best] = wNode(k, -1, y, "invented", best, wInv);
+      wonder("writing" + wInv, ["1st", "2nd", "3rd"][wInv - 1] + " invention of writing", y, landList[MU[best].i], best, MU[best].cu); };
+    // ---- language generations (owner, 2026-12-13: fixed generations, one ring each on the family chart) ----
+    // C.lGens generations: boundaries evenly spaced from the run's start to its end, the last at the end (the living languages are the
+    // last generation). At each boundary every living language becomes one or more daughters and ends there. Geography decides where
+    // it splits: land or water beyond crossing reach between its speakers first, then the widest areas (over C.lSplitMi) halved around
+    // their two farthest hexes; a part needs C.lMinPop speakers to be a daughter (smaller ones go with the largest). The target decides how
+    // many: splits stop once the living count reaches its share of C.lTarget for that generation (all of it at the last). A daughter where
+    // another language holds C.lContact of the speakers on its hexes is a contact language of it. A language under C.lDie speakers dies:
+    // its speakers take up their hex's (or a neighbour's) largest other language, which keeps it as a substrate.
+    const lmove = (i, from, to) => { const b = i * LMAX; for (let z = 0; z < LGN[i]; z++) if (LGK[b + z] === from){ const x = LGV[b + z]; ldel(i, z); ladd(i, to, x); return x; } return 0; };
+    const lgEnd = (k, y, how) => { const L = LG[k]; L.end = y; L.how = how; };
+    const lgWr = () => Math.max(1, Math.floor((C.waterMi || 0) / hexMi + 1e-9) + 1);
+    const lgCount = () => { const sp = new Float64Array(LG.length), hx = new Map(); for (let i = 0; i < nL; i++){ const b = i * LMAX; for (let z = 0; z < LGN[i]; z++){ const k = LGK[b + z], x = LGV[b + z]; sp[k] += x; let a = hx.get(k); if (!a) hx.set(k, a = []); a.push(i); } } return {sp, hx}; };
+    // a language's death: in each hex its speakers take up the hex's largest other language, else a neighbouring hex's. Where neither has one,
+    // it lives on, unless forced (to keep to the target): then they take up its nearest living relative (up its family tree), else the largest
+    // language anywhere. Nothing moves unless it can die everywhere.
+    const lgRel = k => { const {sp} = lgCount(); for (let q = LG[k].parent, g = 0; q >= 0 && g < 60; q = LG[q].parent, g++){ let best = -1, bx = 0; for (let d = 0; d < LG.length; d++){ if (d === k || LG[d].end != null || !(sp[d] > bx)) continue; let a = d; while (a >= 0 && a !== q) a = LG[a].parent; if (a === q){ bx = sp[d]; best = d; } } if (best >= 0) return best; }
+      let best = -1, bx = 0; for (let d = 0; d < LG.length; d++) if (d !== k && LG[d].end == null && sp[d] > bx){ bx = sp[d]; best = d; } return best; };
+    const lgDie = (k, y, hexes, force) => { const L = LG[k], sub = new Map(), to = new Int32Array(hexes.length).fill(-1); let rel = -2;
+      for (let h = 0; h < hexes.length; h++){ const i = hexes[h], b = i * LMAX; let t = -1, bx = 0; for (let z = 0; z < LGN[i]; z++) if (LGK[b + z] !== k && LGV[b + z] > bx){ bx = LGV[b + z]; t = LGK[b + z]; }
+        if (t < 0) for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v < 0) continue; const vb = v * LMAX; for (let z = 0; z < LGN[v]; z++) if (LGK[vb + z] !== k && LGV[vb + z] > bx){ bx = LGV[vb + z]; t = LGK[vb + z]; } }
+        if (t < 0){ if (!force) return false; if (rel === -2) rel = lgRel(k); if (rel < 0) return false; t = rel; } to[h] = t; }
+      for (let h = 0; h < hexes.length; h++){ const x = lmove(hexes[h], k, to[h]); sub.set(to[h], (sub.get(to[h]) || 0) + x); }
+      for (const [t] of sub){ const o = LG[t]; (o.sub || (o.sub = [])).includes(k) || o.sub.push(k); }
+      lgEnd(k, y, "died"); L.into = [...sub].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 3); return true; };
+    // a set of hexes as parts: connected over land and over water within reach; then any part wider than lim hops halved around its two farthest hexes
+    const lgParts = (hexes, wr, lim) => { const set = new Set(hexes), seen = new Map(), parts = [];
+      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && set.has(v)) fn(v); } for (let z = seaS[u]; z < seaS[u + 1] && seaD[z] <= wr; z++){ const v = sea[z]; if (set.has(v)) fn(v); } };
+      const bfs = (src, inPart) => { const d = new Map(); let q = src.slice(), far = src[0]; for (const s0 of src) d.set(s0, 0);
+        while (q.length){ const nq = []; for (const u of q){ far = u; nbrs(u, v => { if (inPart(v) && !d.has(v)){ d.set(v, d.get(u) + 1); nq.push(v); } }); } q = nq; } return {d, far}; };
+      for (const s0 of hexes){ if (seen.has(s0)) continue; const id = parts.length, h = []; const r = bfs([s0], v => !seen.has(v)); for (const v of r.d.keys()){ seen.set(v, id); h.push(v); } parts.push(h); }
+      if (!(lim > 0)) return parts;
+      const out = []; for (const h of parts){ if (h.length < 4){ out.push(h); continue; } const ps = new Set(h), inP = v => ps.has(v);
+        const A = bfs([h[0]], inP).far, rA = bfs([A], inP), B = rA.far, span = rA.d.get(B);
+        if (!(span > lim)){ out.push(h); continue; } const rB = bfs([B], inP).d, ha = [], hb = []; for (const v of h) ((rA.d.get(v) ?? 1e9) <= (rB.get(v) ?? 1e9) ? ha : hb).push(v); out.push(ha, hb); }
+      return out; };
+    // a set of hexes' speakers of k
+    const lgX = (k, h) => { let x = 0; for (const i of h){ const b = i * LMAX; for (let z = 0; z < LGN[i]; z++) if (LGK[b + z] === k) x += LGV[b + z]; } return x; };
+    const langGen = (y, g, D) => { const wr = lgWr(), lim = C.lSplitMi > 0 ? C.lSplitMi / hexMi : 0, minP = Math.max(1, C.lMinPop);
+      { const {sp} = lgCount(); LG.forEach((L, k) => { if (L.end == null){ (L.pops || (L.pops = [])).push([y, Math.round(sp[k] || 0)]); L.peak = Math.max(L.peak || 0, sp[k] || 0); } }); }
+      // deaths, the smallest first
+      { const {sp, hx} = lgCount(); for (const k of [...hx.keys()].filter(k => LG[k].end == null && sp[k] < C.lDie).sort((a, b) => sp[a] - sp[b])) lgDie(k, y, hx.get(k));
+        for (let k = 0; k < LG.length; k++) if (LG[k].end == null && !hx.has(k)) lgEnd(k, y, "gone"); }
+      const {sp, hx} = lgCount(); let living = 0; for (const L of LG) if (L.end == null) living++;
+      let room = Math.max(0, Math.round(C.lTarget * g / (D - 1)) - living);
+      // pieces: each living language starts as one; the best split is made while there is room. A split's kind and size are worked out
+      // once per piece: 2 = its speakers lie apart (by land or by water beyond reach), 1 = one wide area halved, 0 = none
+      const pieces = []; for (const [k, h] of hx) if (LG[k].end == null) pieces.push({k, h, x: sp[k]});
+      const plan = P => { if (P.op !== undefined) return P.op; P.op = null; if (P.x < 2 * minP) return null;
+        const comps = lgParts(P.h, wr, 0).map(h => ({h, x: lgX(P.k, h)})).sort((a, b) => b.x - a.x), big = comps.filter(c => c.x >= minP);
+        if (big.length >= 2){ const rest = comps.filter(c => c.x < minP); for (const c of rest) big[0].h.push(...c.h); return P.op = {kind: 2, parts: big, key: big[1].x}; }
+        if (!(lim > 0) || !big.length) return null; const halves = lgParts(big[0].h, wr, lim); if (halves.length < 2) return null; // the main area halved; outliers go with the larger half
+        const hs = halves.map(h => ({h, x: lgX(P.k, h)})).sort((a, b) => b.x - a.x); if (hs.some(c => c.x < minP)) return null; for (const c of comps) if (c !== big[0]) hs[0].h.push(...c.h); return P.op = {kind: 1, parts: hs, key: big[0].h.length}; };
+      while (room > 0){ let best = null; for (const P of pieces){ const o = plan(P); if (o && (!best || o.kind > best.op.kind || (o.kind === best.op.kind && o.key > best.op.key))) best = P; } if (!best) break;
+        const parts = best.op.parts.slice(0, room + 1); if (parts.length < best.op.parts.length) for (const c of best.op.parts.slice(parts.length)) parts[0].h.push(...c.h); // out of room: the rest stay with the largest
+        pieces.splice(pieces.indexOf(best), 1); for (const c of parts) pieces.push({k: best.k, h: c.h, x: c.x}); room -= parts.length - 1; }
+      // every piece becomes a daughter in the next generation; its parent ends here
+      LGEN = g + 1; const byK = new Map(); for (const P of pieces){ let l = byK.get(P.k); if (!l) byK.set(P.k, l = []); l.push(P); }
+      const born = [];
+      for (const [k, ps] of byK){ const L = LG[k], tot = Math.max(1, sp[k]), ds = [];
+        for (const P of ps){ let c = P.h[0], bx = -1; for (const i of P.h){ const b = i * LMAX; for (let z = 0; z < LGN[i]; z++) if (LGK[b + z] === k && LGV[b + z] > bx){ bx = LGV[b + z]; c = i; } }
+          const d = newLang(y, c, k, L.s, "daughter"); LG[d].founder = Math.round(P.x / tot * 1000) / 1000; ds.push(d); born.push([d, P.h]); if (LWN.has(k)) wNode(d, LWN.get(k), y, "inherited", -1, 0);
+          for (const i of P.h) lmove(i, k, d); }
+        lgEnd(k, y, ds.length > 1 ? "split" : "became"); L.daughters = ds; }
+      // anyone still speaking a language that ended here takes up its hex's largest living language, or the ended language's first daughter
+      for (let i = 0; i < nL; i++){ const b = i * LMAX; for (let z = LGN[i] - 1; z >= 0; z--){ const k = LGK[b + z], L = LG[k]; if (L.end == null) continue;
+        let to = -1, bx = 0; for (let w = 0; w < LGN[i]; w++){ const q = LGK[b + w]; if (LG[q].end == null && LGV[b + w] > bx){ bx = LGV[b + w]; to = q; } } if (to < 0 && L.daughters) to = L.daughters[0];
+        if (to >= 0 && LG[to].end == null) lmove(i, k, to); } }
+      // contact: the other language most spoken on a daughter's hexes, if it holds C.lContact of their speakers
+      if (C.lContact > 0) for (const [d, h] of born){ const o = new Map(); let xd = 0; // weighted by its own speakers: what share of the people around one of its speakers speak the other
+        for (const i of h){ const b = i * LMAX; let t = 0, mine = 0; for (let z = 0; z < LGN[i]; z++){ t += LGV[b + z]; if (LGK[b + z] === d) mine = LGV[b + z]; } if (!(mine > 0)) continue; xd += mine;
+          for (let z = 0; z < LGN[i]; z++){ const q = LGK[b + z]; if (q !== d && LG[q].parent !== LG[d].parent) o.set(q, (o.get(q) || 0) + mine * LGV[b + z] / t); } } // a sister born with it is its own dialect continuum, not contact
+        let bq = -1, bx = 0; for (const [q, x] of o) if (x > bx){ bx = x; bq = q; } const sh = bx / Math.max(1, xd);
+        if (bq >= 0 && sh >= C.lContact / 100){ LG[d].contact = bq; LG[d].influence = Math.round(sh * 100); LG[d].kind = "contact"; } }
+      // at the last generation, more than the target: the smallest that can die go
+      if (g >= D - 1){ let n = 0; for (const L of LG) if (L.end == null) n++; for (let q = n - Math.round(C.lTarget); q > 0; q--) if (!makeRoom()) break; } };
+    const makeRoom = () => { const {sp: s2, hx: h2} = lgCount(); for (const k of [...h2.keys()].filter(k => LG[k].end == null).sort((a, b) => s2[a] - s2[b]).slice(0, 3)) if (lgDie(k, LG.length ? HGY : 0, h2.get(k), true)) return true; return false; };
     // bands arriving this step, applied once every band has left
     let pCap = 1 << 16, pW = new Int32Array(pCap), pK = new Int32Array(pCap), pX = new Float32Array(pCap), pn = 0;
     const pend = (i, k, x) => { if (pn === pCap){ pCap *= 2; const a = new Int32Array(pCap), b = new Int32Array(pCap), c = new Float32Array(pCap); a.set(pW); b.set(pK); c.set(pX); pW = a; pK = b; pX = c; }
@@ -9401,7 +9509,7 @@ function hgCore(I, post){
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
-      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o}))});
+      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o})), writing: WN.map(o => ({...o}))});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
@@ -9650,7 +9758,7 @@ function hgCore(I, post){
       const mi = MAT[v]; if (mi >= 0 && MU[mi].end == null && MU[mi].i === v){ const m = MU[mi];
         // sacked (owner, 2026-12-13): by the conqueror culture's chance, one that ever reached City is left in ruins (as abandonment, only City or above)
         if (m.peak >= 2 && warRnd() < Math.min(1, Math.max(0, CU[cu].ps.conqRuin) / 100)){ m.end = y; m.ruin = true; m.sack = {y, cu, by: n}; WSTAT.sacked = (WSTAT.sacked || 0) + 1; events.push({y, kind: "ruin", muni: mi, culture: cu, by: n, cell: landList[v], sacked: true}); }
-        else { m.cu = cu; m.held = cu; NCU[mi] = cu; events.push({y, kind: "conquest", muni: mi, culture: cu, by: n, cell: landList[v]}); } } };
+        else { m.cu = cu; m.held = cu; NCU[mi] = cu; wrGrow(); if (WRI[n] >= 0 && WRI[mi] < 0) wrSet(mi, WRI[n], y, "conquest"); events.push({y, kind: "conquest", muni: mi, culture: cu, by: n, cell: landList[v]}); } } };
     // for snapshots: each municipality's weapons (kept, domain, attack: 4 types each), its nation and the nation's culture; the walls; this turn's battles
     const warSnap = NM => { const w = new Float32Array(NM * 12), na = new Int32Array(NM).fill(-1), nc = new Int32Array(NM).fill(-1);
       for (let n = 0; n < NM; n++){ if (MU[n].end != null) continue; for (let t = 0; t < 4; t++){ w[n * 12 + t] = WK[n * 4 + t] || 0; w[n * 12 + 4 + t] = WD[n * 4 + t] || 0; w[n * 12 + 8 + t] = WA[n * 4 + t] || 0; } na[n] = n < NA.length ? NA[n] : -1; nc[n] = n < NCU.length ? NCU[n] : -1; }
@@ -9813,6 +9921,7 @@ function hgCore(I, post){
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
       TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
       QUAR.fill(0);
+      if (C.wrOn !== "off") writing(y, live, ship);
       // roads: each hex's traffic moves toward the worth passing it a turn; the level follows
       CF.fill(0);
       const walk = (u, x) => { for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++) CF[u] += x; };
@@ -9854,7 +9963,7 @@ function hgCore(I, post){
         // municipalities holding their own hex within a larger one's Reach: their people and domains count to every larger one above them
         const sub = new Float64Array(MU.length), ns = new Int32Array(MU.length);
         MU.forEach((m, n) => { if (m.end != null) return; const x = T[m.i] + dp[n]; for (let p = m.par, g = 0; p >= 0 && g < 30; p = MU[p].par, g++){ sub[p] += x; ns[p]++; } });
-        o.mu = []; MU.forEach((m, n) => { if (m.end == null) o.mu.push({n, pop: T[m.i], dom: dp[n], nd: nd[n], lv: m.lv, cu: m.cu, reach: Math.round(m.reach * 10) / 10, par: m.par, sub: sub[n], ns: ns[n], ...(TRD ? {ec: Math.round(EC[n] * 100) / 100, fi: FI[n]} : {})});
+        o.mu = []; MU.forEach((m, n) => { if (m.end == null) o.mu.push({n, pop: T[m.i], dom: dp[n], nd: nd[n], lv: m.lv, wr: n < WRI.length ? WRI[n] : -1, cu: m.cu, reach: Math.round(m.reach * 10) / 10, par: m.par, sub: sub[n], ns: ns[n], ...(TRD ? {ec: Math.round(EC[n] * 100) / 100, fi: FI[n]} : {})});
           else if (m.ruin && m.over < 0) o.mu.push({n, ruin: true}); });
         o.dC = Int32Array.from(dc); o.dM = Int32Array.from(dm); }
       // trade then (2026-12-10): the latest trade's links, shipments, yields and demands, the paths its areas met by, and the roads
@@ -9995,6 +10104,7 @@ function hgCore(I, post){
           if (moved > 0) ladd(i, pk, moved); } }
       if (passed(y, C.splitEvery)) splitCheck(y);
       if (disOn){ famineEnd(y); if (passed(y, 100)) disease(y); }
+      HGY = y; if (C.lGens >= 2){ const D = Math.round(C.lGens), g = Math.floor(y * (D - 1) / span + 1e-9); if (g > lgDone && g >= 1){ lgDone = g; langGen(y, g, D); } }
       if (muOn && passed(y, 100)) muniTick(y);
       if (trOn && muLive && passed(y, TY)) trade(y, TY);
       // culture drifts each century
@@ -10118,7 +10228,7 @@ async function hgRun(hearthsOnly){
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
-      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], langs: m.langs || [], famYrs: C.famYrs, live}; HG.rev++; HG.view = null; HG.onlyD = null; HG.onlyL = null; };
+      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], langs: m.langs || [], writing: m.writing || [], famYrs: C.famYrs, live}; HG.rev++; HG.view = null; HG.onlyD = null; HG.onlyL = null; HG.onlyW = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
@@ -10185,6 +10295,11 @@ function hgCuLangs(sn){ if (sn._dlc !== undefined) return sn._dlc; const r = HG.
 function hgDomLangs(){ const r = HG.res, vw = hgView(); if (!vw) return null; if (vw.dl !== undefined) return vw.dl; const sn = r.snaps[HG.at], cu = hgCuLangs(sn); if (!cu) return vw.dl = null;
   const ix = hgLangIx(sn), nat = new Map(), W = hgWar(), mu = hgMu(); if (W && mu) for (const [v, n] of mu.dom){ const g = W.na[n]; if (g == null || g < 0) continue; const i = r.li[v]; for (let z = ix.a[i]; z >= 0 && z < ix.b[i]; z++) hgAddLang(nat, g, sn.lK[z], sn.lPop[z]); }
   return vw.dl = {cu, nat: hgTopLang(nat)}; }
+// writing (owner, 2026-12-13): each written language's record; its invention (1 to 3) by following where it was taken from
+const hgWrInv = q => { const W = HG.res.writing; for (let g = 0; q >= 0 && g < 500; g++){ if (W[q].from < 0) return W[q].inv || 1; q = W[q].from; } return 1; };
+const hgWrName = q => { const o = HG.res.writing[q]; return o ? `${hgLangName(o.lang)} writing` : "writing"; };
+const hgWrColor = q => { const h = [[18], [200], [110]][hgWrInv(q) - 1][0] + ((q * 47) % 50) - 25; return hsl2rgb((h + 360) % 360, 0.55 + ((q * 13) % 20) / 100, 0.42 + ((q * 29) % 18) / 100); };
+const hgWrVia = o => o.via === "invented" ? `invented (the ${["1st", "2nd", "3rd"][(o.inv || 1) - 1]} invention of writing)` : o.via === "inherited" ? `inherited from ${hgWrName(o.from)}` : o.via === "shift" ? `kept from ${hgWrName(o.from)} as its writers' speech changed` : `taken up from ${hgWrName(o.from)} by ${o.via}`;
 const hgDomTxt = d => d && d[0] >= 0 ? `speaks mostly ${hgLangName(d[0])} (${Math.round(d[1] * 100)}%)` : "";
 // the Population layer's colours: pale gold for a few people, through orange, to deep red for the most crowded
 const hgPopRamp = f => { const S = [[250, 236, 160], [246, 170, 70], [214, 80, 50], [140, 20, 50]], t = Math.max(0, Math.min(1, f)) * (S.length - 1), k = Math.min(S.length - 2, Math.floor(t)), u = t - k;
@@ -10204,6 +10319,10 @@ function hgColouring(){
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v), r = n == null ? -1 : W.na[n]; if (r < 0) return vw.tot[v] >= 1 ? [28, 30, 38, 110] : [0, 0, 0, 0];
       const c = W.col.get(r), f = hgNatTone(v, W.pat.get(r)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 240 : 200]; }}; }
   const r = HG.res, sn = r.snaps[HG.at], N = M.N, only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
+  // writing: each domain coloured by the writing its municipality uses; a picked one alone, the rest dimmed
+  if (r.writing && r.writing.length && (HG.onlyW != null || (mapSt.vScript && HG.only == null && HG.onlyC == null && HG.onlyL == null))){ const mu = hgMu(), one = HG.onlyW, wkey = `wr:${HG.rev}:${HG.at}:${one ?? ""}`;
+    return {key: wkey, alpha: 1, color: v => { const n = mu.dom.get(v), e = n == null ? null : mu.byN.get(n), q = e && e.wr != null ? e.wr : -1;
+      if (q < 0 || (one != null && q !== one)) return vw.tot[v] >= 1 ? [28, 30, 38, one != null ? 120 : 90] : [0, 0, 0, 0]; const c = hgWrColor(q); return [c[0], c[1], c[2], 215]; }}; }
   // languages: a picked language (its share of each hex; everyone else dimmed), or the Languages layer (each hex's languages blended by share)
   if (r.langs && r.langs.length && sn.lCells && (HG.onlyL != null || (mapSt.vLang && HG.only == null && HG.onlyC == null))){ const one = HG.onlyL, lkey = `lang:${HG.rev}:${HG.at}:${one ?? ""}`;
     if (!vw.lshade || vw.lshade.key !== lkey){ const col = new Uint8ClampedArray(N * 4);
@@ -10254,6 +10373,7 @@ function hgPeopleHTML(v){
   return `<div class="minfo-pop">${hgWonderHTML(v)}${hgMuniHTML(v)}${hgDiseaseHexHTML(v)}${t >= 1 ? `<div class="minfo-n">About ${fmtPop(t)} people <span class="faint">· year ${fmt(r.snaps[HG.at].y)}</span></div>
     ${hgRuleHTML(v, list)}
     <div class="hg-mix"><span class="faint">Species</span>${list.map(([s, x]) => `<span><i style="background:rgb(${r.peoples[s].color.join(",")})"></i>${esc(r.peoples[s].name)} <b>${fmtPop(x)}</b></span>`).join("")}</div>
+    ${(q => q >= 0 && r.writing[q] ? `<div class="hg-mix"><span class="faint">Writing</span><span><i style="background:rgb(${hgWrColor(q).join(",")})"></i>${esc(hgWrName(q))}</span> <span class="faint">${esc(hgWrVia(r.writing[q]))}, year ${fmt(r.writing[q].y)}</span></div>` : "")((() => { const mu = hgMu(), n = mu ? mu.dom.get(v) : null, e = n == null ? null : mu.byN.get(n); return e && e.wr != null ? e.wr : -1; })())}
     ${(ls => ls.length ? `<div class="hg-mix"><span class="faint">Languages</span>${ls.map(([k, x]) => `<span><i style="background:rgb(${hgLangColor(k).join(",")})"></i>${esc(hgLangName(k))} <b>${fmtPop(x)}</b></span>`).join("")}</div>` : "")(hgHexLangs(v))}`
     : `<div class="minfo-n faint">No one lives here in year ${fmt(r.snaps[HG.at].y)}</div>`}</div>`;
 }
@@ -10544,17 +10664,19 @@ function hgLegList(){
   const btn = (on, data, sw, name, n, tip) => `<button class="hg-legsp${on ? " on" : ""}" ${data} aria-pressed="${on}" title="${esc(tip + (on ? " Click to show everyone again." : ` Click to show only the ${name} on the map.`))}"><i style="background:rgb(${sw.join(",")})"></i>${esc(name)} ${fmtPop(n)}</button>`;
   const row = (id, label, items) => { const open = !!(HG.legOpen || {})[id];
     return `<div class="hg-legblk"><div class="hg-mix hg-legrow${open ? " open" : ""}" data-legrow="${id}"><span class="faint">${label}</span>${items.join("")}</div><button class="linkbtn hg-legmore" data-hglegmore="${id}" hidden>${open ? "Show less" : `Show all ${items.length}`}</button></div>`; };
-  const pick = only != null || onlyC != null || HG.onlyN != null || HG.onlyD != null || HG.onlyL != null, W = hgWar(), DL = hgDomLangs();
+  const pick = only != null || onlyC != null || HG.onlyN != null || HG.onlyD != null || HG.onlyL != null || HG.onlyW != null, W = hgWar(), DL = hgDomLangs();
+  const wrs = (() => { const mu = hgMu(), c = new Map(); if (!mu || !r.writing || !r.writing.length) return []; for (const e of mu.byN.values()) if (e.wr >= 0 && !e.ruin) c.set(e.wr, (c.get(e.wr) || 0) + 1);
+    return [...c].sort((a, b) => b[1] - a[1]).map(([q, n]) => `<button class="hg-legsp${HG.onlyW === q ? " on" : ""}" data-hgonlyw="${q}" aria-pressed="${HG.onlyW === q}" title="${esc(`${hgWrName(q)}: ${hgWrVia(r.writing[q])}, year ${fmt(r.writing[q].y)}. ${HG.onlyW === q ? "Click to show everyone again." : "Click to show only where it is written."}`)}"><i style="background:rgb(${hgWrColor(q).join(",")})"></i>${esc(hgWrName(q))} <span class="faint">${fmt(n)}</span></button>`); })();
   const lgs = r.langs && sn.ltot ? r.langs.map((L, k) => k).filter(k => sn.ltot[k] >= 1).sort((a, b) => sn.ltot[b] - sn.ltot[a]).map(k => { const L = r.langs[k];
     return btn(HG.onlyL === k, `data-hgonlyl="${k}"`, hgLangColor(k), L.name, sn.ltot[k], `${L.name}: ${L.parent >= 0 ? `a daughter of ${hgLangName(L.parent)}` : "a family's first language"}, from year ${fmt(L.born)}${L.s != null && r.peoples[L.s] ? `, with the ${r.peoples[L.s].name}` : ""}.`); }) : [];
   const wons = hgWonders().map(w => `<button class="hg-legsp" data-hgwonder="${w.cell}" title="${esc(`${w.name}: year ${fmt(w.y)}${w.muni >= 0 && r.munis[w.muni] ? ", " + r.munis[w.muni].name : ""}. Click to go there.`)}"><span class="hg-wico" aria-hidden="true"></span>${esc(w.name)} <span class="faint">${fmt(w.y)}</span></button>`);
-  const dis = hgDisShown().sort((a, b) => b.y - a.y || b.dead - a.dead).map(o => { const q = r.diseases.indexOf(o), on = HG.onlyD === q; return `<button class="hg-legsp${on ? " on" : ""}" data-hgdis="${q}" aria-pressed="${on}" title="${esc(`${o.name} (${o.t ? "famine" : "illness"}), year ${fmt(o.y)}: ${hgDisEffect(o, r.famYrs != null ? r.famYrs : 50)}. ${fmt(o.hexes)} hex${o.hexes === 1 ? "" : "es"}${o.t ? "" : `, ${fmtPop(o.dead)} dead`}. ${on ? "Click to show everyone again." : "Click to show only it on the map and go where it began."}`)}"><span class="hg-disk ${o.t ? "fam" : "ill"}" aria-hidden="true"></span>${esc(o.name)} <span class="faint">${fmt(o.y)}</span></button>`; });
+  const dis = hgDisShown().sort((a, b) => b.y - a.y || b.dead - a.dead).map(o => { const q = r.diseases.indexOf(o), on = HG.onlyD === q; return `<button class="hg-legsp${on ? " on" : ""}" data-hgdis="${q}" aria-pressed="${on}" title="${esc(`${o.name} (${o.t ? "famine" : "illness"}), year ${fmt(o.y)}: ${hgDisEffect(o, r.famYrs != null ? r.famYrs : 50)}. ${fmt(o.hexes)} hex${o.hexes === 1 ? "" : "es"} (${hgKm2(o.hexes)} km²)${o.t ? (o.dead >= 1 ? `, ${fmtPop(o.dead)} fewer people after` : "") : `, ${fmtPop(o.dead)} dead`}. ${on ? "Click to show everyone again." : "Click to show only it on the map and go where it began."}`)}"><span class="hg-disk ${o.t ? "fam" : "ill"}" aria-hidden="true"></span>${esc(o.name)} <span class="faint">${fmt(o.y)}</span> ${o.t ? `${hgKm2(o.hexes)} km²` : `${fmtPop(o.dead)} dead`}</button>`; }); // what each did, in the legend (owner, 2026-12-13): an illness its dead, a famine the land it struck
   // nations (owner, 2026-12-13): the people of each nation's domains, largest first; picking one shows only its territory and marks its capital
   const nats = W ? [...W.nats.values()].sort((a, b) => b.pop - a.pop).map(o => btn(HG.onlyN === o.r, `data-hgonlyn="${o.r}"`, W.col.get(o.r), W.name(o.r).replace(/^the /, ""), o.pop,
     `${W.name(o.r).replace(/^t/, "T")}: ${fmt(o.munis.length)} municipalit${o.munis.length === 1 ? "y" : "ies"}, capital ${r.munis[o.cap].name}, of the ${hgCultureName(r, o.cu)}${DL && DL.nat.get(o.r) ? "; " + hgDomTxt(DL.nat.get(o.r)) : ""}.`)) : [];
   const ramp = mapSt.showPop && !pick ? `<span class="hg-popkey"><span class="faint">few</span><i style="background:linear-gradient(90deg,${[0, 1 / 3, 2 / 3, 1].map(f => `rgb(${hgPopRamp(f).join(",")})`).join(",")})"></i><span class="faint">many people a hex</span></span>` : "";
-  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b>${ramp}</div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + (dis.length ? row("d", "Diseases", dis) : "") + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${DL && DL.cu.get(k) ? hgDomTxt(DL.cu.get(k)) + "; " : ""}${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
-    + (lgs.length ? row("l", "Languages", lgs) : "")
+  return `<div class="hg-mix hg-world"><span class="faint">World population</span><b>${fmtPop(wpop)}</b>${ramp}</div>` + hgAccLegHTML() + hgWarLegHTML() + (nats.length ? row("n", "Nations", nats) : "") + (wons.length ? row("w", "Wonders", wons) : "") + (dis.length ? row("d", "Diseases", dis) : "") + hgDisTotHTML() + row("c", "Cultures", cus.map(k => btn(onlyC === k, `data-hgonlyc="${k}"`, hgCultureColor(k), hgCultureName(r, k), sn.ctot[k], `The ${hgCultureName(r, k)}: ${DL && DL.cu.get(k) ? hgDomTxt(DL.cu.get(k)) + "; " : ""}${r.drivers.map(d => `${d.name} ${valTxt(((sn.par[k] || {})[d.id]) ?? 0)}`).join(", ")}.`)))
+    + (lgs.length ? row("l", "Languages", lgs) : "") + (wrs.length ? row("r", "Writing", wrs) : "")
     + row("s", "Species", sps.map(s => btn(only === s, `data-hgonly="${s}"`, r.peoples[s].color, r.peoples[s].name, sn.tot[s], `${r.peoples[s].name}: born in year ${fmt(r.born[s])}.`)))
     + (pick ? `<button class="linkbtn" data-hgonly="">Show everyone</button>` : "");
 }
@@ -10578,10 +10700,11 @@ document.addEventListener("change", e => { const t = e.target; if (!t.dataset ||
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mvsel]"); if (!b) return; const [k, id] = [b.dataset.mvsel.slice(0, 1), b.dataset.mvsel.slice(2)];
   if (k === "l"){ MV.lang = MV.lang === id ? null : id; MV.script = null; } else { MV.script = MV.script === id ? null : id; MV.lang = null; } renderMapLegend(); mapDraw(); });
 function hgLegRedraw(){ const l = $("#hgLegList"); if (l){ l.innerHTML = hgLegList(); hgLegFit(); } }
-document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hgonlyn],[data-hgonlyl],[data-hglegmore]"); if (!t || !HG.res) return;
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-hgonly],[data-hgonlyc],[data-hgonlyn],[data-hgonlyl],[data-hgonlyw],[data-hglegmore]"); if (!t || !HG.res) return;
   if (t.dataset.hglegmore){ const o = HG.legOpen = HG.legOpen || {}; o[t.dataset.hglegmore] = !o[t.dataset.hglegmore]; hgLegRedraw(); return; }
-  HG.onlyD = null; const prevL = HG.onlyL; HG.onlyL = null;
-  if (t.dataset.hgonlyl !== undefined){ const k = +t.dataset.hgonlyl; HG.onlyL = prevL === k ? null : k; HG.only = null; HG.onlyC = null; HG.onlyN = null; }
+  HG.onlyD = null; const prevL = HG.onlyL, prevW = HG.onlyW; HG.onlyL = null; HG.onlyW = null;
+  if (t.dataset.hgonlyw !== undefined){ const q = +t.dataset.hgonlyw; HG.onlyW = prevW === q ? null : q; HG.only = null; HG.onlyC = null; HG.onlyN = null; }
+  else if (t.dataset.hgonlyl !== undefined){ const k = +t.dataset.hgonlyl; HG.onlyL = prevL === k ? null : k; HG.only = null; HG.onlyC = null; HG.onlyN = null; }
   else if (t.dataset.hgonlyn !== undefined){ const g = +t.dataset.hgonlyn; HG.onlyN = HG.onlyN === g ? null : g; HG.only = null; HG.onlyC = null; }
   else if (t.dataset.hgonlyc !== undefined){ const k = +t.dataset.hgonlyc; HG.onlyC = HG.onlyC === k ? null : k; HG.only = null; HG.onlyN = null; }
   else { const s = t.dataset.hgonly === "" ? null : +t.dataset.hgonly; HG.only = HG.only === s ? null : s; HG.onlyC = null; HG.onlyN = null; }
@@ -10744,7 +10867,7 @@ function hgSummaryHTML(){ // species: who they are and where; cultures: everythi
         : `Year ${fmt(c.farmYear)} ${go(c.farmCell, "Where it discovered farming")}`}</td>
       ${r.drivers.map(d => `<td>${esc(valTxt((last.par[k] || {})[d.id] ?? 0))}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
     ${liveK.length > shownK.length ? `<button class="btn small" data-hgsumall style="margin-top:8px">Show all ${fmt(liveK.length)} living cultures</button>` : ""}` : `<p class="faint">None yet.</p>`}
-    ${hgMuniSumHTML(last, go)}${hgDiseaseSumHTML(go)}`;
+    ${hgMuniSumHTML(last, go)}${hgLangSumHTML(last, go)}${hgWritingSumHTML(last, go)}${hgDiseaseSumHTML(go)}`;
 }
 // disease (owner, 2026-12-13): what an outbreak does, how long and how far, and what came of it
 const hgDisEffect = (o, famYrs) => o.t ? `Strikes ${Math.round(o.sat * 100)}% of a hex's food sources, ${Math.round(o.leth * 100)}% of them fail: ${Math.round(o.sat * o.leth * 100)}% less food for ${fmt(famYrs)} years`
@@ -10755,6 +10878,11 @@ function hgDiseaseHexHTML(v){ const r = HG.res, y = r && r.snaps[HG.at] ? r.snap
 // the Diseases layer (owner, 2026-12-13): outbreaks since the previous snapshot, and older ones still in effect (illness slowing growth, famine
 // still short of food), shaded over the hexes they struck, red for illness and ochre for famine, fainter with age; a mark where each began
 const HG_DIS_COL = [[214, 64, 88], [222, 160, 40]];
+// the legend's running totals of disease up to the year shown (owner, 2026-12-13: how many died, and how much land famine struck)
+function hgDisTotHTML(){ const r = HG.res, Y = r.snaps[HG.at].y, ds = (r.diseases || []).filter(o => o.y <= Y); if (!ds.length) return "";
+  const ill = ds.filter(o => !o.t), fam = ds.filter(o => o.t), dead = ill.reduce((a, o) => a + o.dead, 0), hx = fam.reduce((a, o) => a + o.hexes, 0);
+  return `<div class="hg-mix"><span class="faint">Disease since year 0</span><span>${fmt(ill.length)} illness${ill.length === 1 ? "" : "es"} killed <b>${fmtPop(dead)}</b></span><span>${fmt(fam.length)} famine${fam.length === 1 ? "" : "s"} struck <b>${hgKm2(hx)} km²</b></span></div>`; }
+const hgKm2 = n => fmt(Math.round(n * 510064472 / M.N / 100) * 100); // a count of hexes as km² (the planet's 510 million km² over its hexes)
 function hgDisShown(){ const r = HG.res; if (!r || !r.diseases || !r.snaps[HG.at]) return []; const Y = r.snaps[HG.at].y, win = Math.max(1, r.snapEvery || 100), D = hgDisPicked();
   return r.diseases.filter(o => o.y <= Y && (o === D || o.y > Y - win || (o.t ? (o.end == null || o.end > Y) : o.y + (o.rec || 0) > Y))); }
 // the outbreak picked in the legend (owner, 2026-12-13: like a nation, it alone shows and the rest of the map dims), while the slider is past its year
@@ -10780,7 +10908,30 @@ function hgDiseaseDraw(ctx, pj, cellPx, inView){
     ctx.beginPath(); ctx.arc(p[0], p[1], R * 0.4, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); }
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgdis]"); if (!b || !M || !HG.res) return; const q = +b.dataset.hgdis, o = HG.res.diseases[q]; if (!o) return;
-  if (HG.onlyD === q){ HG.onlyD = null; } else { HG.onlyD = q; HG.onlyL = null; HG.only = null; HG.onlyC = null; HG.onlyN = null; mapSel = o.cell; renderLibEditor(); mapRecentre(o.cell); } hgLegRedraw(); mapDraw(); });
+  if (HG.onlyD === q){ HG.onlyD = null; } else { HG.onlyD = q; HG.onlyL = null; HG.onlyW = null; HG.only = null; HG.onlyC = null; HG.onlyN = null; mapSel = o.cell; renderLibEditor(); mapRecentre(o.cell); } hgLegRedraw(); mapDraw(); });
+// the summary's languages (owner, 2026-12-13): the living ones at the end, each with its line of descent
+function hgLangSumHTML(last, go){
+  const r = HG.res, Ls = r.langs || []; if (!Ls.length || !last.ltot) return "";
+  const hx = new Map(); if (last.lK) for (const k of last.lK) hx.set(k, (hx.get(k) || 0) + 1);
+  const live = Ls.map((L, k) => k).filter(k => last.ltot[k] >= 1).sort((a, b) => last.ltot[b] - last.ltot[a]);
+  const fam = new Set(live.map(k => Ls[k].root)), n = h => Ls.filter(L => L.how === h).length, nc = Ls.filter(L => L.kind === "contact").length;
+  const line = k => { const a = []; for (let q = Ls[k].parent, g = 0; q >= 0 && g < 40; q = Ls[q].parent, g++) a.unshift(Ls[q].name); return a; };
+  const from = L => L.kind === "contact" ? `Contact of ${esc(hgLangName(L.parent))} and ${esc(hgLangName(L.contact))}` : L.parent >= 0 ? (L.kind === "species" ? `Taken up by the ${esc(r.peoples[L.s] ? r.peoples[L.s].name : "?")} from ${esc(hgLangName(L.parent))}` : `Daughter of ${esc(hgLangName(L.parent))}`) : `First of the ${esc(r.peoples[L.s] ? r.peoples[L.s].name : "?")}`;
+  const rows = live.map(k => { const L = Ls[k], ln = line(k);
+    return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${hgLangColor(k).join(",")})"></i> ${esc(L.name)}</th><td>${from(L)}</td><td>${ln.length ? esc(ln.join(" › ")) : `<span class="faint">—</span>`}</td>
+      <td>${fmt(L.born)}</td><td>${fmtPop(last.ltot[k])}</td><td>${fmt(hx.get(k) || 0)}</td><td>${L.sub && L.sub.length ? esc(L.sub.map(hgLangName).join(", ")) : `<span class="faint">—</span>`}</td><td>${go(L.cell)}</td></tr>`; }).join("");
+  return `<h4 class="hg-h" style="margin-top:12px">Languages <span class="faint">${fmt(live.length)} living in ${fmt(fam.size)} famil${fam.size === 1 ? "y" : "ies"}; ${fmt(Ls.length)} in all: ${fmt(n("split"))} split into daughters, ${fmt(n("died") + n("gone"))} died, ${fmt(nc)} contact languages</span></h4>
+    <table class="mtab hg-tab hg-sum"><thead><tr><th>Language</th><th>From</th><th>Descent</th><th>Born</th><th>Speakers at the end</th><th>Hexes</th><th>Substrates</th><th>Began</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+// the summary's writing (owner, 2026-12-13): the inventions, then every written language in the order it took writing up
+function hgWritingSumHTML(last, go){
+  const r = HG.res, W = r.writing || []; if (!W.length) return "";
+  const use = new Map(); for (const e of last.mu || []) if (e.wr >= 0) use.set(e.wr, (use.get(e.wr) || 0) + 1);
+  const inv = W.filter(o => o.from < 0).length, ord = W.map((o, q) => q).sort((a, b) => W[a].y - W[b].y || a - b);
+  return `<h4 class="hg-h" style="margin-top:12px">Writing <span class="faint">invented ${fmt(inv)} time${inv === 1 ? "" : "s"}; ${fmt(W.length)} written language${W.length === 1 ? "" : "s"}; ${fmt([...use.values()].reduce((a, b) => a + b, 0))} municipalities write at the end</span></h4>
+    <table class="mtab hg-tab hg-sum"><thead><tr><th>Writing</th><th>Year</th><th>How</th><th>Municipalities at the end</th><th>Where</th></tr></thead><tbody>${ord.map(q => { const o = W[q];
+      return `<tr><th class="rn"><i class="cg-sw" style="background:rgb(${hgWrColor(q).join(",")})"></i> ${esc(hgWrName(q))}</th><td>${fmt(o.y)}</td><td>${esc(hgWrVia(o))}${o.muni >= 0 && r.munis[o.muni] ? ` <span class="faint">at ${esc(r.munis[o.muni].name)}</span>` : ""}</td><td>${fmt(use.get(q) || 0)}</td><td>${go(o.cell)}</td></tr>`; }).join("")}</tbody></table>`;
+}
 function hgDiseaseSumHTML(go){
   const r = HG.res, ds = (r.diseases || []).slice(); if (!ds.length) return `<h4 class="hg-h" style="margin-top:12px">Diseases</h4><p class="faint">None in this run.</p>`;
   const km = 510064472 / (M ? M.N : 1), ms = r.munis || [], famY = r.famYrs != null ? r.famYrs : 50, nI = ds.filter(o => !o.t).length;
