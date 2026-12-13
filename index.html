@@ -8906,7 +8906,7 @@ const HG_GOODS = [
     .map(([id, name, r, layer]) => ({id: "ore_" + id, name, cls: 3, r, layers: [layer || id]})), // arsenic: the map has only its Bronze Age reach (owner, 2026-12-11)
   // crafts: 1 ore + 1 fuel make 1 metal; bronze takes copper and tin or arsenic. A craft is one rarity above its ore; bronze is always Very rare
   ...[["wrought", "Wrought iron", ["ore_iron"]], ["tin", "Tin", ["ore_tin"]], ["copper", "Copper", ["ore_copper"]], ["bronze", "Bronze", ["ore_copper"], ["ore_tin", "ore_arsenic"]], ["silver", "Silver", ["ore_silver"]], ["gold", "Gold", ["ore_gold"]]]
-    .map(([id, name, from, alt]) => ({id: "met_" + id, name, cls: 4, r: id === "bronze" ? 4 : null, from, alt: alt || null})),
+    .map(([id, name, from, alt]) => ({id: "met_" + id, name, cls: 4, r: id === "bronze" ? 4 : null, from, alt: alt || null, bump: id === "wrought" ? 1 : 0})), // wrought iron: one rarity higher still (owner, 2026-12-13)
   ...[["diamonds", "Diamonds", 3], ["emerald", "Emeralds", 3], ["opal", "Opal", 3], ["turquoise", "Turquoise", 3], ["lapis", "Lapis lazuli", 4], ["jade", "Jade", 2], ["garnet", "Garnet", 1], ["amethyst", "Amethyst", 4], ["agate", "Agate", 2]].map(([id, name, r]) => ({id, name, cls: 5, r, layers: [id]})),
   // a layer that lumps several stones together is split: each run picks, per hex, which one of them that hex holds; the amount stays the same (owner, 2026-12-11)
   ...[["ruby", "Rubies"], ["sapphire", "Sapphires"]].map(([id, name], k) => ({id, name, cls: 5, r: 2, layers: ["rubySapphire"], pick: k})),
@@ -8919,10 +8919,18 @@ const HG_REQ_DEF = [{food: 3}, {build: 2, fuel: 1}, {food: 4, build: 4, fuel: 2,
 // the run's goods settings from world.hg: each good's class and rarity (crafts follow their ore), and each level's needs, as indices
 function hgGoodsCfg(h){ const o = (h && h.goods) || {}, cls = [], rar = [];
   HG_GOODS.forEach((g, z) => { const x = o[g.id] || {}; cls[z] = g.cls === 4 ? 4 : HG_CLS[x.cls] && HG_CLS[x.cls].id !== "craft" ? x.cls : g.cls; rar[z] = HG_RAR[x.r] ? x.r : g.r; });
-  HG_GOODS.forEach((g, z) => { if (g.cls === 4) rar[z] = g.r != null ? g.r : Math.min(4, rar[g.fromI[0]] + 1); });
+  HG_GOODS.forEach((g, z) => { if (g.cls === 4) rar[z] = g.r != null ? g.r : Math.min(4, rar[g.fromI[0]] + 1 + (g.bump || 0)); });
   const rq = Array.isArray(h && h.req) && h.req.length === 6 ? h.req : HG_REQ_DEF;
   const req = rq.map(q => ({c: HG_CLS.map(c => Math.max(0, Math.round(+(q || {})[c.id] || 0))), g: ((q || {}).goods || []).map(id => HG_GI[id]).filter(z => z != null)}));
-  return {cls, rar, req}; }
+  const gt = h && h.gates && typeof h.gates === "object" ? h.gates : HG_GATE_DEF; // each rarity's gate: requirements, every one needed; each is a set of goods, any one will do
+  const gate = HG_RAR.map((x, k) => (Array.isArray(gt[k]) ? gt[k] : []).map(id => id === "stone" ? HG_STONE_TOOLS.map(i => HG_GI[i]) : [HG_GI[id]]).filter(a => a.every(z => z != null)));
+  return {cls, rar, req, gate}; }
+// mining gates (owner, 2026-12-13): a precious stone of a gated rarity is mined only by a municipality with access to the gate's goods; "stone" is
+// stone tools: any worked stone (my call). Copper counts however it came and whatever was done with it (made, bought, then used for bronze or arms)
+const HG_STONE_TOOLS = ["limestone", "sandstone", "granite", "volcanic", "marble", "slate", "obsidian"];
+const HG_GATE_DEF = {2: ["stone"], 3: ["met_copper"], 4: ["met_wrought", "met_copper"]};
+const hgGem = g => g.cls === 5 && g.id !== "salt"; // the precious stones, as the goods list defines them
+const hgGateName = id => id === "stone" ? "Stone tools" : HG_GI[id] != null ? HG_GOODS[HG_GI[id]].name : id;
 // a municipality's economy level from the goods it has access to (acc: 1 for each good it has), as level + progress toward the next (0 to 0.99);
 // each level needs its own goods and every level's below (owner, 2026-12-12). Also what it still lacks for the next. Shared with the run's worker
 function hgEconCheck(acc, gc){ const NC = 6, have = new Array(NC).fill(0); for (let z = 0; z < acc.length; z++) if (acc[z]) have[gc.cls[z]]++;
@@ -9131,6 +9139,7 @@ function hgCfg(){
   if (h.warV !== 2){ h.conqSend = HG_FIELDS.conqSend[7]; h.warV = 2; } // settlers are 2× those who remain (owner, 2026-12-13)
   if (!h.goods || typeof h.goods !== "object" || Array.isArray(h.goods)) h.goods = {};
   if (!Array.isArray(h.req) || h.req.length !== 6) h.req = clone(HG_REQ_DEF);
+  if (!h.gates || typeof h.gates !== "object" || Array.isArray(h.gates)) h.gates = clone(HG_GATE_DEF); // mining gates for precious stones (2026-12-13)
   return h;
 }
 // every species, its lineage's origin species first: {id, name, lineage, lineageName, fam, core, origin (index), color}
@@ -9473,7 +9482,7 @@ function hgCore(I, post){
     const ORDER = HG_GOODS.map((g, z) => z).sort((a, b) => VAL[a] - VAL[b] || a - b); // goods are traded cheapest first, so a need is met as cheaply as it can be
     const ROAD = new Uint8Array(nL), TRF = new Float32Array(nL), CF = new Float64Array(nL); // each hex's road level, smoothed traffic, and the traffic of this update
     const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
-    let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
+    let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null, PACC = new Uint8Array(0); // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
     // what hex i's food comes from under its ruler: 0 gathering, 1 hunting (and herding), 2 fishing, 3 grain, 4 rice, as shares
     const foodParts = i => { const k = RU[i], q = k >= 0 ? CU[k].ps : base0, farms = k >= 0 && CU[k].farms, z = zone[i]; FP.fill(0); let g = 0, h = 0;
       if (z >= 0){ const tf = Math.max(0, 1 - q.snowW / 100 * I.snw[i]) / (1 + rel[i] / q.reliefHalf); g = tf * q.peakGather * I.npp[i] * (1 - q.soilW / 100 * (1 - I.soil[i])); h = tf * q.peakGame * I.snpp[i] * q[GAME_KEYS[z]]; }
@@ -9619,6 +9628,13 @@ function hgCore(I, post){
         if (T[i] > 0){ POP[n] += T[i]; const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
         for (let z = I.resS[i]; z < I.resS[i + 1]; z++) RAW[b + I.resG[z]] += Math.round(I.resX[z] * 15); }
       const live = []; for (let n = 0; n < NM; n++) if (MU[n].end == null) live.push(n);
+      // mining gates: a precious stone of a gated rarity is mined only where the municipality has every requirement, in its domain this turn or
+      // with access last turn (crafts and purchases come after mining); otherwise its domain's stone stays in the ground (owner, 2026-12-13)
+      const lkN = [], lkG = [], lkX = [];
+      { const hasP = (n, z) => RAW[n * NG + z] > 0 || (n * NG + z < PACC.length && PACC[n * NG + z] === 1);
+        for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (!(RAW[b + z] > 0) || HG_GOODS[z].cls !== 5 || HG_GOODS[z].id === "salt") continue;
+          const req = GC.gate[GC.rar[z]]; if (!req || !req.length || req.every(a => a.some(q => hasP(n, q)))) continue; lkN.push(n); lkG.push(z); lkX.push(RAW[b + z]); } }
+        for (let q = 0; q < lkN.length; q++) RAW[lkN[q] * NG + lkG[q]] = 0; }
       for (const n of live){ const b = n * NG, gate = Math.min(1, (C.yieldLow + (100 - C.yieldLow) * Math.floor(Math.min(6, EC[n] || 0)) / 6) / 100);
         for (let z = 0; z < NG; z++){ const r = RAW[b + z]; if (!(r > 0)) continue; ACC[b + z] = 1; const u = CROP[z] ? r : r * gate;
           const sh = Math.min(1, (C.useOwn + (HG_GOODS[z].food != null ? C.useFood * MU[n].lv : 0)) / 100), c = Math.min(u, Math.ceil(u * sh - 1e-9));
@@ -9690,6 +9706,7 @@ function hgCore(I, post){
           anyB = false; anyS = false; for (const n of live){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
       if (warOn) warArmMetal(live, NAT, y);
+      PACC = ACC; // what each had this turn, for next turn's mining gates
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       if (warOn) war(y, live, wr);
       // roads: each hex's traffic moves toward the worth passing it a turn; the level follows
@@ -9703,7 +9720,7 @@ function hgCore(I, post){
       for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (RAW[b + z] > 0){ na.push(n); ng.push(z); nr.push(RAW[b + z]); nu.push(U[b + z]); nc.push(USE[b + z]); } if (MADE[b + z] > 0){ ca.push(n); cg.push(z); cx.push(MADE[b + z]); } } }
       TRD = {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
         sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d), sk: Uint8Array.from(ship.k),
-        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), pop: Float32Array.from(POP), ...(warOn ? warSnap(NM) : {})};
+        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), pop: Float32Array.from(POP), ...(warOn ? warSnap(NM) : {})};
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
@@ -10130,9 +10147,10 @@ function hgTr(){
   const nat = new Map(), made = new Map(), imp = new Map(), exp = new Map(), get = (mp, n) => mp.get(n) || mp.set(n, new Map()).get(n);
   for (let q = 0; q < tr.na.length; q++) get(nat, tr.na[q]).set(tr.ng[q], {r: tr.nr[q], u: tr.nu[q], c: tr.nc[q]});
   for (let q = 0; q < tr.ca.length; q++) get(made, tr.ca[q]).set(tr.cg[q], tr.cx[q]);
+  const lock = new Map(); if (tr.lkn) for (let q = 0; q < tr.lkn.length; q++) get(lock, tr.lkn[q]).set(tr.lkg[q], tr.lkx[q]);
   const add = (mp, n, g, o) => { const m = get(mp, n); (m.get(g) || m.set(g, []).get(g)).push(o); };
   for (let q = 0; q < tr.sa.length; q++){ const k = tr.sk ? tr.sk[q] : 0; add(imp, tr.sb[q], tr.sg[q], {n: tr.sa[q], x: tr.sx[q], d: tr.sd[q], k}); add(exp, tr.sa[q], tr.sg[q], {n: tr.sb[q], x: tr.sx[q], d: tr.sd[q], k}); }
-  return vw.tr = {tr, nat, made, imp, exp, adj: null, cells: new Map()};
+  return vw.tr = {tr, nat, made, imp, exp, lock, adj: null, cells: new Map()};
 }
 // what municipality n had access to in this snapshot (in its domain, made, or a unit or more arrived), and its economy check
 function hgAcc(T, n){ const a = new Uint8Array(HG_GOODS.length);
@@ -10290,6 +10308,8 @@ function hgGoodsHTML(v){
   const nats = [...nat.keys()].sort(ord).map(g => { const o = nat.get(g), left = Math.max(0, o.u - o.c);
     return tag(g, esc(fmtAmt(left)), `${rar(g)}. Its domain holds ${fmtAmt(o.r)} units a turn; at this level it yields ${fmtAmt(o.u)}, uses ${fmtAmt(o.c)} itself, and has ${fmtAmt(left)} to trade or craft.`); });
   const mades = [...made.keys()].sort(ord).map(g => tag(g, esc(fmtAmt(made.get(g))), `${rar(g)}. ${fmtAmt(made.get(g))} made this turn, from its ores and fuel`));
+  const lock = (T.lock && T.lock.get(n)) || new Map(), gneed = g => (gc.gate && gc.gate[gc.rar[g]] || []).map(a => a.length > 1 ? "stone tools" : HG_GOODS[a[0]].name.toLowerCase()).join(" and ");
+  const locks = [...lock.keys()].sort(ord).map(g => tag(g, "🔒", `${rar(g)}. Its domain holds ${fmtAmt(lock.get(g))} units a turn, but mining it needs ${gneed(g)} (had last turn, or stone in its domain)`));
   const chip = (g, list, dir) => { const isIn = dir === "in", amt = isIn ? sumD(list) : sum(list), on = sel && sel.g === g && sel.dir === dir, pays = list.filter(o => o.k === 1).length;
     const tip = isIn ? `${fmtAmt(amt)} units arrive from ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${pays ? `, ${pays === list.length ? "all" : pays} as payment for what it sold` : ""}` : `${fmtAmt(amt)} units sent to ${list.length} municipalit${list.length === 1 ? "y" : "ies"}${pays ? `, ${pays === list.length ? "all" : pays} as payment for what it bought` : ""}`;
     return `<button class="mres hg-good hg-tr ${dir}${on ? " on" : ""}" data-hgtr="${dir}:${g}" aria-pressed="${!!on}" title="${esc(tip + ". Click to see where it moves.")}"><span>${isIn ? "↓" : "↑"} ${esc(HG_GOODS[g].name)}</span><b>${esc(fmtAmt(amt))}</b></button>`; };
@@ -10303,6 +10323,7 @@ function hgGoodsHTML(v){
   return `<div class="hg-econ"><span class="faint">Economy</span> <b>${esc(ecName(e.ec))}</b> <span class="faint">· yields ${gate}% of its potential</span></div>
     ${lacks.length ? `<div class="faint" style="margin:2px 0 4px">${esc(EC_LV[Math.min(6, lvl + 1)])} needs ${esc(lacks.join(", "))}</div>` : ""}
     <div class="hg-gh">From its domain <span class="faint">· units to trade or craft</span></div><div class="mres-list">${nats.join("") || `<span class="faint">Nothing in its domain</span>`}</div>
+    ${locks.length ? `<div class="hg-gh">Not mined <span class="faint">· it lacks the tools (Mining gates)</span></div><div class="mres-list">${locks.join("")}</div>` : ""}
     ${made.size ? `<div class="hg-gh">Made</div><div class="mres-list">${mades.join("")}</div>` : ""}
     ${imp.size ? `<div class="hg-gh">Received <span class="faint">· click one to see where it comes from</span></div><div class="mres-list">${trs(imp, "in").join("")}</div>` : ""}
     ${exp.size ? `<div class="hg-gh">Sent <span class="faint">· click one to see where it goes</span></div><div class="mres-list">${trs(exp, "out").join("")}</div>` : ""}
@@ -10402,7 +10423,7 @@ document.addEventListener("input", e => { const t = e.target; if (!t.dataset || 
 
 // the Economy section's tables (owner, 2026-12-12): each good's class and rarity, and what each economy level needs
 function hgGoodsSetHTML(cfg){ const gc = hgGoodsCfg(cfg), byC = HG_CLS.map((c, ci) => HG_GOODS.map((g, z) => z).filter(z => gc.cls[z] === ci));
-  const rsel = z => { const g = HG_GOODS[z]; if (g.cls === 4) return `<span class="faint">${esc(HG_RAR[gc.rar[z]])} ${g.r != null ? "(always)" : `(one above ${esc(HG_GOODS[g.fromI[0]].name.toLowerCase())})`}</span>`;
+  const rsel = z => { const g = HG_GOODS[z]; if (g.cls === 4) return `<span class="faint">${esc(HG_RAR[gc.rar[z]])} ${g.r != null ? "(always)" : `(${g.bump ? "two" : "one"} above ${esc(HG_GOODS[g.fromI[0]].name.toLowerCase())})`}</span>`;
     return `<select data-hggood="${esc(g.id)}:r" aria-label="${esc(g.name)} rarity">${HG_RAR.map((n, k) => `<option value="${k}"${gc.rar[z] === k ? " selected" : ""}>${esc(n)} (${esc(cfg["worth" + k])})</option>`).join("")}</select>`; };
   const csel = z => { const g = HG_GOODS[z]; if (g.cls === 4) return `<span class="faint">Crafts</span>`;
     return `<select data-hggood="${esc(g.id)}:cls" aria-label="${esc(g.name)} class">${HG_CLS.map((c, ci) => c.id === "craft" ? "" : `<option value="${ci}"${gc.cls[z] === ci ? " selected" : ""}>${esc(HG_CATS[c.cat] === c.name ? c.name : HG_CATS[c.cat] + ": " + c.name)}</option>`).join("")}</select>`; };
@@ -10416,7 +10437,16 @@ function hgGoodsSetHTML(cfg){ const gc = hgGoodsCfg(cfg), byC = HG_CLS.map((c, c
       <td>${(q.goods || []).filter(id => HG_GI[id] != null).map(id => `<span class="hg-pg">${esc(HG_GOODS[HG_GI[id]].name)}<button type="button" data-hgreqx="${k}:${esc(id)}" aria-label="Remove ${esc(HG_GOODS[HG_GI[id]].name)}">×</button></span>`).join("")}
         <select data-hgreqadd="${k}" aria-label="Add a particular good to ${esc(EC_LV[k + 1])}"><option value="">Add…</option>${HG_GOODS.filter(g => !(q.goods || []).includes(g.id)).map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}</select></td></tr>`).join("")}
     </tbody></table></div>`;
-  return goods + req; }
+  const gt = cfg.gates, opt = ["stone", ...HG_GOODS.filter(g => !hgGem(g)).map(g => g.id)];
+  const gems = k => HG_GOODS.map((g, z) => z).filter(z => hgGem(HG_GOODS[z]) && gc.rar[z] === k).map(z => HG_GOODS[z].name);
+  const gates = `<h5 class="hg-h5">Mining gates <span class="faint">· a precious stone of each rarity is mined only by a municipality with access to all of these (stone in its domain, or any of them last turn: made, bought, or used up); stone tools are any worked stone</span> <button type="button" class="linkbtn" data-hggatereset>Reset</button></h5>
+    <div class="hg-scroll"><table class="mtab hg-tab hg-req"><thead><tr><th>Rarity</th><th>Needs</th><th>Its precious stones</th></tr></thead><tbody>
+    ${HG_RAR.map((n, k) => { const l = Array.isArray(gt[k]) ? gt[k] : [], gs = gems(k); return `<tr><th class="rn">${esc(n)}</th>
+      <td>${l.map(id => `<span class="hg-pg">${esc(hgGateName(id))}<button type="button" data-hggatex="${k}:${esc(id)}" aria-label="Remove ${esc(hgGateName(id))}">×</button></span>`).join("") || `<span class="faint">Nothing: anyone mines them</span> `}
+        <select data-hggateadd="${k}" aria-label="Add a requirement for ${esc(n)} stones"><option value="">Add…</option>${opt.filter(id => !l.includes(id)).map(id => `<option value="${esc(id)}">${esc(hgGateName(id))}</option>`).join("")}</select></td>
+      <td class="faint">${esc(gs.join(", ") || "none")}</td></tr>`; }).join("")}
+    </tbody></table></div>`;
+  return goods + req + gates; }
 // ---------- the History generator panel (above the map) ----------
 function renderWorldPanel(){
   const el = $("#worldPanel"); if (!el) return; el.hidden = !HS.open; const tg = $("#worldToggle"); if (tg){ tg.classList.toggle("on", HS.open); tg.setAttribute("aria-expanded", HS.open); }
@@ -10574,6 +10604,8 @@ function worldPanelClick(e){
   if (hgDragged) return;
   const rx = t.closest("[data-hgreqx]"); if (rx){ const [k, id] = rx.dataset.hgreqx.split(":"), q = cfg.req[+k]; q.goods = (q.goods || []).filter(x => x !== id); saveWorld(); renderWorldPanel(); return; }
   if (t.closest("[data-hgreqreset]")){ cfg.req = clone(HG_REQ_DEF); saveWorld(); renderWorldPanel(); return; }
+  const gx = t.closest("[data-hggatex]"); if (gx){ const [k, id] = gx.dataset.hggatex.split(":"); cfg.gates[k] = (cfg.gates[k] || []).filter(x => x !== id); if (!cfg.gates[k].length) delete cfg.gates[k]; saveWorld(); renderWorldPanel(); return; }
+  if (t.closest("[data-hggatereset]")){ cfg.gates = clone(HG_GATE_DEF); saveWorld(); renderWorldPanel(); return; }
   if (t.closest("[data-hggoodsreset]")){ cfg.goods = {}; saveWorld(); renderWorldPanel(); return; }
   const md = t.closest("[data-hgmkmode]"); if (md){ const k = md.dataset.hgmkmode; if (cfg.hold[k]) delete cfg.hold[k]; else cfg.hold[k] = true; saveWorld(); renderWorldPanel(); return; }
   const mo = t.closest("[data-hgmkon]"); if (mo){ const k = mo.dataset.hgmkon; if (cfg.off[k]) delete cfg.off[k]; else cfg.off[k] = true; saveWorld(); renderWorldPanel(); return; }
@@ -10602,6 +10634,7 @@ function worldPanelChange(e){
   if (t.dataset.hggood){ const [id, f] = t.dataset.hggood.split(":"), o = cfg.goods[id] = cfg.goods[id] || {}; o[f] = +t.value; const g = HG_GOODS[HG_GI[id]];
     if (o.cls === g.cls) delete o.cls; if (o.r === g.r) delete o.r; if (!Object.keys(o).length) delete cfg.goods[id]; saveWorld(); renderWorldPanel(); return; }
   if (t.dataset.hgreq){ const [k, c] = t.dataset.hgreq.split(":"), x = Math.round(+t.value); if (t.value !== "" && isFinite(x) && x >= 0){ cfg.req[+k][c] = Math.min(60, x); if (!x) delete cfg.req[+k][c]; saveWorld(); } renderWorldPanel(); return; }
+  if (t.dataset.hggateadd){ const k = +t.dataset.hggateadd, id = t.value; if (id === "stone" || (HG_GI[id] != null && !hgGem(HG_GOODS[HG_GI[id]]))){ cfg.gates[k] = [...new Set([...(cfg.gates[k] || []), id])]; saveWorld(); } renderWorldPanel(); return; }
   if (t.dataset.hgreqadd){ const k = +t.dataset.hgreqadd, id = t.value; if (HG_GI[id] != null){ const q = cfg.req[k]; q.goods = [...new Set([...(q.goods || []), id])]; saveWorld(); } renderWorldPanel(); return; }
   if (t.dataset.hgforce){ const id = t.dataset.hgforce; if (t.checked) cfg.force[id] = 0; else delete cfg.force[id]; saveWorld(); renderWorldPanel(); return; }
   if (t.dataset.hgforcey){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ cfg.force[t.dataset.hgforcey] = Math.round(x); saveWorld(); } return; }
