@@ -9074,9 +9074,10 @@ const HG_SECTIONS = [
     ["wpnFall", "Domain weapons fall off", "power", "A domain hex's share of the domain's weapons is 1 ÷ (1 + hexes from the municipality)^this, so the heartland is well defended and the edge isn't", 0, 10, 0.1, 1.5],
     "Attacks: Attack Power is the sum of the weapons' powers. The attacker's attack weapons meet the defending hex's weapons (times its walls); the larger wins, a tie holds. The loser loses every weapon it used; the winner loses weapons worth the loser's power, cheapest first.",
     ["aggr", "Aggression", "% a turn", "The chance a nation attacks in a turn. Every municipality of it with attack weapons on a border attacks the weakest enemy hex beside its domain.", 0, 100, 1, 10],
+    ["defBoost", "Defence boost", "%", "Every defender's power is raised by this much, walls or not (after the walls multiply it)", 0, 1000, 1, 10],
     ["pushMax", "Hexes an attack can take", "hexes", "A winning attack pushes on toward the enemy municipality with what weapons it has left, up to this many hexes in a turn", 1, 50, 1, 3],
     ["conqKeep", "Conquered who remain", "%", "This share of a conquered hex's people stays", 0, 100, 1, 25],
-    ["conqSend", "Settlers", "× those who remain", "The conquering nation sends this many times those who remain, a cross-section of its people (species and cultures) taken from its hexes nearest the conquered one. Not created from nothing.", 0, 100, 0.1, 1],
+    ["conqSend", "Settlers", "× those who remain", "The conquering nation sends this many times those who remain (owner: 2, so 100 who stay bring 200), a cross-section of its people (species and cultures) taken from its hexes nearest the conquered one. Not created from nothing.", 0, 100, 0.1, 2],
     ["conqFrom", "Settlers come from within", "hexes", "How far from the conquered hex the settlers are gathered", 1, 30, 1, 6],
     ["conqTake", "Settlers a hex can give", "% of its people", "", 1, 100, 1, 30],
     "Walls: only a City or larger, at Wealthy or above, builds them, one on each line between two hexes: first around its own hex, then on its domain's lines facing another nation. Below either, one of its walls crumbles a turn. A wall no longer on its domain's border is lost and must be paid for again.",
@@ -9116,6 +9117,7 @@ function hgCfg(){
   if (!(typeof h.farmAt === "number" && isFinite(h.farmAt) && h.farmAt >= 0)) h.farmAt = null;
   // the goods-for-goods economy (2026-12-12): each good's class and rarity, each level's needs; road traffic is now counted in worth, so the old thresholds go
   if (h.econV !== 2){ for (const k of ["roadTrack", "roadRoute", "roadMajor"]) h[k] = HG_FIELDS[k][7]; h.econV = 2; }
+  if (h.warV !== 2){ h.conqSend = HG_FIELDS.conqSend[7]; h.warV = 2; } // settlers are 2× those who remain (owner, 2026-12-13)
   if (!h.goods || typeof h.goods !== "object" || Array.isArray(h.goods)) h.goods = {};
   if (!Array.isArray(h.req) || h.req.length !== 6) h.req = clone(HG_REQ_DEF);
   return h;
@@ -9522,7 +9524,7 @@ function hgCore(I, post){
       // a domain hex's share of its domain's weapons: by the falloff, out from the municipality
       const fall = Math.max(0, C.wpnFall), wsum = new Float64Array(NM), wt = i => 1 / Math.pow(1 + DD[i], fall);
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) wsum[n] += wt(i); }
-      const defOf = i => { const n = DOM[i], sh = wsum[n] > 0 ? wt(i) / wsum[n] : 0, own = i === MU[n].i; return {n, sh, own, p: (ap(WD, n) * sh + (own ? ap(WK, n) : 0)) * Math.max(1, wallsOn(i))}; };
+      const defOf = i => { const n = DOM[i], sh = wsum[n] > 0 ? wt(i) / wsum[n] : 0, own = i === MU[n].i; return {n, sh, own, p: (ap(WD, n) * sh + (own ? ap(WK, n) : 0)) * Math.max(1, wallsOn(i)) * (1 + Math.max(0, C.defBoost) / 100)}; };
       // attacks: nations in a random order; each attacks this turn by its culture's Aggression
       BAT = []; const roots = [...new Set(live.map(n => NA[n]))];
       for (let k = roots.length - 1; k > 0; k--){ const j = Math.floor(warRnd() * (k + 1)); [roots[k], roots[j]] = [roots[j], roots[k]]; }
@@ -9537,7 +9539,7 @@ function hgCore(I, post){
             BAT.push([n, b, best, A, D, win ? 1 : 0, wallsOn(best)]); WSTAT.battles++;
             if (win){ lose(WA, n, D, 1); for (let t = 0; t < 4; t++){ WD[b * 4 + t] *= 1 - d.sh; if (d.own) WK[b * 4 + t] = 0; } conquer(best, n, r, cu, y); WSTAT.taken++; }
             else { for (let t = 0; t < 4; t++) WA[n * 4 + t] = 0; const used = ap(WD, b) * d.sh + (d.own ? ap(WK, b) : 0);
-              if (used > 0){ const f = Math.min(1, A / Math.max(1, wallsOn(best)) / used); for (let t = 0; t < 4; t++){ const j = b * 4 + t; WD[j] -= WD[j] * d.sh * f; if (d.own) WK[j] -= WK[j] * f; } } break; }
+              if (used > 0){ const f = Math.min(1, A / Math.max(1, wallsOn(best)) / (1 + Math.max(0, C.defBoost) / 100) / used); for (let t = 0; t < 4; t++){ const j = b * 4 + t; WD[j] -= WD[j] * d.sh * f; if (d.own) WK[j] -= WK[j] * f; } } break; }
             // push on: the enemy hex beside it nearest its own municipality
             const from = best; best = -1; let bd = Infinity; nbrs(from, v => { if (enemy(v, r, cu) && DD[v] < bd){ bd = DD[v]; best = v; } }); if (!(ap(WA, n) > 0)) break; } } }
     };
@@ -10011,7 +10013,7 @@ function hgColouring(){
       return vw.tot[v] >= 1 ? [28, 30, 38, 120] : [0, 0, 0, 0]; }}; }
   const W = mapSt.showNations ? hgWar() : null; if (W){ const mu = hgMu(), key = `nat:${HG.rev}:${HG.at}`;
     return {key, alpha: 1, color: v => { const n = mu.dom.get(v), r = n == null ? -1 : W.na[n]; if (r < 0) return vw.tot[v] >= 1 ? [28, 30, 38, 110] : [0, 0, 0, 0];
-      const c = W.col.get(r); return [c[0], c[1], c[2], mu.at.has(v) ? 235 : 170]; }}; }
+      const c = W.col.get(r), f = hgNatTone(v, W.pat.get(r)); return [Math.min(255, Math.round(c[0] * f)), Math.min(255, Math.round(c[1] * f)), Math.min(255, Math.round(c[2] * f)), mu.at.has(v) ? 240 : 200]; }}; }
   const r = HG.res, sn = r.snaps[HG.at], N = M.N, only = HG.only != null && sn.tot[HG.only] >= 1 ? HG.only : null, onlyC = HG.onlyC != null && sn.ctot && sn.ctot[HG.onlyC] >= 1 ? HG.onlyC : null;
   const key = `hg:${HG.rev}:${HG.at}:${HG.only ?? ""}:${HG.onlyC ?? ""}`;
   if (!vw.shade || vw.shade.key !== key){ // what each hex shows (people, culture) and the range to normalize over
@@ -10108,6 +10110,12 @@ function hgAccess(){
 }
 // ---------- war in a run (owner, 2026-12-13) ----------
 const HG_WPN = ["Wood", "Wood and stone", "Copper", "Bronze"];
+// a nation's pattern over its hexes (owner, 2026-12-13: nations are solid on a hex, so a subtle pattern tells neighbours apart): stripes about a hex wide
+// in one of three directions, dots, a checker, or plain. Worked from each hex's latitude and longitude, so it holds on the flat map and the globe.
+function hgNatTone(v, p){ const w = Math.sqrt(41253 / M.N) * 1.15, la = M.clat[v], lo = M.clon[v] * Math.cos(la * Math.PI / 180);
+  const st = a => { const r = a * Math.PI / 180; return Math.floor((lo * Math.cos(r) + la * Math.sin(r)) / w) & 1; };
+  const odd = p === 0 ? st(0) : p === 1 ? st(60) : p === 2 ? st(120) : p === 3 ? ((Math.floor(la / w) & 1) && (Math.floor(lo / w) & 1)) : p === 4 ? (Math.floor(la / w) + Math.floor(lo / w)) & 1 : 0;
+  return odd ? 1.13 : 0.94; }
 // the war in the snapshot on the slider: each municipality's nation and weapons, the nations (named for their largest municipality,
 // coloured as a shade of their culture's colour), the walls and the battles of the latest turn
 function hgWar(){
@@ -10116,17 +10124,24 @@ function hgWar(){
   const r = HG.res, mu = hgMu(), nats = new Map();
   for (const e of mu.byN.values()){ if (e.ruin) continue; const g = tr.wna[e.n]; if (g < 0) continue; let o = nats.get(g); if (!o) nats.set(g, o = {r: g, cu: tr.wnc[e.n], munis: [], pop: 0, cap: e.n, capPop: -1});
     const x = (e.pop || 0) + (e.dom || 0); o.munis.push(e.n); o.pop += x; if (x > o.capPop){ o.capPop = x; o.cap = e.n; } }
-  const col = new Map(), byCu = new Map(); [...nats.values()].sort((a, b) => b.pop - a.pop).forEach(o => { const k = byCu.get(o.cu) || 0; byCu.set(o.cu, k + 1);
-    const c = hgCultureColor(o.cu), f = k === 0 ? 1 : 0.55 + 0.9 * ((k * 0.618) % 1); col.set(o.r, c.map(x => Math.max(0, Math.min(255, Math.round(x * f))))); });
+  // each nation its own colour (owner, 2026-12-13): hues by the golden angle, largest nation first, in three tones; and one of six patterns
+  const col = new Map(), pat = new Map(); [...nats.values()].sort((a, b) => b.pop - a.pop).forEach((o, k) => { col.set(o.r, hsl((k * 137.508 + 25) % 360, [70, 55, 80][Math.floor(k / 7) % 3], [52, 42, 62][Math.floor(k / 3) % 3])); pat.set(o.r, k % 6); });
   const bat = []; for (let q = 0; q + 6 < tr.bat.length; q += 7) bat.push({a: tr.bat[q], b: tr.bat[q + 1], v: tr.bat[q + 2], A: tr.bat[q + 3], D: tr.bat[q + 4], win: !!tr.bat[q + 5], walls: tr.bat[q + 6]});
   const L = r.landList, walls = new Map(); for (let q = 0; q < tr.wlu.length; q++){ const u = L[tr.wlu[q]], v = L[tr.wlv[q]]; for (const c of [u, v]) walls.set(c, (walls.get(c) || 0) + 1); }
-  return vw.war = {tr, na: tr.wna, nats, col, bat, walls, name: g => { const o = nats.get(g); return o ? "the Nation of " + r.munis[o.cap].name : ""; }};
+  return vw.war = {tr, na: tr.wna, nats, col, pat, bat, walls, name: g => { const o = nats.get(g); return o ? "the Nation of " + r.munis[o.cap].name : ""; }};
 }
 const hgWpn = (w, n, off) => [0, 1, 2, 3].map(t => w[n * 12 + off + t]);
 const hgWpnPow = (a, wpv) => a.reduce((x, c, t) => x + c * (wpv ? wpv[t] : 0), 0);
 // on the map: walls (a light stone line on each walled line between two hexes) and the latest turn's battles (red: taken, white: held)
 function hgWarDraw(ctx, pj, cellPx, inView){
   if (!HG.res || !HG.show || !M) return; const W = hgWar(); if (!W) return; const d = mapDpr, L = HG.res.landList, tr = W.tr;
+  if (mapSt.showNations && cellPx >= 2.5){ const mu = hgMu(); ctx.beginPath(); // a dark line around each nation's territory
+    for (const [v, n] of mu.dom){ const a = W.na[n]; if (a < 0) continue;
+      for (let k = 0; k < M.cnt[v]; k++){ const w = M.nb[v * 6 + k]; if (w < 0) continue; const m = mu.dom.get(w), b = m == null ? -1 : W.na[m]; if (b === a || (b >= 0 && w < v)) continue;
+        const P = cellCentreScreen(pj, v), Q = cellCentreScreen(pj, w);
+        for (let c = 0; c < P.length && c < Q.length; c++){ const p = P[c], o = Q[c]; if (!inView(p)) continue; const dx = o[0] - p[0], dy = o[1] - p[1], len = Math.hypot(dx, dy); if (!len || len > 80 * d * Math.max(1, cellPx)) continue;
+          const h = len / (2 * Math.sqrt(3)), nx = -dy / len * h, ny = dx / len * h, mx = p[0] + dx / 2, my = p[1] + dy / 2; ctx.moveTo(mx - nx, my - ny); ctx.lineTo(mx + nx, my + ny); } } }
+    ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = 1.6 * d; ctx.stroke(); }
   if (mapSt.showWalls && cellPx >= 1.2 && tr.wlu.length){ ctx.beginPath();
     for (let q = 0; q < tr.wlu.length; q++){ const v = L[tr.wlu[q]], w = L[tr.wlv[q]], P = cellCentreScreen(pj, v), Q = cellCentreScreen(pj, w);
       for (let c = 0; c < P.length && c < Q.length; c++){ const p = P[c], o = Q[c]; if (!inView(p)) continue; const dx = o[0] - p[0], dy = o[1] - p[1], len = Math.hypot(dx, dy); if (!len || len > 80 * d * Math.max(1, cellPx)) continue;
