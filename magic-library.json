@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T14:32:19.440Z",
+  "savedAt": "2026-12-13T15:37:10.585Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5317,26 +5317,120 @@
       ]
     },
     {
-      "id": "dial-mxlxz1d5w7y",
-      "name": "Reciprocity",
-      "q": "",
-      "vars": [],
+      "id": "dial-war-arm",
+      "name": "Armament",
+      "q": "How willing is it to make weapons?",
+      "vars": [
+        "armShare",
+        "wpnAtk"
+      ],
       "features": [
         {
-          "name": "Warlike",
+          "name": "Unarmed",
+          "mults": {
+            "armShare": 0
+          },
+          "eq": {
+            "armShare": true
+          }
+        },
+        {
+          "name": "Hunters' arms",
+          "mults": {
+            "armShare": 0.5
+          }
+        },
+        {
+          "name": "Armed",
           "mults": {}
         },
+        {
+          "name": "Militarist",
+          "mults": {
+            "armShare": 2.5,
+            "wpnAtk": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "dial-war-aggr",
+      "name": "Aggression",
+      "q": "How willing is it to attack other cultures?",
+      "vars": [
+        "aggr",
+        "wpnKeep",
+        "wpnAtk"
+      ],
+      "features": [
         {
           "name": "Peaceful",
+          "mults": {
+            "aggr": 0,
+            "wpnAtk": 0.25,
+            "wpnKeep": 1.5
+          },
+          "eq": {
+            "aggr": true
+          }
+        },
+        {
+          "name": "Defensive",
+          "mults": {
+            "aggr": 0.3,
+            "wpnAtk": 0.5
+          }
+        },
+        {
+          "name": "Opportunist",
           "mults": {}
         },
         {
-          "name": "Stoic",
+          "name": "Conquering",
+          "mults": {
+            "aggr": 4,
+            "wpnAtk": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "dial-war-fort",
+      "name": "Fortification",
+      "q": "How willing is it to build walls?",
+      "vars": [
+        "fortShare"
+      ],
+      "features": [
+        {
+          "name": "Open",
+          "mults": {
+            "fortShare": 0
+          },
+          "eq": {
+            "fortShare": true
+          }
+        },
+        {
+          "name": "Palisades",
+          "mults": {
+            "fortShare": 0.5
+          }
+        },
+        {
+          "name": "Walled",
           "mults": {}
+        },
+        {
+          "name": "Fortress",
+          "mults": {
+            "fortShare": 2.5
+          }
         }
       ]
     }
   ],
+  "warDials": true,
   "habitatMult": {
     "climate": 1.25,
     "terrain": 1.25,
