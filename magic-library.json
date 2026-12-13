@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-13T04:08:33.687Z",
+  "savedAt": "2026-12-13T14:31:22.959Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -5313,6 +5313,22 @@
           "eq": {
             "xeno": true
           }
+        }
+      ]
+    },
+    {
+      "id": "dial-mxlxz1d5w7y",
+      "name": "New dial",
+      "q": "",
+      "vars": [],
+      "features": [
+        {
+          "name": "Feature 1",
+          "mults": {}
+        },
+        {
+          "name": "Feature 2",
+          "mults": {}
         }
       ]
     }
