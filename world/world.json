@@ -230,7 +230,7 @@
     "riverFish": 0.1,
     "greatFish": 0.2,
     "lakeFish": 0.15,
-    "farmFind": 175,
+    "farmFind": 180,
     "foodYield": 1,
     "crowd": 1,
     "mix": 50,
@@ -447,7 +447,10 @@
     "seaDays6": 30,
     "windEff": 10,
     "curEff": 100,
-    "seaSlow": 50
+    "seaSlow": 50,
+    "farmPctX": 0.5,
+    "gemCost": 1,
+    "gemMult": 2
   },
   "sim": {
     "kind": "settlements",
