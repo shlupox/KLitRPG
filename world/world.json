@@ -152,10 +152,9 @@
     "origins": {}
   },
   "hg": {
-    "span": 100000,
+    "span": 50000,
     "step": 100,
     "snaps": 21,
-    "waterMi": 300,
     "seed": 583649,
     "forage": 0.02,
     "foodMin": 0.01,
@@ -437,7 +436,18 @@
     "farmPct": 0.001,
     "farmTeach": 1,
     "farmLearn": 500,
-    "farmResAt": 40900
+    "farmResAt": 13400,
+    "seaX": 1,
+    "seaDays0": 7,
+    "seaDays1": 8,
+    "seaDays2": 10,
+    "seaDays3": 12,
+    "seaDays4": 15,
+    "seaDays5": 20,
+    "seaDays6": 30,
+    "windEff": 10,
+    "curEff": 100,
+    "seaSlow": 50
   },
   "sim": {
     "kind": "settlements",
