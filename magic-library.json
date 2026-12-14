@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:30:42.250Z",
+  "savedAt": "2026-12-14T16:31:17.533Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1037,7 +1037,8 @@
         "y": 47200,
         "muni": "Dimstask"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Removing rot, blight, and decay. Dispelling magical taint on an area, person, or object."
     },
     {
       "id": "college-mxmneozowkp",
