@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:23:00.800Z",
+  "savedAt": "2026-12-14T17:23:47.268Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1082,8 +1082,8 @@
       "id": "college-mxmneozpzl1",
       "systemId": "adjuration",
       "schoolId": "primordials",
-      "name": "Wayfinding",
-      "desc": "Dead reckoning, reading the land and the weather. Founded at Trosern in year 48,000.",
+      "name": "Latents",
+      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise",
       "place": {
         "cell": 1158,
         "y": 48000,
