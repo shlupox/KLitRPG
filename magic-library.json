@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:55:54.799Z",
+  "savedAt": "2026-12-14T16:56:03.532Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1136,7 +1136,6 @@
       "systemId": "adjuration",
       "schoolId": "adjuration",
       "name": "Earthblood",
-      "desc": "Stone, earth and metal. Founded at a place without a name in year 48,302.",
       "place": {
         "cell": 222627,
         "y": 48302,
