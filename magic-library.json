@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:56:03.532Z",
+  "savedAt": "2026-12-14T16:56:44.383Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1135,7 +1135,7 @@
       "id": "college-mxmneozpjes",
       "systemId": "adjuration",
       "schoolId": "adjuration",
-      "name": "Earthblood",
+      "name": "Pyromancy",
       "place": {
         "cell": 222627,
         "y": 48302,
