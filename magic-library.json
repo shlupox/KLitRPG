@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:21:12.199Z",
+  "savedAt": "2026-12-14T17:21:39.571Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -920,19 +920,6 @@
         "cell": 229222,
         "y": 45501,
         "muni": ""
-      },
-      "founded": true
-    },
-    {
-      "id": "college-mxmneozmx1w",
-      "systemId": "adjuration",
-      "schoolId": "necromancy",
-      "name": "Mending",
-      "desc": "Healing magic, which belongs wholly to necromancy. Founded at Theyas in year 45,600.",
-      "place": {
-        "cell": 207197,
-        "y": 45600,
-        "muni": "Theyas"
       },
       "founded": true
     },
