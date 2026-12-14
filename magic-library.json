@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:06:09.307Z",
+  "savedAt": "2026-12-14T17:08:04.772Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1123,7 +1123,7 @@
       "systemId": "adjuration",
       "schoolId": "adjuration",
       "name": "Arcana",
-      "desc": "Water, ice and states of matter. Founded at Staki in year 48,200.",
+      "desc": "Manipulating raw magic. The most flexible of all magic schools, but lacking in potency. Bits of all other schools are present. Typically simpler to cast, but weaker as a result.",
       "place": {
         "cell": 160145,
         "y": 48200,
