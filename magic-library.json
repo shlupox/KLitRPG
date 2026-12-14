@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:46:56.935Z",
+  "savedAt": "2026-12-14T16:48:26.484Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1057,8 +1057,8 @@
       "id": "college-mxmneozopw8",
       "systemId": "adjuration",
       "schoolId": "enchantment",
-      "name": "Binding",
-      "desc": "Spells bound into objects, places and people. Founded at Megran in year 47,500.",
+      "name": "Artificing",
+      "desc": "Preparing sturdy and reliable inanimate objects to bind with degrees of spells.",
       "place": {
         "cell": 167521,
         "y": 47500,
@@ -1175,7 +1175,6 @@
       "systemId": "adjuration",
       "schoolId": "enchantment",
       "name": "Charging",
-      "desc": "Magical charges and batteries. Founded at Leijupain in year 48,800.",
       "place": {
         "cell": 231255,
         "y": 48800,
