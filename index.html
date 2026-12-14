@@ -9223,11 +9223,11 @@ const HG_SECTIONS = [
     ["disHop", "Spread time", "months a hex", "How long it takes to pass on: sets the years an outbreak is active", 0.1, 1200, 0.1, 2],
     ["disImm", "Immunity", "years", "A struck hex can't be struck by the same kind again for this long", 0, 100000, 10, 150],
   ]},
-  {name: "Magic", note: "Spells are founded by moments in history (owner, 2026-12-14): a wall raised, a precious stone first mined, a new trade partner, a battle won or lost, a disease ended, a town grown or grown richer, and more. From the timeline's Spell research marker the run spreads the target number of spells over the years left, evenly over the schools. A school's first spell founds the school, a wonder, and the hub of its mana veins; a college (one discipline of its school) is founded the same way and is a wonder and a secondary hub. The first spell of all is the Second Dawn of Magic. Founding replaces every spell and college in the Library except spells you placed on the map yourself. The mana veins only draw the network; they change nothing in the run.", fields: [
+  {name: "Magic", note: "Spells are founded by moments in history (owner, 2026-12-14): a wall raised, a precious stone first mined, a new trade partner, a battle won or lost, a disease ended, a town grown or grown richer, and more. From the timeline's Spell research marker the run spreads the target number of spells over the years left, evenly over the schools. A school's first spell founds the school, a wonder, and the hub of its mana veins; the colleges are yours, made in the Library (the generator founds none): each takes the spells whose effects its name and description name, and is founded, a wonder and a secondary hub, where its first spell is. A spell that fits no college is wild, of its school only. The first spell of all is the Second Dawn of Magic. Founding replaces every spell in the Library except spells you placed on the map yourself; colleges are kept. The mana veins only draw the network; they change nothing in the run.", fields: [
     ["spMode", "Found spells", "", "At the end of each run, or only when you click Found spells below (it uses the run on the map, so you can found again with other settings without running history again)", 0, 0, 0, "run", [["run", "At the end of each run"], ["hand", "Only with the button"]]],
     ["spTarget", "Target spells", "spells", "How many spells the run tries to found from the Spell research marker to its end. It comes close, not exact.", 0, 2000, 1, 120],
     ["spStory", "Personal stories", "% of spells", "The share of the Target spells founded by a person's story rather than a moment in history: a deed by one of the six experientials (Diligence, Generosity, Lust, Greed, Gluttony, Wrath), at a random year on any hex where people live then. Experientials play no part in magic; the story is only how the spell came to be.", 0, 100, 1, 45],
-    ["spColleges", "Colleges per school", "colleges", "Each school founds up to this many colleges, each for one discipline of the school (its themes are set per school; up to 5 or 6 each)", 0, 6, 1, 3],
+    ["spInCol", "In colleges", "% of spells", "How often a spell is made for one of its school's colleges (yours, from the Library: the generator founds none). The rest come from the school's other disciplines; such a spell joins a college whose effects it fits, and is otherwise wild, of its school but no college. A college takes the effects its name and description name.", 0, 100, 1, 70],
     ["spLean", "Moments lean", "×", "A moment makes the schools in its row of the table below this many times as likely to found its spell. The schools still come out roughly even: one that falls behind its share is favoured.", 1, 100, 0.5, 3],
     "Mana veins: paths over the hexes from each school's hub to its colleges, from each college to its spells (spells in no college to their school), and between nearby spells",
     ["veinMi", "Cross veins within", "miles", "Spells this close together are joined by a fainter vein, whatever their school. 0: none.", 0, 5000, 10, 400],
@@ -10562,10 +10562,26 @@ const SP_PRACT = {sense: ["Detect Life", "Detect Magic", "Locate Object", "Find 
   unmake: ["Disintegrate", "Unmake", "Erase"]};
 const SP_FANCY = 0.12;
 // matching a college you made to a discipline: words that say what an effect is, beyond its names, and words that say nothing
-const SP_EFF_WORDS = {weather: "lightning thunder sky wind cloud snow rain storm", element: "fire flame lightning ice water earth air", mend: "heal healing cure wounds", ward: "protect protection guard defence defense",
-  sense: "detect find divination scry scrying", mind: "emotion emotions thought thoughts charm fear", raise: "undead corpse corpses dead", carry: "travel teleport", self: "travel speed",
-  bio: "poison sleep drug potion", age: "decay aging", foresee: "future prophecy fate", illusion: "deception disguise", harm: "attack combat battle war", helper: "servant golem construct"};
-const SP_STOP = new Set("the and for from with that this its are was not but all any can one two out who how why what into onto over under than then them they their there these those of to in on at by or".split(" ")); // the share of spells given a poetic, place or personal name instead
+const SP_EFF_WORDS = {weather: "lightning thunder sky wind cloud snow rain storm", element: "fire flame flames lightning ice water earth air gas gases liquid liquids heat temperature pyromancy aquatics",
+  mend: "heal healing cure wounds stabilize regrow organs limbs", ward: "protect protecting protection guard defence defense defensive attacks", sense: "detect find divining divination scry reveal revealing truths nature location direction presence tracking",
+  mind: "emotion emotions thought thoughts charm fear opinion sentiment mental befuddle befuddling focus", raise: "undead corpse corpses dead reanimate reanimated", carry: "travel teleport",
+  self: "travel speed", bio: "poison sleep drug potion diseases", age: "aging speed reverse halt", foresee: "future prophecy fate revelation", illusion: "deception disguise illusions sensory",
+  harm: "attack wound", helper: "servant golem construct automation", kill: "death", speakdead: "souls spirits", write: "memories memory forget remove removing teach teaching knowledge learn",
+  command: "behavior behaviour control controlling compel", hinder: "dampen dampening weaken", senses: "senses stimulus perceive", message: "communication minds speech images send distances",
+  system: "latent latents potential experientials values clarity understand", store: "accumulation enhance enhancing effectiveness charge enchant enchanting bind artifact objects",
+  move: "telekinesis objects velocity willing", shape: "materials rigid malleable surface texture condense condensing", void: "suspended suspend extracting storage",
+  dispel: "dispelling taint purge purging rot blight decay", minor: "light lighting sound raw simple simpler", restore: "copying copy"};
+const SP_STOP = new Set("harm place places thing things against person persons people area given set amount ability degrees varying levels higher advanced users the and for from with that this its are was not but all any can one two out who how why what into onto over under than then them they their there these those of to in on at by or".split(" ")); // the share of spells given a poetic, place or personal name instead
+// a college's effects from its name and description (owner, 2026-12-14): each effect scores the words it shares with them, a word counting
+// less the more effects use it, and a little more for an effect common in the college's school; the best, and any scoring at least half
+// as well (up to four)
+const spWd = t => new Set((String(t || "").toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !SP_STOP.has(w)).map(w => w.slice(0, 5)));
+let spEW = null;
+function spColEffects(c){ if (!spEW){ const m = new Map(CRAFT_EFFECTS.map(e => [e[0], spWd([e[1], ...(SP_PRACT[e[0]] || []), SP_EFF_WORDS[e[0]] || ""].join(" "))])), df = new Map();
+    for (const set of m.values()) for (const w of set) df.set(w, (df.get(w) || 0) + 1); spEW = {m, df}; }
+  const W = spWd(c.name + " " + (c.desc || "")), out = [];
+  for (const e of CRAFT_EFFECTS){ let x = 0; for (const w of W) if (spEW.m.get(e[0]).has(w)) x += 1 / spEW.df.get(w); if (x > 0) out.push([e[0], x + (e[4].includes(c.schoolId) ? 0.25 : 0)]); }
+  out.sort((a, b) => b[1] - a[1]); return out.filter(o => o[1] * 2 >= out[0][1]).slice(0, 4).map(o => o[0]); }
 const SP_THINGS = {palladium: ["the Wall", "the Gate", "Iron", "the Vigil", "Salt"], animation: ["Clay", "the Loom", "Brass", "the Wheel"], panosophy: ["Glass", "the Lamp", "Ages", "the Archive"],
   enchantment: ["Rings", "the Seal", "Amber", "the Knot"], adjuration: ["Ash", "the Tide", "Thunder", "Cinders"], neuromancy: ["Dreams", "the Mask", "Echoes", "Moths"],
   necromancy: ["Bone", "the Grave", "Blood", "Lichen"], primordials: ["Winds", "the Road", "Stars", "the Deep"]};
@@ -10673,10 +10689,11 @@ function spFound(){
   const keep = lib.spells.filter(sp => sp.place && sp.place.manual), keepCol = new Set(keep.map(sp => sp.collegeId).filter(Boolean));
   const oldIds = new Set(lib.spells.map(sp => sp.id)); keep.forEach(sp => oldIds.delete(sp.id));
   // colleges you made yourself are kept and filled first (owner, 2026-12-14); only founded ones are replaced
-  lib.colleges = lib.colleges.filter(c => keepCol.has(c.id) || !c.founded); sys.schools.forEach(sc => delete sc.place);
+  // the generator founds no colleges (owner, 2026-12-14): every college is yours, kept, and filled by fit; a spell that fits none is wild
+  lib.colleges.forEach(c => delete c.founded); sys.schools.forEach(sc => delete sc.place);
   r.wonders = (r.wonders || []).filter(w => !String(w.id).startsWith("spell:"));
   const spells = [], names = new Set(keep.map(sp => sp.name)), schools = sys.schools, nS = schools.length, quota = Math.max(1, target / nS), cnt = new Map(schools.map(sc => [sc.id, 0]));
-  const cols = new Map(schools.map(sc => [sc.id, new Map()])); // school → discipline → college
+  const cols = new Map(schools.map(sc => [sc.id, new Map()])), colN = new Map(); // school → discipline → college; spells in each college
   // each school's disciplines; a college of your own takes the place of the discipline its name and description best match (its effects and
   // settings), or, matching none, every effect of its school; effects of spells already in it come along. It counts toward Colleges per school.
   const DS = new Map(), wd = t => new Set((String(t || "").toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !SP_STOP.has(w)).map(w => w.slice(0, 5)));
@@ -10684,13 +10701,14 @@ function spFound(){
   const hits = (W, set) => { let n = 0; for (const w of W) if (set.has(w)) n++; return n; };
   for (const sc of schools){ let D = (SP_DISC[sc.id] || craftCommon(sc.id).map(e => [e[1].replace(/ \(.*\)$/, ""), "", [e[0]], {}])).slice(); if (!D.length) D.push(["Workings", "", ["minor"], {}]);
     const all = [...new Set(D.flatMap(d => d[2]))];
-    for (const c of lib.colleges.filter(c => !c.founded && c.systemId === sys.id && c.schoolId === sc.id && c.name)){
+    for (const c of lib.colleges.filter(c => c.systemId === sys.id && c.schoolId === sc.id && c.name)){
       if (c.place && !c.place.manual) delete c.place;
       const W = wd(c.name + " " + (c.desc || "")); let best = null, bs = 0;
       for (const d of D){ if (d.own) continue; const dn = wd(d[0]);
         const sc0 = (dn.size && [...dn].every(w => W.has(w)) ? 3 : 0) + hits(W, wd(d[0] + " " + d[1])) + d[2].reduce((t, e) => t + hits(W, ew.get(e) || new Set()), 0); if (sc0 > bs){ bs = sc0; best = d; } }
-      const used = lib.spells.filter(sp => sp.collegeId === c.id && sp.craft && sp.craft.effect).map(sp => sp.craft.effect);
-      const fit = best ? best[2].filter(e => hits(W, ew.get(e) || new Set())) : [], bE = best ? (fit.length ? fit : best[2]) : used.length ? [] : all; // only the effects its words name, if any
+      const used = lib.spells.filter(sp => sp.collegeId === c.id && !sp.founded && sp.craft && sp.craft.effect).map(sp => sp.craft.effect);
+      // its effects: those of the school its words name (the best-named first, up to four); else its discipline's; else every one of the school
+      const fit = Array.isArray(c.effects) && c.effects.length ? c.effects : spColEffects(c), bE = fit.length ? fit : best ? best[2] : used.length ? [] : all;
       const dsc = [c.name, c.desc || "", [...new Set([...used, ...bE])], best ? best[3] : {}]; dsc.own = true;
       D = D.filter(d => d !== best && d[0] !== c.name); D.push(dsc); cols.get(sc.id).set(c.name, c); }
     DS.set(sc.id, D); }
@@ -10720,25 +10738,25 @@ function spFound(){
   const made = mo => {
     const scW = sc => (leans[mo.kind] || []).includes(sc.id) ? lean : 1, sc = pick(schools, x => scW(x) * Math.max(0.03, (quota - cnt.get(x.id)) / quota));
     const first = !spells.length, newSchool = cnt.get(sc.id) === 0, D = DS.get(sc.id);
-    const CM = cols.get(sc.id), have = [...CM.keys()], open = D.filter(d => !CM.has(d[0])), left = Math.min(Math.max(0, Math.round(cfg.spColleges)), D.length) - CM.size;
+    const CM = cols.get(sc.id), have = [...CM.keys()], wild = D.filter(d => !d.own);
     let disc, col = null;
-    if (!newSchool && left > 0 && open.length && rnd() < Math.min(1, 1.6 * left / Math.max(1, quota - cnt.get(sc.id)))){
-      disc = open[Math.floor(rnd() * open.length)]; col = {id: uid("college"), systemId: sys.id, schoolId: sc.id, name: disc[0], desc: disc[1] + ` Founded at ${muName(mo.muni) || "a place without a name"} in ${hgYr(mo.y, SP_E)}.`, place: {cell: mo.cell, y: mo.y, muni: muName(mo.muni)}, founded: true};
-      CM.set(disc[0], col); lib.colleges.push(col); wonder("college:" + col.id, `Founding of the College of ${disc[0]} (${sc.name})`, mo); }
-    else if (have.length && rnd() < 0.8){ const k = have[Math.floor(rnd() * have.length)]; disc = D.find(d => d[0] === k); col = CM.get(k); }
-    else { disc = D[Math.floor(rnd() * D.length)]; col = CM.get(disc[0]) || null; }
-    // a college of your own is founded where its first spell is (a wonder, and a hub of the veins)
-    if (col && !col.founded && !col.place){ col.place = {cell: mo.cell, y: mo.y, muni: muName(mo.muni)}; wonder("college:" + col.id, `Founding of the College of ${col.name} (${sc.name})`, mo); }
+    // In colleges % of the time a spell is made for one of the school's colleges; otherwise from a discipline no college holds (a wild
+    // spell, unless its effect fits a college after all: then it joins that one)
+    if (have.length && (!wild.length || rnd() * 100 < cfg.spInCol)){ const k = pick(have, k => 1 / (1 + (colN.get(CM.get(k).id) || 0)) ** 2); /* the emptier, the likelier */ disc = D.find(d => d[0] === k); col = CM.get(k); }
+    else disc = wild[Math.floor(rnd() * wild.length)];
     // base tier and effect: the effect must fit its tier
     let base = pick([0, 1, 2, 3, 4, 5, 6, 7], k => SP_TIER_W[k]);
     let effs = disc[2].filter(e => craftEffect(e)[2] <= craftTierMax(base)); if (!effs.length){ const lo = Math.min(...disc[2].map(e => craftEffect(e)[2])); while (base < 7 && craftTierMax(base) < lo) base++; effs = disc[2].filter(e => craftEffect(e)[2] <= craftTierMax(base)); if (!effs.length) effs = disc[2]; }
     const eff = effs[Math.floor(rnd() * effs.length)], c = spCraft(rnd, eff, base, sc.id, disc); base = craftPoints(c).tier;
+    if (!col){ const fits = have.filter(k => D.find(d => d[0] === k)[2].includes(eff)); if (fits.length) col = CM.get(fits[Math.floor(rnd() * fits.length)]); }
+    // a college is founded where its first spell is (a wonder, and a hub of the veins)
+    if (col && !col.place){ col.place = {cell: mo.cell, y: mo.y, muni: muName(mo.muni)}; wonder("college:" + col.id, `Founding of the College of ${col.name} (${sc.name})`, mo); }
     const ups = spGrow(rnd, c, base, spPattern(rnd, base), sc.id), scaling = {};
     for (const k of [base, ...ups]) scaling[k] = craftSummary(craftAtTier(c, base, k)) + ".";
     const m = muName(mo.muni), sp = {id: uid("spell"), name: name(sc, eff, c, mo), systemId: sys.id, schoolId: sc.id, tier: base,
       desc: spDesc(c, base, ups, mo, m),
       scaling, craft: c, place: {cell: mo.cell, y: mo.y, muni: m, why: mo.kind}, founded: true};
-    if (col) sp.collegeId = col.id;
+    if (col){ sp.collegeId = col.id; colN.set(col.id, (colN.get(col.id) || 0) + 1); }
     if (first) wonder("dawn", "Second Dawn of Magic", mo);
     if (newSchool){ sc.place = {cell: mo.cell, y: mo.y, muni: m}; wonder("school:" + sc.id, `Founding of the School of ${sc.name}`, mo); }
     cnt.set(sc.id, cnt.get(sc.id) + 1); spells.push(sp); };
@@ -10768,7 +10786,7 @@ function spFound(){
   roster.forEach(c => { for (const f of ["spells", "spellMods"]) if (c[f]) for (const id of Object.keys(c[f])) if (oldIds.has(id)) delete c[f][id];
     if (c.prog) for (const k of Object.keys(c.prog)) if ([...oldIds].some(id => k.includes(id))) delete c.prog[k]; });
   saveRoster(); saveLib(); HG.rev++; SPVER++;
-  HG.spells = {n: spells.length, colleges: lib.colleges.filter(c => c.founded || c.place && !c.place.manual).length, schools: schools.filter(sc => sc.place).length, at: Date.now()};
+  HG.spells = {n: spells.length, wild: spells.filter(sp => !sp.collegeId).length, colleges: lib.colleges.filter(c => c.place && !c.place.manual).length, schools: schools.filter(sc => sc.place).length, at: Date.now()};
   if (typeof renderLibrary === "function") renderLibrary(); if (typeof renderRosterView === "function") renderRosterView();
   return HG.spells; }
 // ---- the map: each spell's mark, the schools' and colleges' hubs, and the mana veins between them ----
@@ -11421,7 +11439,7 @@ function spSetHTML(cfg){
       return `<button type="button" class="sp-lean${on ? " on" : ""}" style="--c:${spSchoolCol(sc.id)}" data-splean="${esc(k)}:${esc(sc.id)}" aria-pressed="${on}">${esc(sc.name)}</button>`; }).join("")}</td></tr>`).join("")}</tbody></table></div>`;
   const n = lib.spells.filter(x => x.founded).length;
   return tab + `<div class="hlrun" style="margin-top:8px"><button class="btn small" id="spFoundBtn" ${r && !HS.run ? "" : "disabled"} data-tip="Found the spells again from the run on the map, with a new roll of the dice and the settings above. Replaces the founded spells and colleges; spells you placed yourself stay.">Found spells</button>
-    <span class="faint">${r ? "" : "Run history first. "}${st ? `Founded ${st.n} spells, ${st.colleges} colleges and ${st.schools} schools.` : n ? `${n} founded spells in the Library.` : ""}</span></div>`; }
+    <span class="faint">${r ? "" : "Run history first. "}${st ? `Founded ${st.n} spells (${st.wild || 0} wild) in ${st.schools} schools; ${st.colleges} colleges placed.` : n ? `${n} founded spells in the Library.` : ""}</span></div>`; }
 // ---------- the History generator panel (above the map) ----------
 function renderWorldPanel(){
   const el = $("#worldPanel"); if (!el) return; el.hidden = !HS.open; const tg = $("#worldToggle"); if (tg){ tg.classList.toggle("on", HS.open); tg.setAttribute("aria-expanded", HS.open); }

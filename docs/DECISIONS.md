@@ -1035,3 +1035,10 @@ How the History generator follows them (2026-12-14). First what the spell does a
 - Before any spell is founded (or with spells founded by hand later), year 0 is the Spell research marker, or the run's start if that marker is off. Spell descriptions are written with the founding's own year 0, so founding again rewrites them.
 - The timeline's "End year" became "Run length" (years), since the run's length isn't a date.
 
+## Colleges are the owner's; the generator founds none
+
+- 2026-12-14 (owner): the History generator no longer founds colleges (the Colleges per school setting is gone). The colleges in the Library are the owner's and are all kept when spells are founded again; the `founded` flag is dropped from colleges.
+- Each college takes the effects its name and description name: words shared with an effect's description and practical names, plus a list of extra words per effect (`SP_EFF_WORDS`); a word counts less the more effects use it, and an effect common in the college's school a little more. The best effect and any scoring at least half as well are used, up to four. A college may also carry `effects: [...]`, which overrides the matching. With the owner's 23 colleges: Confoundation → write; Life → mend; Death → age, raise, kill, speakdead; Thought → mind, illusion; Telepathy → message; Exportation → shape, void, restore, store; and so on.
+- New setting In colleges (% of spells, default 70): that share of spells is made for one of its school's colleges, the emptier ones likelier. The rest come from the school's other disciplines; such a spell joins a college whose effects include its effect, and is otherwise wild, of its school but no college. A college is founded on the map (a wonder, a hub of the veins) where its first spell is.
+- Test (12,000 years, target 120, the owner's 23 colleges): every college got 2–6 spells, 23 spells wild, all colleges kept, no errors.
+
