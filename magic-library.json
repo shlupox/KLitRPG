@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:35:33.380Z",
+  "savedAt": "2026-12-14T16:36:15.262Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1110,7 +1110,7 @@
       "systemId": "adjuration",
       "schoolId": "animation",
       "name": "Surfacing",
-      "desc": "Moving objects without touching them. Founded at Jaifarsten in year 48,200.",
+      "desc": "Manifesting rigid or maleable materials",
       "place": {
         "cell": 84137,
         "y": 48200,
