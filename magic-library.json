@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:34:05.448Z",
+  "savedAt": "2026-12-14T16:35:25.178Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1084,7 +1084,7 @@
       "systemId": "adjuration",
       "schoolId": "animation",
       "name": "Motion",
-      "desc": "Tools and mechanisms that work by themselves. Founded at Sedraind in year 47,800.",
+      "desc": "Willing objects to move in predefined ways, telekinesis and automation.",
       "place": {
         "cell": 29611,
         "y": 47800,
