@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:41:46.440Z",
+  "savedAt": "2026-12-14T16:41:58.258Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -133,7 +133,7 @@
         {
           "id": "panosophy",
           "name": "Panosophy",
-          "desc": "Knowledge of all things, revealing truths, historical state restoration, foresight",
+          "desc": "Knowledge of all things, revealing truths, historical state restoration, foresight.",
           "latents": {
             "awareness": 0.5,
             "cognition": 0.3,
