@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:22:40.535Z",
+  "savedAt": "2026-12-14T17:23:00.800Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -933,7 +933,8 @@
         "y": 46100,
         "muni": "Ziforn"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Calling and manipulating the weather."
     },
     {
       "id": "college-mxmneozmne8",
