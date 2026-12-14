@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:36:15.262Z",
+  "savedAt": "2026-12-14T16:37:59.957Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1110,7 +1110,7 @@
       "systemId": "adjuration",
       "schoolId": "animation",
       "name": "Surfacing",
-      "desc": "Manifesting rigid or maleable materials",
+      "desc": "Manifesting rigid or malleable materials and augmenting them with surface texture and lighting response to achieve target aesthetics.",
       "place": {
         "cell": 84137,
         "y": 48200,
