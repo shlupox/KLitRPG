@@ -9226,6 +9226,7 @@ const HG_SECTIONS = [
   {name: "Magic", note: "Spells are founded by moments in history (owner, 2026-12-14): a wall raised, a precious stone first mined, a new trade partner, a battle won or lost, a disease ended, a town grown or grown richer, and more. From the timeline's Spell research marker the run spreads the target number of spells over the years left, evenly over the schools. A school's first spell founds the school, a wonder, and the hub of its mana veins; a college (one discipline of its school) is founded the same way and is a wonder and a secondary hub. The first spell of all is the Second Dawn of Magic. Founding replaces every spell and college in the Library except spells you placed on the map yourself. The mana veins only draw the network; they change nothing in the run.", fields: [
     ["spMode", "Found spells", "", "At the end of each run, or only when you click Found spells below (it uses the run on the map, so you can found again with other settings without running history again)", 0, 0, 0, "run", [["run", "At the end of each run"], ["hand", "Only with the button"]]],
     ["spTarget", "Target spells", "spells", "How many spells the run tries to found from the Spell research marker to its end. It comes close, not exact.", 0, 2000, 1, 120],
+    ["spStory", "Personal stories", "% of spells", "The share of the Target spells founded by a person's story rather than a moment in history: a deed by one of the six experientials (Diligence, Generosity, Lust, Greed, Gluttony, Wrath), at a random year on any hex where people live then. Experientials play no part in magic; the story is only how the spell came to be.", 0, 100, 1, 45],
     ["spColleges", "Colleges per school", "colleges", "Each school founds up to this many colleges, each for one discipline of the school (its themes are set per school; up to 5 or 6 each)", 0, 6, 1, 3],
     ["spLean", "Moments lean", "×", "A moment makes the schools in its row of the table below this many times as likely to found its spell. The schools still come out roughly even: one that falls behind its share is favoured.", 1, 100, 0.5, 3],
     "Mana veins: paths over the hexes from each school's hub to its colleges, from each college to its spells (spells in no college to their school), and between nearby spells",
@@ -9588,6 +9589,9 @@ function hgCore(I, post){
     // The founding itself works on the page from these and the run's other records, so it can be done again without running history again
     const MOM = [], momOn = I.spRes < Infinity, ECP = [], PMX = [], WLD = new Set(), MND = new Set(); let PNAT = new Map(); // PNAT: last turn's nations, for collapses
     const moment = (y, kind, i, n, x = 0) => { if (momOn && y >= I.spRes) MOM.push(y, kind, i, n, x); };
+    // world firsts kept from any year, before Spell research too: a later spell can remember them (owner, 2026-12-14: holdovers)
+    const momentAll = (y, kind, i, n, x = 0) => { if (momOn) MOM.push(y, kind, i, n, x); };
+    const CSEEN = new Uint8Array(I.compBig ? I.compBig.length : 0), KSEEN = new Uint8Array(256), FSEEN = new Uint8Array(HG_GOODS.length); let RMAX = 0;
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
@@ -9959,6 +9963,7 @@ function hgCore(I, post){
       for (const n of live){ const b = n * NG, gate = gateOf(n);
         for (let z = 0; z < NG; z++){ if (GATED[z] && RAW[b + z] > 0){ ACC[b + z] = 1; U[b + z] = RAW[b + z] * gate; }
           if (GEMZ[z] && RAW[b + z] > 0 && !MND.has(b + z)){ MND.add(b + z); moment(y, 4, MU[n].i, n, z); }
+          if (HG_GOODS[z].food != null && RAW[b + z] > 0 && !FSEEN[z]){ FSEEN[z] = 1; momentAll(y, 14, MU[n].i, n, z); } // a new food
           const u = U[b + z]; if (!(u > 0)) continue;
           const sh = Math.min(1, (C.useOwn + (HG_GOODS[z].food != null ? C.useFood * MU[n].lv : 0)) / 100), c = Math.min(u, Math.ceil(u * sh - 1e-9));
           USE[b + z] = c; NAT[b + z] = u - c; }
@@ -10024,6 +10029,7 @@ function hgCore(I, post){
             let want = acc ? 1 : 0; if (isF && HUN[n] > 0) want = Math.max(want, HUN[n] / UNITF[z]); if (!(want > 0)) continue;
             const q = Math.min(NAT[js], want + lost, worth(n) / VAL[z]), arr = q - lost; if (!(arr > 1e-6) || (acc && !(isF && HUN[n] > 0) && arr < 1 - 1e-9)) continue;
             NAT[js] -= q; pay(n, s, q * VAL[z], ld[n]);
+            if (dist[n] > RMAX * 1.1 + 1e-9){ RMAX = dist[n]; momentAll(y, 11, MU[n].i, n, s); } // the longest trade route yet (a tenth longer than the last)
             HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
             ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(q); ship.d.push(arr); ship.k.push(0);
             const tv = 2 * q * VAL[z]; for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
@@ -10277,7 +10283,9 @@ function hgCore(I, post){
       if (trOn && muLive && passed(y, TY)) trade(y, TY);
       // culture drifts each century
       // (a culture with no people left is gone for good: it no longer drifts)
-      if (passed(y, 100)){ const al = new Uint8Array(CU.length); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; al[k] = 1; if (!(CV[b + z] < (CU[k].lastX || 0))){ CU[k].lastX = CV[b + z]; CU[k].lastI = i; } } }
+      if (passed(y, 100)){ const al = new Uint8Array(CU.length); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; al[k] = 1; if (!(CV[b + z] < (CU[k].lastX || 0))){ CU[k].lastX = CV[b + z]; CU[k].lastI = i; } }
+          if (CN[i] && T[i] >= 1){ const cp = I.comp[i]; if (I.compBig[cp] && !CSEEN[cp]){ CSEEN[cp] = 1; momentAll(y, 12, i, -1, topC(i)); } // people reach a new continent
+            const kp = I.kop[i]; if (!KSEEN[kp]){ KSEEN[kp] = 1; momentAll(y, 13, i, -1, kp); } } } // ...or a new climate
         CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); c.lastX = 0; if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
@@ -10414,7 +10422,8 @@ async function hgRun(hearthsOnly){
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), xyz: Float32Array.from({length: nL * 3}, (_, k) => M.CP[landList[Math.floor(k / 3)] * 3 + k % 3]), nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
       npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime},
-      spRes: !cfg.off.spellRes && C.spTarget > 0 ? (cfg.spellResAt != null ? cfg.spellResAt : 0) : Infinity};
+      spRes: !cfg.off.spellRes && C.spTarget > 0 ? (cfg.spellResAt != null ? cfg.spellResAt : 0) : Infinity,
+      comp, compBig: Uint8Array.from(compN, x => x >= 0.01 * nL ? 1 : 0), kop: Uint8Array.from(landList, v => KOP.data[v])}; // a continent: a landmass of at least 1% of the land
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
@@ -10439,21 +10448,42 @@ async function hgRun(hearthsOnly){
 // school at a time kept roughly even; a moment leans toward the schools in its row of the table (Magic). Each school's first spell founds the
 // school (a wonder, and the hub of its mana veins); a college is one discipline of its school, founded by a spell like any other (a wonder,
 // and a secondary hub). Spells are made with the crafter: an effect of the discipline, a base tier, and a pattern of improvements.
-const HG_MOM = [null, "level", "econ", "wall", "mine", "trade", "defend", "repulse", "emptied", "collapse", "extinct"]; // the run's own moment codes
+const HG_MOM = [null, "level", "econ", "wall", "mine", "trade", "defend", "repulse", "emptied", "collapse", "extinct", "route", "continent", "climate", "food"]; // the run's own moment codes
+const EXP_STORY = ["Diligence", "Generosity", "Lust", "Greed", "Gluttony", "Wrath"];
+const SP_HOLD = new Set(["route", "continent", "climate", "food", "wonder"]); // kinds a spell founded later can remember
+// a person's story, one experiential each: P the person, W where
+const SP_STORY = {
+  Diligence: ["after P, a hiero of Diligence, spent eleven years raising a bridge W that no flood could take", "when P, a hiero of Diligence, mended every roof W after the great storm", "after P, a hiero of Diligence, worked a forge W for forty days without rest",
+    "when P, a hiero of Diligence, mapped every spring and stream W", "after P, a hiero of Diligence, carved a stair of a thousand steps W", "when P, a hiero of Diligence, rebuilt a burned granary W with their own hands"],
+  Generosity: ["when P, a hiero of Generosity, gave away a whole harvest W in a hungry winter", "after P, a hiero of Generosity, taught every child W their letters", "when P, a hiero of Generosity, forgave the raider who burned their home W",
+    "when P, a hiero of Generosity, nursed a stranger through a fever W for a whole season", "after P, a hiero of Generosity, opened their stores to the destitute W", "when P, a hiero of Generosity, shared a secret craft with everyone W"],
+  Lust: ["when P, a hiero of Lust, threw a feast W that lasted a month", "after P, a hiero of Lust, rallied the young W against raiders", "when P, a hiero of Lust, matched the heirs of two feuding houses W",
+    "when P, a hiero of Lust, led a dance W that would not end", "after P, a hiero of Lust, sang a war band W into one last charge", "when P, a hiero of Lust, held a festival W remembered for generations"],
+  Greed: ["when P, a hiero of Greed, stole a chieftain's hoard W and was never caught", "after P, a hiero of Greed, sold the same field W to three buyers", "when P, a hiero of Greed, cornered all the salt W through a long winter",
+    "when P, a hiero of Greed, kept a secret W that made them rich", "after P, a hiero of Greed, swindled a merchant prince W", "when P, a hiero of Greed, buried a fortune W and told no one"],
+  Gluttony: ["when P, a hiero of Gluttony, ate a feast meant for twenty W and slept for three days", "after P, a hiero of Gluttony, drank a shaman's brew W and dreamed for a week", "when P, a hiero of Gluttony, tasted every root and berry W, the poisonous ones too",
+    "after P, a hiero of Gluttony, wandered W seeking every stranger's custom and dish", "when P, a hiero of Gluttony, danced W until they fell senseless", "when P, a hiero of Gluttony, lay in a hot spring W until they fainted"],
+  Wrath: ["when P, a hiero of Wrath, killed the great bear that haunted the land W", "after P, a hiero of Wrath, burned a tyrant's hall W", "when P, a hiero of Wrath, held a ford W alone against raiders",
+    "when P, a hiero of Wrath, broke a rival's hold W with bare hands", "after P, a hiero of Wrath, won a hundred duels W", "when P, a hiero of Wrath, tore down a cursed standing stone W"]};
 const SP_KINDS = [ // [id, what it is (the table), weight when picking among a year's moments]
-  ["wonder", "A wonder: a world first", 8], ["farming", "A culture discovers farming", 4], ["writing", "Writing is invented or taken up", 3],
+  ["wonder", "A wonder: a world first", 2], ["farming", "A culture discovers farming", 4], ["writing", "Writing is invented or taken up", 3],
   ["cure", "An illness or famine ends", 3], ["ruin", "A city falls to ruin", 3], ["conquest", "A municipality is conquered", 2],
   ["defend", "A defence holds", 2], ["repulse", "An attack fails: a war lost", 2], ["wall", "A municipality raises its first wall", 2],
   ["mine", "A municipality first mines a precious stone", 2], ["level", "A municipality grows: town, city, city-state", 0.4],
   ["econ", "A municipality grows richer (Surviving and up)", 1.2], ["trade", "A municipality gains a new trade partner", 1],
   ["lang", "A language is born", 1], ["culture", "A culture splits off", 1], ["found", "A municipality is founded", 0.5],
   // sad moments too (owner, 2026-12-14)
+  // world firsts, kept from before Spell research too (owner, 2026-12-14: holdovers a later spell remembers)
+  ["route", "The longest trade route yet", 2.5], ["continent", "People reach a new continent", 5], ["climate", "People first live in a new climate", 3], ["food", "A new food is first brought in", 3],
+  // personal stories (owner, 2026-12-14): the largest source of spells, set by Personal stories; one row per experiential, none leaning by default
+  ...EXP_STORY.map(e => ["exp:" + e, `A personal story of ${e}`, 0]),
   ["collapse", "A nation collapses", 4], ["extinct", "A culture dies out", 2.5], ["loss", "A municipality is abandoned", 0.5], ["emptied", "Illness empties a hex", 2], ["plague", "An illness or famine strikes", 1.5]];
 const SP_SKIP = 1; // in a span with only weak moments (a town growing…), the spell may wait for a later span, which then founds more
 const SP_LEANS_DEF = {wonder: [], farming: ["primordials", "animation"], writing: ["panosophy", "enchantment"], cure: ["necromancy", "palladium"],
   ruin: ["necromancy", "panosophy"], conquest: ["adjuration", "neuromancy"], defend: ["palladium", "adjuration"], repulse: ["necromancy", "neuromancy"],
   wall: ["palladium", "animation"], mine: ["enchantment", "adjuration"], level: ["animation", "enchantment"], econ: ["enchantment", "panosophy"],
   trade: ["primordials", "neuromancy"], lang: ["primordials", "neuromancy"], culture: ["neuromancy", "panosophy"], found: ["palladium", "primordials"],
+  route: ["primordials", "enchantment"], continent: ["primordials", "panosophy"], climate: ["primordials", "adjuration"], food: ["necromancy", "animation"],
   collapse: ["panosophy", "neuromancy"], extinct: ["necromancy", "panosophy"], loss: ["panosophy", "palladium"], emptied: ["necromancy", "palladium"], plague: ["necromancy", "neuromancy"]};
 // each school's disciplines: a college takes one. [name, description, effects, craft leanings {w: field weights, min: fields at least}]
 const SP_DISC = {
@@ -10560,14 +10590,18 @@ function spPattern(rnd, base){
 function spMoments(r, start){
   const at = new Map(); r.munis.forEach((m, n) => { let a = at.get(m.cell); if (!a) at.set(m.cell, a = []); a.push(n); });
   const muAt = (cell, y) => { for (const n of at.get(cell) || []){ const m = r.munis[n]; if (m.born <= y && (m.end == null || m.end >= y)) return n; } return -1; }; // the municipality on a hex in a year, if any
-  const out = [], mn = n => n >= 0 && r.munis[n] ? r.munis[n].name : "", add = (y, kind, cell, muni, text) => { if (y >= start && y <= r.span && cell != null && cell >= 0) out.push({y, kind, cell, muni: muni >= 0 ? muni : muAt(cell, y), text}); };
+  const out = [], mn = n => n >= 0 && r.munis[n] ? r.munis[n].name : "", add = (y, kind, cell, muni, text) => { if ((y >= start || SP_HOLD.has(kind)) && y <= r.span && cell != null && cell >= 0) out.push({y, kind, cell, muni: muni >= 0 ? muni : muAt(cell, y), text, hold: y < start}); };
+  out.muAt = muAt;
   const lvN = ["a village", "a town", "a city", "a city-state"], M = r.moments || [];
   for (let q = 0; q + 4 < M.length + 1; q += 5){ const y = M[q], kind = HG_MOM[M[q + 1]], i = M[q + 2], n = M[q + 3], x = M[q + 4], cell = r.landList[i], m = mn(n);
     const text = kind === "level" ? `as ${m} grew into ${lvN[x] || "a larger place"}` : kind === "econ" ? `as ${m} rose to ${EC_LV[x] || "a richer economy"}` : kind === "wall" ? `when ${m} raised its first wall`
       : kind === "mine" ? `when ${m} first mined ${(HG_GOODS[x] || {name: "a precious stone"}).name.toLowerCase()}` : kind === "trade" ? `when ${m} first traded with ${mn(x) || "a new partner"}`
       : kind === "defend" ? `when ${m} held against an attack${mn(x) ? " from " + mn(x) : ""}` : kind === "repulse" ? `when ${m}'s attack${mn(x) ? " on " + mn(x) : ""} failed`
       : kind === "emptied" ? `when ${r.diseases[x] ? r.diseases[x].name.replace(/^The /, "the ") : "an illness"} left ${m || "the land"} empty`
-      : kind === "collapse" ? `as the Nation of ${mn(x) || m} broke apart` : kind === "extinct" ? `as the last of the ${r.cultures[x] ? hgCultureName(r, x) : "a people"} died out` : "";
+      : kind === "collapse" ? `as the Nation of ${mn(x) || m} broke apart` : kind === "extinct" ? `as the last of the ${r.cultures[x] ? hgCultureName(r, x) : "a people"} died out`
+      : kind === "route" ? `when goods first reached ${m}${mn(x) ? " from " + mn(x) : ""}, the longest trade route yet`
+      : kind === "continent" ? `when ${r.cultures[x] ? "the " + hgCultureName(r, x) : "people"} first reached a new continent`
+      : kind === "climate" ? `when people first lived in a ${spClimate(x)} climate` : kind === "food" ? `when ${m} first brought in ${(HG_GOODS[x] || {name: "a new food"}).name.toLowerCase()}` : "";
     if (kind) add(y, kind, cell, n, text); }
   for (const e of r.events || []){ const m = mn(e.muni);
     if (e.kind === "found") add(e.y, "found", e.cell, e.muni, `at the founding of ${m}`);
@@ -10581,7 +10615,13 @@ function spMoments(r, start){
     add(d.y, "plague", d.cell, -1, `when ${nm} struck`); }
   for (const o of r.writing || []) if (o.via === "invented" || o.via === "trade" || o.via === "conquest") add(o.y, "writing", o.cell, o.muni, o.via === "invented" ? `when ${mn(o.muni) || "its people"} invented writing` : `when ${mn(o.muni) || "its people"} took up writing`);
   for (const L of r.langs || []) if (L.parent >= 0) add(L.born, "lang", L.cell, -1, `as ${L.name} was born`);
-  return out.sort((a, b) => a.y - b.y); }
+  const o2 = out.sort((a, b) => a.y - b.y); o2.muAt = muAt; return o2; }
+const spClimate = k => { const L = M && M.layerById.koppen, n = L && L.cats ? L.cats[k] || "" : ""; return (n.replace(/ \(.*\)$/, "") || "new").toLowerCase(); };
+// where a story happens: the municipality there, or the land itself
+function spWhere(v, m){ if (m) return `in ${m}`; if (!M) return "in the wilds";
+  let coast = false; for (let k = 0; k < M.cnt[v]; k++) if (!M.land[M.nb[v * 6 + k]]) coast = true;
+  const rel = realValue(M.layerById.relief, v) || 0, kop = (M.layerById.koppen.cats[M.layerById.koppen.data[v]] || "").match(/\(([A-E])/), g = kop ? kop[1] : "";
+  return rel > 1200 ? "in the mountains" : g === "B" ? "in the desert" : g === "E" ? "on the frozen plains" : M.riverAt[v] >= 0 ? "by the river" : coast ? "on the shore" : g === "A" ? "in the jungle" : "in the wilds"; }
 // a founded spell's description, by the rules for spell descriptions (owner, 2026-12-14): what it does first, at its base tier and then each
 // improvement; never its school or college; how it was founded always last
 const SP_TG = ["one target", "a few targets (up to about five), or a room", "a crowd, or a large area", "a district", "a region"];
@@ -10625,6 +10665,7 @@ function spFound(){
       if (c.cast >= 2 && x < 0.15) s = `Rite of ${n}`;
       else if (x < 0.45) s = `${rnd() < 0.35 && ev.length ? ev[Math.floor(rnd() * ev.length)] : prof[Math.floor(rnd() * prof.length)]} ${n}`;
       else if (x < 0.65) s = `${n} of ${th[Math.floor(rnd() * th.length)]}`;
+      else if (mo.person && x < 0.85) s = `${mo.person}'s ${n}`;
       else if (x < 0.8 && m) s = `${m}'s ${n}`;
       else if (x < 0.9 && m) s = `${n} of ${m}`;
       else s = `${prof[Math.floor(rnd() * prof.length)]} ${n}`;
@@ -10658,13 +10699,25 @@ function spFound(){
   if (start < Infinity && target > 0){
     // the years from the marker to the end in spans of a century (or the step), each with its share of the spells still to come; in a span, a kind
     // of moment first (by its weight, among the kinds that happened), then one of those moments: rare moments get their turn among common ones
-    const mos = spMoments(r, start), span = Math.max(100, r.step || 50), byY = new Map(); for (const mo of mos){ const b = Math.floor((mo.y - start) / span); let a = byY.get(b); if (!a) byY.set(b, a = []); a.push(mo); }
+    const mos = spMoments(r, start), span = Math.max(100, r.step || 50), byY = new Map(), endY = Math.max(start, r.span), stY = y => Math.min(endY, Math.round(y / (r.step || 50)) * (r.step || 50));
+    // holdovers (owner, 2026-12-14): a world first from before Spell research may found a spell later, remembering it; each is given a year
+    // after the marker, more of them early on
+    for (const mo of mos) if (mo.hold){ const y0 = mo.y; mo.y = stY(start + Math.pow(rnd(), 1.6) * (endY - start)); mo.muni = mos.muAt(mo.cell, mo.y); mo.text = `remembering the year ${fmt(y0)}, ${mo.text}`; }
+    for (const mo of mos){ const b = Math.floor((mo.y - start) / span); let a = byY.get(b); if (!a) byY.set(b, a = []); a.push(mo); }
+    // personal stories (owner, 2026-12-14): Personal stories % of the target, each at a random year on a random hex where people live then,
+    // one person's deed by one of the six experientials
+    const nStory = Math.round(target * Math.max(0, Math.min(100, cfg.spStory)) / 100), hTarget = target - nStory, chosen = [], pNames = new Set();
+    for (let q = 0; q < nStory && r.snaps.length; q++){ const y = stY(start + rnd() * (endY - start)); let sn = r.snaps[0]; for (const x of r.snaps) if (Math.abs(x.y - y) < Math.abs(sn.y - y)) sn = x;
+      if (!sn.cells || !sn.cells.length) continue; const cell = r.landList[sn.cells[Math.floor(rnd() * sn.cells.length)]], muni = mos.muAt(cell, y), e = EXP_STORY[Math.floor(rnd() * 6)], L = SP_STORY[e];
+      const person = hgCultureNameRoll(rnd, pNames), text = L[Math.floor(rnd() * L.length)].replace(/\b[PW]\b/g, t => t === "P" ? person : spWhere(cell, muName(muni)));
+      chosen.push({y, kind: "exp:" + e, cell, muni, text, person}); }
     const ys = [...byY.keys()].sort((a, b) => a - b);
-    for (let j = 0; j < ys.length && spells.length < target; j++){ const e = (target - spells.length) / (ys.length - j); let k = Math.floor(e) + (rnd() < e - Math.floor(e) ? 1 : 0);
+    for (let j = 0, got0 = 0; j < ys.length && got0 < hTarget; j++){ const e = (hTarget - got0) / (ys.length - j); let k = Math.floor(e) + (rnd() < e - Math.floor(e) ? 1 : 0);
       const byK = new Map(); for (const mo of byY.get(ys[j])){ let a = byK.get(mo.kind); if (!a) byK.set(mo.kind, a = []); a.push(mo); }
       const got = []; while (k-- > 0 && byK.size){ const kind = pick([...byK.keys(), null], x => x == null ? (j < ys.length - 1 ? SP_SKIP : 0) : KW[x] || 1); if (kind == null) continue; // waits for a later span
         const l = byK.get(kind), mo = l.splice(Math.floor(rnd() * l.length), 1)[0]; if (!l.length) byK.delete(kind); got.push(mo); }
-      got.sort((a, b) => a.y - b.y).forEach(made); } }
+      got0 += got.length; chosen.push(...got); }
+    chosen.sort((a, b) => a.y - b.y).forEach(made); }
   lib.spells = [...keep, ...spells]; libSel.spells = null;
   roster.forEach(c => { for (const f of ["spells", "spellMods"]) if (c[f]) for (const id of Object.keys(c[f])) if (oldIds.has(id)) delete c[f][id];
     if (c.prog) for (const k of Object.keys(c.prog)) if ([...oldIds].some(id => k.includes(id))) delete c.prog[k]; });
