@@ -455,7 +455,77 @@
     "wander": 1,
     "wanderMi": 300,
     "wanderPull": 2,
-    "tradeMig": 1
+    "tradeMig": 1,
+    "spMode": "run",
+    "spTarget": 120,
+    "spColleges": 3,
+    "spLean": 3,
+    "veinMi": 400,
+    "veinMax": 2,
+    "spellResAt": 45000,
+    "spLeans": {
+      "wonder": [],
+      "farming": [
+        "primordials",
+        "animation"
+      ],
+      "writing": [
+        "panosophy",
+        "enchantment"
+      ],
+      "cure": [
+        "necromancy",
+        "palladium"
+      ],
+      "ruin": [
+        "necromancy",
+        "panosophy"
+      ],
+      "conquest": [
+        "adjuration",
+        "neuromancy"
+      ],
+      "defend": [
+        "palladium",
+        "adjuration"
+      ],
+      "repulse": [
+        "necromancy",
+        "neuromancy"
+      ],
+      "wall": [
+        "palladium",
+        "animation"
+      ],
+      "mine": [
+        "enchantment",
+        "adjuration"
+      ],
+      "level": [
+        "animation",
+        "enchantment"
+      ],
+      "econ": [
+        "enchantment",
+        "panosophy"
+      ],
+      "trade": [
+        "primordials",
+        "neuromancy"
+      ],
+      "lang": [
+        "primordials",
+        "neuromancy"
+      ],
+      "culture": [
+        "neuromancy",
+        "panosophy"
+      ],
+      "found": [
+        "palladium",
+        "primordials"
+      ]
+    }
   },
   "sim": {
     "kind": "settlements",
