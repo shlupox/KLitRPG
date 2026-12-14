@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:31:17.533Z",
+  "savedAt": "2026-12-14T16:32:39.535Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1050,7 +1050,8 @@
         "y": 47403,
         "muni": "Greirazaim"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Protecting an area, person, or object against future harm. Enchantments that remain in place."
     },
     {
       "id": "college-mxmneozopw8",
