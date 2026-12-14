@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:51:08.984Z",
+  "savedAt": "2026-12-14T16:51:33.505Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -143,7 +143,7 @@
         {
           "id": "enchantment",
           "name": "Enchantment",
-          "desc": "Binding spells to objects, places, or people. Magical charges and batteries",
+          "desc": "Binding spells to objects, places, or people, altering the potency of magic.",
           "latents": {
             "charisma": 0.5,
             "awareness": 0.25,
