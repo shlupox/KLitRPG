@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:21:39.571Z",
+  "savedAt": "2026-12-14T17:22:11.723Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -183,7 +183,7 @@
         {
           "id": "primordials",
           "name": "Primordials",
-          "desc": "Rendering intent, system clarity, telegraphing, terrestrial magic, dead reckoning, weather",
+          "desc": "The ability to understand the world and the people within it. ",
           "latents": {
             "dexterity": 0.2,
             "awareness": 0.3,
