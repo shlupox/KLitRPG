@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:52:27.652Z",
+  "savedAt": "2026-12-14T16:53:36.200Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1019,7 +1019,7 @@
       "systemId": "adjuration",
       "schoolId": "enchantment",
       "name": "Aura",
-      "desc": "Gifts of power bound to a person. Founded at Stasto in year 47,200.",
+      "desc": "Enchanting a static location with the effects of a spell.",
       "place": {
         "cell": 233134,
         "y": 47200,
