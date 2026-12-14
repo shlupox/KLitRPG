@@ -9223,11 +9223,9 @@ const HG_SECTIONS = [
     ["disHop", "Spread time", "months a hex", "How long it takes to pass on: sets the years an outbreak is active", 0.1, 1200, 0.1, 2],
     ["disImm", "Immunity", "years", "A struck hex can't be struck by the same kind again for this long", 0, 100000, 10, 150],
   ]},
-  {name: "Magic", note: "Spells are founded by moments in history (owner, 2026-12-14): a wall raised, a precious stone first mined, a new trade partner, a battle won or lost, a disease ended, a town grown or grown richer, and more. From the timeline's Spell research marker the run spreads the target number of spells over the years left, evenly over the schools. A school's first spell founds the school, a wonder, and the hub of its mana veins; the colleges are yours, made in the Library (the generator founds none): each takes the spells whose effects its name and description name, and is founded, a wonder and a secondary hub, where its first spell is. A spell that fits no college is wild, of its school only. The first spell of all is the Second Dawn of Magic. Founding replaces every spell in the Library except spells you placed on the map yourself; colleges are kept. The mana veins only draw the network; they change nothing in the run.", fields: [
+  {name: "Magic", note: "Spells are founded by moments in history (owner, 2026-12-14): a wall raised, a precious stone first mined, a new trade partner, a battle won or lost, a disease ended, a town grown or grown richer, and more. From the timeline's Spell research marker the run spreads the spells over the years left: each school's number is rolled within its range (Spells per school, below), spread evenly over its colleges with its Wild % left for spells of no college. A spell that manifests or shapes matter works one state of matter (fire, gas, liquid, solid, energy); a college whose words name some holds them absolutely (Pyromancy: fire and gas; Aquatics: liquid). A school's first spell founds the school, a wonder, and the hub of its mana veins; the colleges are yours, made in the Library (the generator founds none): each takes the spells whose effects its name and description name, and is founded, a wonder and a secondary hub, where its first spell is. A spell that fits no college is wild, of its school only. The first spell of all is the Second Dawn of Magic. Founding replaces every spell in the Library except spells you placed on the map yourself; colleges are kept. The mana veins only draw the network; they change nothing in the run.", fields: [
     ["spMode", "Found spells", "", "At the end of each run, or only when you click Found spells below (it uses the run on the map, so you can found again with other settings without running history again)", 0, 0, 0, "run", [["run", "At the end of each run"], ["hand", "Only with the button"]]],
-    ["spTarget", "Target spells", "spells", "How many spells the run tries to found from the Spell research marker to its end. It comes close, not exact.", 0, 2000, 1, 120],
-    ["spStory", "Personal stories", "% of spells", "The share of the Target spells founded by a person's story rather than a moment in history: a deed by one of the six experientials (Diligence, Generosity, Lust, Greed, Gluttony, Wrath), at a random year on any hex where people live then. Experientials play no part in magic; the story is only how the spell came to be.", 0, 100, 1, 45],
-    ["spInCol", "In colleges", "% of spells", "How often a spell is made for one of its school's colleges (yours, from the Library: the generator founds none). The rest come from the school's other disciplines; such a spell joins a college whose effects it fits, and is otherwise wild, of its school but no college. A college takes the effects its name and description name.", 0, 100, 1, 70],
+    ["spStory", "Personal stories", "% of spells", "The share of the spells (Spells per school, below) founded by a person's story rather than a moment in history: a deed by one of the six experientials (Diligence, Generosity, Lust, Greed, Gluttony, Wrath), at a random year on any hex where people live then. Experientials play no part in magic; the story is only how the spell came to be.", 0, 100, 1, 45],
     ["spLean", "Moments lean", "×", "A moment makes the schools in its row of the table below this many times as likely to found its spell. The schools still come out roughly even: one that falls behind its share is favoured.", 1, 100, 0.5, 3],
     "Mana veins: paths over the hexes from each school's hub to its colleges, from each college to its spells (spells in no college to their school), and between nearby spells",
     ["veinMi", "Cross veins within", "miles", "Spells this close together are joined by a fainter vein, whatever their school. 0: none.", 0, 5000, 10, 400],
@@ -10422,7 +10420,7 @@ async function hgRun(hearthsOnly){
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), xyz: Float32Array.from({length: nL * 3}, (_, k) => M.CP[landList[Math.floor(k / 3)] * 3 + k % 3]), nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
       npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime},
-      spRes: !cfg.off.spellRes && C.spTarget > 0 ? (cfg.spellResAt != null ? cfg.spellResAt : 0) : Infinity,
+      spRes: !cfg.off.spellRes ? (cfg.spellResAt != null ? cfg.spellResAt : 0) : Infinity,
       comp, compBig: Uint8Array.from(compN, x => x >= 0.01 * nL ? 1 : 0), kop: Uint8Array.from(landList, v => KOP.data[v])}; // a continent: a landmass of at least 1% of the land
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
@@ -10444,7 +10442,7 @@ async function hgRun(hearthsOnly){
 }
 // ---- spells founded in history (owner, 2026-12-14) ----
 // Moments in the run found spells: the run records some (HG_MOM, from the Spell research year), the rest come from its records (events,
-// wonders, diseases, writing, languages). spFound() spreads the Target spells over the years from the Spell research marker to the end, one
+// wonders, diseases, writing, languages). spFound() spreads the schools' spells over the years from the Spell research marker to the end, one
 // school at a time kept roughly even; a moment leans toward the schools in its row of the table (Magic). Each school's first spell founds the
 // school (a wonder, and the hub of its mana veins); a college is one discipline of its school, founded by a spell like any other (a wonder,
 // and a secondary hub). Spells are made with the crafter: an effect of the discipline, a base tier, and a pattern of improvements.
@@ -10561,6 +10559,25 @@ const SP_PRACT = {sense: ["Detect Life", "Detect Magic", "Locate Object", "Find 
   carry: ["Teleport", "Portal", "Gate", "Transport"], revive: ["Revive", "Resurrect", "Restore Life"], kill: ["Death", "Kill", "Stop Heart"], stoptime: ["Stop Time", "Freeze Moment", "Slow Time"],
   unmake: ["Disintegrate", "Unmake", "Erase"]};
 const SP_FANCY = 0.12;
+// states of matter (owner, 2026-12-14): a spell that manifests or shapes matter works one of these. A college whose name and description name
+// some (Pyromancy: fire and gas; Aquatics: liquid) holds them absolutely: every such spell of its school on its matter is its, and none other's.
+const SP_MATTER = {fire: ["Fire", "fire flame flames pyromancy blaze heat ember embers burn burning"], gas: ["Gas", "gas gases air wind winds smoke vapor vapour pressure"],
+  liquid: ["Liquid", "water waters liquid liquids aquatics tide tides"], solid: ["Solid", "stone stones earth metal metals rock rigid ice crystal"], energy: ["Energy", "lightning energy electricity"]};
+const SP_MATTER_FX = new Set(["element", "shape"]); // the effects that work a matter
+const SP_MATTER_PH = {element: {fire: "Manifest fire", gas: "Manifest a gas or wind", liquid: "Manifest water or another liquid", solid: "Manifest stone, metal or another solid", energy: "Manifest lightning or raw energy"},
+  shape: {fire: "Shape or turn fire, on a large scale", gas: "Shape or move air and other gases, on a large scale", liquid: "Shape or move water and other liquids, or change their heat, on a large scale",
+    solid: "Shape solid matter, or change its state, on a large scale", energy: "Shape or turn energy, on a large scale"}};
+const SP_MATTER_NAMES = {element: {fire: ["Fire Bolt", "Conjure Flame", "Flame Lash", "Kindle Blaze", "Heat Wave", "Fire Burst"], gas: ["Gust", "Wind Blast", "Choking Cloud", "Pressure Wave", "Conjure Air", "Smoke Screen"],
+    liquid: ["Create Water", "Water Jet", "Conjure Water", "Tide Surge", "Acid Spray", "Water Whip"], solid: ["Stone Spike", "Ice Shard", "Conjure Stone", "Iron Shard", "Stone Wall"], energy: ["Lightning", "Thunderclap", "Spark Bolt", "Chain Lightning"]},
+  shape: {fire: ["Shape Flame", "Bank Fire", "Stoke Fire", "Smother Fire", "Firewall"], gas: ["Calm Air", "Compress Air", "Shape Wind", "Clear Smoke", "Still Air"],
+    liquid: ["Shape Water", "Part Water", "Boil Water", "Chill Water", "Still Water", "Raise Wave"], solid: ["Shape Stone", "Soften Stone", "Melt Metal", "Mould Wood", "Shape Earth"], energy: ["Ground Lightning", "Turn Lightning"]}};
+const SP_MATTER_NOUNS = {fire: ["Flame", "Ember", "Blaze", "Pyre"], gas: ["Gale", "Breath", "Squall", "Vapour"], liquid: ["Torrent", "Tide", "Wave", "Spring"], solid: ["Stone", "Hail", "Iron", "Frost"], energy: ["Bolt", "Thunder", "Spark"]};
+// a college's matter: its own list, or the states its name and description name
+const spColMatter = c => Array.isArray(c.matter) ? c.matter : Object.keys(SP_MATTER).filter(k => { const W = String(c.name + " " + (c.desc || "")).toLowerCase().match(/[a-z]+/g) || [], M = new Set(SP_MATTER[k][1].split(" ")); return W.some(w => M.has(w)); }); // whole words: "lighting" is not "lightning"
+// each school's spells (owner, 2026-12-14): a range, rolled within for each founding, spread evenly over its colleges with Wild % left for
+// spells of no college (0: every spell fits a college)
+const SP_SCH_DEF = {min: 12, max: 18, wild: 20};
+const spSchCfg = (cfg, id) => { const o = Object.assign({}, SP_SCH_DEF, (cfg.spSchools || {})[id] || {}); o.min = Math.max(0, Math.round(o.min)); o.max = Math.max(o.min, Math.round(o.max)); o.wild = Math.max(0, Math.min(100, o.wild)); return o; };
 // matching a college you made to a discipline: words that say what an effect is, beyond its names, and words that say nothing
 const SP_EFF_WORDS = {weather: "lightning thunder sky wind cloud snow rain storm", element: "fire flame flames lightning ice water earth air gas gases liquid liquids heat temperature pyromancy aquatics",
   mend: "heal healing cure wounds stabilize regrow organs limbs", ward: "protect protecting protection guard defence defense defensive attacks", sense: "detect find divining divination scry reveal revealing truths nature location direction presence tracking",
@@ -10665,9 +10682,9 @@ function spWhere(v, m){ if (m) return `in ${m}`; if (!M) return "in the wilds";
 const SP_TG = ["one target", "a few targets (up to about five), or a room", "a crowd, or a large area", "a district", "a region"];
 const SP_RG = ["at touch or on the caster", "a few paces away", "within a bowshot", "up to about a mile away", "beyond sight", "anywhere, even unseen"];
 const SP_DU = ["in an instant", "for minutes", "for hours", "for days", "permanently"];
-function spDesc(c, base, ups, mo, m){
+function spDesc(c, base, ups, mo, m, matter){
   const vol = craftVolume(c), mag = vol ? `${craftVol(c)[0][c.mag]}'s worth` : TIERS[c.mag] + craftMagWord(c);
-  let t = `${spEffPhrase(c.effect)}: ${mag}${c.precision ? `, aimed at ${["", "one limb", "a sense organ or the voice", "a vital organ"][c.precision]}` : ""}, ${SP_TG[c.targets]}, ${SP_RG[c.range]}, ${SP_DU[c.dur]}`;
+  let t = `${matter && SP_MATTER_PH[c.effect] ? SP_MATTER_PH[c.effect][matter] : spEffPhrase(c.effect)}: ${mag}${c.precision ? `, aimed at ${["", "one limb", "a sense organ or the voice", "a vital organ"][c.precision]}` : ""}, ${SP_TG[c.targets]}, ${SP_RG[c.range]}, ${SP_DU[c.dur]}`;
   t += c.cert === 2 ? "; it can't be resisted." : c.cert ? "; it works partly even when resisted." : ".";
   if (c.bind) t += ["", " It is bound into an object, to be used or set off later.", " It is bound to a place.", " It is bound to a person."][c.bind];
   if (c.focus) t += " It ends if the caster is distracted or casts again.";
@@ -10684,16 +10701,19 @@ function spDesc(c, base, ups, mo, m){
 // found the spells from the run on the map: replaces every spell and college except spells placed on the map by hand (and their colleges)
 function spFound(){
   const r = HG.res; if (!r) return null; const cfg = hgCfg(), sys = curSystem(); if (!sys || !sys.schools.length) return null;
-  const start = cfg.off.spellRes ? Infinity : cfg.spellResAt != null ? cfg.spellResAt : 0, target = Math.round(cfg.spTarget);
+  const start = cfg.off.spellRes ? Infinity : cfg.spellResAt != null ? cfg.spellResAt : 0;
   const rnd = mulberry((r.seed * 92821 + 3 + (cfg.spRoll || 0) * 7919) >>> 0), pick = (list, wf) => { let t = 0; for (const x of list) t += wf(x); let v = rnd() * t; for (const x of list){ if ((v -= wf(x)) <= 0) return x; } return list[list.length - 1]; };
+  // each school's target, rolled in its range; the run's target is their sum
+  const SC = new Map(sys.schools.map(sc => { const o = spSchCfg(cfg, sc.id); o.T = o.min + Math.floor(rnd() * (o.max - o.min + 1)); o.wT = 0; o.wN = 0; return [sc.id, o]; }));
+  const target = [...SC.values()].reduce((t, o) => t + o.T, 0);
   const keep = lib.spells.filter(sp => sp.place && sp.place.manual), keepCol = new Set(keep.map(sp => sp.collegeId).filter(Boolean));
   const oldIds = new Set(lib.spells.map(sp => sp.id)); keep.forEach(sp => oldIds.delete(sp.id));
   // colleges you made yourself are kept and filled first (owner, 2026-12-14); only founded ones are replaced
   // the generator founds no colleges (owner, 2026-12-14): every college is yours, kept, and filled by fit; a spell that fits none is wild
   lib.colleges.forEach(c => delete c.founded); sys.schools.forEach(sc => delete sc.place);
   r.wonders = (r.wonders || []).filter(w => !String(w.id).startsWith("spell:"));
-  const spells = [], names = new Set(keep.map(sp => sp.name)), schools = sys.schools, nS = schools.length, quota = Math.max(1, target / nS), cnt = new Map(schools.map(sc => [sc.id, 0]));
-  const cols = new Map(schools.map(sc => [sc.id, new Map()])), colN = new Map(); // school → discipline → college; spells in each college
+  const spells = [], names = new Set(keep.map(sp => sp.name)), schools = sys.schools, cnt = new Map(schools.map(sc => [sc.id, 0]));
+  const cols = new Map(schools.map(sc => [sc.id, new Map()])), colN = new Map(), colMt = new Map(); // school → discipline → college; spells in each college; each college's matter
   // each school's disciplines; a college of your own takes the place of the discipline its name and description best match (its effects and
   // settings), or, matching none, every effect of its school; effects of spells already in it come along. It counts toward Colleges per school.
   const DS = new Map(), wd = t => new Set((String(t || "").toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !SP_STOP.has(w)).map(w => w.slice(0, 5)));
@@ -10708,18 +10728,22 @@ function spFound(){
         const sc0 = (dn.size && [...dn].every(w => W.has(w)) ? 3 : 0) + hits(W, wd(d[0] + " " + d[1])) + d[2].reduce((t, e) => t + hits(W, ew.get(e) || new Set()), 0); if (sc0 > bs){ bs = sc0; best = d; } }
       const used = lib.spells.filter(sp => sp.collegeId === c.id && !sp.founded && sp.craft && sp.craft.effect).map(sp => sp.craft.effect);
       // its effects: those of the school its words name (the best-named first, up to four); else its discipline's; else every one of the school
-      const fit = Array.isArray(c.effects) && c.effects.length ? c.effects : spColEffects(c), bE = fit.length ? fit : best ? best[2] : used.length ? [] : all;
+      const mt = spColMatter(c), fit0 = Array.isArray(c.effects) && c.effects.length ? c.effects : spColEffects(c), fit = mt.length ? [...new Set([...fit0, ...SP_MATTER_FX])] : fit0;
+      const bE = fit.length ? fit : best ? best[2] : used.length ? [] : all; colMt.set(c.id, mt);
       const dsc = [c.name, c.desc || "", [...new Set([...used, ...bE])], best ? best[3] : {}]; dsc.own = true;
       D = D.filter(d => d !== best && d[0] !== c.name); D.push(dsc); cols.get(sc.id).set(c.name, c); }
-    DS.set(sc.id, D); }
+    DS.set(sc.id, D);
+    // the matter its colleges hold, and the effects any college of the school takes (a wild spell takes none of them)
+    const o = SC.get(sc.id), own = D.filter(d => d.own); o.claim = new Map(); for (const d of own) for (const k of colMt.get(cols.get(sc.id).get(d[0]).id) || []) o.claim.set(k, d[0]);
+    o.colFx = new Set(own.flatMap(d => d[2])); o.wT = own.length ? Math.round(o.T * o.wild / 100) : o.T; }
   const KW = Object.fromEntries(SP_KINDS.map(k => [k[0], k[2]])), lean = Math.max(1, cfg.spLean), leans = cfg.spLeans || SP_LEANS_DEF;
   const muName = n => n >= 0 && r.munis[n] ? r.munis[n].name : "";
   const wonder = (id, name, mo) => r.wonders.push({id: "spell:" + id, name, y: mo.y, cell: mo.cell, muni: mo.muni, culture: -1});
-  const name = (sc, eff, c, mo) => { const N = SP_NOUNS[eff] || ["Working"], n = N[Math.floor(rnd() * N.length)], m = muName(mo.muni);
+  const name = (sc, eff, c, mo, matter) => { const N = matter && SP_MATTER_NOUNS[matter] ? SP_MATTER_NOUNS[matter] : SP_NOUNS[eff] || ["Working"], n = N[Math.floor(rnd() * N.length)], m = muName(mo.muni);
     const prof = [...(c.mag >= 5 ? ["Greater", "Grand", "Mighty"] : c.mag <= 1 ? ["Lesser", "Minor", "Small"] : []), ...(c.targets >= 2 ? ["Wide", "Sweeping", "Mass"] : []), ...(c.range >= 4 ? ["Far", "Distant", "Long"] : []),
       ...(c.dur >= 4 ? ["Eternal", "Unending"] : c.dur >= 3 ? ["Lasting", "Enduring"] : []), ...(c.cert >= 1 ? ["Sure", "Unerring"] : []), ...(c.bind ? ["Bound", "Graven", "Kept"] : []), ...(c.focus ? ["Held", "Steady"] : []), ...(c.precision >= 2 ? ["Fine", "Keen"] : []), "Swift", "Silent", "Bright", "Pale", "Deep", "Twin", "Iron", "Old"];
     const ev = SP_EVADJ[mo.kind] || [], th = SP_THINGS[sc.id] || ["the Old Ways"];
-    const B = SP_PRACT[eff] || [spEffPhrase(eff)], mods = [...(c.mag >= 5 ? ["Greater"] : c.mag <= 0 ? ["Lesser"] : []), ...(c.targets >= 2 ? ["Mass"] : []), ...(c.range >= 4 ? ["Distant"] : []),
+    const B = (matter && SP_MATTER_NAMES[eff] && SP_MATTER_NAMES[eff][matter]) || SP_PRACT[eff] || [spEffPhrase(eff)], mods = [...(c.mag >= 5 ? ["Greater"] : c.mag <= 0 ? ["Lesser"] : []), ...(c.targets >= 2 ? ["Mass"] : []), ...(c.range >= 4 ? ["Distant"] : []),
       ...(c.dur >= 4 ? ["Permanent"] : c.dur >= 3 ? ["Lasting"] : [])];
     for (let g = 0; g < 30; g++){ if (rnd() < SP_FANCY) break; let s = B[Math.floor(rnd() * B.length)];
       if (mods.length && rnd() < (g < 10 ? 0.3 : 0.9)) s = `${mods[Math.floor(rnd() * mods.length)]} ${s}`; if (g >= 20) s += ` ${["II", "III", "IV", "V"][Math.floor(rnd() * 4)]}`;
@@ -10735,27 +10759,37 @@ function spFound(){
       if (g === 29) s += ` ${["II", "III", "IV", "V"][Math.floor(rnd() * 4)]}`;
       if (!names.has(s)){ names.add(s); return s; } }
     return n; };
-  const made = mo => {
-    const scW = sc => (leans[mo.kind] || []).includes(sc.id) ? lean : 1, sc = pick(schools, x => scW(x) * Math.max(0.03, (quota - cnt.get(x.id)) / quota));
-    const first = !spells.length, newSchool = cnt.get(sc.id) === 0, D = DS.get(sc.id);
-    const CM = cols.get(sc.id), have = [...CM.keys()], wild = D.filter(d => !d.own);
+  const made = (mo, left) => {
+    // the school: lean × what it still lacks of its target; none past its maximum; when the spells left only just cover the minimums still
+    // unmet, only schools under their minimum
+    const need = schools.reduce((t, x) => t + Math.max(0, SC.get(x.id).min - cnt.get(x.id)), 0), only = left <= need;
+    const scW = sc => (leans[mo.kind] || []).includes(sc.id) ? lean : 1, sc = pick(schools, x => { const o = SC.get(x.id), n = cnt.get(x.id);
+      if (n >= o.max || only && n >= o.min) return 0; return scW(x) * Math.max(0.03, (o.T - n) / Math.max(1, o.T)); });
+    const first = !spells.length, newSchool = cnt.get(sc.id) === 0, D = DS.get(sc.id), O = SC.get(sc.id);
+    const CM = cols.get(sc.id), have = [...CM.keys()], wild = D.filter(d => !d.own).map(d => { const e = d[2].filter(x => !O.colFx.has(x) || SP_MATTER_FX.has(x) && Object.keys(SP_MATTER).some(k => !O.claim.has(k))); return e.length ? [d[0], d[1], e, d[3]] : null; }).filter(Boolean);
     let disc, col = null;
-    // In colleges % of the time a spell is made for one of the school's colleges; otherwise from a discipline no college holds (a wild
-    // spell, unless its effect fits a college after all: then it joins that one)
-    if (have.length && (!wild.length || rnd() * 100 < cfg.spInCol)){ const k = pick(have, k => 1 / (1 + (colN.get(CM.get(k).id) || 0)) ** 2); /* the emptier, the likelier */ disc = D.find(d => d[0] === k); col = CM.get(k); }
-    else disc = wild[Math.floor(rnd() * wild.length)];
+    // wild while the school still lacks wild spells in proportion; otherwise the college furthest short of its even share
+    const sLeft = Math.max(1, O.T - cnt.get(sc.id)), wLeft = Math.max(0, O.wT - O.wN);
+    if (have.length && !(wild.length && rnd() < wLeft / sLeft)){ const share = (O.T - O.wT) / have.length, gap = k => share - (colN.get(CM.get(k).id) || 0), g = Math.max(...have.map(gap));
+      const ks = have.filter(k => gap(k) >= g - 1e-9), k = ks[Math.floor(rnd() * ks.length)]; disc = D.find(d => d[0] === k); col = CM.get(k); }
+    else disc = wild.length ? wild[Math.floor(rnd() * wild.length)] : D[Math.floor(rnd() * D.length)];
     // base tier and effect: the effect must fit its tier
     let base = pick([0, 1, 2, 3, 4, 5, 6, 7], k => SP_TIER_W[k]);
     let effs = disc[2].filter(e => craftEffect(e)[2] <= craftTierMax(base)); if (!effs.length){ const lo = Math.min(...disc[2].map(e => craftEffect(e)[2])); while (base < 7 && craftTierMax(base) < lo) base++; effs = disc[2].filter(e => craftEffect(e)[2] <= craftTierMax(base)); if (!effs.length) effs = disc[2]; }
     const eff = effs[Math.floor(rnd() * effs.length)], c = spCraft(rnd, eff, base, sc.id, disc); base = craftPoints(c).tier;
-    if (!col){ const fits = have.filter(k => D.find(d => d[0] === k)[2].includes(eff)); if (fits.length) col = CM.get(fits[Math.floor(rnd() * fits.length)]); }
+    // its matter: its college's; else one no college of the school holds (or any, joining the college that holds it: that college's absolutely)
+    let matter = null; if (SP_MATTER_FX.has(eff)){ const cm = col ? colMt.get(col.id) : null, free = Object.keys(SP_MATTER).filter(k => !O.claim.has(k));
+      matter = cm && cm.length ? cm[Math.floor(rnd() * cm.length)] : free.length ? free[Math.floor(rnd() * free.length)] : Object.keys(SP_MATTER)[Math.floor(rnd() * 5)];
+      if (O.claim.has(matter) && (!col || CM.get(O.claim.get(matter)) !== col)) col = CM.get(O.claim.get(matter)); }
+    if (!col && (!O.wild || O.wN >= O.wT)){ const fits = have.filter(k => D.find(d => d[0] === k)[2].includes(eff)); if (fits.length) col = CM.get(fits[Math.floor(rnd() * fits.length)]); else if (!O.wild && have.length) col = CM.get(have[Math.floor(rnd() * have.length)]); }
+    if (!col) O.wN++;
     // a college is founded where its first spell is (a wonder, and a hub of the veins)
     if (col && !col.place){ col.place = {cell: mo.cell, y: mo.y, muni: muName(mo.muni)}; wonder("college:" + col.id, `Founding of the College of ${col.name} (${sc.name})`, mo); }
     const ups = spGrow(rnd, c, base, spPattern(rnd, base), sc.id), scaling = {};
     for (const k of [base, ...ups]) scaling[k] = craftSummary(craftAtTier(c, base, k)) + ".";
-    const m = muName(mo.muni), sp = {id: uid("spell"), name: name(sc, eff, c, mo), systemId: sys.id, schoolId: sc.id, tier: base,
-      desc: spDesc(c, base, ups, mo, m),
-      scaling, craft: c, place: {cell: mo.cell, y: mo.y, muni: m, why: mo.kind}, founded: true};
+    const m = muName(mo.muni), sp = {id: uid("spell"), name: name(sc, eff, c, mo, matter), systemId: sys.id, schoolId: sc.id, tier: base,
+      desc: spDesc(c, base, ups, mo, m, matter),
+      scaling, craft: c, place: {cell: mo.cell, y: mo.y, muni: m, why: mo.kind}, founded: true}; if (matter) sp.matter = matter;
     if (col){ sp.collegeId = col.id; colN.set(col.id, (colN.get(col.id) || 0) + 1); }
     if (first) wonder("dawn", "Second Dawn of Magic", mo);
     if (newSchool){ sc.place = {cell: mo.cell, y: mo.y, muni: m}; wonder("school:" + sc.id, `Founding of the School of ${sc.name}`, mo); }
@@ -10781,7 +10815,7 @@ function spFound(){
       const got = []; while (k-- > 0 && byK.size){ const kind = pick([...byK.keys(), null], x => x == null ? (j < ys.length - 1 ? SP_SKIP : 0) : KW[x] || 1); if (kind == null) continue; // waits for a later span
         const l = byK.get(kind), mo = l.splice(Math.floor(rnd() * l.length), 1)[0]; if (!l.length) byK.delete(kind); got.push(mo); }
       got0 += got.length; chosen.push(...got); }
-    chosen.sort((a, b) => a.y - b.y); if (chosen.length) SP_E = chosen[0].y; chosen.forEach(made); }
+    chosen.sort((a, b) => a.y - b.y); if (chosen.length) SP_E = chosen[0].y; chosen.forEach((mo, i) => made(mo, chosen.length - i)); }
   lib.spells = [...keep, ...spells]; libSel.spells = null;
   roster.forEach(c => { for (const f of ["spells", "spellMods"]) if (c[f]) for (const id of Object.keys(c[f])) if (oldIds.has(id)) delete c[f][id];
     if (c.prog) for (const k of Object.keys(c.prog)) if ([...oldIds].some(id => k.includes(id))) delete c.prog[k]; });
@@ -11437,8 +11471,12 @@ function spSetHTML(cfg){
   const tab = `<h5 class="hg-h5">Moments and the schools they lean toward <span class="faint">· click a school to switch it; a moment in a row makes its schools Moments lean times as likely</span> <button type="button" class="linkbtn" data-spleanreset>Reset</button></h5>
     <div class="hg-scroll"><table class="mtab hg-tab hg-req"><tbody>${SP_KINDS.map(([k, n]) => `<tr><th class="rn">${esc(n)}</th><td>${sys.schools.map(sc => { const on = (L[k] || []).includes(sc.id);
       return `<button type="button" class="sp-lean${on ? " on" : ""}" style="--c:${spSchoolCol(sc.id)}" data-splean="${esc(k)}:${esc(sc.id)}" aria-pressed="${on}">${esc(sc.name)}</button>`; }).join("")}</td></tr>`).join("")}</tbody></table></div>`;
-  const n = lib.spells.filter(x => x.founded).length;
-  return tab + `<div class="hlrun" style="margin-top:8px"><button class="btn small" id="spFoundBtn" ${r && !HS.run ? "" : "disabled"} data-tip="Found the spells again from the run on the map, with a new roll of the dice and the settings above. Replaces the founded spells and colleges; spells you placed yourself stay.">Found spells</button>
+  const n = lib.spells.filter(x => x.founded).length, cnt = new Map(); lib.spells.forEach(x => { if (x.founded) cnt.set(x.schoolId, (cnt.get(x.schoolId) || 0) + 1); });
+  const inp = (id, f, v, max) => `<input type="number" style="width:5em" min="0" max="${max}" step="1" value="${esc(v)}" data-spsch="${esc(id)}:${f}" aria-label="${esc(f)}">`;
+  const sch = `<h5 class="hg-h5">Spells per school <span class="faint">· each founding rolls a target between Min and Max for every school, spread evenly over its colleges with Wild % left for spells of no college (0: every spell fits a college). A school without colleges has only wild spells.</span></h5>
+    <div class="hg-scroll"><table class="mtab hg-tab"><thead><tr><th>School</th><th>Min</th><th>Max</th><th>Wild %</th><th>Colleges</th><th>Founded now</th></tr></thead><tbody>${sys.schools.map(sc => { const o = spSchCfg(cfg, sc.id), nc = lib.colleges.filter(c => c.systemId === sys.id && c.schoolId === sc.id).length;
+      return `<tr><th class="rn"><i class="sp-dot" style="background:${spSchoolCol(sc.id)}"></i> ${esc(sc.name)}</th><td>${inp(sc.id, "min", o.min, 500)}</td><td>${inp(sc.id, "max", o.max, 500)}</td><td>${inp(sc.id, "wild", o.wild, 100)}</td><td>${fmt(nc)}</td><td>${fmt(cnt.get(sc.id) || 0)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  return sch + tab + `<div class="hlrun" style="margin-top:8px"><button class="btn small" id="spFoundBtn" ${r && !HS.run ? "" : "disabled"} data-tip="Found the spells again from the run on the map, with a new roll of the dice and the settings above. Replaces the founded spells and colleges; spells you placed yourself stay.">Found spells</button>
     <span class="faint">${r ? "" : "Run history first. "}${st ? `Founded ${st.n} spells (${st.wild || 0} wild) in ${st.schools} schools; ${st.colleges} colleges placed.` : n ? `${n} founded spells in the Library.` : ""}</span></div>`; }
 // ---------- the History generator panel (above the map) ----------
 function renderWorldPanel(){
@@ -11490,7 +11528,7 @@ function hgMarks(cfg, peoples){
     {key: "farming", name: "Farming", what: "for all", kind: "tech", color: "rgb(106,159,58)", y: cfg.farmAt,
       tip: "Every culture farms from this year. By: cultures may discover or learn farming earlier. At: no culture farms before this year. Off the line: cultures discover farming on rich enough farmland and learn it from farming cultures they live among. Switched off: no culture ever farms."},
     {key: "spellRes", name: "Spell research", what: "begins", kind: "research", color: "rgb(150,110,230)", y: cfg.spellResAt,
-      tip: "From this year moments in history can found spells (see Magic): the Target spells are spread over the years from here to the end. Off the line: from the start of the run. Switched off: no spells are founded."},
+      tip: "From this year moments in history can found spells (see Magic): the spells (Spells per school, in Magic) are spread over the years from here to the end. Off the line: from the start of the run. Switched off: no spells are founded."},
   ];
 }
 function hgMarkSet(cfg, key, y){
@@ -11718,6 +11756,8 @@ function worldPanelChange(e){
   if (t.dataset.hgset){ const k = t.dataset.hgset, [, , , , lo, hi, , , opts] = HG_FIELDS[k], x = +t.value;
     if (opts){ cfg[k] = t.value; saveWorld(); renderCulture(); return; }
     if (t.value !== "" && isFinite(x)){ cfg[k] = Math.max(lo, Math.min(hi, x)); saveWorld(); renderCulture(); } t.value = cfg[k]; if (k === "span") renderWorldPanel(); return; }
+  if (t.dataset.spsch){ const [id, f] = t.dataset.spsch.split(":"), x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ cfg.spSchools = cfg.spSchools || {}; const o = cfg.spSchools[id] = Object.assign({}, cfg.spSchools[id] || {}); o[f] = Math.round(x);
+      if (f === "min" && o.max != null && o.max < o.min) o.max = o.min; if (f === "max" && o.min != null && o.min > o.max) o.min = o.max; saveWorld(); } renderWorldPanel(); return; }
   if (t.dataset.hgmkyin){ const x = hgYrParse(t.value); if (x != null && isFinite(x)){ hgMarkSet(cfg, t.dataset.hgmkyin, Math.max(0, Math.min(cfg.span, Math.round(x)))); saveWorld(); } renderWorldPanel(); return; }
   if (t.dataset.hgstart){ const x = +t.value; if (t.value !== "" && isFinite(x) && x >= 0){ if (x) cfg.hearthStart[t.dataset.hgstart] = Math.round(x); else delete cfg.hearthStart[t.dataset.hgstart]; saveWorld(); } return; }
   if (t.dataset.hgnewseed !== undefined){ cfg.newSeed = t.checked; saveWorld(); return; }
