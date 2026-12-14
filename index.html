@@ -10849,8 +10849,10 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
         if (lv === 3 && !small){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); } }
       if (vis >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d, w = ctx.measureText(txt).width, h = 13 * d;
         if (e !== sel && labs.some(L => x < L[2] && x + w > L[0] && s[1] - h / 2 < L[3] && s[1] + h / 2 > L[1])) continue; labs.push([x, s[1] - h / 2, x + w, s[1] + h / 2]);
-        ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.strokeText(txt, x, s[1]); ctx.fillStyle = e.ruin ? "#cfc8bb" : "#f6f1e6"; ctx.fillText(txt, x, s[1]); } } }
+        const ek = e.ruin ? null : HG_EC_NAME[Math.floor(e.ec || 0)]; // names coloured by Economy level (owner, 2026-12-14); maroon and purple sit on a light halo to stay readable
+        ctx.lineWidth = 3 * d; ctx.strokeStyle = ek ? ek[1] : "rgba(10,12,20,.8)"; ctx.strokeText(txt, x, s[1]); ctx.fillStyle = ek ? ek[0] : e.ruin ? "#cfc8bb" : "#f6f1e6"; ctx.fillText(txt, x, s[1]); } } }
 }
+const HG_EC_NAME = {4: ["#7a2fc4", "rgba(246,241,230,.9)"], 5: ["#ffcc33", "rgba(10,12,20,.85)"], 6: ["#8a1028", "rgba(246,241,230,.9)"]}; // Wealthy purple, Extravagant gold, Opulent maroon: [fill, halo]
 // the legend under the map: the time slider and each species' numbers then
 function hgLegendHTML(){
   const r = HG.res, sn = r.snaps[HG.at];
