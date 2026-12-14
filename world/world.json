@@ -565,7 +565,9 @@
     "spStory": 35,
     "spSchools": {
       "adjuration": {
-        "wild": 0
+        "wild": 0,
+        "min": 18,
+        "max": 24
       },
       "necromancy": {
         "wild": 10
@@ -574,19 +576,29 @@
         "wild": 10
       },
       "neuromancy": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       },
       "enchantment": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       },
       "panosophy": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       },
       "animation": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       },
       "palladium": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       }
     }
   },
