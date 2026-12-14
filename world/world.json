@@ -234,7 +234,7 @@
     "foodYield": 1,
     "crowd": 1,
     "mix": 50,
-    "hearthPick": 1,
+    "hearthPick": 35,
     "hearthAuto": {
       "human": true,
       "elf": true,
