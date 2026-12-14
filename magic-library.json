@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:20:26.819Z",
+  "savedAt": "2026-12-14T17:20:38.885Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -993,7 +993,7 @@
       "systemId": "adjuration",
       "schoolId": "necromancy",
       "name": "Life",
-      "desc": "The ability to heal the body of varying degrees of damage over a set amount of time. Stabilize the dying and cure diseases. Advanced users can regrow organs or limbs in their patients, stop or even reverse aging.",
+      "desc": "The ability to heal the body of varying degrees of damage over a set amount of time. Stabilize the dying and cure diseases. Advanced users can regrow organs or limbs in their patients.",
       "place": {
         "cell": 20104,
         "y": 46500,
