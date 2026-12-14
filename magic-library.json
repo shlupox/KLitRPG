@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:33:21.114Z",
+  "savedAt": "2026-12-14T16:34:05.448Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1083,7 +1083,7 @@
       "id": "college-mxmneozpmzt",
       "systemId": "adjuration",
       "schoolId": "animation",
-      "name": "Artifice",
+      "name": "Motion",
       "desc": "Tools and mechanisms that work by themselves. Founded at Sedraind in year 47,800.",
       "place": {
         "cell": 29611,
