@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:41:58.258Z",
+  "savedAt": "2026-12-14T16:42:32.908Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -902,7 +902,6 @@
       "systemId": "adjuration",
       "schoolId": "panosophy",
       "name": "Revelation",
-      "desc": "Revealing what is hidden or true. Founded at a place without a name in year 45,300.",
       "place": {
         "cell": 53077,
         "y": 45300,
