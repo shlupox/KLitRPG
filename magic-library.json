@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:45:56.603Z",
+  "savedAt": "2026-12-14T16:46:09.268Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -966,7 +966,7 @@
       "id": "college-mxmneozn8kk",
       "systemId": "adjuration",
       "schoolId": "panosophy",
-      "name": "",
+      "name": "Confoundation",
       "place": {
         "cell": 221502,
         "y": 46400,
