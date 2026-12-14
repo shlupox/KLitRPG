@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:17:19.758Z",
+  "savedAt": "2026-12-14T17:17:37.733Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -914,7 +914,7 @@
       "id": "college-mxmneozmqle",
       "systemId": "adjuration",
       "schoolId": "necromancy",
-      "name": "Blight",
+      "name": "Death",
       "desc": "Poisons, sickness and weakness. Founded at a place without a name in year 45,501.",
       "place": {
         "cell": 229222,
