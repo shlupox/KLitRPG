@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:51:33.505Z",
+  "savedAt": "2026-12-14T16:52:27.652Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1018,7 +1018,7 @@
       "id": "college-mxmneozorpv",
       "systemId": "adjuration",
       "schoolId": "enchantment",
-      "name": "",
+      "name": "Aura",
       "desc": "Gifts of power bound to a person. Founded at Stasto in year 47,200.",
       "place": {
         "cell": 233134,
