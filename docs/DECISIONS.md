@@ -1003,3 +1003,18 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **Mana veins (owner):** paths over the hexes, drawn as their own layer. They run from each school's hub to its colleges, from each college to its spells (spells in no college to their school's hub), and as cross veins between spells within a range (Cross veins within, default 400 miles; at most Cross veins a spell, default 2). They tell the story only; they change nothing in the run.
   - **Spells placed by hand (owner):** any spell can be placed on any hex from the hex's details ("Place a spell here"). It joins the veins and is kept by later foundings, but doesn't count toward the target.
   - Test (seed 457511, 12,000 years at 50-year steps, Spell research at 6,000): 120 spells, 13 to 17 per school, 24 colleges, all 8 schools. Every tier's text scores at least its tier in the crafter. Run time is unchanged (about 143 s; founding takes well under a second).
+
+## Writing spell descriptions
+
+Rules for every spell description, whoever writes it (the History generator, Claude or the owner). Decided 2026-12-14 (owner):
+
+1. **The effects come first.** The description opens with what the spell does.
+2. **Don't mention the school or college.** The spell's page already shows them.
+3. **The founding conditions come last, always.** Where and when the spell was first worked, and the moment in history that founded it, close the description.
+
+How the History generator follows them (2026-12-14). First what the spell does at its base tier, in plain words: magnitude, targets, range and duration, then whether it can be resisted, its binding, sustained focus and casting time. Then, for each tier it improves at, what improves ("At B: magnitude to B, range to far."). Last, the founding: "First worked at Udrago in year 6,000, when Udrago's attack on Staitha failed."
+
+## Spell-founding moments, revised
+
+- 2026-12-14 (owner): far fewer spells from a town growing. Its weight drops from 2 to 0.4. A century with only weak moments may now leave its spell to a later century, which founds more to stay on target.
+- 2026-12-14 (owner): spells come from sad moments too. Added: a nation collapses (a nation of four or more municipalities whose largest piece still held by its culture is under half of it, at its largest remaining municipality), a culture dies out (where it last lived), a municipality is abandoned, illness empties a hex (one of 50 or more people left with none), and an illness or famine strikes (where it began). Each has its row in the Magic table, leaning by default toward Panosophy and Neuromancy (collapse), Necromancy and Panosophy (a culture dies out), Panosophy and Palladium (abandoned), Necromancy and Palladium (emptied), Necromancy and Neuromancy (strikes).
