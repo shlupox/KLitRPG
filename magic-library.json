@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:11:46.638Z",
+  "savedAt": "2026-12-14T17:13:11.173Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1161,7 +1161,7 @@
       "id": "college-mxmneozqovy",
       "systemId": "adjuration",
       "schoolId": "neuromancy",
-      "name": "Senses",
+      "name": "Thought",
       "desc": "Stimulating the senses and nerves. Founded at a place without a name in year 48,800.",
       "place": {
         "cell": 16850,
