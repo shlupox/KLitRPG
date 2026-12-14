@@ -566,6 +566,9 @@
     "spSchools": {
       "adjuration": {
         "wild": 0
+      },
+      "necromancy": {
+        "wild": 10
       }
     }
   },
