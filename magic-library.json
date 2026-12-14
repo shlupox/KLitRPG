@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:44:13.563Z",
+  "savedAt": "2026-12-14T17:44:56.528Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1084,7 +1084,7 @@
       "systemId": "adjuration",
       "schoolId": "primordials",
       "name": "Latents",
-      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise.",
+      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise. The ability to render intent between communicators of different languages, offering perfect translation for a set time.",
       "place": {
         "cell": 1158,
         "y": 48000,
