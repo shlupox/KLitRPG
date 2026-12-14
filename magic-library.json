@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:14:34.723Z",
+  "savedAt": "2026-12-14T17:16:08.054Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1200,8 +1200,8 @@
       "id": "college-mxmneozrojt",
       "systemId": "adjuration",
       "schoolId": "neuromancy",
-      "name": "Whispers",
-      "desc": "Voices in the head, and sendings between minds. Founded at Yikran in year 49,500.",
+      "name": "Telepathy",
+      "desc": "Communication between minds over varying distances. Advanced users have the ability to send more than speech, but also collected sound from an area, images, or abstract visualizations.",
       "place": {
         "cell": 260365,
         "y": 49500,
