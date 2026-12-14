@@ -433,7 +433,7 @@
     "lMinPop": 20000,
     "lDie": 2000,
     "lContact": 20,
-    "farmPct": 0.001,
+    "farmPct": 0.003,
     "farmTeach": 1,
     "farmLearn": 500,
     "farmResAt": 20000,
