@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:48:26.484Z",
+  "savedAt": "2026-12-14T16:48:42.517Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1174,7 +1174,7 @@
       "id": "college-mxmneozq9us",
       "systemId": "adjuration",
       "schoolId": "enchantment",
-      "name": "Charging",
+      "name": "Batt",
       "place": {
         "cell": 231255,
         "y": 48800,
