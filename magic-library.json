@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:17:37.733Z",
+  "savedAt": "2026-12-14T17:18:43.086Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -915,7 +915,7 @@
       "systemId": "adjuration",
       "schoolId": "necromancy",
       "name": "Death",
-      "desc": "Poisons, sickness and weakness. Founded at a place without a name in year 45,501.",
+      "desc": "The ability to grant death directly, raise and reanimate the dead, extract souls and bind them to objects, places, or reanimated corpses.",
       "place": {
         "cell": 229222,
         "y": 45501,
