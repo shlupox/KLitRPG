@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:56:44.383Z",
+  "savedAt": "2026-12-14T16:57:36.383Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1141,7 +1141,8 @@
         "y": 48302,
         "muni": ""
       },
-      "founded": true
+      "founded": true,
+      "desc": "The ability to conjure and control fire of varying heat and volume. Additionally the ability to control gases of all types, their pressure and velocity."
     },
     {
       "id": "college-mxmneozqwt6",
