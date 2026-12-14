@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:20:55.369Z",
+  "savedAt": "2026-12-14T17:21:12.199Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -915,7 +915,7 @@
       "systemId": "adjuration",
       "schoolId": "necromancy",
       "name": "Death",
-      "desc": "The ability to grant death directly, raise and reanimate the dead, extract souls and bind them to objects, places, or reanimated corpses. The ability to speed up, halt, or reverse aging.",
+      "desc": "The ability to grant death directly, raise and reanimate the dead, extract souls and bind them to objects, places, or reanimated corpses. The ability to speed up, halt, reverse or otherwise manipulate the aging process.",
       "place": {
         "cell": 229222,
         "y": 45501,
