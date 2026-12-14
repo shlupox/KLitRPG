@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:48:51.643Z",
+  "savedAt": "2026-12-14T16:50:38.485Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1180,7 +1180,8 @@
         "y": 48800,
         "muni": "Leijupain"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Enhancing or dampening the magical effectiveness of a person or artifact."
     },
     {
       "id": "college-mxmneozrmw2",
