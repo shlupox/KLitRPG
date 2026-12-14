@@ -569,6 +569,24 @@
       },
       "necromancy": {
         "wild": 10
+      },
+      "primordials": {
+        "wild": 10
+      },
+      "neuromancy": {
+        "wild": 10
+      },
+      "enchantment": {
+        "wild": 10
+      },
+      "panosophy": {
+        "wild": 10
+      },
+      "animation": {
+        "wild": 10
+      },
+      "palladium": {
+        "wild": 10
       }
     }
   },
