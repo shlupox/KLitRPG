@@ -152,7 +152,7 @@
     "origins": {}
   },
   "hg": {
-    "span": 100000,
+    "span": 50000,
     "step": 100,
     "snaps": 21,
     "seed": 713805,
@@ -436,7 +436,7 @@
     "farmPct": 0.001,
     "farmTeach": 1,
     "farmLearn": 500,
-    "farmResAt": 13900,
+    "farmResAt": 20000,
     "seaX": 1,
     "seaDays0": 7,
     "seaDays1": 8,
