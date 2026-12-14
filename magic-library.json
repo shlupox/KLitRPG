@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:25:20.866Z",
+  "savedAt": "2026-12-14T16:34:05.448Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1032,26 +1032,26 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Purging",
-      "desc": "Cleansing whole places of magic, blight and taint. Founded at Dimstask in year 47,200.",
       "place": {
         "cell": 161299,
         "y": 47200,
         "muni": "Dimstask"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Removing rot, blight, and decay. Dispelling magical taint on an area, person, or object."
     },
     {
       "id": "college-mxmneozowkp",
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Sanctum",
-      "desc": "Protections laid on places and things, meant to last. Founded at Greirazaim in year 47,403.",
       "place": {
         "cell": 261073,
         "y": 47403,
         "muni": "Greirazaim"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Protecting an area, person, or object against future harm. Enchantments that remain in place."
     },
     {
       "id": "college-mxmneozopw8",
@@ -1083,7 +1083,7 @@
       "id": "college-mxmneozpmzt",
       "systemId": "adjuration",
       "schoolId": "animation",
-      "name": "Artifice",
+      "name": "Motion",
       "desc": "Tools and mechanisms that work by themselves. Founded at Sedraind in year 47,800.",
       "place": {
         "cell": 29611,
@@ -1149,13 +1149,13 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Shield",
-      "desc": "Wards and shields against blows, elements and spells. Founded at Brinkroyask in year 48,400.",
       "place": {
         "cell": 220016,
         "y": 48400,
         "muni": "Brinkroyask"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Strong defensive magic used actively to protect against harmful magic or physical attacks."
     },
     {
       "id": "college-mxmneozqovy",
