@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:25:12.169Z",
+  "savedAt": "2026-12-14T17:44:56.528Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -153,7 +153,7 @@
         {
           "id": "adjuration",
           "name": "Adjuration",
-          "desc": "Manifesting raw elements, states of matter, or arcane energy.",
+          "desc": "Manifesting raw states of matter or arcane energy.",
           "latents": {
             "strength": 0.4,
             "cognition": 0.4,
@@ -183,7 +183,7 @@
         {
           "id": "primordials",
           "name": "Primordials",
-          "desc": "The ability to understand the world and the people within it. ",
+          "desc": "The ability to understand the world, history, languages, and life forces. ",
           "latents": {
             "dexterity": 0.2,
             "awareness": 0.3,
@@ -915,7 +915,7 @@
       "systemId": "adjuration",
       "schoolId": "necromancy",
       "name": "Death",
-      "desc": "The ability to grant death directly, raise and reanimate the dead, extract souls and bind them to objects, places, or reanimated corpses. The ability to speed up, halt, reverse or otherwise manipulate the aging process.",
+      "desc": "The ability to raise and reanimate the dead, extract souls and bind them to objects, places, or reanimated corpses. The ability to speed up, halt, reverse or otherwise manipulate the aging process.",
       "place": {
         "cell": 229222,
         "y": 45501,
@@ -934,7 +934,7 @@
         "muni": "Ziforn"
       },
       "founded": true,
-      "desc": "Calling and manipulating the weather."
+      "desc": "Calling and manipulating the weather, adjusting the flow of magma, speaking to the earth and fault lines."
     },
     {
       "id": "college-mxmneozmne8",
@@ -1084,7 +1084,7 @@
       "systemId": "adjuration",
       "schoolId": "primordials",
       "name": "Latents",
-      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise",
+      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise. The ability to render intent between communicators of different languages, offering perfect translation for a set time.",
       "place": {
         "cell": 1158,
         "y": 48000,
