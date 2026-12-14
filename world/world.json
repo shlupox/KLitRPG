@@ -155,7 +155,7 @@
     "span": 50000,
     "step": 100,
     "snaps": 21,
-    "seed": 942747,
+    "seed": 494028,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -230,7 +230,7 @@
     "riverFish": 0.1,
     "greatFish": 0.2,
     "lakeFish": 0.15,
-    "farmFind": 173,
+    "farmFind": 165,
     "foodYield": 1,
     "crowd": 1,
     "mix": 50,
@@ -433,7 +433,7 @@
     "lMinPop": 20000,
     "lDie": 2000,
     "lContact": 20,
-    "farmPct": 0.004,
+    "farmPct": 0.0045,
     "farmTeach": 1,
     "farmLearn": 750,
     "farmResAt": 16000,
@@ -524,6 +524,26 @@
       "found": [
         "palladium",
         "primordials"
+      ],
+      "collapse": [
+        "panosophy",
+        "neuromancy"
+      ],
+      "extinct": [
+        "necromancy",
+        "panosophy"
+      ],
+      "loss": [
+        "panosophy",
+        "palladium"
+      ],
+      "emptied": [
+        "necromancy",
+        "palladium"
+      ],
+      "plague": [
+        "necromancy",
+        "neuromancy"
       ]
     }
   },
