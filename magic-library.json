@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:42:26.566Z",
+  "savedAt": "2026-12-14T17:42:45.546Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -183,7 +183,7 @@
         {
           "id": "primordials",
           "name": "Primordials",
-          "desc": "The ability to understand the world and the people within it. ",
+          "desc": "The ability to understand the world and the life forces within it. ",
           "latents": {
             "dexterity": 0.2,
             "awareness": 0.3,
