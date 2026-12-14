@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:42:04.512Z",
+  "savedAt": "2026-12-14T17:42:26.566Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -153,7 +153,7 @@
         {
           "id": "adjuration",
           "name": "Adjuration",
-          "desc": "Manifesting raw elements, states of matter, or arcane energy.",
+          "desc": "Manifesting raw states of matter or arcane energy.",
           "latents": {
             "strength": 0.4,
             "cognition": 0.4,
