@@ -10448,7 +10448,7 @@ const SP_KINDS = [ // [id, what it is (the table), weight when picking among a y
   ["econ", "A municipality grows richer (Surviving and up)", 1.2], ["trade", "A municipality gains a new trade partner", 1],
   ["lang", "A language is born", 1], ["culture", "A culture splits off", 1], ["found", "A municipality is founded", 0.5],
   // sad moments too (owner, 2026-12-14)
-  ["collapse", "A nation collapses", 4], ["extinct", "A culture dies out", 2.5], ["loss", "A municipality is abandoned", 2], ["emptied", "Illness empties a hex", 2], ["plague", "An illness or famine strikes", 1.5]];
+  ["collapse", "A nation collapses", 4], ["extinct", "A culture dies out", 2.5], ["loss", "A municipality is abandoned", 0.5], ["emptied", "Illness empties a hex", 2], ["plague", "An illness or famine strikes", 1.5]];
 const SP_SKIP = 1; // in a span with only weak moments (a town growing…), the spell may wait for a later span, which then founds more
 const SP_LEANS_DEF = {wonder: [], farming: ["primordials", "animation"], writing: ["panosophy", "enchantment"], cure: ["necromancy", "palladium"],
   ruin: ["necromancy", "panosophy"], conquest: ["adjuration", "neuromancy"], defend: ["palladium", "adjuration"], repulse: ["necromancy", "neuromancy"],
@@ -10594,9 +10594,14 @@ function spDesc(c, base, ups, mo, m){
   if (c.bind) t += ["", " It is bound into an object, to be used or set off later.", " It is bound to a place.", " It is bound to a person."][c.bind];
   if (c.focus) t += " It ends if the caster is distracted or casts again.";
   if (c.cast) t += ["", " Casting it takes minutes.", " Casting it takes hours.", " It is a rite of a day or more."][c.cast];
-  for (const k of ups){ let st = craftAtTier(c, base, k - 1); const steps = [];
-    for (const key of c.grow[k] || []){ const g = growKey(key); if (!g || !growCan(g, st)) continue; steps.push(craftStepName(key, st)); st = {...st}; st[growField(g)] += g[3]; }
-    if (steps.length) t += ` At ${TIERS[k]}: ${steps.map((x, j) => j ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", ")}.`; }
+  // each tier it improves at: what is new there, each field once, as it now stands
+  for (const k of ups){ const a = craftAtTier(c, base, k - 1), b = craftAtTier(c, base, k), steps = [];
+    if (b.mag !== a.mag) steps.push(vol ? `${craftVol(c)[0][b.mag]}'s worth` : TIERS[b.mag] + craftMagWord(c));
+    if (b.precision !== a.precision) steps.push(`aimed at ${["the whole body", "one limb", "a sense organ or the voice", "a vital organ"][b.precision]}`);
+    if (b.targets !== a.targets) steps.push(SP_TG[b.targets]); if (b.range !== a.range) steps.push(SP_RG[b.range]); if (b.dur !== a.dur) steps.push(SP_DU[b.dur]);
+    if (b.cert !== a.cert) steps.push(b.cert === 2 ? "it can't be resisted" : "it works partly even when resisted");
+    if (b.lang !== a.lang) steps.push(b.lang < a.lang ? "simpler words to cast" : "harder words to cast");
+    if (steps.length) t += ` At ${TIERS[k]}: ${steps.join("; ")}.`; }
   return t + ` First worked ${m ? `at ${m} ` : ""}in year ${fmt(mo.y)}, ${mo.text}.`; }
 // found the spells from the run on the map: replaces every spell and college except spells placed on the map by hand (and their colleges)
 function spFound(){
