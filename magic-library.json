@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:39:10.793Z",
+  "savedAt": "2026-12-14T16:41:19.088Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1193,7 +1193,8 @@
         "y": 49400,
         "muni": "Shethaim"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Condensing objects, materials, or people into suspended states. Extracting condensed targets safely. Copying items and magic spells."
     },
     {
       "id": "college-mxmneozrojt",
