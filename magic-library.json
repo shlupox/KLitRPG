@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:44:58.736Z",
+  "savedAt": "2026-12-14T16:45:08.737Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1070,7 +1070,7 @@
       "id": "college-mxmneozo9r1",
       "systemId": "adjuration",
       "schoolId": "panosophy",
-      "name": "Restoration",
+      "name": "Impartation",
       "desc": "Returning things and places to an earlier state. Founded at Thesidren in year 47,700.",
       "place": {
         "cell": 291190,
