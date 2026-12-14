@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:43:20.478Z",
+  "savedAt": "2026-12-14T17:44:13.563Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -934,7 +934,7 @@
         "muni": "Ziforn"
       },
       "founded": true,
-      "desc": "Calling and manipulating the weather."
+      "desc": "Calling and manipulating the weather, adjusting the flow of magma, speaking to the earth and fault lines."
     },
     {
       "id": "college-mxmneozmne8",
