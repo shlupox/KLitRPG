@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:22:18.351Z",
+  "savedAt": "2026-12-14T17:22:25.269Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -928,7 +928,6 @@
       "systemId": "adjuration",
       "schoolId": "primordials",
       "name": "First Magic",
-      "desc": "Knowledge of latents, tiers and the system itself. Founded at Ziforn in year 46,100.",
       "place": {
         "cell": 241085,
         "y": 46100,
