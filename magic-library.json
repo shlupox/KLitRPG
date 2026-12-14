@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:57:36.383Z",
+  "savedAt": "2026-12-14T16:57:55.833Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -979,7 +979,7 @@
       "id": "college-mxmneozn98c",
       "systemId": "adjuration",
       "schoolId": "adjuration",
-      "name": "Tempest",
+      "name": "Aquatics",
       "desc": "Wind, storm and thunder. Founded at Bekrastath in year 46,400.",
       "place": {
         "cell": 52060,
