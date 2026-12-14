@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:30:24.065Z",
+  "savedAt": "2026-12-14T16:30:33.481Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1045,7 +1045,7 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Sanctum",
-      "desc": "Protections laid on places and things, meant to last. Founded at Greirazaim in year 47,403.",
+      "desc": "Protections laid on places and things, meant to last.",
       "place": {
         "cell": 261073,
         "y": 47403,
