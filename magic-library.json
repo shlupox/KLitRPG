@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:45:08.737Z",
+  "savedAt": "2026-12-14T16:45:56.603Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -966,8 +966,7 @@
       "id": "college-mxmneozn8kk",
       "systemId": "adjuration",
       "schoolId": "panosophy",
-      "name": "Truthsaying",
-      "desc": "Telling the true from the false. Founded at Volsin in year 46,400.",
+      "name": "",
       "place": {
         "cell": 221502,
         "y": 46400,
@@ -1071,7 +1070,7 @@
       "systemId": "adjuration",
       "schoolId": "panosophy",
       "name": "Impartation",
-      "desc": "Returning things and places to an earlier state. Founded at Thesidren in year 47,700.",
+      "desc": "Granting revelation to a person or group, teaching and giving degrees of clarity to match that of the caster.",
       "place": {
         "cell": 291190,
         "y": 47700,
