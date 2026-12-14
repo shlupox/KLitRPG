@@ -562,7 +562,12 @@
         "animation"
       ]
     },
-    "spStory": 35
+    "spStory": 35,
+    "spSchools": {
+      "adjuration": {
+        "wild": 0
+      }
+    }
   },
   "sim": {
     "kind": "settlements",
