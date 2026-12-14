@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:37:59.957Z",
+  "savedAt": "2026-12-14T16:39:03.992Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1187,8 +1187,7 @@
       "id": "college-mxmneozrmw2",
       "systemId": "adjuration",
       "schoolId": "animation",
-      "name": "Restraint",
-      "desc": "Holding and moving bodies against their will. Founded at Shethaim in year 49,400.",
+      "name": "",
       "place": {
         "cell": 14276,
         "y": 49400,
