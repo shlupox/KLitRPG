@@ -155,7 +155,7 @@
     "span": 50000,
     "step": 100,
     "snaps": 21,
-    "seed": 942747,
+    "seed": 530977,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -524,6 +524,26 @@
       "found": [
         "palladium",
         "primordials"
+      ],
+      "collapse": [
+        "panosophy",
+        "neuromancy"
+      ],
+      "extinct": [
+        "necromancy",
+        "panosophy"
+      ],
+      "loss": [
+        "panosophy",
+        "palladium"
+      ],
+      "emptied": [
+        "necromancy",
+        "palladium"
+      ],
+      "plague": [
+        "necromancy",
+        "neuromancy"
       ]
     }
   },
