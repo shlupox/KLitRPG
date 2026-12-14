@@ -10544,6 +10544,23 @@ const SP_NOUNS = {sense: ["Sight", "Seeing", "Sounding", "Reckoning", "Finding",
   foresee: ["Omen", "Augury", "Foretelling", "Portent"], restore: ["Return", "Remembering", "Undoing", "Renewal"], self: ["Stride", "Step", "Passage", "Leap", "Way"],
   command: ["Command", "Dominion", "Yoke", "Will"], write: ["Forgetting", "Imprint", "Erasure", "Memory"], transform: ["Changing", "Skin", "Mask", "Shift"], carry: ["Road", "Gate", "Ferry", "Bridge"],
   revive: ["Return", "Breath", "Waking"], kill: ["End", "Ending", "Stillness"], stoptime: ["Stillness", "Hour", "Pause"], unmake: ["Unmaking", "Undoing", "Erasure"]};
+// practical spell names by effect (owner, 2026-12-14): spells are named for what they do; a poetic or personal name is rare
+const SP_PRACT = {sense: ["Detect Life", "Detect Magic", "Locate Object", "Find Water", "Sense Danger", "Detect Poison", "See Through Walls", "Track"],
+  minor: ["Light", "Kindle", "Make Sound", "Clean", "Warm", "Chill", "Glow"], message: ["Send Message", "Distant Voice", "Call", "Signal", "Whisper"],
+  element: ["Fire Bolt", "Ice Shard", "Gust", "Stone Spike", "Create Water", "Lightning", "Conjure Flame", "Hailstorm"], harm: ["Force Bolt", "Strike", "Wound", "Cut", "Lance"],
+  mend: ["Heal Wounds", "Mend Bone", "Close Wound", "Soothe Burns", "Mend Object"], ward: ["Shield", "Ward Area", "Protect Other", "Barrier", "Arrow Ward"],
+  move: ["Move Object", "Push", "Lift", "Throw", "Pull"], hinder: ["Blind", "Slow", "Weaken", "Entangle", "Deafen"], senses: ["Cause Pain", "Numb", "Itch", "Burning Touch", "Soothe"],
+  illusion: ["Illusion", "Disguise", "False Image", "False Sound", "Vanish", "Mirror Image"], dispel: ["Dispel Magic", "Purify Water", "Lift Curse", "Suppress Magic", "Purify Food"],
+  helper: ["Summon Servant", "Animate Object", "Make Golem", "Animate Tool", "Invisible Helper"], raise: ["Raise Dead", "Animate Corpse", "Raise Skeleton", "Bind Undead"],
+  shape: ["Shape Stone", "Shape Earth", "Soften Stone", "Melt Metal", "Mould Wood"], weather: ["Call Rain", "Calm Winds", "Summon Fog", "Call Storm", "Clear Skies"],
+  store: ["Store Mana", "Mana Well", "Store Spell", "Charge Item"], speakdead: ["Speak with Dead", "Question Corpse", "Last Words"], translate: ["Translate", "Understand Speech", "Read Language", "Speak Tongues"],
+  system: ["Read Status", "Measure Strength", "Appraise", "Inspect"], void: ["Pocket Space", "Hidden Store", "Fold Space", "Void Vault"], hold: ["Hold Person", "Bind", "Restrain", "Paralyze"],
+  mind: ["Calm Emotions", "Cause Fear", "Charm", "Read Thoughts", "Silence Mind"], bio: ["Sleep", "Poison", "Cure Poison", "Fever", "Antidote"], age: ["Wither", "Age Object", "Rot", "Decay", "Youth"],
+  foresee: ["Foresight", "Divination", "Predict Weather", "Read Omens"], restore: ["Restore Object", "Rewind", "Repair", "Undo Damage"], self: ["Haste", "Long Stride", "Leap", "Water Walk", "Climb"],
+  command: ["Command", "Dominate", "Compel", "Order"], write: ["Erase Memory", "Implant Memory", "Forget", "Alter Memory"], transform: ["Change Shape", "Shapeshift", "Alter Self", "Beast Form"],
+  carry: ["Teleport", "Portal", "Gate", "Transport"], revive: ["Revive", "Resurrect", "Restore Life"], kill: ["Death", "Kill", "Stop Heart"], stoptime: ["Stop Time", "Freeze Moment", "Slow Time"],
+  unmake: ["Disintegrate", "Unmake", "Erase"]};
+const SP_FANCY = 0.12; // the share of spells given a poetic, place or personal name instead
 const SP_THINGS = {palladium: ["the Wall", "the Gate", "Iron", "the Vigil", "Salt"], animation: ["Clay", "the Loom", "Brass", "the Wheel"], panosophy: ["Glass", "the Lamp", "Ages", "the Archive"],
   enchantment: ["Rings", "the Seal", "Amber", "the Knot"], adjuration: ["Ash", "the Tide", "Thunder", "Cinders"], neuromancy: ["Dreams", "the Mask", "Echoes", "Moths"],
   necromancy: ["Bone", "the Grave", "Blood", "Lichen"], primordials: ["Winds", "the Road", "Stars", "the Deep"]};
@@ -10661,6 +10678,11 @@ function spFound(){
     const prof = [...(c.mag >= 5 ? ["Greater", "Grand", "Mighty"] : c.mag <= 1 ? ["Lesser", "Minor", "Small"] : []), ...(c.targets >= 2 ? ["Wide", "Sweeping", "Mass"] : []), ...(c.range >= 4 ? ["Far", "Distant", "Long"] : []),
       ...(c.dur >= 4 ? ["Eternal", "Unending"] : c.dur >= 3 ? ["Lasting", "Enduring"] : []), ...(c.cert >= 1 ? ["Sure", "Unerring"] : []), ...(c.bind ? ["Bound", "Graven", "Kept"] : []), ...(c.focus ? ["Held", "Steady"] : []), ...(c.precision >= 2 ? ["Fine", "Keen"] : []), "Swift", "Silent", "Bright", "Pale", "Deep", "Twin", "Iron", "Old"];
     const ev = SP_EVADJ[mo.kind] || [], th = SP_THINGS[sc.id] || ["the Old Ways"];
+    const B = SP_PRACT[eff] || [spEffPhrase(eff)], mods = [...(c.mag >= 5 ? ["Greater"] : c.mag <= 0 ? ["Lesser"] : []), ...(c.targets >= 2 ? ["Mass"] : []), ...(c.range >= 4 ? ["Distant"] : []),
+      ...(c.dur >= 4 ? ["Permanent"] : c.dur >= 3 ? ["Lasting"] : [])];
+    for (let g = 0; g < 30; g++){ if (rnd() < SP_FANCY) break; let s = B[Math.floor(rnd() * B.length)];
+      if (mods.length && rnd() < (g < 10 ? 0.3 : 0.9)) s = `${mods[Math.floor(rnd() * mods.length)]} ${s}`; if (g >= 20) s += ` ${["II", "III", "IV", "V"][Math.floor(rnd() * 4)]}`;
+      if (!names.has(s)){ names.add(s); return s; } }
     for (let g = 0; g < 30; g++){ const x = rnd(); let s;
       if (c.cast >= 2 && x < 0.15) s = `Rite of ${n}`;
       else if (x < 0.45) s = `${rnd() < 0.35 && ev.length ? ev[Math.floor(rnd() * ev.length)] : prof[Math.floor(rnd() * prof.length)]} ${n}`;
