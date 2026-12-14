@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:58:47.862Z",
+  "savedAt": "2026-12-14T17:06:09.307Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1122,7 +1122,7 @@
       "id": "college-mxmneozprk6",
       "systemId": "adjuration",
       "schoolId": "adjuration",
-      "name": "",
+      "name": "Arcana",
       "desc": "Water, ice and states of matter. Founded at Staki in year 48,200.",
       "place": {
         "cell": 160145,
