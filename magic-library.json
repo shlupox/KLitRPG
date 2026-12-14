@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:09:01.834Z",
+  "savedAt": "2026-12-14T17:11:46.638Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -954,7 +954,7 @@
       "systemId": "adjuration",
       "schoolId": "neuromancy",
       "name": "Divergence",
-      "desc": "Commanding the will and the body. Founded at a place without a name in year 46,100.",
+      "desc": "Controlling the ability of a target to focus, enhancing or dampening their effectiveness at any task. Altering the way brains perceive stimulus, enhancing/dampening senses.",
       "place": {
         "cell": 165977,
         "y": 46100,
