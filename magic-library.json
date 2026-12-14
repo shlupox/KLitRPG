@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:44:20.620Z",
+  "savedAt": "2026-12-14T16:44:58.736Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -908,7 +908,7 @@
         "muni": ""
       },
       "founded": true,
-      "desc": "Divining the nature of an object or person. Identifying the makeup of a"
+      "desc": "Divining the nature of an object or person. Revealing truths, clarifying the makeup of a an intricate spell or artifact."
     },
     {
       "id": "college-mxmneozmqle",
