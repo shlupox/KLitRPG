@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:30:33.481Z",
+  "savedAt": "2026-12-14T16:30:42.250Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1032,7 +1032,6 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Purging",
-      "desc": "Cleansing whole places of magic, blight and taint.",
       "place": {
         "cell": 161299,
         "y": 47200,
@@ -1045,7 +1044,6 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Sanctum",
-      "desc": "Protections laid on places and things, meant to last.",
       "place": {
         "cell": 261073,
         "y": 47403,
@@ -1149,7 +1147,6 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Shield",
-      "desc": "Wards and shields against blows, elements and spells. Founded at Brinkroyask in year 48,400.",
       "place": {
         "cell": 220016,
         "y": 48400,
