@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:35:25.178Z",
+  "savedAt": "2026-12-14T16:35:33.380Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1109,7 +1109,7 @@
       "id": "college-mxmneozp70k",
       "systemId": "adjuration",
       "schoolId": "animation",
-      "name": "Kinesis",
+      "name": "Surfacing",
       "desc": "Moving objects without touching them. Founded at Jaifarsten in year 48,200.",
       "place": {
         "cell": 84137,
