@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:54:47.104Z",
+  "savedAt": "2026-12-14T16:55:54.799Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1019,7 +1019,7 @@
       "systemId": "adjuration",
       "schoolId": "enchantment",
       "name": "Aura",
-      "desc": "Enchanting a static location with the effects of a spell.",
+      "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura.",
       "place": {
         "cell": 233134,
         "y": 47200,
