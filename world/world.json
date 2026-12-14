@@ -544,8 +544,25 @@
       "plague": [
         "necromancy",
         "neuromancy"
+      ],
+      "route": [
+        "primordials",
+        "enchantment"
+      ],
+      "continent": [
+        "primordials",
+        "panosophy"
+      ],
+      "climate": [
+        "primordials",
+        "adjuration"
+      ],
+      "food": [
+        "necromancy",
+        "animation"
       ]
-    }
+    },
+    "spStory": 35
   },
   "sim": {
     "kind": "settlements",
