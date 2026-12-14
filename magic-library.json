@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:22:25.269Z",
+  "savedAt": "2026-12-14T17:22:31.451Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -927,7 +927,7 @@
       "id": "college-mxmneozmj9t",
       "systemId": "adjuration",
       "schoolId": "primordials",
-      "name": "First Magic",
+      "name": "",
       "place": {
         "cell": 241085,
         "y": 46100,
