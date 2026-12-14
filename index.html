@@ -3748,7 +3748,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 // setting is the product over its dials of 1 + (its feature's multiplier − 1) × entrenchment.
 // the settings a dial can drive: those that can differ between species. Not the run's frame (timeline, step,
 // snapshots, seed, how often to check), the hearth picks (made before any culture exists) or the static water crossing.
-const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "seaX", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
+const HG_LINKABLE = ["crowd", "mix", "speciesNorm", "normMin", "assim", "wander", "wanderMi", "wanderPull", "tradeMig", "foodYield", "peakGather", "peakGame", "soilW", "reliefHalf", "snowW", "gameRain", "gameSavanna", "gameDesert", "gameSteppe", "gameTemp", "gameCont", "gameBoreal", "gameTundra", "streamFish", "riverFish", "greatFish", "lakeFish", "fish", "farmScale", "farmLevel", "farmFind", "foodMin", "growth", "threshold", "share", "shareMax", "room", "bandMin", "farPref", "enough", "scoutCap", "seaX", "scoutMi", "joinW", "splitChance", "cohesionMi", "roughM", "riverTravel", "seaTravel", "wolStrain", "climStrain", "splinterPop", "splitShift", "minDiv", "divShare", "foundFull", "foundMin", "pullFall", "reachV", "reachT", "reachC", "reachS", "ceilLo", "ceilHi", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
 const hgField = k => { try { return HG_FIELDS[k]; } catch (e){ return null; } }; // HG_FIELDS is set up further down the page
 const hgUnit = f => f[2].startsWith("%") ? "%" : f[2] ? " " + f[2] : "";
 const varName = k => (hgField(k) || [, k])[1];
@@ -9065,7 +9065,13 @@ const HG_SECTIONS = [
     ["mix", "Neighbour mixing", "% per century", "Each century this share of a hex's people is offered to its settled neighbours, split evenly. Each pair of neighbours swaps the same number of people (the smaller of the two offers), each side sending its own mix of species, so a hex's total never changes: only who lives there does. The slow exchange of marriage, trade and wandering that blends peoples along their borders. Bands also move as above.", 0, 50, 0.5, 2],
     ["speciesNorm", "Species normalization", "% per century", "Each century every hex's species move this share of the way toward their even split, the hex's total unchanged: intermarriage blending the peoples who share a hex. Each species' Birth rate (on its lineage or sub-species, default 1) weighs its share of the split: with birth rates 2 and 1 the hex settles at two thirds and one third. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
     ["normMin", "Normalization minimum", "% of the hex", "A species with less than this share of a hex's people takes no part in its normalization: it isn't lifted toward the even split, and it doesn't count in it. Without it, the few people neighbour mixing leaks into every hex would be raised to an equal share, and every hex would end up holding every species nearby. 0 blends everyone present.", 0, 100, 0.5, 10],
+    ["normBy", "Normalize toward", "", "The split species normalization moves toward: by Birth rate alone, or by Birth rate × each species' habitat multiplier in the hex, so the species the land suits best comes to hold most of it (owner, 2026-12-14).", 0, 0, 0, "habitat", [["habitat", "Birth rate × habitat"], ["birth", "Birth rate"]]],
     ["assim", "Assimilation", "% per century", "Each century this share of every other culture's people in a hex take up the ruling culture, their species unchanged: a ruling culture slowly absorbs everyone it rules. Set by the hex's ruling culture.", 0, 100, 0.5, 5],
+    "Wandering: a steady trickle of people, whatever the crowding, carrying species far across the map (owner, 2026-12-14)",
+    ["wander", "Wandering", "% per century", "Each century this share of a hex's people sets out in small groups, each of one species, and joins a hex some way off: settled or empty (they can found), room or not. They arrive as a minority, carrying their hex's cultures and languages in proportion, and grow or fade as the land feeds them. They cross the sea within their hex's Days at sea. Set by the hex's ruling culture.", 0, 50, 0.1, 1],
+    ["wanderMi", "Wander distance", "miles", "How far a group goes, on average: most go near, a few very far (an exponential spread, up to 10 times this). They head out on a random bearing over land and across the sea, and stop where the way runs out. Set by the hex's ruling culture.", 0, 5000, 10, 300],
+    ["wanderPull", "Habitat pull", "", "How strongly a group picks land that suits its species: it scouts 3 places and goes to one at random, each weighed by its species' habitat multiplier there to this power. 0: wherever it ends up; 2: a hex twice as suitable is 4 times as likely. Land that can't feed it is never chosen. Set by the hex's ruling culture.", 0, 10, 0.5, 2],
+    ["tradeMig", "Trade migration", "% per century", "Merchants, sailors and captives: each trade turn, municipalities trading with each other swap people, a cross-section of each one's own hex. On a municipality's busiest link this share of the smaller one's people a century; quieter links in proportion to the goods on them. Set by the sending municipality's culture.", 0, 50, 0.1, 1],
   ]},
   {name: "Sea travel", note: "How far ships go out of sight of land (owner, 2026-12-13; replaces Water crossing). Every crossing is timed in days, sea hex by sea hex, by the boat's pace, the wind behind or against it and the current, so a voyage downwind is quicker than the way back, and ships take the quickest way rather than the straightest. A hex's Days at sea come from the Economy Level of the municipality whose domain holds it (Destitute outside any domain: foragers and new settlements), times its ruling culture's Seafaring. Settlers, trade, nations and war, culture splitting and language splits all cross the sea this way.", fields: [
     ["tradeBoat", "Boat pace", "miles a day", "Pace across open water in still air and still sea. Boarding and landing cost half a day in trade.", 1, 300, 1, 40],
@@ -9568,7 +9574,7 @@ function hgCore(I, post){
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
-    const PCT = ["threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
+    const PCT = ["wander", "tradeMig", "threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
     const CAP1 = new Set(["farmLevel", "ceilLo", "ceilHi"]); // settings that can't pass 1
     const PCTS = new Set(PCT); let eb = null; // eb: the generator's own settings, capped; a culture's are those with its drivers applied
     const eff = m => { if (!eb){ eb = {}; HG_LINKABLE.forEach(k => eb[k] = C[k]); PCT.forEach(k => eb[k] = Math.min(100, eb[k])); CAP1.forEach(k => eb[k] = Math.min(1, eb[k])); }
@@ -9995,6 +10001,12 @@ function hgCore(I, post){
       if (warOn) warArmMetal(live, NAT, y);
       for (const n of live){ const b = n * NG; for (const z of KEEPG) STK[b + z] += NAT[b + z] + HOLD[b + z]; } // crafts left over (copper, wrought iron…): kept for next turn's mining
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
+      // trade migration (owner, 2026-12-14): each link swaps people between its two municipalities' own hexes, a cross-section of each, the
+      // smaller one's people × Trade migration on a municipality's busiest link, and less on quieter ones in proportion to their goods
+      { const mx = new Float64Array(NM); for (let e = 0; e < NE; e++){ if (EF[e] > mx[EA[e]]) mx[EA[e]] = EF[e]; if (EF[e] > mx[EB[e]]) mx[EB[e]] = EF[e]; }
+        const rt = n => 1 - Math.pow(1 - Math.min(1, muPs(MU[n]).tradeMig / 100), yrs / 100);
+        for (let e = 0; e < NE; e++){ if (!(EF[e] > 0)) continue; const a = EA[e], b = EB[e], ia = MU[a].i, ib = MU[b].i, m = Math.min(T[ia], T[ib]) * EF[e] / Math.max(mx[a], mx[b]);
+          const va = rt(a) * m, vb = rt(b) * m; if (va >= 1) moveGroup(ia, ib, -1, va); if (vb >= 1) moveGroup(ib, ia, -1, vb); } }
       if (warOn) war(y, live);
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
       TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
@@ -10056,6 +10068,42 @@ function hgCore(I, post){
       for (let d = 1; d <= n; d++) if (n % d === 0 && Math.abs(d - want) < Math.abs(best - want)) best = d; return best * STEP; })();
     // a rate per century, compounded over the blending interval: 45% a century over 400 years is 1 − 0.55⁴ ≈ 91%
     const perBlend = pct => pct > 0 ? 1 - Math.pow(Math.max(0, 1 - pct / 100), BL / 100) : 0;
+    // ---- wandering and trade migration (owner, 2026-12-14): people move whatever the crowding, so species spread across the whole map ----
+    // a group of v people moves from hex a to hex b: of species s, or a cross-section of everyone there (s < 0); either way it carries a
+    // cross-section of a's cultures and languages. b may be empty: they found it
+    const GK = new Int32Array(Math.max(CMAX, LMAX)), GV = new Float32Array(Math.max(CMAX, LMAX)), byHab = C.normBy === "habitat";
+    const moveGroup = (a, b, s, v) => { if (a === b || !(T[a] >= 1)) return 0;
+      if (s >= 0) v = Math.min(v, P[a * NS + s]); v = Math.min(v, T[a]); if (!(v >= 1)) return 0; const f = v / T[a]; let moved = 0;
+      const one = q => { const j = a * NS + q; let x = s >= 0 ? v : P[j] * f; if (P[j] - x < 0.5){ x = P[j]; clrBit(a, q); } P[j] -= x; P[b * NS + q] += x; setBit(b, q); moved += x; };
+      if (s >= 0) one(s); else each(a, one);
+      T[a] = Math.max(0, T[a] - moved); T[b] += moved; const g = moved / (moved + T[a]);
+      let n = CN[a]; for (let z = 0; z < n; z++){ GK[z] = CK[a * CMAX + z]; GV[z] = CV[a * CMAX + z] * g; } for (let z = 0; z < n; z++){ cadd(a, GK[z], -GV[z]); cadd(b, GK[z], GV[z]); } prune(a);
+      n = LGN[a]; for (let z = 0; z < n; z++){ GK[z] = LGK[a * LMAX + z]; GV[z] = LGV[a * LMAX + z] * g; } for (let z = 0; z < n; z++){ ladd(a, GK[z], -GV[z]); ladd(b, GK[z], GV[z]); }
+      if (RU[b] < 0) rule(b); if (!(T[a] >= 1)) rule(a); return moved; };
+    // where a group from hex i ends up: a random bearing and a distance drawn around the Wander distance (an exponential spread, up to 10×);
+    // it walks toward that point over land, and across the sea within the hex's Days at sea, and stops where the way runs out
+    const wRnd = mulberry(C.seed * 7331 + 29), XYZ = I.xyz;
+    const wanderTo = (i, mi, dl) => { const d = Math.min(10 * mi, -Math.log(1 - wRnd()) * mi) / hexMi; if (d < 1) return -1;
+      const px = XYZ[i * 3], py = XYZ[i * 3 + 1], pz = XYZ[i * 3 + 2]; let ux = wRnd() * 2 - 1, uy = wRnd() * 2 - 1, uz = wRnd() * 2 - 1; const dp = ux * px + uy * py + uz * pz;
+      ux -= dp * px; uy -= dp * py; uz -= dp * pz; const ul = Math.hypot(ux, uy, uz) || 1, th = Math.min(Math.PI, d * hexMi * 1.609344 / 6371), c = Math.cos(th), sn = Math.sin(th) / ul;
+      const tx = c * px + sn * ux, ty = c * py + sn * uy, tz = c * pz + sn * uz, dot = v => XYZ[v * 3] * tx + XYZ[v * 3 + 1] * ty + XYZ[v * 3 + 2] * tz;
+      let u = i, cur = dot(i), steps = 0;
+      while (steps < d){ let bx = -1, bd = cur, bc = 1;
+        for (let k = 0; k < 6; k++){ const v = nb[u * 6 + k]; if (v >= 0){ const dv = dot(v); if (dv > bd){ bd = dv; bx = v; bc = 1; } } }
+        for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z], dv = dot(v); if (dv > bd){ bd = dv; bx = v; bc = Math.max(1, seaT[z] * C.tradeBoat / hexMi); } }
+        if (bx < 0) break; u = bx; cur = bd; steps += bc; }
+      return u; };
+    // each blending interval about this many groups set out, from hexes drawn at random; each carries a matching share, so every hex sends
+    // Wandering of its people on average. A group is of one species, drawn by its people, and chooses among 3 places by its habitat there
+    const WGOAL = 30000;
+    const wanderAll = () => { let settled = 0; for (let i = 0; i < nL; i++) if (T[i] >= 2) settled++; if (!settled) return; const p = Math.min(1, WGOAL / settled);
+      for (let i = 0; i < nL; i++){ if (!(T[i] >= 2) || wRnd() >= p) continue; const q = QH(i), rate = perBlend(q.wander); if (!(rate > 0) || !(q.wanderMi > 0)) continue;
+        let r = wRnd() * T[i], s = -1; each(i, k => { if (s < 0){ r -= P[i * NS + k]; if (r <= 0) s = k; } }); if (s < 0) continue;
+        const v = Math.min(rate * T[i] / p, 0.5 * P[i * NS + s]); if (!(v >= 1)) continue;
+        const dl = seaDaysAt(i, q); let best = -1, tot = 0;
+        for (let c = 0; c < 3; c++){ const x = wanderTo(i, q.wanderMi, dl); if (x < 0 || x === i || !(EK[x] > 0)) continue; const h = fm[s][x]; if (!(h > 0)) continue;
+          const w = Math.pow(h, q.wanderPull); tot += w; if (wRnd() * tot < w) best = x; }
+        if (best >= 0) moveGroup(i, best, s, v); } };
     const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     let farmFound = 0; // independent discoveries of farming so far: each makes the next less likely (Discovery chance × Each further discovery^this)
@@ -10170,11 +10218,14 @@ function hgCore(I, post){
         iLo[w] = iHi[w] = 0; }
       tl.length = 0;
       }
-      // species normalization: each hex's species (those above the minimum share) move part of the way toward their split by birth rate, their total unchanged
+      // wandering (owner, 2026-12-14): small groups set out whatever the crowding and join hexes far off
+      if (blend) wanderAll();
+      // species normalization: each hex's species (those above the minimum share) move part of the way toward their split by birth rate (× their
+      // habitat multiplier in the hex, with Normalize toward on habitat; owner, 2026-12-14), their total unchanged
       if (blend) for (let i = 0; i < nL; i++){ const a = mLo[i], b = mHi[i]; if (!(a || b) || (b === 0 && (a & (a - 1)) === 0) || (a === 0 && (b & (b - 1)) === 0)) continue;
         const q = QH(i), f = perBlend(q.speciesNorm); if (!f) continue;
-        const lo = T[i] * q.normMin / 100; let bw = 0, t = 0, n = 0; each(i, s => { const x = P[i * NS + s]; if (x >= lo && x >= 1){ bw += brate[s]; t += x; n++; } }); if (n < 2 || !(bw > 0)) continue;
-        each(i, s => { const j = i * NS + s; if (P[j] >= lo && P[j] >= 1) P[j] += f * (t * brate[s] / bw - P[j]); }); }
+        const lo = T[i] * q.normMin / 100, nw = s => brate[s] * (byHab ? fm[s][i] : 1); let bw = 0, t = 0, n = 0; each(i, s => { const x = P[i * NS + s]; if (x >= lo && x >= 1){ bw += nw(s); t += x; n++; } }); if (n < 2 || !(bw > 0)) continue;
+        each(i, s => { const j = i * NS + s; if (P[j] >= lo && P[j] >= 1) P[j] += f * (t * nw(s) / bw - P[j]); }); }
       // assimilation: in each hex, part of every other culture's people take up the ruling culture, their species unchanged
       if (blend) for (let i = 0; i < nL; i++){ const k = RU[i]; if (k < 0 || CN[i] < 2) continue;
         const r = CU[k].ps.assim, f = perBlend(r); if (!f) continue; let moved = 0; const b = i * CMAX;
@@ -10329,7 +10380,7 @@ async function hgRun(hearthsOnly){
       for (const [z, ls] of gl){ if (!hgPickOk(HG_GOODS[z], v, split)) continue; let x = 0; for (const L of ls) if (L.data[v]) x = Math.max(x, realValue(L, v) || 0); if (x > 0){ resG.push(z); resX.push(Math.min(1, x)); } } }
     resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
-      origins, hearths, li, landList: Int32Array.from(landList), nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
+      origins, hearths, li, landList: Int32Array.from(landList), xyz: Float32Array.from({length: nL * 3}, (_, k) => M.CP[landList[Math.floor(k / 3)] * 3 + k % 3]), nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
       npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
@@ -10999,17 +11050,24 @@ function hgTlUp(){
 }
 window.addEventListener("resize", () => hgTlLayout());
 const hgCultureName = (r, k) => { const c = r.cultures[k]; return c.name || `${c.species.map(s => r.peoples[s].name).join(" and ")} culture`; };
+// each species' range (owner, 2026-12-14, to tune wandering): hexes where it makes up at least 5% of the people, at the end and at its widest
+function hgRange(r){ if (r._range && r._range.n === r.snaps.length) return r._range; const NS = r.peoples.length, end = new Array(NS).fill(0), top = new Array(NS).fill(0), topY = new Array(NS).fill(0);
+  r.snaps.forEach((q, k) => { const tot = new Map(); for (let z = 0; z < q.cells.length; z++) tot.set(q.cells[z], (tot.get(q.cells[z]) || 0) + q.pop[z]);
+    const c = new Array(NS).fill(0); for (let z = 0; z < q.cells.length; z++) if (q.pop[z] >= 0.05 * tot.get(q.cells[z])) c[q.sp[z]]++;
+    for (let s = 0; s < NS; s++){ if (c[s] > top[s]){ top[s] = c[s]; topY[s] = q.y; } if (k === r.snaps.length - 1) end[s] = c[s]; } });
+  return r._range = {n: r.snaps.length, end, top, topY}; }
 function hgSummaryHTML(){ // species: who they are and where; cultures: everything else
   const r = HG.res, last = r.snaps[r.snaps.length - 1], DLs = hgCuLangs(last), ruled = {}; if (last.rule) for (const k of last.rule) if (k >= 0) ruled[k] = (ruled[k] || 0) + 1;
   // cultures split often (thousands in a long run): list the living, largest first, the first 100 unless asked for all
   const liveK = r.cultures.map((c, k) => k).filter(k => !last.ctot || last.ctot[k] >= 1).sort((a, b) => (last.ctot ? last.ctot[b] - last.ctot[a] : 0)), shownK = HG.sumAll ? liveK : liveK.slice(0, 100);
-  const sw = p => `<i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i>`;
+  const sw = p => `<i class="cg-sw" style="background:rgb(${p.color.join(",")})"></i>`, rg = hgRange(r);
   const go = (v, t) => `<button class="linkbtn" data-hgo="${v}"${t ? ` title="${esc(t)}"` : ""}>${esc(llS(v))}</button>`;
-  return `<h4 class="hg-h" style="margin-top:12px">Species</h4><table class="mtab hg-tab hg-sum"><thead><tr><th>Species</th><th>Born</th><th>Where</th><th>People at the end</th><th>Culture it founded</th></tr></thead><tbody>
+  return `<h4 class="hg-h" style="margin-top:12px">Species</h4><table class="mtab hg-tab hg-sum"><thead><tr><th>Species</th><th>Born</th><th>Where</th><th>People at the end</th><th title="Hexes where the species makes up at least 5% of the people">Range at the end</th><th title="The most hexes it held at 5% or more in any snapshot">Widest</th><th>Culture it founded</th></tr></thead><tbody>
     ${r.peoples.map((p, s) => `<tr><th class="rn">${sw(p)} ${esc(p.name)}</th>
       <td>${r.born[s] == null ? `<span class="faint">Never: no hex suited it</span>` : `Year ${fmt(r.born[s])}`}</td>
       <td>${r.bornAt[s] >= 0 ? go(r.bornAt[s]) + (p.core && r.auto[p.id] ? ` <span class="faint">picked</span>` : "") : ""}</td>
       <td>${last.tot[s] >= 1 ? fmtPop(last.tot[s]) : r.born[s] == null ? "" : "Died out"}</td>
+      <td>${rg.end[s] ? `${fmt(rg.end[s])} hexes <span class="faint">${esc(hgKm2(rg.end[s]))} km²</span>` : ""}</td><td>${rg.top[s] ? `${fmt(rg.top[s])} <span class="faint">year ${fmt(rg.topY[s])}</span>` : ""}</td>
       <td>${r.cuOf[s] >= 0 ? esc(hgCultureName(r, r.cuOf[s])) : ""}</td></tr>`).join("")}</tbody></table>
     <h4 class="hg-h" style="margin-top:12px">Cultures <span class="faint">rolled at a species' birth, or split from a parent culture (the species it began with in grey); people of any species can hold it; the drivers' multipliers at the end.
       ${fmt(r.cultures.length)} in all, ${fmt(liveK.length)} living at the end${liveK.length > shownK.length ? `, the ${fmt(shownK.length)} largest shown` : ""}.</span></h4>
