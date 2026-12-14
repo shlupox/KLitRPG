@@ -950,6 +950,8 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .hg-goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:4px 22px;margin-bottom:8px;align-items:start}.hg-gcls{font-size:12.5px;font-weight:600;margin:6px 0 2px}
 .hg-grow{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 9.5em;gap:6px;align-items:center;font-size:12.5px;margin-bottom:2px}.hg-grow select{font-size:12px;width:100%}.hg-grow .faint{font-size:11.5px}
 .hg-scroll{overflow-x:auto}.hg-req input{width:4em}.hg-req thead th{text-align:left}.hg-req td,.hg-req th{font-size:12.5px;white-space:nowrap}.hg-req select{font-size:12px}
+.sp-lean{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;font-size:12px;padding:1px 8px;margin:0 4px 2px 0;cursor:pointer}.sp-lean.on{background:var(--c);border-color:var(--c);color:#fff}
+.sp-hex{margin:0 0 8px;display:grid;gap:3px;font-size:13px}.sp-hex select{justify-self:start;margin-top:2px}.sp-dot{display:inline-block;width:8px;height:8px;transform:rotate(45deg);margin-right:6px;border:1px solid rgba(0,0,0,.4)}
 .hg-pg{display:inline-flex;align-items:center;gap:2px;margin:0 4px 2px 0;padding:0 2px 0 7px;border:1px solid var(--line);border-radius:999px;font-size:12px}.hg-pg button{border:0;background:none;cursor:pointer;color:inherit;font-size:14px;padding:0 4px}
 .hg-sec{border-top:1px solid var(--line);padding:10px 0 8px}.hg-sec:first-of-type{border-top:0;padding-top:0}
 .hg-note{margin:0 0 6px;font-size:12.5px}.hg-h5{margin:10px 0 4px;font-size:13px}.hg-h5 .faint{font-weight:400;font-size:12px}
@@ -3699,6 +3701,7 @@ function renderLibEditorView(){
         <label class="f" data-tip="Colleges only organize spells within a school; they play no part in mastery">College<select data-sp="college" ${sp.schoolId ? "" : "disabled"}><option value="">No college</option>${collegesOf(sp.systemId, sp.schoolId).map(c => `<option value="${esc(c.id)}" ${sp.collegeId === c.id ? "selected" : ""}>${esc(c.name || "Unnamed college")}</option>`).join("")}${sp.schoolId ? `<option value="__new">+ New college…</option>` : ""}</select></label>
       </div>`}
       ${spellCollege(sp) && !sp._personal ? `<div class="colrow"><span class="faint">${esc(spellCollege(sp).name || "Unnamed college")}: ${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length} spell${lib.spells.filter(x => spellCollege(x) === spellCollege(sp)).length === 1 ? "" : "s"}${spellCollege(sp).desc ? ". " + esc(spellCollege(sp).desc) : ""}</span><button class="linkbtn" data-col-rename>Rename college</button><button class="linkbtn" data-col-del>Delete college</button></div>` : ""}
+      ${sp._personal ? "" : spPlaceRow(sp)}
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
       <h4>Spell crafter <span class="sub">estimates its power from what it does; see docs/spell-power.md</span></h4>
       ${craftHTML(sp, rows)}
@@ -6822,11 +6825,11 @@ function mapWorkerMain(){
 // MAP_VER changes whenever the map files are rebuilt, so browsers fetch the new ones instead of a cached copy.
 const MAP_VER = "?1960", MAP_DATA_URL = "world/cells-f180.bin" + MAP_VER, MAP_SAT_URL = "maps/satellite-4096.jpg" + MAP_VER, MAP_SAT_HD_URL = "maps/satellite-8192.jpg" + MAP_VER, WORLD_URL = "world/world.json";
 const MAP_R_KM = 6371, KM_MI = 1.609344, MAP_D = Math.PI / 180;
-const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true, showDisease: true, showCulture: true, showSpecies: false, showPop: false},
+const mapSt = Object.assign({mode: "flat", layer: "", sat: true, grid: true, rivers: true, places: true, fade: true, fadeLat: 66, opacity: 0.75, groups: {}, tool: "explore", route: null, settleSet: null, showSettle: true, showTrade: true, showMuni: true, showRuins: true, showNations: false, showWalls: true, showBattles: true, showWonders: true, showDisease: true, showCulture: true, showSpecies: false, showPop: false, showSpells: true, showVeins: true},
   store.get("mapView", {}));
 if (mapSt.tool !== "route") mapSt.tool = "explore"; // the Settlements and History tools of 2026-12-06 are gone: settlements always show, history runs from its panel
 const saveMapSt = () => store.set("mapView", {mode: mapSt.mode, layer: mapSt.layer, sat: mapSt.sat, grid: mapSt.grid, rivers: mapSt.rivers, places: mapSt.places,
-  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders, showDisease: mapSt.showDisease, showCulture: mapSt.showCulture, showSpecies: mapSt.showSpecies, showPop: mapSt.showPop});
+  fade: mapSt.fade, fadeLat: mapSt.fadeLat, opacity: mapSt.opacity, groups: mapSt.groups, tool: mapSt.tool, route: mapSt.route, settleSet: mapSt.settleSet, showSettle: mapSt.showSettle, showTrade: mapSt.showTrade, sideMin: mapSt.sideMin, vLang: mapSt.vLang, vScript: mapSt.vScript, showMuni: mapSt.showMuni, showRuins: mapSt.showRuins, showNations: mapSt.showNations, showWalls: mapSt.showWalls, showBattles: mapSt.showBattles, showWonders: mapSt.showWonders, showDisease: mapSt.showDisease, showCulture: mapSt.showCulture, showSpecies: mapSt.showSpecies, showPop: mapSt.showPop, showSpells: mapSt.showSpells, showVeins: mapSt.showVeins});
 mapSt.grid = false; mapSt.fade = true; mapSt.fadeLat = 66; // no longer switches (owner, 2026-12-13): the hex grid is always hidden, and the map fades past 66°
 let M = null, mapLoading = false, mapErr = "", mapProgress = "", mapSel = -1, mapHover = -1, mapLastPick = 0;
 const mvF = {cx: 180, cy: 90, s: 0}, mvG = {lon: 10, lat: 20, R: 0};
@@ -7235,8 +7238,10 @@ function mapRenderOverlay(cellPx){
   hgTradeDraw(ctx, pj, cellPx);
   hgDiseaseDraw(ctx, pj, cellPx, inView);
   hgWarDraw(ctx, pj, cellPx, inView);
+  spVeinDraw(ctx, pj, cellPx, inView);
   hgWonderDraw(ctx, pj, cellPx, inView);
   hgMuniDraw(ctx, pj, cellPx, inView);
+  spMarkDraw(ctx, pj, cellPx, inView);
   // places
   if (mapSt.places && world){
     const labels = cellPx >= 6;
@@ -7307,7 +7312,7 @@ function renderMapSide(){
   let h = `<div class="mwin-h"><span>Layers</span><span class="spacer"></span><button class="mico" data-mside="min" aria-label="Collapse the layers" title="Collapse">▴</button></div><div class="mwin-b">
     ${tog("sat", "Satellite")}${tog("rivers", "Rivers")}${tog("places", "Places")}
     ${tog("showCulture", "Culture")}${tog("showSpecies", "Species")}${tog("showPop", "Population")}
-    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showDisease", "Diseases")}
+    ${tog("showTrade", "Trade routes")}${tog("showMuni", "Municipalities")}${tog("showNations", "Nations")}${tog("showWalls", "Walls")}${tog("showBattles", "Battles")}${tog("showDisease", "Diseases")}${tog("showSpells", "Spells")}${tog("showVeins", "Mana veins")}
     ${tog("vLang", "Languages")}${tog("vScript", "Orthographies")}`; // every switch always shown (owner, 2026-12-13); the hex grid is fixed off and the polar fade on
   if (!MAP_RAW){ // species habitat: the five climates and three elevations
     h += `<div class="mside-sec" style="margin-top:8px"><div class="mside-h">Habitat</div>
@@ -7542,7 +7547,7 @@ function renderMapCell(el){
   info.className = "mwin mpop"; info.hidden = false;
   info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
       <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcentre title="Centre the map on this hex" aria-label="Centre the map on this hex"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
-    <div class="mwin-b">${people}<div class="mtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === mapInfoTab}" class="${k === mapInfoTab ? "on" : ""}" data-itab="${k}">${esc(n)}</button>`).join("")}</div><div class="mtab-b">${body}</div></div>`;
+    <div class="mwin-b">${spHexHTML(v)}${people}<div class="mtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === mapInfoTab}" class="${k === mapInfoTab ? "on" : ""}" data-itab="${k}">${esc(n)}</button>`).join("")}</div><div class="mtab-b">${body}</div></div>`;
   // a point of interest: a settlement or a place of your own (to be designed)
   const poiName = here.length ? here.map(x => x.name || x.type).join(", ") : sett ? sett.kind : "";
   if (poiName){ poi.className = "mwin mpop"; poi.hidden = false;
@@ -9218,6 +9223,15 @@ const HG_SECTIONS = [
     ["disHop", "Spread time", "months a hex", "How long it takes to pass on: sets the years an outbreak is active", 0.1, 1200, 0.1, 2],
     ["disImm", "Immunity", "years", "A struck hex can't be struck by the same kind again for this long", 0, 100000, 10, 150],
   ]},
+  {name: "Magic", note: "Spells are founded by moments in history (owner, 2026-12-14): a wall raised, a precious stone first mined, a new trade partner, a battle won or lost, a disease ended, a town grown or grown richer, and more. From the timeline's Spell research marker the run spreads the target number of spells over the years left, evenly over the schools. A school's first spell founds the school, a wonder, and the hub of its mana veins; a college (one discipline of its school) is founded the same way and is a wonder and a secondary hub. The first spell of all is the Second Dawn of Magic. Founding replaces every spell and college in the Library except spells you placed on the map yourself. The mana veins only draw the network; they change nothing in the run.", fields: [
+    ["spMode", "Found spells", "", "At the end of each run, or only when you click Found spells below (it uses the run on the map, so you can found again with other settings without running history again)", 0, 0, 0, "run", [["run", "At the end of each run"], ["hand", "Only with the button"]]],
+    ["spTarget", "Target spells", "spells", "How many spells the run tries to found from the Spell research marker to its end. It comes close, not exact.", 0, 2000, 1, 120],
+    ["spColleges", "Colleges per school", "colleges", "Each school founds up to this many colleges, each for one discipline of the school (its themes are set per school; up to 5 or 6 each)", 0, 6, 1, 3],
+    ["spLean", "Moments lean", "×", "A moment makes the schools in its row of the table below this many times as likely to found its spell. The schools still come out roughly even: one that falls behind its share is favoured.", 1, 100, 0.5, 3],
+    "Mana veins: paths over the hexes from each school's hub to its colleges, from each college to its spells (spells in no college to their school), and between nearby spells",
+    ["veinMi", "Cross veins within", "miles", "Spells this close together are joined by a fainter vein, whatever their school. 0: none.", 0, 5000, 10, 400],
+    ["veinMax", "Cross veins a spell", "veins", "Each spell is joined to at most this many of its nearest neighbours within reach", 0, 10, 1, 2],
+  ]},
   {name: "Hearths", note: "Where each origin species is born: a lineage's namesake species, or a lineage with no sub-species.", fields: [
     ["startPop", "Origin start population", "people", "The band each origin species starts as, at its hearth", 1, 100000, 1, 50],
     ["hearthLand", "Picked hearth: smallest landmass", "hexes", "A hearth the run picks must be on a landmass at least this big", 1, 100000, 100, 2000],
@@ -9235,7 +9249,7 @@ const HG_FIELDS = Object.fromEntries(HG_SECTIONS.flatMap(sec => sec.fields.filte
 const HG_DEFAULT = Object.fromEntries(Object.values(HG_FIELDS).map(f => [f[0], f[7]]));
 const HG = {res: null, at: 0, show: true, rev: 0, view: null, only: null, onlyC: null, legOpen: {}, accG: null, onlyN: null, onlyD: null, onlyL: null, onlyW: null};
 function hgCfg(){
-  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null, farmResAt: null};
+  if (!world) return {...HG_DEFAULT, newSeed: true, force: {}, hearths: {}, hearthStart: {}, hearthAuto: {}, off: {}, hold: {}, farmAt: null, farmResAt: null, spellResAt: null, spLeans: clone(SP_LEANS_DEF)};
   const h = world.hg = world.hg && typeof world.hg === "object" ? world.hg : {};
   // founding by crowding (2026-12-09): a file from before it keeps abandonment at the old default of 500 people, more than many new villages hold; move it to 50
   if (h.foundMin === undefined && h.popV !== undefined && h.abandonPop === 500) h.abandonPop = 50;
@@ -9250,6 +9264,8 @@ function hgCfg(){
   if (!("farmAt" in h)) h.farmAt = typeof h.farmForce === "number" ? h.farmForce : null; delete h.farmForce; // Force farming from year became the timeline's Farming marker (2026-12-08)
   if (!(typeof h.farmAt === "number" && isFinite(h.farmAt) && h.farmAt >= 0)) h.farmAt = null;
   if (!(typeof h.farmResAt === "number" && isFinite(h.farmResAt) && h.farmResAt >= 0)) h.farmResAt = null; // the timeline's Farming research marker (2026-12-13)
+  if (!(typeof h.spellResAt === "number" && isFinite(h.spellResAt) && h.spellResAt >= 0)) h.spellResAt = null; // the timeline's Spell research marker (2026-12-14)
+  if (!h.spLeans || typeof h.spLeans !== "object" || Array.isArray(h.spLeans)) h.spLeans = clone(SP_LEANS_DEF); // which schools each kind of moment leans toward
   // the goods-for-goods economy (2026-12-12): each good's class and rarity, each level's needs; road traffic is now counted in worth, so the old thresholds go
   if (h.econV !== 2){ for (const k of ["roadTrack", "roadRoute", "roadMajor"]) h[k] = HG_FIELDS[k][7]; h.econV = 2; }
   if (h.warV !== 2){ h.conqSend = HG_FIELDS.conqSend[7]; h.warV = 2; } // settlers are 2× those who remain (owner, 2026-12-13)
@@ -9567,10 +9583,14 @@ function hgCore(I, post){
       if (made) updEK(); };
     // wonders (owner, 2026-12-13): monuments for the world's first great achievements, each on the hex where it happened
     const WON = [], WSEEN = new Set();
+    // moments that can found a spell (owner, 2026-12-14), from the Spell research year: [year, kind (HG_MOM), land hex, municipality, detail], flat.
+    // The founding itself works on the page from these and the run's other records, so it can be done again without running history again
+    const MOM = [], momOn = I.spRes < Infinity, ECP = [], PMX = [], WLD = new Set(), MND = new Set();
+    const moment = (y, kind, i, n, x = 0) => { if (momOn && y >= I.spRes) MOM.push(y, kind, i, n, x); };
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
-      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o})), writing: WN.map(o => ({...o}))});
+      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o})), writing: WN.map(o => ({...o})), moments: Int32Array.from(MOM)});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
@@ -9637,7 +9657,7 @@ function hgCore(I, post){
     const muniTick = y => {
       // the living: who controls each (most people on its hex), its size, and whether it is abandoned
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue;
-        const k = topC(m.i); if (m.held != null && m.held >= 0 && cget(m.i, m.held) >= 1) m.cu = m.held; else { m.held = -1; if (k >= 0) m.cu = k; } const t = T[m.i]; m.lv = muLvOf(t); if (m.lv > m.peak) m.peak = m.lv;
+        const k = topC(m.i); if (m.held != null && m.held >= 0 && cget(m.i, m.held) >= 1) m.cu = m.held; else { m.held = -1; if (k >= 0) m.cu = k; } const t = T[m.i]; m.lv = muLvOf(t); if (m.lv > m.peak){ m.peak = m.lv; moment(y, 1, m.i, n, m.lv); }
         if (m.lv >= 2) wonder("city", "First City", y, landList[m.i], n, m.cu); if (m.lv >= 3) wonder("citystate", "First City-State", y, landList[m.i], n, m.cu);
         // abandoned after the abandonment time below the abandonment population, or with its own hex pulled harder by a stronger one (absorbed)
         m.low = t < C.abandonPop || (DOM[m.i] >= 0 && DOM[m.i] !== n) ? m.low + 100 : 0;
@@ -9718,6 +9738,7 @@ function hgCore(I, post){
     const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
     // precious stones whose rarity has a mining gate, and the crafts any gate asks for (kept between turns for mining; owner, 2026-12-13)
     const GATED = HG_GOODS.map((g, z) => g.cls === 5 && g.id !== "salt" && (GC.gatePay[GC.rar[z]] || []).length > 0);
+    const GEMZ = HG_GOODS.map(g => g.cls === 5 && g.id !== "salt"); // precious stones: a municipality's first of each is a moment for spells
     const KEEPG = [...new Set(GC.gatePay.flat(2))].filter(z => HG_GOODS[z].cls === 4); let STK = new Float64Array(0);
     let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
     // Days at sea (owner, 2026-12-13): by the Economy Level of the municipality whose domain holds the hex (Destitute outside any domain),
@@ -9785,7 +9806,7 @@ function hgCore(I, post){
       for (const [n, a] of byB) if (!wallsOK(n)){ const m = MU[n], own = k => Math.floor(k / nL) === m.i || k % nL === m.i; const k = a.find(k => !own(k)) ?? a[0]; WALL.delete(k); }
       // building: around its own hex first, then its domain's lines facing another nation, nearest first, as far as its stone goes
       for (const n of live){ if (!wallsOK(n) || !(WST[n] > 0)) continue; let can = Math.floor(WST[n] / Math.max(0.1, C.wallCost) + 1e-9); if (!can) continue; const m = MU[n];
-        for (let e = 0; e < 6 && can; e++){ const v = nb[m.i * 6 + e]; if (v < 0) continue; const k = wkey(m.i, v); if (!WALL.has(k)){ WALL.set(k, n); can--; } }
+        for (let e = 0; e < 6 && can; e++){ const v = nb[m.i * 6 + e]; if (v < 0) continue; const k = wkey(m.i, v); if (!WALL.has(k)){ WALL.set(k, n); can--; if (!WLD.has(n)){ WLD.add(n); moment(y, 3, m.i, n); } } }
         { let land = 0; for (let e = 0; e < 6; e++) if (nb[m.i * 6 + e] >= 0) land++; if (land && wallsOn(m.i) >= land) wonder("fort", "First fully fortified municipality", y, landList[m.i], n, m.cu); }
         if (!can) continue; const lines = [];
         for (const i of domHex.get(n) || []){ if (i === m.i) continue; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v < 0) continue; const o = natOf(v); if (o >= 0 && o !== NA[n] && !WALL.has(wkey(i, v))) lines.push([DD[i], wkey(i, v)]); } }
@@ -9805,7 +9826,7 @@ function hgCore(I, post){
           let best = -1, bp = Infinity; for (const u of domHex.get(n) || []) nbrs(u, v => { if (enemy(v, r, cu)){ const d = defOf(v).p; if (d < bp){ bp = d; best = v; } } });
           for (let push = 0; best >= 0 && push < Math.max(1, C.pushMax); push++){
             const d = defOf(best), A = ap(WA, n), D = d.p, b = d.n, win = A > D;
-            BAT.push([n, b, best, A, D, win ? 1 : 0, wallsOn(best)]); WSTAT.battles++;
+            BAT.push([n, b, best, A, D, win ? 1 : 0, wallsOn(best)]); WSTAT.battles++; if (!win){ moment(y, 6, best, b, n); moment(y, 7, MU[n].i, n, b); }
             if (win){ lose(WA, n, D, 1); for (let t = 0; t < 4; t++){ WD[b * 4 + t] *= 1 - d.sh; if (d.own) WK[b * 4 + t] = 0; } conquer(best, n, r, cu, y); WSTAT.taken++; }
             else { for (let t = 0; t < 4; t++) WA[n * 4 + t] = 0; const used = ap(WD, b) * d.sh + (d.own ? ap(WK, b) : 0);
               if (used > 0){ const f = Math.min(1, A / Math.max(1, wallsOn(best)) / (1 + Math.max(0, C.defBoost) / 100) / used); for (let t = 0; t < 4; t++){ const j = b * 4 + t; WD[j] -= WD[j] * d.sh * f; if (d.own) WK[j] -= WK[j] * f; } } break; }
@@ -9928,6 +9949,7 @@ function hgCore(I, post){
         for (const [key, x] of lock){ lkN.push(Math.floor(key / NG)); lkG.push(key % NG); lkX.push(x); } }
       for (const n of live){ const b = n * NG, gate = gateOf(n);
         for (let z = 0; z < NG; z++){ if (GATED[z] && RAW[b + z] > 0){ ACC[b + z] = 1; U[b + z] = RAW[b + z] * gate; }
+          if (GEMZ[z] && RAW[b + z] > 0 && !MND.has(b + z)){ MND.add(b + z); moment(y, 4, MU[n].i, n, z); }
           const u = U[b + z]; if (!(u > 0)) continue;
           const sh = Math.min(1, (C.useOwn + (HG_GOODS[z].food != null ? C.useFood * MU[n].lv : 0)) / 100), c = Math.min(u, Math.ceil(u * sh - 1e-9));
           USE[b + z] = c; NAT[b + z] = u - c; }
@@ -10000,7 +10022,7 @@ function hgCore(I, post){
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
       if (warOn) warArmMetal(live, NAT, y);
       for (const n of live){ const b = n * NG; for (const z of KEEPG) STK[b + z] += NAT[b + z] + HOLD[b + z]; } // crafts left over (copper, wrought iron…): kept for next turn's mining
-      for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
+      for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; { const lv = Math.floor(EC[n] + 1e-9); if (lv > (ECP[n] || 0)){ ECP[n] = lv; if (lv >= 2) moment(y, 2, MU[n].i, n, lv); } } if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       // trade migration (owner, 2026-12-14): each link swaps people between its two municipalities' own hexes, a cross-section of each, the
       // smaller one's people × Trade migration on a municipality's busiest link, and less on quieter ones in proportion to their goods
       { const mx = new Float64Array(NM); for (let e = 0; e < NE; e++){ if (EF[e] > mx[EA[e]]) mx[EA[e]] = EF[e]; if (EF[e] > mx[EB[e]]) mx[EB[e]] = EF[e]; }
@@ -10010,6 +10032,7 @@ function hgCore(I, post){
       if (warOn) war(y, live);
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
       TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
+      if (momOn && y >= I.spRes) for (const [n, l] of TPART){ const k = new Set(l).size; if (k > (PMX[n] || 0)){ PMX[n] = k; moment(y, 5, MU[n].i, n, l[l.length - 1]); } }
       QUAR.fill(0);
       if (C.wrOn !== "off") writing(y, live, ship);
       // roads: each hex's traffic moves toward the worth passing it a turn; the level follows
@@ -10381,24 +10404,318 @@ async function hgRun(hearthsOnly){
     resS[nL] = resG.length;
     const I = {nL, NS, C, cfg: {off: cfg.off, hearthStart: cfg.hearthStart, force: cfg.force, hold: cfg.hold}, peoples: peoples.map(p => ({id: p.id, core: !!p.core, origin: p.origin})),
       origins, hearths, li, landList: Int32Array.from(landList), xyz: Float32Array.from({length: nL * 3}, (_, k) => M.CP[landList[Math.floor(k / 3)] * 3 + k % 3]), nb, sea, seaS, seaT, fm, match, fmMax, brate, prefN: prefs.map(x => x.length), peA, riv, lake, fz, fl,
-      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime}};
+      npp, snpp, soil, rel, snw, zone, area, hexMi, rsLen, farmOn, farmAt, farmHold, farmRes, span, STEP, snapEvery, rndN, foot, stp, resS, resG: Uint8Array.from(resG), resX: Float32Array.from(resX), gc: hgGoodsCfg(cfg), cultureDials: clone(lib.cultureDials || []), cgTime: {...cgTime},
+      spRes: !cfg.off.spellRes && C.spTarget > 0 ? (cfg.spellResAt != null ? cfg.spellResAt : 0) : Infinity};
     const snaps = [], drivers = drivenVars().map(k => ({id: k, name: varName(k)}));
     const hearthIds = Object.fromEntries(Object.entries(hearths).map(([s, c]) => [peoples[s].id, c])), autoIds = Object.fromEntries(Object.keys(auto).map(s => [peoples[s].id, true]));
     const build = (m, live) => { HG.res = {span, step: STEP, seed: C.seed, gc: I.gc, yieldLow: C.yieldLow, cuOf: m.cuOf, cultures: m.cultures, drivers, snapEvery, peoples, born: m.born, bornAt: m.bornAt, hearths: hearthIds,
-      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], langs: m.langs || [], writing: m.writing || [], famYrs: C.famYrs, live}; HG.rev++; HG.view = null; HG.onlyD = null; HG.onlyL = null; HG.onlyW = null; };
+      auto: autoIds, landList, li, base, snaps, events: m.events, munis: m.munis || [], wonders: m.wonders || [], diseases: m.diseases || [], langs: m.langs || [], writing: m.writing || [], moments: m.moments || null, famYrs: C.famYrs, live}; HG.rev++; HG.view = null; HG.onlyD = null; HG.onlyL = null; HG.onlyW = null; };
     let follow = true;
     const done = await hgCoreRun(I, m => {
       if (m.t === "prog") return status(`Year ${fmt(m.y)} of ${fmt(span)}…`, 0.05 + 0.95 * m.y / span);
       if (m.t === "snap"){ follow = !snaps.length || HG.res && HG.at >= snaps.length - 1; snaps.push(m.snap); build(m.meta, true);
         if (snaps.length === 1){ HG.show = true; HG.only = null; HG.onlyC = null; } if (follow) HG.at = snaps.length - 1; hgLiveDraw(); }
       if (m.t === "done"){ build(m.meta, false); if (follow) HG.at = snaps.length - 1;
-        if (HG.res.langs && HG.res.langs.length){ status("Giving the languages their sounds and words…", 1); try { const t0 = performance.now(); HG.res.bake = hgBake(); if (HG.res.bake) HG.res.bake.ms = Math.round(performance.now() - t0); } catch (err){ console.error(err); alert("The languages couldn't be baked: " + (err.message || err)); } } } else if (snaps.length === 1 && typeof renderMapSide === "function") renderMapSide(); });
+        if (HG.res.langs && HG.res.langs.length){ status("Giving the languages their sounds and words…", 1); try { const t0 = performance.now(); HG.res.bake = hgBake(); if (HG.res.bake) HG.res.bake.ms = Math.round(performance.now() - t0); } catch (err){ console.error(err); alert("The languages couldn't be baked: " + (err.message || err)); } }
+        if (C.spMode === "run"){ status("Founding the spells…", 1); try { spFound(); } catch (err){ console.error(err); alert("The spells couldn't be founded: " + (err.message || err)); } } } else if (snaps.length === 1 && typeof renderMapSide === "function") renderMapSide(); });
     if (!done && HG.res && HG.res.snaps === snaps) HG.res.live = false; // stopped: keep what it got to
     // keep the hearths it chose, so the next run starts from them unless moved
     Object.keys(auto).forEach(s => { cfg.hearths[peoples[s].id] = hearths[s]; cfg.hearthAuto[peoples[s].id] = true; }); if (Object.keys(auto).length) saveWorld();
   } catch (e){ console.error(e); alert("The History generator stopped: " + (e && e.message || e)); }
   finally { HS.run = null; HS.prog = 0; const pb = $("#mapProg"); if (pb) pb.hidden = true; renderWorldPanel(); renderMapSide(); mapDraw(); renderLibEditor(); }
 }
+// ---- spells founded in history (owner, 2026-12-14) ----
+// Moments in the run found spells: the run records some (HG_MOM, from the Spell research year), the rest come from its records (events,
+// wonders, diseases, writing, languages). spFound() spreads the Target spells over the years from the Spell research marker to the end, one
+// school at a time kept roughly even; a moment leans toward the schools in its row of the table (Magic). Each school's first spell founds the
+// school (a wonder, and the hub of its mana veins); a college is one discipline of its school, founded by a spell like any other (a wonder,
+// and a secondary hub). Spells are made with the crafter: an effect of the discipline, a base tier, and a pattern of improvements.
+const HG_MOM = [null, "level", "econ", "wall", "mine", "trade", "defend", "repulse"]; // the run's own moment codes
+const SP_KINDS = [ // [id, what it is (the table), weight when picking among a year's moments]
+  ["wonder", "A wonder: a world first", 8], ["farming", "A culture discovers farming", 4], ["writing", "Writing is invented or taken up", 3],
+  ["cure", "An illness or famine ends", 3], ["ruin", "A city falls to ruin", 3], ["conquest", "A municipality is conquered", 2],
+  ["defend", "A defence holds", 2], ["repulse", "An attack fails: a war lost", 2], ["wall", "A municipality raises its first wall", 2],
+  ["mine", "A municipality first mines a precious stone", 2], ["level", "A municipality grows: town, city, city-state", 1.2],
+  ["econ", "A municipality grows richer (Surviving and up)", 1.2], ["trade", "A municipality gains a new trade partner", 1],
+  ["lang", "A language is born", 1], ["culture", "A culture splits off", 1], ["found", "A municipality is founded", 0.6]];
+const SP_LEANS_DEF = {wonder: [], farming: ["primordials", "animation"], writing: ["panosophy", "enchantment"], cure: ["necromancy", "palladium"],
+  ruin: ["necromancy", "panosophy"], conquest: ["adjuration", "neuromancy"], defend: ["palladium", "adjuration"], repulse: ["necromancy", "neuromancy"],
+  wall: ["palladium", "animation"], mine: ["enchantment", "adjuration"], level: ["animation", "enchantment"], econ: ["enchantment", "panosophy"],
+  trade: ["primordials", "neuromancy"], lang: ["primordials", "neuromancy"], culture: ["neuromancy", "panosophy"], found: ["palladium", "primordials"]};
+// each school's disciplines: a college takes one. [name, description, effects, craft leanings {w: field weights, min: fields at least}]
+const SP_DISC = {
+  palladium: [["Shield", "Wards and shields against blows, elements and spells.", ["ward"], {w: {mag: 1.5}}],
+    ["Unweaving", "Dispelling and suppressing magic, and purifying what it has tainted.", ["dispel"], {}],
+    ["Sanctum", "Protections laid on places and things, meant to last.", ["ward", "dispel"], {min: {bind: 2}, w: {dur: 3}}],
+    ["Vigil", "Watching for danger and magic: alarms, detection and sentinels.", ["sense", "ward"], {w: {range: 2, dur: 2}}],
+    ["Purging", "Cleansing whole places of magic, blight and taint.", ["dispel"], {w: {targets: 3}}]],
+  animation: [["Kinesis", "Moving objects without touching them.", ["move"], {}],
+    ["Automata", "Constructs and animated servants.", ["helper"], {w: {dur: 2}}],
+    ["Shaping", "Reshaping matter, from clay to stone and steel.", ["shape"], {}],
+    ["Restraint", "Holding and moving bodies against their will.", ["hold"], {}],
+    ["Artifice", "Tools and mechanisms that work by themselves.", ["helper", "move"], {min: {bind: 1}, w: {dur: 2}}]],
+  panosophy: [["Revelation", "Revealing what is hidden or true.", ["sense"], {w: {range: 2}}],
+    ["Restoration", "Returning things and places to an earlier state.", ["restore"], {}],
+    ["Augury", "Foresight.", ["foresee"], {}],
+    ["Memory", "Reading the past held in things and places.", ["sense", "restore"], {w: {precision: 0}}],
+    ["Truthsaying", "Telling the true from the false.", ["sense"], {w: {cert: 3}}]],
+  enchantment: [["Binding", "Spells bound into objects, places and people.", ["harm", "ward", "message", "sense", "hinder", "element"], {min: {bind: 1}, w: {dur: 2}}],
+    ["Charging", "Magical charges and batteries.", ["store"], {}],
+    ["Glyphs", "Triggered marks left to work later.", ["minor", "harm", "message"], {min: {bind: 1}}],
+    ["Investiture", "Gifts of power bound to a person.", ["ward", "senses", "element", "move"], {min: {bind: 3}, w: {dur: 2}}],
+    ["Talismans", "Charms and amulets that guard and guide.", ["ward", "sense", "minor"], {min: {bind: 1}, w: {dur: 3}}]],
+  adjuration: [["Kindling", "Fire, heat and lightning.", ["element", "harm"], {}],
+    ["Tides", "Water, ice and states of matter.", ["element", "shape", "harm"], {}],
+    ["Arcana", "Raw arcane energy and unmaking.", ["element", "harm", "unmake"], {}],
+    ["Tempest", "Wind, storm and thunder.", ["element", "harm"], {w: {targets: 2}}],
+    ["Earthblood", "Stone, earth and metal.", ["element", "shape"], {w: {mag: 2}}]],
+  neuromancy: [["Senses", "Stimulating the senses and nerves.", ["senses", "hinder"], {}],
+    ["Phantasms", "Illusions others perceive.", ["illusion"], {}],
+    ["Thought", "Reading and writing to the mind.", ["mind", "write", "command"], {}],
+    ["Dominion", "Commanding the will and the body.", ["command", "hold"], {}],
+    ["Whispers", "Voices in the head, and sendings between minds.", ["message", "mind", "minor"], {w: {range: 2}}]],
+  necromancy: [["Mending", "Healing magic, which belongs wholly to necromancy.", ["mend", "bio"], {}],
+    ["Decay", "Withering, rot and aging.", ["harm", "age", "kill", "bio"], {}],
+    ["Grave", "Speaking with and raising the dead.", ["speakdead", "raise", "revive"], {}],
+    ["Flesh", "Reshaping bodies.", ["transform", "bio"], {}],
+    ["Blight", "Poisons, sickness and weakness.", ["hinder", "bio", "age"], {}]],
+  primordials: [["Wayfinding", "Dead reckoning, reading the land and the weather.", ["sense", "weather"], {w: {range: 2}}],
+    ["Telegraphy", "Messages, translation and travel by the same methods.", ["message", "translate", "self", "carry"], {w: {range: 3}}],
+    ["Void", "Void spaces for storage.", ["void"], {}],
+    ["Clarity", "Knowledge of latents, tiers and the system itself.", ["system"], {}],
+    ["Weatherwork", "Calling and turning the weather.", ["weather"], {w: {targets: 2, dur: 2}}],
+    ["Hours", "The flow of time.", ["stoptime", "foresee"], {}]],
+};
+// how a school's spells lean (crafter field weights, chances of sustained focus and of a long casting)
+const SP_SCHOOL = {palladium: {w: {dur: 2, cert: 2, bind: 1.5}}, animation: {w: {targets: 2, mag: 1.3, dur: 1.5}}, panosophy: {w: {range: 3}, cast: 0.4},
+  enchantment: {w: {dur: 2.5}}, adjuration: {w: {mag: 1.5, targets: 1.5, dur: 0.4}}, neuromancy: {focus: 0.45}, necromancy: {w: {precision: 2, range: 0.5}},
+  primordials: {w: {range: 2.5, targets: 1.5, dur: 1.5}}};
+const SP_NOUNS = {sense: ["Sight", "Seeing", "Sounding", "Reckoning", "Finding", "Eye"], minor: ["Light", "Lantern", "Chime", "Spark", "Glimmer"], message: ["Sending", "Word", "Call", "Signal", "Herald"],
+  element: ["Flame", "Frost", "Torrent", "Gale", "Stone", "Ember", "Bolt", "Hail"], harm: ["Bolt", "Lance", "Strike", "Blade", "Scourge", "Lash"], mend: ["Mending", "Balm", "Salve", "Knitting", "Touch"],
+  ward: ["Ward", "Aegis", "Shield", "Bulwark", "Bastion", "Shelter"], move: ["Hand", "Push", "Lift", "Throw", "Grasp"], hinder: ["Blinding", "Fetter", "Sapping", "Slowing", "Pall"],
+  senses: ["Sting", "Numbing", "Prickle", "Thrill", "Ache"], illusion: ["Phantasm", "Glamour", "Mirage", "Veil", "Seeming"], dispel: ["Unweaving", "Cleansing", "Severance", "Quelling", "Purge"],
+  helper: ["Servant", "Golem", "Familiar", "Automaton", "Drudge"], raise: ["Raising", "Thrall", "Bones", "Wight", "Risen"], shape: ["Shaping", "Moulding", "Forming", "Turning", "Kneading"],
+  weather: ["Storm", "Rain", "Calm", "Squall", "Fog"], store: ["Well", "Cell", "Vessel", "Reservoir", "Charge"], speakdead: ["Whisper", "Vigil", "Mourning", "Voice", "Calling"],
+  translate: ["Tongue", "Speech", "Understanding", "Rendering"], system: ["Clarity", "Measure", "Reading", "Ledger"], void: ["Pocket", "Hollow", "Hold", "Vault", "Fold"],
+  hold: ["Grip", "Bond", "Chain", "Snare"], mind: ["Calm", "Dread", "Charm", "Reading", "Hush"], bio: ["Draught", "Venom", "Slumber", "Cure", "Fever"], age: ["Withering", "Years", "Rot", "Wane", "Dust"],
+  foresee: ["Omen", "Augury", "Foretelling", "Portent"], restore: ["Return", "Remembering", "Undoing", "Renewal"], self: ["Stride", "Step", "Passage", "Leap", "Way"],
+  command: ["Command", "Dominion", "Yoke", "Will"], write: ["Forgetting", "Imprint", "Erasure", "Memory"], transform: ["Changing", "Skin", "Mask", "Shift"], carry: ["Road", "Gate", "Ferry", "Bridge"],
+  revive: ["Return", "Breath", "Waking"], kill: ["End", "Ending", "Stillness"], stoptime: ["Stillness", "Hour", "Pause"], unmake: ["Unmaking", "Undoing", "Erasure"]};
+const SP_THINGS = {palladium: ["the Wall", "the Gate", "Iron", "the Vigil", "Salt"], animation: ["Clay", "the Loom", "Brass", "the Wheel"], panosophy: ["Glass", "the Lamp", "Ages", "the Archive"],
+  enchantment: ["Rings", "the Seal", "Amber", "the Knot"], adjuration: ["Ash", "the Tide", "Thunder", "Cinders"], neuromancy: ["Dreams", "the Mask", "Echoes", "Moths"],
+  necromancy: ["Bone", "the Grave", "Blood", "Lichen"], primordials: ["Winds", "the Road", "Stars", "the Deep"]};
+const SP_EVADJ = {wonder: ["Wondrous", "First"], farming: ["Harvest", "Seed"], writing: ["Lettered", "Scribe's"], cure: ["Clean", "Healing"], ruin: ["Ashen", "Fallen"], conquest: ["Conqueror's", "Victor's"],
+  defend: ["Unbroken", "Steadfast"], repulse: ["Broken", "Bitter"], wall: ["Rampart", "Walled"], mine: ["Jewelled", "Gem"], level: ["Rising", "Growing"], econ: ["Golden", "Rich"],
+  trade: ["Merchant's", "Traveller's"], lang: ["Tongued", "Newborn"], culture: ["Parting", "Wandering"], found: ["Founding", "Hearth"]};
+const spEffPhrase = id => { const t = craftEffect(id)[1].replace(/^Absolute: /, "").replace(/ \(.*\)$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+// a spell for one effect at a base tier: the crafter's fields raised until it scores that tier, then improvements at the tiers of its pattern
+function spCraft(rnd, eff, base, sch, disc){
+  const S = SP_SCHOOL[sch] || {}, D = disc[3] || {}, ef = craftEffect(eff), body = ef[3] === "body";
+  const c = {...CRAFT_DEFAULT, effect: eff, grow: {}}; Object.entries(D.min || {}).forEach(([k, v]) => c[k] = v);
+  if (rnd() < (S.focus || 0.12)) c.focus = true;
+  if (rnd() < (S.cast || 0.12)) c.cast = 1 + Math.floor(rnd() * (S.cast ? 3 : 2));
+  const LIM = {mag: 7, precision: body ? 3 : 0, targets: 4, range: 5, dur: 4, cert: 2, bind: 3}, W0 = {mag: 3, precision: 0.8, targets: 1.2, range: 1.2, dur: 1.2, cert: 0.4, bind: 0.15};
+  const wOf = k => W0[k] * ((S.w || {})[k] ?? 1) * ((D.w || {})[k] ?? 1), pts = x => craftPoints(x).total, lo = CRAFT_TIER_MIN[base], hi = craftTierMax(base);
+  const pick = list => { let t = 0; for (const [, w] of list) t += w; let x = rnd() * t; for (const [k, w] of list){ if ((x -= w) <= 0) return k; } return list[list.length - 1][0]; };
+  for (let g = 0; g < 8 && pts(c) > hi; g++){ if (!c.focus) c.focus = true; else if (c.cast < 3) c.cast++; else break; } // too dear for its tier: cheaper to cast
+  for (let g = 0; g < 60; g++){ const P = pts(c); if (P >= lo) break;
+    const opts = Object.keys(LIM).filter(k => c[k] < LIM[k] && wOf(k) > 0).map(k => { const t = {...c, [k]: c[k] + 1}; return [k, wOf(k), pts(t)]; }).filter(o => o[2] <= hi && o[2] > P);
+    if (!opts.length) break; const k = pick(opts.map(o => [o[0], o[1]])); c[k]++; }
+  return c; }
+function spGrow(rnd, c, base, ups, sch){
+  const S = SP_SCHOOL[sch] || {}, body = craftEffect(c.effect)[3] === "body", W = {mag: 3, targets: 1, range: 1, dur: 1, cert: 0.4, precision: body ? 0.6 : 0, lang: 0.3};
+  const done = [];
+  for (const k of ups){ c.grow[k] = []; let ok = false;
+    for (let g = 0; g < 8; g++){ const cur = craftAtTier(c, base, k), P = craftPoints(cur).total; if (P >= CRAFT_TIER_MIN[k]){ ok = true; break; }
+      const opts = CRAFT_GROW.filter(G => W[G[0]] > 0 && growCan(G, cur)).map(G => { const t = {...cur}; t[growField(G)] += G[3]; return [G[0], W[G[0]] * ((S.w || {})[G[0]] ?? 1), craftPoints(t).total]; }).filter(o => o[2] <= craftTierMax(k) && o[2] > P);
+      if (!opts.length) break; let t = 0; for (const o of opts) t += o[1]; let x = rnd() * t, key = opts[0][0]; for (const o of opts){ if ((x -= o[1]) <= 0){ key = o[0]; break; } }
+      c.grow[k].push(key); }
+    if (!ok){ delete c.grow[k]; break; } done.push(k); }
+  return done; }
+// a base tier (most in the middle tiers) and which tiers above it improve: none, every one up to SSS, a run of one to three, or some with gaps
+const SP_TIER_W = [12, 12, 16, 18, 16, 12, 8, 6];
+function spPattern(rnd, base){
+  const top = 7, r = rnd(), out = []; if (base >= top) return out;
+  if (r < 0.3) return out;
+  if (r < 0.4 && base <= 5){ for (let k = base + 1; k <= top; k++) out.push(k); return out; }
+  const u = 1 + Math.floor(rnd() * Math.min(3, top - base));
+  if (r < 0.65 || top - base < 2){ for (let k = base + 1; k <= Math.min(top, base + u); k++) out.push(k); return out; }
+  const pool = []; for (let k = base + 1; k <= top; k++) pool.push(k); // skips: a gap somewhere
+  while (out.length < Math.min(u + 1, pool.length)){ const k = pool[Math.floor(rnd() * pool.length)]; if (!out.includes(k)) out.push(k); }
+  out.sort((a, b) => a - b); if (out.every((k, j) => k === base + 1 + j) && out[out.length - 1] < top){ out[out.length - 1]++; } return out; }
+// every moment the run gives, from the Spell research year on: {y, kind, cell, muni (index or −1), x (kind's own detail), text}
+function spMoments(r, start){
+  const at = new Map(); r.munis.forEach((m, n) => { let a = at.get(m.cell); if (!a) at.set(m.cell, a = []); a.push(n); });
+  const muAt = (cell, y) => { for (const n of at.get(cell) || []){ const m = r.munis[n]; if (m.born <= y && (m.end == null || m.end >= y)) return n; } return -1; }; // the municipality on a hex in a year, if any
+  const out = [], mn = n => n >= 0 && r.munis[n] ? r.munis[n].name : "", add = (y, kind, cell, muni, text) => { if (y >= start && y <= r.span && cell != null && cell >= 0) out.push({y, kind, cell, muni: muni >= 0 ? muni : muAt(cell, y), text}); };
+  const lvN = ["a village", "a town", "a city", "a city-state"], M = r.moments || [];
+  for (let q = 0; q + 4 < M.length + 1; q += 5){ const y = M[q], kind = HG_MOM[M[q + 1]], i = M[q + 2], n = M[q + 3], x = M[q + 4], cell = r.landList[i], m = mn(n);
+    const text = kind === "level" ? `as ${m} grew into ${lvN[x] || "a larger place"}` : kind === "econ" ? `as ${m} rose to ${EC_LV[x] || "a richer economy"}` : kind === "wall" ? `when ${m} raised its first wall`
+      : kind === "mine" ? `when ${m} first mined ${(HG_GOODS[x] || {name: "a precious stone"}).name.toLowerCase()}` : kind === "trade" ? `when ${m} first traded with ${mn(x) || "a new partner"}`
+      : kind === "defend" ? `when ${m} held against an attack${mn(x) ? " from " + mn(x) : ""}` : kind === "repulse" ? `when ${m}'s attack${mn(x) ? " on " + mn(x) : ""} failed` : "";
+    if (kind) add(y, kind, cell, n, text); }
+  for (const e of r.events || []){ const m = mn(e.muni);
+    if (e.kind === "found") add(e.y, "found", e.cell, e.muni, `at the founding of ${m}`);
+    else if (e.kind === "ruin") add(e.y, "ruin", e.cell, e.muni, e.sacked ? `when ${m} was sacked` : `as ${m} fell to ruin`);
+    else if (e.kind === "conquest") add(e.y, "conquest", e.cell, e.muni, `when ${m} was conquered${e.culture >= 0 && r.cultures[e.culture] ? " by the " + hgCultureName(r, e.culture) : ""}`);
+    else if (e.kind === "farming" && (e.from == null || e.from < 0)) add(e.y, "farming", e.cell, -1, `when the ${hgCultureName(r, e.culture)} discovered farming`);
+    else if (e.kind === "split") add(e.y, "culture", e.cell, -1, `as the ${hgCultureName(r, e.culture)} split from the ${hgCultureName(r, e.from)}`); }
+  for (const w of r.wonders || []) if (!String(w.id).startsWith("spell:")) add(w.y, "wonder", w.cell, w.muni, `at the ${w.name.charAt(0).toLowerCase() + w.name.slice(1)}`);
+  for (const d of r.diseases || []){ const end = d.t ? d.end : d.y + (d.yrs || 1); if (end != null) add(Math.round(end), "cure", d.cell, -1, `as ${d.name.replace(/^The /, "the ")} ended`); }
+  for (const o of r.writing || []) if (o.via === "invented" || o.via === "trade" || o.via === "conquest") add(o.y, "writing", o.cell, o.muni, o.via === "invented" ? `when ${mn(o.muni) || "its people"} invented writing` : `when ${mn(o.muni) || "its people"} took up writing`);
+  for (const L of r.langs || []) if (L.parent >= 0) add(L.born, "lang", L.cell, -1, `as ${L.name} was born`);
+  return out.sort((a, b) => a.y - b.y); }
+// found the spells from the run on the map: replaces every spell and college except spells placed on the map by hand (and their colleges)
+function spFound(){
+  const r = HG.res; if (!r) return null; const cfg = hgCfg(), sys = curSystem(); if (!sys || !sys.schools.length) return null;
+  const start = cfg.off.spellRes ? Infinity : cfg.spellResAt != null ? cfg.spellResAt : 0, target = Math.round(cfg.spTarget);
+  const rnd = mulberry((r.seed * 92821 + 3 + (cfg.spRoll || 0) * 7919) >>> 0), pick = (list, wf) => { let t = 0; for (const x of list) t += wf(x); let v = rnd() * t; for (const x of list){ if ((v -= wf(x)) <= 0) return x; } return list[list.length - 1]; };
+  const keep = lib.spells.filter(sp => sp.place && sp.place.manual), keepCol = new Set(keep.map(sp => sp.collegeId).filter(Boolean));
+  const oldIds = new Set(lib.spells.map(sp => sp.id)); keep.forEach(sp => oldIds.delete(sp.id));
+  lib.colleges = lib.colleges.filter(c => keepCol.has(c.id)); sys.schools.forEach(sc => delete sc.place);
+  r.wonders = (r.wonders || []).filter(w => !String(w.id).startsWith("spell:"));
+  const spells = [], names = new Set(keep.map(sp => sp.name)), schools = sys.schools, nS = schools.length, quota = Math.max(1, target / nS), cnt = new Map(schools.map(sc => [sc.id, 0]));
+  const cols = new Map(schools.map(sc => [sc.id, new Map()])); // school → discipline → college
+  const KW = Object.fromEntries(SP_KINDS.map(k => [k[0], k[2]])), lean = Math.max(1, cfg.spLean), leans = cfg.spLeans || SP_LEANS_DEF;
+  const muName = n => n >= 0 && r.munis[n] ? r.munis[n].name : "";
+  const wonder = (id, name, mo) => r.wonders.push({id: "spell:" + id, name, y: mo.y, cell: mo.cell, muni: mo.muni, culture: -1});
+  const name = (sc, eff, c, mo) => { const N = SP_NOUNS[eff] || ["Working"], n = N[Math.floor(rnd() * N.length)], m = muName(mo.muni);
+    const prof = [...(c.mag >= 5 ? ["Greater", "Grand", "Mighty"] : c.mag <= 1 ? ["Lesser", "Minor", "Small"] : []), ...(c.targets >= 2 ? ["Wide", "Sweeping", "Mass"] : []), ...(c.range >= 4 ? ["Far", "Distant", "Long"] : []),
+      ...(c.dur >= 4 ? ["Eternal", "Unending"] : c.dur >= 3 ? ["Lasting", "Enduring"] : []), ...(c.cert >= 1 ? ["Sure", "Unerring"] : []), ...(c.bind ? ["Bound", "Graven", "Kept"] : []), ...(c.focus ? ["Held", "Steady"] : []), ...(c.precision >= 2 ? ["Fine", "Keen"] : []), "Swift", "Silent", "Bright", "Pale", "Deep", "Twin", "Iron", "Old"];
+    const ev = SP_EVADJ[mo.kind] || [], th = SP_THINGS[sc.id] || ["the Old Ways"];
+    for (let g = 0; g < 30; g++){ const x = rnd(); let s;
+      if (c.cast >= 2 && x < 0.15) s = `Rite of ${n}`;
+      else if (x < 0.45) s = `${rnd() < 0.35 && ev.length ? ev[Math.floor(rnd() * ev.length)] : prof[Math.floor(rnd() * prof.length)]} ${n}`;
+      else if (x < 0.65) s = `${n} of ${th[Math.floor(rnd() * th.length)]}`;
+      else if (x < 0.8 && m) s = `${m}'s ${n}`;
+      else if (x < 0.9 && m) s = `${n} of ${m}`;
+      else s = `${prof[Math.floor(rnd() * prof.length)]} ${n}`;
+      if (g === 29) s += ` ${["II", "III", "IV", "V"][Math.floor(rnd() * 4)]}`;
+      if (!names.has(s)){ names.add(s); return s; } }
+    return n; };
+  const made = mo => {
+    const scW = sc => (leans[mo.kind] || []).includes(sc.id) ? lean : 1, sc = pick(schools, x => scW(x) * Math.max(0.03, (quota - cnt.get(x.id)) / quota));
+    const first = !spells.length, newSchool = cnt.get(sc.id) === 0, D = SP_DISC[sc.id] || craftCommon(sc.id).map(e => [e[1].replace(/ \(.*\)$/, ""), "", [e[0]], {}]);
+    if (!D.length) D.push(["Workings", "", ["minor"], {}]);
+    const CM = cols.get(sc.id), have = [...CM.keys()], open = D.filter(d => !CM.has(d[0])), left = Math.min(Math.max(0, Math.round(cfg.spColleges)), D.length) - CM.size;
+    let disc, col = null;
+    if (!newSchool && left > 0 && open.length && rnd() < Math.min(1, 1.6 * left / Math.max(1, quota - cnt.get(sc.id)))){
+      disc = open[Math.floor(rnd() * open.length)]; col = {id: uid("college"), systemId: sys.id, schoolId: sc.id, name: disc[0], desc: disc[1] + ` Founded at ${muName(mo.muni) || "a place without a name"} in year ${fmt(mo.y)}.`, place: {cell: mo.cell, y: mo.y, muni: muName(mo.muni)}, founded: true};
+      CM.set(disc[0], col); lib.colleges.push(col); wonder("college:" + col.id, `Founding of the College of ${disc[0]} (${sc.name})`, mo); }
+    else if (have.length && rnd() < 0.8){ const k = have[Math.floor(rnd() * have.length)]; disc = D.find(d => d[0] === k); col = CM.get(k); }
+    else { disc = D[Math.floor(rnd() * D.length)]; col = CM.get(disc[0]) || null; }
+    // base tier and effect: the effect must fit its tier
+    let base = pick([0, 1, 2, 3, 4, 5, 6, 7], k => SP_TIER_W[k]);
+    let effs = disc[2].filter(e => craftEffect(e)[2] <= craftTierMax(base)); if (!effs.length){ const lo = Math.min(...disc[2].map(e => craftEffect(e)[2])); while (base < 7 && craftTierMax(base) < lo) base++; effs = disc[2].filter(e => craftEffect(e)[2] <= craftTierMax(base)); if (!effs.length) effs = disc[2]; }
+    const eff = effs[Math.floor(rnd() * effs.length)], c = spCraft(rnd, eff, base, sc.id, disc); base = craftPoints(c).tier;
+    const ups = spGrow(rnd, c, base, spPattern(rnd, base), sc.id), scaling = {};
+    for (const k of [base, ...ups]) scaling[k] = craftSummary(craftAtTier(c, base, k)) + ".";
+    const m = muName(mo.muni), sp = {id: uid("spell"), name: name(sc, eff, c, mo), systemId: sys.id, schoolId: sc.id, tier: base,
+      desc: `${spEffPhrase(eff)}: a spell of ${col ? `the College of ${col.name}` : `the School of ${sc.name}`}. First worked ${m ? `at ${m} ` : ""}in year ${fmt(mo.y)}, ${mo.text}.`,
+      scaling, craft: c, place: {cell: mo.cell, y: mo.y, muni: m, why: mo.kind}, founded: true};
+    if (col) sp.collegeId = col.id;
+    if (first) wonder("dawn", "Second Dawn of Magic", mo);
+    if (newSchool){ sc.place = {cell: mo.cell, y: mo.y, muni: m}; wonder("school:" + sc.id, `Founding of the School of ${sc.name}`, mo); }
+    cnt.set(sc.id, cnt.get(sc.id) + 1); spells.push(sp); };
+  if (start < Infinity && target > 0){
+    // the years from the marker to the end in spans of a century (or the step), each with its share of the spells still to come; in a span, a kind
+    // of moment first (by its weight, among the kinds that happened), then one of those moments: rare moments get their turn among common ones
+    const mos = spMoments(r, start), span = Math.max(100, r.step || 50), byY = new Map(); for (const mo of mos){ const b = Math.floor((mo.y - start) / span); let a = byY.get(b); if (!a) byY.set(b, a = []); a.push(mo); }
+    const ys = [...byY.keys()].sort((a, b) => a - b);
+    for (let j = 0; j < ys.length && spells.length < target; j++){ const e = (target - spells.length) / (ys.length - j); let k = Math.floor(e) + (rnd() < e - Math.floor(e) ? 1 : 0);
+      const byK = new Map(); for (const mo of byY.get(ys[j])){ let a = byK.get(mo.kind); if (!a) byK.set(mo.kind, a = []); a.push(mo); }
+      const got = []; while (k-- > 0 && byK.size){ const kind = pick([...byK.keys()], x => KW[x] || 1), l = byK.get(kind), mo = l.splice(Math.floor(rnd() * l.length), 1)[0]; if (!l.length) byK.delete(kind); got.push(mo); }
+      got.sort((a, b) => a.y - b.y).forEach(made); } }
+  lib.spells = [...keep, ...spells]; libSel.spells = null;
+  roster.forEach(c => { for (const f of ["spells", "spellMods"]) if (c[f]) for (const id of Object.keys(c[f])) if (oldIds.has(id)) delete c[f][id];
+    if (c.prog) for (const k of Object.keys(c.prog)) if ([...oldIds].some(id => k.includes(id))) delete c.prog[k]; });
+  saveRoster(); saveLib(); HG.rev++; SPVER++;
+  HG.spells = {n: spells.length, colleges: lib.colleges.filter(c => c.founded).length, schools: schools.filter(sc => sc.place).length, at: Date.now()};
+  if (typeof renderLibrary === "function") renderLibrary(); if (typeof renderRosterView === "function") renderRosterView();
+  return HG.spells; }
+// ---- the map: each spell's mark, the schools' and colleges' hubs, and the mana veins between them ----
+let SPVER = 0; // bumped when spells move, so the veins are worked out again
+const spShown = p => p && p.cell >= 0 && (!HG.res || p.manual || p.y == null || p.y <= (HG.res.snaps[HG.at] ? HG.res.snaps[HG.at].y : Infinity));
+const spSchoolIx = id => Math.max(0, curSystem().schools.findIndex(s => s.id === id));
+const spSchoolCol = id => { const pal = SCHOOL_COLORS; return pal[spSchoolIx(id) % pal.length]; };
+// a vein from hex a to hex b: each step to the neighbour nearer b, nudged by a fixed roughness of the land so the veins wander a little
+const spPathCache = new Map();
+function spPath(a, b){
+  const key = a < b ? a + ":" + b : b + ":" + a; let p = spPathCache.get(key); if (p) return a < b ? p : p.slice().reverse();
+  const CP = M.CP, ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, CP[u * 3] * CP[v * 3] + CP[u * 3 + 1] * CP[v * 3 + 1] + CP[u * 3 + 2] * CP[v * 3 + 2])));
+  const hash = v => { let x = Math.imul(v + 1, 2654435761); x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return (x >>> 0) / 4294967296; };
+  const s = a < b ? a : b, t = a < b ? b : a, out = [s]; let u = s;
+  for (let g = 0; g < 20000 && u !== t; g++){ const du = ang(u, t), step = ang(u, M.nb[u * 6]); let best = -1, bs = Infinity;
+    for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k], dw = ang(w, t); if (dw >= du) continue; const sc = dw + step * 0.9 * hash(w); if (sc < bs){ bs = sc; best = w; } }
+    if (best < 0) break; u = best; out.push(u); }
+  if (out[out.length - 1] !== t) out.push(t);
+  p = Int32Array.from(out); spPathCache.set(key, p); return a < b ? p : p.slice().reverse(); }
+// the network: [from, to, kind (0 school–college, 1 hub–spell, 2 cross), school id, year it appears]
+let spNetC = null;
+function spNet(){
+  const cfg = hgCfg(), key = `${SPVER}:${lib.spells.length}:${lib.colleges.length}:${cfg.veinMi}:${cfg.veinMax}`; if (spNetC && spNetC.key === key) return spNetC;
+  const sys = curSystem(), E = [], yOf = p => p.manual || p.y == null ? -Infinity : p.y, sc = new Map(sys.schools.filter(s => s.place && s.place.cell >= 0).map(s => [s.id, s]));
+  for (const c of lib.colleges){ const s = sc.get(c.schoolId); if (s && c.place && c.place.cell >= 0 && c.place.cell !== s.place.cell) E.push([s.place.cell, c.place.cell, 0, s.id, Math.max(yOf(s.place), yOf(c.place))]); }
+  const sp = lib.spells.filter(x => x.place && x.place.cell >= 0), linked = new Set();
+  for (const x of sp){ const c = spellCollege(x), hub = c && c.place && c.place.cell >= 0 ? c.place : sc.get(x.schoolId) ? sc.get(x.schoolId).place : null;
+    if (hub && hub.cell !== x.place.cell){ E.push([hub.cell, x.place.cell, 1, x.schoolId, Math.max(yOf(hub), yOf(x.place))]); } }
+  const R = Math.max(0, cfg.veinMi) / 3958.8, K = Math.max(0, Math.round(cfg.veinMax)), CP = M.CP;
+  if (R > 0 && K > 0){ const ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, CP[u * 3] * CP[v * 3] + CP[u * 3 + 1] * CP[v * 3 + 1] + CP[u * 3 + 2] * CP[v * 3 + 2])));
+    for (const x of sp){ const near = []; for (const y of sp){ if (y === x || y.place.cell === x.place.cell) continue; const d = ang(x.place.cell, y.place.cell); if (d <= R) near.push([d, y]); }
+      near.sort((a, b) => a[0] - b[0]); for (const [, y] of near.slice(0, K)){ const k = x.place.cell < y.place.cell ? x.place.cell + ":" + y.place.cell : y.place.cell + ":" + x.place.cell; if (linked.has(k)) continue; linked.add(k);
+        E.push([x.place.cell, y.place.cell, 2, x.schoolId === y.schoolId ? x.schoolId : "", Math.max(yOf(x.place), yOf(y.place))]); } } }
+  return spNetC = {key, E}; }
+function spVeinDraw(ctx, pj, cellPx, inView){
+  if (!M || !mapSt.showVeins || !lib.spells.some(x => x.place)) return; const d = mapDpr, net = spNet(), now = HG.res && HG.res.snaps[HG.at] ? HG.res.snaps[HG.at].y : Infinity;
+  const zf = Math.max(0.5, Math.min(1.5, cellPx / 8)), W = [3.2, 2, 1.2].map(w => w * d * zf), fade = Math.max(0.65, Math.min(1, cellPx / 6));
+  const curve = pts => { if (!pts.length) return; ctx.moveTo(pts[0][0], pts[0][1]); if (pts.length < 3){ for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]); return; } // smoothed through the hexes' centres
+    for (let j = 1; j < pts.length - 1; j++){ const p = pts[j], q = pts[j + 1]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } const z = pts[pts.length - 1]; ctx.lineTo(z[0], z[1]); };
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const pass of [0, 1]) for (const [a, b, k, sid, y] of net.E){ if (y > now) continue; const cells = spPath(a, b);
+    ctx.beginPath();
+    if (pj.globe){ let run = []; for (const v of cells){ const p = pj.xyz(M.CP[v * 3], M.CP[v * 3 + 1], M.CP[v * 3 + 2]); if (!p){ curve(run); run = []; continue; } run.push(p); } curve(run); }
+    else { const pts = []; let prev = M.clon[cells[0]]; for (const v of cells){ let lo = M.clon[v]; while (lo - prev > 180) lo -= 360; while (lo - prev < -180) lo += 360; prev = lo; pts.push([lo + 180, 90 - M.clat[v]]); }
+      for (const off of pj.copies) curve(pts.map(q => pj.map(q[0], q[1], off))); }
+    const col = sid ? spSchoolCol(sid) : "#d9c8ff";
+    if (pass === 0){ ctx.globalAlpha = (k === 2 ? 0.12 : 0.22) * fade; ctx.strokeStyle = col; ctx.lineWidth = W[k] * 3.2; ctx.stroke(); }
+    else { ctx.globalAlpha = (k === 2 ? 0.55 : 0.9) * fade; ctx.strokeStyle = col; ctx.lineWidth = W[k]; if (k === 2) ctx.setLineDash([4 * d, 4 * d]); ctx.stroke(); ctx.setLineDash([]); } }
+  ctx.globalAlpha = 1; }
+function spMarkDraw(ctx, pj, cellPx, inView){
+  if (!M || !(mapSt.showSpells || mapSt.showVeins)) return; const d = mapDpr, sys = curSystem(), labs = [];
+  ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  const want = [], label = (txt, x, y, col, pr) => want.push([pr, txt, x, y, col]); // drawn after the marks: schools first, then colleges, then spells
+  const flush = () => { want.sort((a, b) => a[0] - b[0]); for (const [, txt, x, y, col] of want){ const w = ctx.measureText(txt).width, h = 13 * d; if (labs.some(L => x < L[2] && x + w > L[0] && y - h / 2 < L[3] && y + h / 2 > L[1])) continue; labs.push([x, y - h / 2, x + w, y + h / 2]);
+    ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); } };
+  const star = (x, y, R, pts, col) => { ctx.beginPath(); for (let k = 0; k < pts * 2; k++){ const a = -Math.PI / 2 + k * Math.PI / pts, r = k % 2 ? R * 0.45 : R; k ? ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : ctx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath();
+    ctx.lineJoin = "round"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1 * d; ctx.strokeStyle = "#fff8e6"; ctx.stroke(); };
+  const sc = Math.max(0.6, Math.min(1.3, 0.5 + cellPx / 12));
+  if (mapSt.showSpells) for (const x of lib.spells){ if (!spShown(x.place)) continue; for (const s of cellCentreScreen(pj, x.place.cell)){ if (!inView(s)) continue; star(s[0], s[1] - 7 * d * sc, 4.2 * d * sc, 4, spSchoolCol(x.schoolId));
+    if (cellPx >= 10) label(x.name, s[0] + 6 * d, s[1] - 7 * d * sc, "#e9ddff", 2); } }
+  for (const c of lib.colleges){ if (!spShown(c.place)) continue; for (const s of cellCentreScreen(pj, c.place.cell)){ if (!inView(s)) continue; star(s[0], s[1] - 7 * d * sc, 7 * d * sc, 4, spSchoolCol(c.schoolId));
+    if (cellPx >= 3.5) label(`College of ${c.name}`, s[0] + 9 * d * sc, s[1] - 7 * d * sc, "#e9ddff", 1); } }
+  for (const x of sys.schools){ if (!spShown(x.place)) continue; for (const s of cellCentreScreen(pj, x.place.cell)){ if (!inView(s)) continue; star(s[0], s[1] - 8 * d * sc, 10 * d * sc, 8, spSchoolCol(x.id));
+    label(`School of ${x.name}`, s[0] + 12 * d * sc, s[1] - 8 * d * sc, "#f6ecff", 0); } }
+  flush(); }
+// the hex popup: what was founded here, and placing a spell of your own
+function spHexHTML(v){
+  if (!M || !(mapSt.showSpells || mapSt.showVeins)) return ""; const sys = curSystem(), here = lib.spells.filter(x => x.place && x.place.cell === v);
+  const sch = sys.schools.filter(x => x.place && x.place.cell === v), col = lib.colleges.filter(c => c.place && c.place.cell === v), scN = id => (sys.schools.find(s => s.id === id) || {}).name || "";
+  const vis = p => spShown(p);
+  const rows = [...sch.filter(x => vis(x.place)).map(x => `<div><b>School of ${esc(x.name)}</b> <span class="faint">· founded year ${fmt(x.place.y)}</span></div>`),
+    ...col.filter(c => vis(c.place)).map(c => `<div><b>College of ${esc(c.name)}</b> <span class="faint">· ${esc(scN(c.schoolId))}, founded year ${fmt(c.place.y)}</span></div>`),
+    ...here.filter(x => vis(x.place)).map(x => `<div><i class="sp-dot" style="background:${spSchoolCol(x.schoolId)}"></i><button class="linkbtn" data-spgo="${esc(x.id)}">${esc(x.name)}</button> <span class="faint">· ${esc(scN(x.schoolId))}, ${TIERS[x.tier]}${x.place.manual ? ", placed by you" : `, year ${fmt(x.place.y)}`}</span>${x.place.manual ? ` <button class="linkbtn" data-spunplace="${esc(x.id)}" title="Take it off the map">×</button>` : ""}</div>`)];
+  const opts = sys.schools.map(s => { const l = lib.spells.filter(x => x.schoolId === s.id && !(x.place && x.place.cell === v)).sort((a, b) => a.name.localeCompare(b.name)); return l.length ? `<optgroup label="${esc(s.name)}">${l.map(x => `<option value="${esc(x.id)}">${esc(x.name)}${x.place ? " (moves it)" : ""}</option>`).join("")}</optgroup>` : ""; }).join("");
+  return `<div class="sp-hex">${rows.join("")}${opts ? `<select class="selsm" data-spplace="${v}" aria-label="Place a spell on this hex"><option value="">Place a spell here…</option>${opts}</select>` : ""}</div>`; }
+document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.spplace === undefined || !t.value) return; const sp = lib.spells.find(x => x.id === t.value); if (!sp) return;
+  sp.place = {cell: +t.dataset.spplace, manual: true}; SPVER++; saveLib(); renderMapCell(); mapDraw(); });
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-spunplace],[data-spgo],[data-spmap]"); if (!t) return;
+  if (t.dataset.spunplace){ const sp = lib.spells.find(x => x.id === t.dataset.spunplace); if (sp){ delete sp.place; SPVER++; saveLib(); renderMapCell(); mapDraw(); } return; }
+  if (t.dataset.spgo){ libView = "spells"; store.set("libView", "spells"); libSel.spells = t.dataset.spgo; spellEditId = null; if (typeof clearPersonal === "function") clearPersonal(); renderLibrary(); window.scrollTo(0, 0); return; }
+  if (t.dataset.spmap){ const sp = lib.spells.find(x => x.id === t.dataset.spmap); if (!sp || !sp.place) return; libView = "map"; store.set("libView", "map"); renderLibrary(); setTimeout(() => { if (!M) return; mapSel = sp.place.cell; mapRecentre(sp.place.cell); renderMapCell(); mapDraw(); }, 50); } });
+// the spell's page: where it was founded
+function spPlaceRow(sp){ if (!sp.place || !(sp.place.cell >= 0)) return `<div class="colrow"><span class="faint">Not on the map. Place it from any hex's details on the Map (Spells layer).</span></div>`;
+  const p = sp.place, ll = M && p.cell < M.N ? llS(p.cell) : "";
+  return `<div class="colrow"><span class="faint">${p.manual ? `Placed on the map by you${ll ? " at " + esc(ll) : ""}` : `Founded ${p.muni ? "at " + esc(p.muni) + " " : ""}in year ${fmt(p.y)}`}</span><button class="linkbtn" data-spmap="${esc(sp.id)}">Show on the map</button>${p.manual ? `<button class="linkbtn" data-spunplace="${esc(sp.id)}">Take it off the map</button>` : ""}</div>`; }
 // ---- baking (owner, 2026-12-13: every History run replaces the languages, orthographies and the characters' languages) ----
 // The run's language tree and its writing records go to the language engine (simulateHistory, as the old History generator fed it):
 // it gives every language its sounds, words and name, works out each orthography's form, and replaces the Library's languages and
@@ -10947,6 +11264,15 @@ function hgGoodsSetHTML(cfg){ const gc = hgGoodsCfg(cfg), byC = HG_CLS.map((c, c
       <td class="faint">${esc(gs.join(", ") || "none")}</td></tr>`; }).join("")}
     </tbody></table></div>`;
   return goods + req + gates; }
+// the Magic section's table: which schools each kind of moment leans toward; and founding by hand
+function spSetHTML(cfg){
+  const sys = curSystem(), L = cfg.spLeans || SP_LEANS_DEF, r = HG.res, st = HG.spells;
+  const tab = `<h5 class="hg-h5">Moments and the schools they lean toward <span class="faint">· click a school to switch it; a moment in a row makes its schools Moments lean times as likely</span> <button type="button" class="linkbtn" data-spleanreset>Reset</button></h5>
+    <div class="hg-scroll"><table class="mtab hg-tab hg-req"><tbody>${SP_KINDS.map(([k, n]) => `<tr><th class="rn">${esc(n)}</th><td>${sys.schools.map(sc => { const on = (L[k] || []).includes(sc.id);
+      return `<button type="button" class="sp-lean${on ? " on" : ""}" style="--c:${spSchoolCol(sc.id)}" data-splean="${esc(k)}:${esc(sc.id)}" aria-pressed="${on}">${esc(sc.name)}</button>`; }).join("")}</td></tr>`).join("")}</tbody></table></div>`;
+  const n = lib.spells.filter(x => x.founded).length;
+  return tab + `<div class="hlrun" style="margin-top:8px"><button class="btn small" id="spFoundBtn" ${r && !HS.run ? "" : "disabled"} data-tip="Found the spells again from the run on the map, with a new roll of the dice and the settings above. Replaces the founded spells and colleges; spells you placed yourself stay.">Found spells</button>
+    <span class="faint">${r ? "" : "Run history first. "}${st ? `Founded ${st.n} spells, ${st.colleges} colleges and ${st.schools} schools.` : n ? `${n} founded spells in the Library.` : ""}</span></div>`; }
 // ---------- the History generator panel (above the map) ----------
 function renderWorldPanel(){
   const el = $("#worldPanel"); if (!el) return; el.hidden = !HS.open; const tg = $("#worldToggle"); if (tg){ tg.classList.toggle("on", HS.open); tg.setAttribute("aria-expanded", HS.open); }
@@ -10968,7 +11294,7 @@ function renderWorldPanel(){
       <td>${c != null ? `<button class="linkbtn" data-hgo="${c}">${esc(ll(c))}</button>` : `<span class="faint">Picked at the run, from its habitat preferences</span>`}</td>
       <td><button class="btn small ${placing ? "primary" : ""}" data-hplace="${esc(p.id)}">${placing ? "Click the map…" : "Set on the map"}</button>${c == null || cfg.hearthAuto[p.id] ? ` <span class="faint" title="Picked by the run or Place auto hearths, and re-picked by Place auto hearths">Auto</span>` : ` <button class="btn small ghost" data-hunplace="${esc(p.id)}" title="Let the run pick this hearth">Auto</button>`}</td></tr>`; };
   // Hearths always comes last, with Place auto hearths at its foot, so the run button and the map are close by (owner, 2026-12-07)
-  const secExtra = {Economy: hgGoodsSetHTML(cfg)}, secLead = {"Time and the world": hgTimelineHTML(cfg, peoples)};
+  const secExtra = {Economy: hgGoodsSetHTML(cfg), Magic: spSetHTML(cfg)}, secLead = {"Time and the world": hgTimelineHTML(cfg, peoples)};
   el.innerHTML = `<div class="hlpanel hg-panel">
     ${HS.placing ? `<p class="hplace">Click a land hex to set the ${esc((peoples.find(p => p.id === HS.placing) || {}).name || "")} hearth. <button class="linkbtn" data-hcancel>Cancel</button></p>` : ""}
     <p class="note" style="margin:0 0 10px">For now only population growth and outward expansion drive the run, with their culture changing the settings marked with a driver. A species brings only its habitat preferences and its hearth; everything else is culture. Every number the run uses is below; hover one for what it does.${HG.res ? " Changes apply to the next run." : ""}</p>
@@ -10996,11 +11322,14 @@ function hgMarks(cfg, peoples){
       tip: "From this year every hex where a culture's people live on rich enough farmland (Farming discovery threshold) has the Discovery chance each century of that culture discovering farming. Off the line: from year 0. Switched off: no culture discovers farming on its own (only the Farming marker brings it)."},
     {key: "farming", name: "Farming", what: "for all", kind: "tech", color: "rgb(106,159,58)", y: cfg.farmAt,
       tip: "Every culture farms from this year. By: cultures may discover or learn farming earlier. At: no culture farms before this year. Off the line: cultures discover farming on rich enough farmland and learn it from farming cultures they live among. Switched off: no culture ever farms."},
+    {key: "spellRes", name: "Spell research", what: "begins", kind: "research", color: "rgb(150,110,230)", y: cfg.spellResAt,
+      tip: "From this year moments in history can found spells (see Magic): the Target spells are spread over the years from here to the end. Off the line: from year 0. Switched off: no spells are founded."},
   ];
 }
 function hgMarkSet(cfg, key, y){
   if (key === "farming"){ cfg.farmAt = y; return; }
   if (key === "farmRes"){ cfg.farmResAt = y; return; }
+  if (key === "spellRes"){ cfg.spellResAt = y; return; }
   const p = hgPeoples().find(x => x.id === key); if (!p) return; const o = p.core ? cfg.hearthStart : cfg.force;
   if (y == null) delete o[key]; else o[key] = y;
 }
@@ -11197,6 +11526,9 @@ function worldPanelClick(e){
   if (t.closest("[data-hgreqreset]")){ cfg.req = clone(HG_REQ_DEF); saveWorld(); renderWorldPanel(); return; }
   const gx = t.closest("[data-hggatex]"); if (gx){ const [k, id] = gx.dataset.hggatex.split(":"); cfg.gates[k] = (cfg.gates[k] || []).filter(x => x !== id); if (!cfg.gates[k].length) delete cfg.gates[k]; saveWorld(); renderWorldPanel(); return; }
   if (t.closest("[data-hggatereset]")){ cfg.gates = clone(HG_GATE_DEF); saveWorld(); renderWorldPanel(); return; }
+  const sl = t.closest("[data-splean]"); if (sl){ const [k, id] = sl.dataset.splean.split(":"), l = cfg.spLeans[k] = (cfg.spLeans[k] || []).slice(), j = l.indexOf(id); if (j >= 0) l.splice(j, 1); else l.push(id); saveWorld(); renderWorldPanel(); return; }
+  if (t.closest("[data-spleanreset]")){ cfg.spLeans = clone(SP_LEANS_DEF); saveWorld(); renderWorldPanel(); return; }
+  if (t.closest("#spFoundBtn")){ if (!HG.res || HS.run) return; cfg.spRoll = (+cfg.spRoll || 0) + 1; saveWorld(); try { spFound(); } catch (err){ console.error(err); alert("The spells couldn't be founded: " + (err.message || err)); } renderWorldPanel(); renderMapLegend(); mapDraw(); return; }
   if (t.closest("[data-hggoodsreset]")){ cfg.goods = {}; saveWorld(); renderWorldPanel(); return; }
   const md = t.closest("[data-hgmkmode]"); if (md){ const k = md.dataset.hgmkmode; if (cfg.hold[k]) delete cfg.hold[k]; else cfg.hold[k] = true; saveWorld(); renderWorldPanel(); return; }
   const mo = t.closest("[data-hgmkon]"); if (mo){ const k = mo.dataset.hgmkon; if (cfg.off[k]) delete cfg.off[k]; else cfg.off[k] = true; saveWorld(); renderWorldPanel(); return; }
