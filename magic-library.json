@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:08:33.243Z",
+  "savedAt": "2026-12-14T17:09:01.834Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -953,7 +953,7 @@
       "id": "college-mxmneozmne8",
       "systemId": "adjuration",
       "schoolId": "neuromancy",
-      "name": "Dominion",
+      "name": "Divergence",
       "desc": "Commanding the will and the body. Founded at a place without a name in year 46,100.",
       "place": {
         "cell": 165977,
