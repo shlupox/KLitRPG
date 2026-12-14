@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:43:08.949Z",
+  "savedAt": "2026-12-14T17:43:20.478Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1084,7 +1084,7 @@
       "systemId": "adjuration",
       "schoolId": "primordials",
       "name": "Latents",
-      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise",
+      "desc": "The ability to read and understand experientials, latent potential, latent values, lucid dreaming, and accumulated noise.",
       "place": {
         "cell": 1158,
         "y": 48000,
