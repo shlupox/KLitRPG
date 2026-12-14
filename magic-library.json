@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:46:09.268Z",
+  "savedAt": "2026-12-14T16:46:56.935Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -972,7 +972,8 @@
         "y": 46400,
         "muni": "Volsin"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Blocking knowledge, removing memories, befuddling a target on a given subject, preventing the ability to learn."
     },
     {
       "id": "college-mxmneozn98c",
