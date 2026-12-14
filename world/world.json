@@ -570,10 +570,14 @@
         "max": 24
       },
       "necromancy": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       },
       "primordials": {
-        "wild": 10
+        "wild": 10,
+        "min": 18,
+        "max": 24
       },
       "neuromancy": {
         "wild": 10,
