@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:23:47.268Z",
+  "savedAt": "2026-12-14T17:23:59.319Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -992,7 +992,7 @@
       "id": "college-mxmneoznc93",
       "systemId": "adjuration",
       "schoolId": "primordials",
-      "name": "",
+      "name": "Absolutes",
       "place": {
         "cell": 156604,
         "y": 46900,
