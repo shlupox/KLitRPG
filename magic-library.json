@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:32:39.535Z",
+  "savedAt": "2026-12-14T16:33:21.114Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1154,7 +1154,8 @@
         "y": 48400,
         "muni": "Brinkroyask"
       },
-      "founded": true
+      "founded": true,
+      "desc": "Strong defensive magic used actively to protect against harmful magic or physical attacks."
     },
     {
       "id": "college-mxmneozqovy",
