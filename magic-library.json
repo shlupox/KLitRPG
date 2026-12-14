@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:42:32.908Z",
+  "savedAt": "2026-12-14T16:43:22.502Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -901,7 +901,7 @@
       "id": "college-mxmneozlzjs",
       "systemId": "adjuration",
       "schoolId": "panosophy",
-      "name": "Revelation",
+      "name": "Intuit",
       "place": {
         "cell": 53077,
         "y": 45300,
