@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:57:55.833Z",
+  "savedAt": "2026-12-14T16:58:47.862Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -980,7 +980,7 @@
       "systemId": "adjuration",
       "schoolId": "adjuration",
       "name": "Aquatics",
-      "desc": "Wind, storm and thunder. Founded at Bekrastath in year 46,400.",
+      "desc": "The ability to control the shape, velocity, and temperature of water. Extends to liquids of all types at higher levels.",
       "place": {
         "cell": 52060,
         "y": 46400,
@@ -1122,7 +1122,7 @@
       "id": "college-mxmneozprk6",
       "systemId": "adjuration",
       "schoolId": "adjuration",
-      "name": "Tides",
+      "name": "",
       "desc": "Water, ice and states of matter. Founded at Staki in year 48,200.",
       "place": {
         "cell": 160145,
