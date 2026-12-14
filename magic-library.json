@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:08:04.772Z",
+  "savedAt": "2026-12-14T17:08:33.243Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -163,7 +163,7 @@
         {
           "id": "neuromancy",
           "name": "Neuromancy",
-          "desc": "Stimulating the senses and nervous system, creating illusions, reading and writing to the mind.",
+          "desc": "Stimulating the senses and nervous system, creating illusions, manipulating emotions.",
           "latents": {
             "awareness": 0.4,
             "charisma": 0.3,
