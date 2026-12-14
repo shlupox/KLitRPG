@@ -436,7 +436,7 @@
     "farmPct": 0.001,
     "farmTeach": 1,
     "farmLearn": 500,
-    "farmResAt": 60100,
+    "farmResAt": 13900,
     "seaX": 1,
     "seaDays0": 7,
     "seaDays1": 8,
@@ -450,7 +450,12 @@
     "seaSlow": 50,
     "farmPctX": 0.5,
     "gemCost": 1,
-    "gemMult": 2
+    "gemMult": 2,
+    "normBy": "habitat",
+    "wander": 1,
+    "wanderMi": 300,
+    "wanderPull": 2,
+    "tradeMig": 1
   },
   "sim": {
     "kind": "settlements",
