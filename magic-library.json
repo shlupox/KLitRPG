@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T17:23:59.319Z",
+  "savedAt": "2026-12-14T17:25:12.169Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -998,7 +998,8 @@
         "y": 46900,
         "muni": ""
       },
-      "founded": true
+      "founded": true,
+      "desc": "Knowing the time, location, direction, presence of magic veins, and tracking of primordials of varying degrees of power."
     },
     {
       "id": "college-mxmneozorpv",
