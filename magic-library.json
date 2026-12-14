@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:39:03.992Z",
+  "savedAt": "2026-12-14T16:39:10.793Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1187,7 +1187,7 @@
       "id": "college-mxmneozrmw2",
       "systemId": "adjuration",
       "schoolId": "animation",
-      "name": "",
+      "name": "Exportation",
       "place": {
         "cell": 14276,
         "y": 49400,
