@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:43:22.502Z",
+  "savedAt": "2026-12-14T16:44:20.620Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -901,13 +901,14 @@
       "id": "college-mxmneozlzjs",
       "systemId": "adjuration",
       "schoolId": "panosophy",
-      "name": "Intuit",
+      "name": "Intuition",
       "place": {
         "cell": 53077,
         "y": 45300,
         "muni": ""
       },
-      "founded": true
+      "founded": true,
+      "desc": "Divining the nature of an object or person. Identifying the makeup of a"
     },
     {
       "id": "college-mxmneozmqle",
