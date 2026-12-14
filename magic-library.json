@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-14T16:25:20.866Z",
+  "savedAt": "2026-12-14T16:30:24.065Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1032,7 +1032,7 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Purging",
-      "desc": "Cleansing whole places of magic, blight and taint. Founded at Dimstask in year 47,200.",
+      "desc": "Cleansing whole places of magic, blight and taint.",
       "place": {
         "cell": 161299,
         "y": 47200,
