@@ -831,7 +831,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 #mapPoi.mpop{width:260px;left:370px;max-height:min(440px, calc(100% - 64px))}
 .minfo-pop{margin:0 0 10px;display:flex;flex-direction:column;gap:4px}
 .minfo-n{font-weight:600}
-.hx{gap:6px}.hx-sec{border:1px solid var(--line);border-radius:8px;padding:4px 8px 6px}.hx-sec>summary{cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:2px 0}
+.hx{gap:6px}.hx-top{padding:0 2px 2px}.hx-t1{font-size:14px}.hx-t2{font-size:12.5px;color:var(--muted)}.hx-v .hg-dis{margin:0}.hx-sec{border:1px solid var(--line);border-radius:8px;padding:4px 8px 6px}.hx-sec>summary{cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:2px 0}
 .hx-sec[open]>summary{margin-bottom:4px}.hx-row{display:grid;grid-template-columns:84px 1fr;gap:2px 8px;font-size:12px;margin-top:3px}.hx-k{color:var(--muted)}
 .hx-v{display:flex;flex-wrap:wrap;gap:3px 10px}.hx-v i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .hx-mine.mined{color:var(--fg,inherit)}.hx-mine.lock,.hx-mine.idle{color:var(--muted)}.hx .hg-muni{border-bottom:0;padding-bottom:0;margin-bottom:2px}
@@ -7506,13 +7506,13 @@ function linkOptions(p){
   return `<option value="">Link to…</option><optgroup label="Lineages and species">${lin}</optgroup><optgroup label="Languages">${langs}</optgroup><optgroup label="Orthographies">${scripts}</optgroup>`;
 }
 // ---------- the hex popups: General Info (left of the hex) and Point of Interest (right of it, when there is one) ----------
-let mapInfoTab = "res", mapInfoV = -1;
+let mapInfoTab = "food", mapInfoV = -1;
 function renderMapCell(el){
   if (el) el.hidden = true; // the map's hexes open in popups over the map, not below it
   const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !poi) return;
   const v = mapSel;
   if (!M || v < 0 || mapSt.tool === "route" || HS.placing){ info.hidden = poi.hidden = true; return; }
-  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; const mu = HG.res ? hgMu() : null, me = mu && mu.at.get(v); if (me && !me.ruin && me.ec != null) mapInfoTab = "goods"; } // every newly clicked hex opens on its resources; a municipality on its goods
+  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "food"; const mu = HG.res ? hgMu() : null, me = mu && mu.at.get(v); if (me && !me.ruin && me.ec != null) mapInfoTab = "goods"; } // every newly clicked hex opens on its resources; a municipality on its goods
   const L = id => M.layerById[id], val = id => fmtValue(L(id), v), land = !!M.land[v], lake = land && L("lake").data[v] >= 50;
   const row = (label, text, html) => text && text !== "—" ? `<dt>${esc(label)}</dt><dd>${html ? text : esc(text)}</dd>` : "";
   const ri = M.riverAt[v], riverTxt = ri >= 0 ? (M.rivers.size[ri] >= 170 ? "Great river" : M.rivers.size[ri] >= 90 ? "River" : "Stream") : "";
@@ -7527,9 +7527,6 @@ function renderMapCell(el){
     const mix = hexMix(v), t = mix.reduce((a, x) => a + x.pop, 0), list = mix.map(x => [x.p, x.l, Math.max(1, Math.round(x.pop / t * 100))]);
     people = `<div class="minfo-pop">${total >= 1 ? `<div class="minfo-n">About ${fmtPop(total)} people${sett ? ` <span class="faint">· ${fmtPop(sett.pop)} in the ${esc(sett.kind.toLowerCase())}</span>` : ""}</div>` : `<div class="minfo-n faint">No one lives here</div>`}${list.length ? `<div class="wmixes">${mixHTML(list)}</div>${writingHTML(v)}` : ""}</div>`;
   }
-  // resources
-  const res = land ? M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x) : [];
-  const resHTML = res.length ? `<div class="mres-list">${res.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>` : `<p class="faint" style="margin:0">${land ? "None found here." : "Open water."}</p>`;
   // the other tabs, condensed
   const pair = (a, b) => [a, b].filter(x => x && x !== "—").join(" · ");
   const suf = (id, t) => { const x = val(id); return x && x !== "—" ? x + t : ""; };
@@ -7545,9 +7542,9 @@ function renderMapCell(el){
   const terrain = row("Surface", lake ? "Lake" : land ? "Land" : "Sea") + row(land ? "Elevation" : "Depth", land ? val("elev") : fmtUnit(L("elev"), -realValue(L("elev"), v)).replace(/^-/, ""))
     + (land ? row("Highest point", val("peak")) + row("Relief", val("relief")) + row("Rock", val("rock")) + row("River", riverTxt) : "");
   const goods = land && HG.res ? hgGoodsHTML(v) : ""; // a municipality's goods and trade (2026-12-10)
-  const tabs = [...(goods ? [["goods", "Goods"]] : []), ["res", "Resources"], ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
-  if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "res";
-  const body = {goods, res: resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
+  const tabs = [...(goods ? [["goods", "Goods"]] : []), ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
+  if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "food"; // the Resources tab is gone (owner, 2026-12-15)
+  const body = {goods, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
   info.className = "mwin mpop"; info.hidden = false;
   info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
       <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcentre title="Centre the map on this hex" aria-label="Centre the map on this hex"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
@@ -11112,17 +11109,17 @@ function hgPeopleHTML(v){
   const anth = t >= 1 ? row("Ruled by", k >= 0 ? `<span>${sw(k)}the <b>${esc(hgCultureName(r, k))}</b></span>` : "")
     + row("Cultures", [...by].sort((a, b) => b[1] - a[1]).map(([c, x]) => `<span>${sw(c)}${esc(hgCultureName(r, c))} <b>${fmtPop(x)}</b></span>`).join(""))
     + row("Species", list.map(([s, x]) => `<span><i style="background:rgb(${r.peoples[s].color.join(",")})"></i>${esc(r.peoples[s].name)} <b>${fmtPop(x)}</b></span>`).join("")) : "";
-  // History
-  const hist = `<div class="minfo-n">${t >= 1 ? `About ${fmtPop(t)} people` : `<span class="faint">No one lives here</span>`} <span class="faint" style="font-weight:400">· ${hgYr(sn.y)}</span></div>`
-    + hgMuniHTML(v) + hgDiseaseHexHTML(v) + hgWonderHTML(v)
-    + row("Farming", hgFarmTxt(r, sn, i, k)) + row("Mining", hgMineHTML(v)) + spHexHTML(v);
-  return `<div class="minfo-pop hx">${sec("ling", "Linguistics", ling)}${sec("anth", "Anthropology", anth)}${sec("hist", "History", hist)}</div>`;
+  // History (owner, 2026-12-15): founding, nation, domain, power, walls, disease, farming, mining; nothing the top lines or the other sections show
+  const hist = hgMuniRows(v, row) + row("Plagues and famines", hgDiseaseHexHTML(v)) + row("Farming", hgFarmTxt(r, sn, i, k)) + row("Mining", hgMineHTML(v))
+    + hgWonderHTML(v) + spHexHTML(v);
+  return `<div class="minfo-pop hx">${hgTopHTML(v, t)}${sec("hist", "History", hist)}${sec("anth", "Anthropology", anth)}${sec("ling", "Linguistics", ling)}</div>`;
 }
 // how the hex is farmed then, by the culture that rules it
 function hgFarmTxt(r, sn, i, k){
   if (k < 0 || i == null || i < 0) return ""; const c = r.cultures[k], knows = c.farmYear != null && c.farmYear <= sn.y;
   if (!knows) return `<span class="faint">Foragers: the ${esc(hgCultureName(r, k))} don't farm yet</span>`;
-  const f = sn.farm ? sn.farm[i] : -1; return f === 1 ? "Crops farmed here" : f === 2 ? "Herds kept here <span class=\"faint\">(no farmland)</span>" : f === 0 ? "Foraged <span class=\"faint\">(farming known, but foraging feeds it better)</span>" : "Farming known";
+  const f = sn.farm ? sn.farm[i] : -1, since = ` <span class="faint">· the ${esc(hgCultureName(r, k))} since ${hgYr(c.farmYear)}</span>`;
+  return `<span>${f === 1 ? "Crops farmed here" : f === 2 ? "Herds kept here <span class=\"faint\">(no farmland)</span>" : f === 0 ? "Foraged <span class=\"faint\">(farming known, but foraging feeds it better)</span>" : "Farming known"}${since}</span>`;
 }
 // the stone, fuel, ores and luxuries in the hex, and whether the municipality whose domain it is mines them
 function hgMineHTML(v){
@@ -11130,7 +11127,7 @@ function hgMineHTML(v){
   const mu = hgMu(), T = hgTr(), r = HG.res, e = mu && mu.at.get(v), n = e && !e.ruin ? e.n : mu ? mu.dom.get(v) : null;
   const nat = n != null && T ? T.nat.get(n) || new Map() : new Map(), lock = n != null && T && T.lock ? T.lock.get(n) || new Map() : new Map();
   const st = gi => nat.has(gi) ? ["mined", "Mined"] : lock.has(gi) ? ["lock", "Not mined: the municipality couldn't pay for the tools"] : ["idle", n == null ? "Unworked: no municipality holds this hex" : "Not worked"];
-  return `<span class="faint">${n != null && r.munis[n] ? `by ${esc(r.munis[n].name)}: ` : ""}</span>` + gs.map(([g, gi]) => { const [c, tip] = st(gi); return `<span class="hx-mine ${c}" title="${esc(tip)}">${c === "mined" ? "⛏" : c === "lock" ? "🔒" : "·"} ${esc(g.name)}</span>`; }).join("");
+  return (n != null && r.munis[n] && !(e && !e.ruin) ? `<span class="faint">by ${esc(r.munis[n].name)}:</span>` : "") + gs.map(([g, gi]) => { const [c, tip] = st(gi); return `<span class="hx-mine ${c}" title="${esc(tip)}">${c === "mined" ? "⛏" : c === "lock" ? "🔒" : "·"} ${esc(g.name)}</span>`; }).join("");
 }
 // ---------- municipalities in a run (owner, 2026-12-09) ----------
 const MU_LV = ["Village", "Town", "City", "City-State"];
@@ -11142,16 +11139,31 @@ function hgMu(){
   if (sn.dC) for (let q = 0; q < sn.dC.length; q++) dom.set(r.landList[sn.dC[q]], sn.dM[q]);
   return vw.mu = {at, byN, dom};
 }
-// the hex popup's lines for a municipality: its accounts on its own hex, or whose domain a hex is in
-function hgMuniHTML(v){
-  const mu = hgMu(); if (!mu) return ""; const r = HG.res, e = mu.at.get(v), sw = c => `<i style="background:rgb(${hgCultureColor(c).join(",")})"></i>`;
-  if (e){ const m = r.munis[e.n];
-    if (e.ruin) return `<div class="hg-muni"><b>Ruins of ${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[m.peak] || "")} at its height, founded in ${hgYr(m.born)}, ${m.sack ? `sacked in ${hgYr(m.sack.y)} by the ${esc(hgCultureName(r, m.sack.cu))}${r.munis[m.sack.by] ? ` of ${esc(r.munis[m.sack.by].name)}` : ""}` : `abandoned in ${hgYr(m.end)}`}</span></div>`;
-    return `<div class="hg-muni"><div><b>${esc(m.name)}</b> <span class="faint">· ${esc(MU_LV[e.lv])}${e.ec != null ? ` · ${esc(ecName(e.ec))} economy` : ""} · founded in ${hgYr(m.born)} by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? `, on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name` : ""}${e.par >= 0 && r.munis[e.par] ? `; within the Reach of <button class="linkbtn" data-hgmu="${r.munis[e.par].cell}">${esc(r.munis[e.par].name)}</button>` : ""}</span></div>
-      <div class="hg-mix"><span>${esc(MU_LV[e.lv])} population <b>${fmtPop(e.pop)}</b></span><span>Domain population <b>${fmtPop(e.dom)}</b> <span class="faint">in ${fmt(e.nd)} other hex${e.nd === 1 ? "" : "es"}</span></span>${e.ns ? `<span>Within its Reach <b>${fmtPop(e.sub || 0)}</b> <span class="faint">more in ${fmt(e.ns)} smaller municipalit${e.ns === 1 ? "y" : "ies"} and their domains</span></span>` : ""}<span>Reach <b>${e.reach}</b> hex${e.reach === 1 ? "" : "es"}</span>${e.cu >= 0 ? `<span>${sw(e.cu)}Held by the <b>${esc(hgCultureName(r, e.cu))}</b></span>` : ""}</div>${hgWarHTML(e)}</div>`; }
-  const n = mu.dom.get(v); if (n == null) return ""; const m = r.munis[n], me = mu.byN.get(n);
-  const W = hgWar(), g = W ? W.na[n] : -1, wl = W ? W.walls.get(v) || 0 : 0, bt = W ? W.bat.filter(b => r.landList[b.v] === v) : [];
-  return `<div class="hg-muni">In the domain of <button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me ? ` <span class="faint">(${esc(MU_LV[me.lv].toLowerCase())})</span>` : ""}${g >= 0 ? `, of ${esc(W.name(g))}` : ""}${wl ? ` · <b>${wl}</b> wall${wl === 1 ? "" : "s"} on its lines` : ""}${bt.length ? ` · ${bt.map(b => b.win ? "taken last turn" : "held last turn").join(", ")}` : ""}</div>`;
+// the popup's top lines (owner, 2026-12-15): a municipality's name and people, then its economy and level; ruins; else the hex's people
+function hgTopHTML(v, t){
+  const mu = hgMu(), r = HG.res, e = mu && mu.at.get(v), y = `<span class="faint">${hgYr(r.snaps[HG.at].y)}</span>`;
+  if (e && !e.ruin){ const m = r.munis[e.n]; return `<div class="hx-top"><div class="hx-t1"><b>${esc(m.name)}</b> • ${fmtPop(e.pop)}</div><div class="hx-t2">${e.ec != null ? esc(ecName(e.ec)) + " " : ""}${esc(MU_LV[e.lv])} · ${y}</div></div>`; }
+  if (e){ const m = r.munis[e.n]; return `<div class="hx-top"><div class="hx-t1"><b>Ruins of ${esc(m.name)}</b></div><div class="hx-t2">${esc(MU_LV[m.peak] || "")} at its height · ${y}</div></div>`; }
+  return `<div class="hx-top"><div class="hx-t1">${t >= 1 ? `About <b>${fmtPop(t)}</b> people` : `<span class="faint">No one lives here</span>`}</div><div class="hx-t2">${y}</div></div>`;
+}
+// the History section's municipality rows: founding, nation, domain, power and walls for a municipality's hex; its fate for ruins; the domain
+// and nation a hex lies in
+function hgMuniRows(v, row){
+  const mu = hgMu(); if (!mu) return ""; const r = HG.res, e = mu.at.get(v), W = hgWar(), nat = g => g >= 0 ? `<span><i style="background:rgb(${(W.col.get(g) || [140, 140, 140]).join(",")})"></i>${esc(W.name(g))}</span>` : `<span class="faint">None</span>`;
+  if (e){ const m = r.munis[e.n], founded = `${hgYr(m.born)}, by the ${esc(hgCultureName(r, m.founder))}${m.from >= 0 ? ` <span class="faint">(on the ruins of a ${esc((MU_LV[r.munis[m.from].peak] || "").toLowerCase())} of that name)</span>` : ""}`;
+    if (e.ruin) return row("Founded", founded) + row(m.sack ? "Sacked" : "Abandoned", m.sack ? `${hgYr(m.sack.y)}, by the ${esc(hgCultureName(r, m.sack.cu))}${r.munis[m.sack.by] ? ` of <button class="linkbtn" data-hgmu="${r.munis[m.sack.by].cell}">${esc(r.munis[m.sack.by].name)}</button>` : ""}` : hgYr(m.end));
+    let out = row("Founded", founded);
+    if (W){ const n = e.n, w = W.tr.ww, pw = off => { const a = hgWpn(w, n, off); return {a, p: hgWpnPow(a, W.tr.wpv)}; }, wt = a => HG_WPN.map((nm, t) => a[t] >= 0.05 ? `${nm.toLowerCase()} ${fmtAmt(a[t])}` : "").filter(Boolean).join(", ") || "no weapons";
+      const att = pw(8), hex = pw(0), dom = pw(4), wl = W.walls.get(m.cell) || 0, built = [...W.tr.wlb].filter(b => b === n).length, fights = W.bat.filter(b => b.a === n || b.b === n);
+      out += row("Ruling nation", nat(W.na[n])) + row("Domain", `<span><b>${fmtPop(e.dom)}</b> people in <b>${fmt(e.nd)}</b> hex${e.nd === 1 ? "" : "es"}</span>`)
+        + row("Attack power", `<span title="${esc(wt(att.a))}"><b>${fmtAmt(att.p)}</b></span>`) + row("Power on hex", `<span title="${esc(wt(hex.a))}"><b>${fmtAmt(hex.p)}</b></span>`)
+        + row("Power in domain", `<span title="${esc(wt(dom.a))}"><b>${fmtAmt(dom.p)}</b></span>`) + row("Walls", `<span><b>${built}</b> built${built ? `, <b>${wl}</b> of 6 around its hex` : ""}</span>`)
+        + (fights.length ? row("Battles", `<span>last turn <b>${fights.length}</b>: ${fights.filter(b => b.a === n && b.win).length} hexes taken, ${fights.filter(b => b.b === n && b.win).length} lost</span>`) : ""); }
+    else out += row("Domain", `<span><b>${fmtPop(e.dom)}</b> people in <b>${fmt(e.nd)}</b> hex${e.nd === 1 ? "" : "es"}</span>`);
+    return out; }
+  const n = mu.dom.get(v); if (n == null) return ""; const m = r.munis[n], me = mu.byN.get(n), g = W ? W.na[n] : -1, wl = W ? W.walls.get(v) || 0 : 0, bt = W ? W.bat.filter(b => r.landList[b.v] === v) : [];
+  return row("Domain of", `<span><button class="linkbtn" data-hgmu="${m.cell}">${esc(m.name)}</button>${me ? ` <span class="faint">(${esc(MU_LV[me.lv].toLowerCase())})</span>` : ""}</span>`)
+    + (W ? row("Ruling nation", nat(g)) : "") + (wl ? row("Walls", `<span><b>${wl}</b> on its lines</span>`) : "") + (bt.length ? row("Battles", bt.map(b => b.win ? "taken last turn" : "held last turn").join(", ")) : "");
 }
 document.addEventListener("toggle", e => { const d = e.target; if (!d.dataset || !d.dataset.hxsec) return; const o = store.get("hxShut", {}); o[d.dataset.hxsec] = !d.open; store.set("hxShut", o); }, true);
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgmu]"); if (!b || !M) return; const v = +b.dataset.hgmu; mapSel = v; mapDraw(); renderLibEditor(); });
@@ -11248,19 +11260,6 @@ function hgWarDraw(ctx, pj, cellPx, inView){
       const t = "Capital: " + HG.res.munis[sel.cap].name; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.strokeText(t, p[0], p[1] + R + 4 * d); ctx.fillStyle = "#ffd54a"; ctx.fillText(t, p[0], p[1] + R + 4 * d); ctx.textAlign = "start"; } }
 }
 // the popup's war lines for a living municipality: its nation, weapons (power), walls and the latest turn's battles
-function hgWarHTML(e){
-  const W = hgWar(); if (!W) return ""; const r = HG.res, n = e.n, g = W.na[n], w = W.tr.ww;
-  const pools = [["on its hex", 0], ["over its domain", 4], ["for attacking", 8]].map(([l, off]) => { const a = hgWpn(w, n, off); return {l, a, p: hgWpnPow(a, W.tr.wpv)}; });
-  const tot = [0, 1, 2, 3].map(t => pools.reduce((x, o) => x + o.a[t], 0));
-  const own = HG.res.munis[n].cell, wl = W.walls.get(own) || 0, built = [...W.tr.wlb].filter(b => b === n).length;
-  const fights = W.bat.filter(b => b.a === n || b.b === n);
-  const cu = W.tr.wnc[n];
-  return `<div class="hg-mix"><span>${g >= 0 ? `<i style="background:rgb(${(W.col.get(g) || [140, 140, 140]).join(",")})"></i>Of <b>${esc(W.name(g))}</b>${cu >= 0 ? ` <span class="faint">(${esc(hgCultureName(r, cu))})</span>` : ""}` : "No nation"}</span>
-    <span>Weapons ${tot.some(x => x >= 0.05) ? HG_WPN.map((nm, t) => tot[t] >= 0.05 ? `${esc(nm.toLowerCase())} <b>${fmtAmt(tot[t])}</b>` : "").filter(Boolean).join(", ") : "<b>none</b>"}</span>
-    ${pools.map(o => `<span>Power ${esc(o.l)} <b>${fmtAmt(o.p)}</b></span>`).join("")}
-    <span>Walls <b>${built}</b> built${built ? `, <b>${wl}</b> of 6 around its hex` : ""}</span>
-    ${fights.length ? `<span>Battles last turn <b>${fights.length}</b>: ${fights.filter(b => b.a === n && b.win).length} hexes taken, ${fights.filter(b => b.b === n && b.win).length} lost</span>` : ""}</div>`;
-}
 // the legend's war line
 function hgWarLegHTML(){ const W = hgWar(); if (!W) return ""; const st = W.tr.wst || {}, taken = W.bat.filter(b => b.win).length;
   return `<div class="hg-mix"><span class="faint">War</span><span><b>${fmt(W.nats.size)}</b> nations</span><span>Last turn <b>${fmt(W.bat.length)}</b> battles, <b>${fmt(taken)}</b> hexes taken</span><span>Walls <b>${fmt(W.tr.wlu.length)}</b></span><span class="faint">since year 0: ${fmt(st.battles || 0)} battles, ${fmt(st.taken || 0)} hexes taken</span></div>`; }
@@ -11643,7 +11642,7 @@ const hgDisEffect = (o, famYrs) => o.t ? `Strikes ${Math.round(o.sat * 100)}% of
   : `Infects ${Math.round(o.sat * 100)}% of a hex's people and kills ${Math.round(o.leth * 100)}% of them: ${Math.round(o.sat * o.leth * 100)}% of each hex it reaches${o.rec ? `; growth slowed for ${fmt(o.rec)} years after` : ""}`;
 function hgDiseaseHexHTML(v){ const r = HG.res, y = r && r.snaps[HG.at] ? r.snaps[HG.at].y : 0; if (!r || !r.diseases) return "";
   const ds = r.diseases.filter(o => o.y <= y && o.cells.includes(v)); if (!ds.length) return "";
-  return `<div class="hg-dis">${ds.slice(-4).map(o => `<div><span class="hg-disk ${o.t ? "fam" : "ill"}"></span>Struck by <b>${esc(o.name)}</b> <span class="faint">(${o.t ? "famine" : "illness"}) in ${hgYr(o.y)}${o.cell === v ? ", where it began" : ""}${!o.t && o.rec && o.y + o.rec > y ? `; growth slowed until ${hgYr(o.y + o.rec)}` : ""}${o.t && (o.end == null || o.end > y) ? "; food still short" : ""}</span></div>`).join("")}${ds.length > 4 ? `<div class="faint">and ${ds.length - 4} earlier</div>` : ""}</div>`; }
+  return `<div class="hg-dis">${ds.slice(-4).map(o => `<div><span class="hg-disk ${o.t ? "fam" : "ill"}"></span><b>${esc(o.name)}</b> <span class="faint">(${o.t ? "famine" : "illness"}), ${hgYr(o.y)}${o.cell === v ? ", where it began" : ""}${!o.t && o.rec && o.y + o.rec > y ? `; growth slowed until ${hgYr(o.y + o.rec)}` : ""}${o.t && (o.end == null || o.end > y) ? "; food still short" : ""}</span></div>`).join("")}${ds.length > 4 ? `<div class="faint">and ${ds.length - 4} earlier</div>` : ""}</div>`; }
 // the Diseases layer (owner, 2026-12-13): outbreaks since the previous snapshot, and older ones still in effect (illness slowing growth, famine
 // still short of food), shaded over the hexes they struck, red for illness and ochre for famine, fainter with age; a mark where each began
 const HG_DIS_COL = [[214, 64, 88], [222, 160, 40]];
