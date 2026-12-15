@@ -7527,9 +7527,9 @@ function renderMapCell(el){
     const mix = hexMix(v), t = mix.reduce((a, x) => a + x.pop, 0), list = mix.map(x => [x.p, x.l, Math.max(1, Math.round(x.pop / t * 100))]);
     people = `<div class="minfo-pop">${total >= 1 ? `<div class="minfo-n">About ${fmtPop(total)} people${sett ? ` <span class="faint">· ${fmtPop(sett.pop)} in the ${esc(sett.kind.toLowerCase())}</span>` : ""}</div>` : `<div class="minfo-n faint">No one lives here</div>`}${list.length ? `<div class="wmixes">${mixHTML(list)}</div>${writingHTML(v)}` : ""}</div>`;
   }
-  // resources
-  const res = land ? M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x) : [];
-  const resHTML = res.length ? `<div class="mres-list">${res.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>` : `<p class="faint" style="margin:0">${land ? "None found here." : "Open water."}</p>`;
+  // resources: the goods the History generator tracks, in its units (1–15 a hex), by class (owner, 2026-12-15)
+  const res = land && !lake ? hgHexGoods(v).sort((a, b) => a[0].cls - b[0].cls || b[2] - a[2]) : [];
+  const resHTML = res.length ? `<div class="mres-list">${res.map(([g, gi, u, x]) => `<${MAP_RAW ? "button" : "span"} class="mres hg-good" ${MAP_RAW ? `data-mres="${esc(g.layers[0])}"` : ""} title="${esc(`${HG_CLS[g.cls].name}, ${HG_RAR[HG.res && HG.res.gc ? HG.res.gc.rar[gi] : g.r] || ""}`.replace(/, $/, "") + `: ${u} unit${u === 1 ? "" : "s"} a turn when worked in full (${gradeWord(x)})`)}"><span>${esc(g.name)}</span><b>${u}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>` : `<p class="faint" style="margin:0">${land ? (lake ? "A lake." : "None found here.") : "Open water."}</p>`;
   // the other tabs, condensed
   const pair = (a, b) => [a, b].filter(x => x && x !== "—").join(" · ");
   const suf = (id, t) => { const x = val(id); return x && x !== "—" ? x + t : ""; };
@@ -9012,6 +9012,15 @@ function hgSplitRoll(seed){ const r = mulberry(seed * 7727 + 59), out = {};
   for (const [id, k] of Object.entries(HG_SPLIT)){ const a = new Uint8Array(M.N); for (let v = 0; v < M.N; v++) a[v] = Math.floor(r() * k); out[id] = a; } return out; }
 // does good g draw on layer L at cell v in this run (split layers count only for the stone the cell rolled)
 const hgPickOk = (g, v, split) => g.pick == null || !split || !split[g.layers[0]] || split[g.layers[0]][v] === g.pick;
+// the goods a hex holds, as the run sees them (owner, 2026-12-15: the Resources tab and Mining show only tracked goods): [good, index, units
+// 1–15, x 0–1]; a lumped layer counts for the stone this run's seed rolled for the hex (with no run, each of its stones is listed)
+let hgSplitC = null;
+function hgHexGoods(v){
+  const seed = HG.res ? HG.res.seed : null; if (seed != null && (!hgSplitC || hgSplitC.seed !== seed || hgSplitC.M !== M)) hgSplitC = {seed, M, split: hgSplitRoll(seed)};
+  const split = seed != null ? hgSplitC.split : null, out = [];
+  HG_GOODS.forEach((g, gi) => { if (!g.layers || !hgPickOk(g, v, split)) return; let x = 0; for (const id of g.layers){ const L = M.layerById[id]; if (L && L.data[v]) x = Math.max(x, realValue(L, v) || 0); }
+    x = Math.min(1, x); const u = Math.round(x * 15); if (u > 0) out.push([g, gi, u, x]); });
+  return out; }
 const EC_LV = ["Destitute", "Meager", "Surviving", "Comfortable", "Wealthy", "Extravagant", "Opulent"];
 const HG_SECTIONS = [
   {name: "Time and the world", fields: [
@@ -11127,7 +11136,7 @@ function hgFarmTxt(r, sn, i, k){
 }
 // the stone, fuel, ores and luxuries in the hex, and whether the municipality whose domain it is mines them
 function hgMineHTML(v){
-  const gs = HG_GOODS.map((g, gi) => [g, gi]).filter(([g]) => g.cls >= 1 && g.id !== "wood" && g.layers && g.layers.some(id => M.layerById[id] && M.layerById[id].data[v] > 0)); if (!gs.length) return "";
+  const gs = hgHexGoods(v).filter(([g]) => g.cls >= 1 && g.id !== "wood"); if (!gs.length) return "";
   const mu = hgMu(), T = hgTr(), r = HG.res, e = mu && mu.at.get(v), n = e && !e.ruin ? e.n : mu ? mu.dom.get(v) : null;
   const nat = n != null && T ? T.nat.get(n) || new Map() : new Map(), lock = n != null && T && T.lock ? T.lock.get(n) || new Map() : new Map();
   const st = gi => nat.has(gi) ? ["mined", "Mined"] : lock.has(gi) ? ["lock", "Not mined: the municipality couldn't pay for the tools"] : ["idle", n == null ? "Unworked: no municipality holds this hex" : "Not worked"];
