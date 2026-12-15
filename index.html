@@ -7699,7 +7699,50 @@ function seaWindFn(){ const h = hgCfg(), L = id => M.layerById[id], WU = L("wind
   return {tag: [wE, cPct, slow].join("/"), f: (v, a, b, kmDay) => { const ax = CP[v * 3], ay = CP[v * 3 + 1], az = CP[v * 3 + 2], dx = CP[b * 3] - CP[a * 3], dy = CP[b * 3 + 1] - CP[a * 3 + 1], dz = CP[b * 3 + 2] - CP[a * 3 + 2], dl = Math.hypot(dx, dy, dz) || 1;
     let ex = -ay, ey = ax; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el; const nx = -az * ey, ny = az * ex, nz = ax * ey - ay * ex, dE = (dx * ex + dy * ey) / dl, dN = (dx * nx + dy * ny + dz * nz) / dl;
     return Math.max(slow, Math.min(3, 1 + wE * ((realValue(WU, v) || 0) * dE + (realValue(WV, v) || 0) * dN) + cPct * 86.4 / kmDay * ((realValue(CX, v) || 0) * dE + (realValue(CY, v) || 0) * dN))); }}; }
+// By sea, as the History generator sails (owner, 2026-12-15): each crossing, from the coastal hex it sets out from to the land it reaches, must
+// fit that hex's Days at sea: its municipality's Economy Level (at the time the map shows) × the culture's Seafaring; outside any domain, or
+// before a History run, Destitute's. Ships go at the History generator's Boat pace, timed by its wind and current. Coasting counts as at sea
+function seaRangeFn(){ const c = hgCfg(), r = HG.res, mu = r ? hgMu() : null, SD = [0, 1, 2, 3, 4, 5, 6].map(k => Math.max(0, +c["seaDays" + k] || 0)), base = c.seaX != null ? +c.seaX : 1, cx = new Map();
+  const cuX = k => { if (!(k >= 0) || !r || !r.cultures[k] || !r.cultures[k].roll) return base; if (!cx.has(k)) cx.set(k, parVal(base, "seaX", cultureParams(r.cultures[k].roll))); return cx.get(k); };
+  const at = v => { const n = mu ? (mu.dom.get(v) ?? (mu.at.get(v) && !mu.at.get(v).ruin ? mu.at.get(v).n : null)) : null, e = n != null ? mu.byN.get(n) : null;
+    if (!e || e.ruin) return {days: SD[0] * base, lv: 0, n: -1}; const lv = Math.max(0, Math.min(6, Math.round(e.ec || 0))); return {days: SD[lv] * cuX(e.cu), lv, n}; };
+  return {at, tag: [r ? r.span + ":" + HG.at : "none", SD.join(","), base, c.tradeBoat].join("/"), kmDay: Math.max(1, +c.tradeBoat || 40) * KM_MI}; }
+function routeSeaLeg(a, b){
+  const st = routeSt(), sw = seaWindFn(), sr = seaRangeFn(), road = simReady() ? SS.road : null, kmDay = st.speeds.foot * KM_MI, ship = sr.kmDay;
+  const key = ["sea2", a, b, kmDay, sw.tag, sr.tag, SS.sim ? SS.sim.made + SS.sim.settings.seed : ""].join(":"); if (RT.cache[key]) return RT.cache[key];
+  const F = routeFactors(), fac = F.foot, N = M.N, land = v => fac[v] > 0, sea = v => !M.land[v];
+  const spd = v => kmDay * fac[v] * (road ? ROAD_MUL[road[v]] : 1);
+  if (!land(a) || !land(b)) return RT.cache[key] = {fail: "water"};
+  const lim = new Map(), limOf = v => { let x = lim.get(v); if (x == null) lim.set(v, x = Math.min(60, sr.at(v).days)); return x; };
+  const sDays = (v, f, t) => 1 / (ship * sw.f(v, f, t, ship)); // days a km at sea hex v heading f → t
+  const bx = M.CP[b * 3], by = M.CP[b * 3 + 1], bz = M.CP[b * 3 + 2], invMax = 1 / Math.max(kmDay * (road ? ROAD_MUL[3] : 1), ship * 3);
+  const hDays = v => Math.acos(Math.max(-1, Math.min(1, M.CP[v * 3] * bx + M.CP[v * 3 + 1] * by + M.CP[v * 3 + 2] * bz))) * MAP_R_KM * invMax;
+  // labels: a land hex keeps its quickest; a sea hex keeps every label that is quicker, or has more of its crossing left, than any before it
+  const LG = [], LV = [], LL = [], LC = [], LP = [], bestG = new Map(), bestS = new Map(), landDone = new Uint8Array(N), landG = new Float64Array(N).fill(Infinity);
+  let hk = [], hv = []; const push = (k, x) => { hk.push(k); hv.push(x); let i = hk.length - 1; while (i > 0){ const q = (i - 1) >> 1; if (hk[q] <= hk[i]) break; [hk[q], hk[i]] = [hk[i], hk[q]]; [hv[q], hv[i]] = [hv[i], hv[q]]; i = q; } };
+  const pop = () => { const x = hv[0], lk = hk.pop(), lx = hv.pop(); if (hk.length){ hk[0] = lk; hv[0] = lx; let i = 0; for (;;){ let c = 2 * i + 1; if (c >= hk.length) break; if (c + 1 < hk.length && hk[c + 1] < hk[c]) c++; if (hk[c] >= hk[i]) break; [hk[c], hk[i]] = [hk[i], hk[c]]; [hv[c], hv[i]] = [hv[i], hv[c]]; i = c; } } return x; };
+  const add = (v, g, vy, l, par) => { if (sea(v)){ const sl = l - vy, g0 = bestG.get(v) ?? Infinity, s0 = bestS.get(v) ?? -1; if (!(g < g0 - 1e-9 || sl > s0 + 1e-9)) return; if (g < g0) bestG.set(v, g); if (sl > s0) bestS.set(v, sl); }
+    else { if (landDone[v] || !(g < landG[v] - 1e-12)) return; landG[v] = g; }
+    LG.push(g); LV.push(vy); LL.push(l); LC.push(v); LP.push(par); push(g + hDays(v), LG.length - 1); };
+  add(a, 0, 0, 0, -1); let end = -1, n = 0;
+  while (hk.length){ const x = pop(), u = LC[x], g = LG[x]; if (++n > 6e6) break;
+    if (land(u)){ if (landDone[u] || g > landG[u] + 1e-12) continue; landDone[u] = 1; if (u === b){ end = x; break; } }
+    const su = land(u) ? spd(u) : 0;
+    for (let k = 0; k < M.cnt[u]; k++){ const w = M.nb[u * 6 + k], km = arcKm(u, w);
+      if (land(u) && land(w)){ if (!landDone[w]) add(w, g + km * 0.5 * (1 / su + 1 / spd(w)) + riverCrossing(u, w), 0, 0, x);
+        const d = F.diag[u * 6 + k]; if (d < 0 || landDone[d] || !land(d)) continue; const p = F.dvia[u * 12 + k * 2], q = F.dvia[u * 12 + k * 2 + 1]; if (!land(p) || !land(q)) continue;
+        add(d, g + arcKm(u, d) * 0.25 * (1 / su + 1 / spd(p) + 1 / spd(q) + 1 / spd(d)) + Math.max(riverCrossing(u, p), riverCrossing(u, q), riverCrossing(p, d), riverCrossing(q, d)), 0, 0, x); continue; }
+      if (land(u) && sea(w)){ const l = limOf(u), t = km * sDays(w, u, w); if (t <= l) add(w, g + t + EMBARK_DAYS, t, l, x); continue; } // setting out: this hex's Days at sea
+      if (sea(u) && sea(w)){ const t = km * 0.5 * (sDays(u, u, w) + sDays(w, u, w)), vy = LV[x] + t; if (vy <= LL[x]) add(w, g + t, vy, LL[x], x); continue; }
+      if (sea(u) && land(w)){ const t = km * sDays(u, u, w), vy = LV[x] + t; if (vy <= LL[x]) add(w, g + t + EMBARK_DAYS, 0, 0, x); } } // landing
+  }
+  if (end < 0) return RT.cache[key] = {fail: "apart"};
+  const cells = []; for (let x = end; x >= 0; x = LP[x]) cells.push(LC[x]); cells.reverse();
+  let km = 0, top = -1e9, rivers = 0, seaKm = 0, cross = 0, cur = 0; for (let i = 0; i < cells.length; i++){ const v = cells[i]; if (i){ const dk = arcKm(cells[i - 1], v); km += dk; if (sea(v) || sea(cells[i - 1])){ seaKm += dk; cur += dk; } else cur = 0; if (land(v) && cur > 0){ cross = Math.max(cross, cur); cur = 0; } if (riverCrossing(cells[i - 1], v) > 0) rivers++; } if (M.land[v]) top = Math.max(top, realValue(M.layerById.elev, v) || 0); }
+  return RT.cache[key] = {cells, km, days: LG[end], top, rivers, seaKm, cross};
+}
 function routeLeg(a, b, mode, opts){
+  if (mode === "sea" && !opts) return routeSeaLeg(a, b);
   const isSea = mode === "sea";
   if (!opts){ const st = routeSt(), sw = isSea ? seaWindFn() : null; opts = {kmDay: st.speeds[isSea ? "foot" : mode] * KM_MI, sea: st.boats || isSea ? seaHops(st.seaMi) : 0, shipKmDay: st.speeds.boat * KM_MI, road: simReady() ? SS.road : null, wind: sw, tag: "tool" + (SS.sim ? SS.sim.made + SS.sim.settings.seed : "") + (sw ? sw.tag : "")}; }
   const key = [mode, a, b, opts.kmDay, opts.sea, opts.shipKmDay, opts.tag || ""].join(":"); if (RT.cache[key]) return RT.cache[key];
@@ -7768,7 +7811,7 @@ function renderMapRoute(){
   el.className = "mwin"; el.removeAttribute("role"); delete el.dataset.mroutetool;
   const st = routeSt(), stops = st.stops, legs = stops.length > 1 ? routeCompute() : [];
   const sum = (mode, k) => legs.reduce((s, l) => s + (l[mode].fail ? NaN : l[mode][k]), 0);
-  const failMsg = (f, m) => m === "sea" ? (f === "water" ? "a stop is out of reach at sea" : "out of reach by sea: let boats cross more open sea under Pace") : f === "water" ? (st.boats ? "a stop is out of reach at sea" : "a stop is on water") : st.boats ? "out of reach, even by boat" : "no way over land";
+  const failMsg = (f, m) => m === "sea" ? (f === "water" ? "a stop is on water" : "out of reach by sea: no crossing fits the Days at sea of the ports it would leave from") : f === "water" ? (st.boats ? "a stop is out of reach at sea" : "a stop is on water") : st.boats ? "out of reach, even by boat" : "no way over land";
   const fF = legs.find(l => l.foot.fail), fM = legs.find(l => l.mounted.fail), fS = legs.find(l => l.sea.fail);
   const tot = {foot: legs.length && !fF ? [fmtDist(sum("foot", "km")), fmtDays(sum("foot", "days"))] : null,
     mounted: legs.length && !fM ? [fmtDist(sum("mounted", "km")), fmtDays(sum("mounted", "days"))] : null,
@@ -7786,7 +7829,7 @@ function renderMapRoute(){
     if (fail) h += `<div class="mrsum-t" style="font-size:14px">${esc(failMsg(fail[m].fail, m))}</div>`;
     else h += `<div><span class="mrsum-t">${esc(x[1])}</span><span class="mrsum-d">${esc(x[0])}</span></div>`;
     if (m === "crow") h += `<p class="mleg-note">Flying at ${esc(String(st.speeds.fly))} mi a day. The same straight line would take ${fmtDays(legs.reduce((s, l) => s + l.crow.daysFoot, 0))} on foot, ${fmtDays(legs.reduce((s, l) => s + l.crow.daysMounted, 0))} mounted with nothing in the way.</p>`;
-    if (m === "sea" && !fail) h += `<p class="mleg-note">On foot to the coast, then under sail: each sea hex is timed by the wind and current along the heading (the History generator's Sea travel: Wind, Current, Slowest), so the way back can take longer.</p>`;
+    if (m === "sea") h += `<p class="mleg-note">${fail ? "" : `On foot to the coast, then under sail at the History generator's Boat pace (${esc(String(hgCfg().tradeBoat))} mi a day): each sea hex is timed by the wind and current along the heading (Sea travel: Wind, Current, Slowest), so the way back can take longer. `}Each crossing must fit the Days at sea of the hex it sets out from: its municipality's Economy Level ${HG.res ? `in ${esc(hgYr(HG.res.snaps[HG.at].y))}` : "(no History run yet: Destitute everywhere)"} × its culture's Seafaring; outside any domain, Destitute's.${!fail && legs.some(l => l.sea.cross) ? ` Longest crossing ${esc(fmtDist(Math.max(...legs.map(l => l.sea.cross || 0))))}.` : ""}</p>`;
     const sel = m === "crow" ? null : m, ok = sel && !fail;
     if (ok){ const top = Math.max(...legs.map(l => l[sel].top)), rv = legs.reduce((s, l) => s + l[sel].rivers, 0), sk = legs.reduce((t, l) => t + (l[sel].seaKm || 0), 0);
       h += `<p class="mleg-note">Highest ground ${esc(fmtUnit(M.layerById.elev, top))}${rv ? ` · crosses ${rv} river${rv === 1 ? "" : "s"}` : ""}${sk > 0 ? ` · ${esc(fmtDist(sk))} by boat` : ""}</p>`; }
