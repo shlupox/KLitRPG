@@ -604,7 +604,26 @@
         "min": 18,
         "max": 24
       }
-    }
+    },
+    "khOn": "on",
+    "khRate": 1,
+    "khTrade": 0.25,
+    "khTradeCap": 1,
+    "khShare": 5,
+    "khFind": 10,
+    "khLearn": 20,
+    "khLearnAt": 50,
+    "khGem0": 0,
+    "khGem1": 6,
+    "khGem2": 15,
+    "khGem3": 45,
+    "khGem4": 80,
+    "khJit": 60,
+    "khCopper": 20,
+    "khGold": 30,
+    "khBronze": 60,
+    "khWrought": 90,
+    "khWrite": 100
   },
   "sim": {
     "kind": "settlements",
