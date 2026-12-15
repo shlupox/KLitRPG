@@ -9230,18 +9230,15 @@ const HG_SECTIONS = [
     ["gemCost", "Mining cost", "units", "The first source of a rarity in a domain costs this many units of each good its gate asks for (stone tools: this many wood and this many worked stone)", 0, 1000, 0.5, 1],
     ["gemMult", "Each further source", "×", "Every further source of the same rarity in the domain costs this many times the one before: at 2, 1, 2, 4, 8… A domain mines until it can't pay for the next", 1, 100, 0.1, 2],
   ]},
-  {name: "Know-how", note: "What a culture knows how to do builds up over time and spreads along trade (owner, 2026-12-15), so the early firsts (precious stones, metals, writing) come one by one over thousands of years instead of all at once where farming starts. Each trade turn a culture with a living municipality gains know-how; it gains more for every other culture it trades with, and closes part of the gap to the most knowing culture it trades with. Once its know-how reaches a skill's threshold it may discover the skill; it may also learn a skill from a culture it trades with that already has it, once its know-how is part of the way there. A split or a daughter culture keeps what its parent knew. Without the skill a municipality can't mine those stones, make those metals or invent writing (it can still buy them, and take up writing from a partner).", fields: [
+  {name: "Know-how", note: "Know-how is a currency (owner, 2026-12-15): each trade turn a culture with a living municipality earns it, more for every other culture it trades with. Once it holds the price of the cheapest skill it can use (a precious stone in its domains, a metal whose ore it has, inventing writing), it buys that one skill and starts again from 0, so skills come one at a time and cultures with different land buy different ones. A skill that a culture it trades with already has is cheaper. A split or a daughter culture keeps what its parent knew and its savings. Without the skill a municipality can't mine that stone, make that metal or invent writing (it can still buy them, and take up writing from a partner).", fields: [
     ["khOn", "Know-how", "", "Off: every skill is known from the start (as before)", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
     ["khRate", "Know-how a century", "points", "What every culture with a living municipality gains each century", 0, 100, 0.1, 1],
     ["khTrade", "More per trading culture", "points a century", "Added for every other culture its municipalities trade with", 0, 100, 0.05, 0.25],
     ["khTradeCap", "Trade adds at most", "points a century", "The most the cultures it trades with add", 0, 100, 0.1, 1],
-    ["khShare", "Shared along trade", "% a century", "Each century a culture closes this share of the gap between its know-how and that of the most knowing culture it trades with", 0, 100, 1, 5],
-    ["khFind", "Discovery", "% a century", "The chance each century that a culture whose know-how has reached a skill's threshold discovers it", 0, 100, 0.5, 10],
-    ["khLearn", "Learned in trade", "% a century", "The chance each century that a culture learns a skill from a culture it trades with that has it", 0, 100, 0.5, 20],
-    ["khLearnAt", "Can learn from", "% of the threshold", "A culture can learn a skill in trade only once its know-how is this share of the skill's threshold", 0, 100, 1, 50],
-    "Thresholds, in know-how points (0: known from the start). Each precious stone is a skill of its own: its threshold is its rarity's, raised by up to Each stone varies more (drawn anew each run)",
+    ["khLearnAt", "Known by a partner", "% of the price", "A skill that a culture it trades with already has costs this share of its price", 0, 100, 1, 50],
+    "Prices, in know-how points (0: known from the start). Each precious stone is a skill of its own: its price is its rarity's, raised by up to Each stone varies more (drawn anew each run)",
     ...HG_RAR.map((n, k) => ["khGem" + k, `Mining ${n.toLowerCase()} precious stones`, "points", "", 0, 10000, 1, [0, 6, 15, 45, 80][k]]),
-    ["khJit", "Each stone varies more", "% at most", "A precious stone's threshold is its rarity's plus up to this share more, drawn for each stone each run, so stones of one rarity aren't all first mined at once", 0, 1000, 1, 60],
+    ["khJit", "Each stone varies more", "% at most", "A precious stone's price is its rarity's plus up to this share more, drawn for each stone each run, so stones of one rarity aren't all first mined at once", 0, 1000, 1, 60],
     ["khCopper", "Smelting copper and tin", "points", "", 0, 10000, 1, 20],
     ["khGold", "Smelting gold and silver", "points", "", 0, 10000, 1, 30],
     ["khBronze", "Making bronze", "points", "", 0, 10000, 1, 60],
@@ -9842,16 +9839,17 @@ function hgCore(I, post){
     const khOn = C.khOn !== "off", KTH = [...KGL.map(z => (+C["khGem" + GC.rar[z]] || 0) * (1 + Math.max(0, +C.khJit || 0) / 100 * khRnd())), +C.khCopper || 0, +C.khGold || 0, +C.khBronze || 0, +C.khWrought || 0, +C.khWrite || 0], KWR = KTH.length - 1;
     const KCR = HG_GOODS.map(g => { const t = {met_tin: 0, met_copper: 0, met_silver: 1, met_gold: 1, met_bronze: 2, met_wrought: 3}[g.id]; return t == null ? -1 : KC0 + t; });
     const knows = (k, t) => !khOn || t < 0 || !(KTH[t] > 0) || (k >= 0 && (CU[k].tk >> t & 1) === 1);
+    // know-how is a currency (owner, 2026-12-15): each trade turn a culture earns it, and once it holds the price of the cheapest skill it can
+    // use (a stone in its domains, a metal whose ore it has, writing), it buys that one skill and starts again from 0. A skill a culture it
+    // trades with already has costs Known by a partner of its price. KUSE: the skills each culture could use this turn
+    let KUSE = new Map(); const kUse = (k, t) => { if (k < 0 || t < 0 || knows(k, t)) return; let st = KUSE.get(k); if (!st) KUSE.set(k, st = new Set()); st.add(t); };
     const khTurn = (live, yrs, y) => { if (!khOn) return; const f = yrs / 100, pc = new Map();
       for (const n of live){ const k = MU[n].cu; if (k < 0) continue; let s = pc.get(k); if (!s) pc.set(k, s = new Set()); const l = TPART.get(n); if (l) for (const q of l){ const j = MU[q].cu; if (j >= 0 && j !== k) s.add(j); } }
-      const old = new Map(); for (const k of pc.keys()) old.set(k, CU[k].kh || 0);
-      const pr = x => 1 - (1 - Math.min(1, Math.max(0, x) / 100)) ** f, pf = pr(C.khFind), pl = pr(C.khLearn), sh = pr(C.khShare);
-      for (const [k, s] of pc){ const c = CU[k]; let mx = 0; for (const j of s) mx = Math.max(mx, old.has(j) ? old.get(j) : CU[j].kh || 0);
-        let kh = old.get(k) + (Math.max(0, C.khRate) + Math.min(Math.max(0, C.khTradeCap), s.size * Math.max(0, C.khTrade))) * f; if (mx > kh) kh += (mx - kh) * sh; c.kh = kh;
-        for (let t = 0; t < KTH.length; t++){ if (!(KTH[t] > 0) || (c.tk >> t & 1)) continue;
-          let got = kh >= KTH[t] && khRnd() < pf;
-          if (!got && kh >= KTH[t] * C.khLearnAt / 100) for (const j of s) if (CU[j].tk >> t & 1){ got = khRnd() < pl; break; }
-          if (got){ c.tk = (c.tk | 0) | 1 << t; (c.tkY || (c.tkY = {}))[t] = y; } } } };
+      for (const [k, s] of pc){ const c = CU[k]; c.kh = (c.kh || 0) + (Math.max(0, C.khRate) + Math.min(Math.max(0, C.khTradeCap), s.size * Math.max(0, C.khTrade))) * f;
+        const us = KUSE.get(k); if (!us) continue; let bt = -1, bp = Infinity;
+        for (const t of us){ let pr = KTH[t]; for (const j of s) if (CU[j].tk >> t & 1){ pr *= Math.max(0, C.khLearnAt) / 100; break; } if (pr < bp || (pr === bp && t < bt)){ bp = pr; bt = t; } }
+        if (bt >= 0 && c.kh >= bp){ c.tk = (c.tk | 0) | 1 << bt; (c.tkY || (c.tkY = {}))[bt] = y; c.kh = 0; } }
+      KUSE = new Map(); };
     const KEEPG = [...new Set(GC.gatePay.flat(2))].filter(z => HG_GOODS[z].cls === 4); let STK = new Float64Array(0);
     let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
     // Days at sea (owner, 2026-12-13): by the Economy Level of the municipality whose domain holds the hex (Destitute outside any domain),
@@ -10059,7 +10057,7 @@ function hgCore(I, post){
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
         if (T[i] > 0){ POP[n] += T[i]; const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
         for (let z = I.resS[i]; z < I.resS[i + 1]; z++){ const g = I.resG[z], x = Math.round(I.resX[z] * 15); if (!(x > 0)) continue;
-          if (GEMZ[g] && !knows(MU[n].cu, KG[g])) continue; /* a stone its culture can't mine yet: left in the ground */ if (GATED[g]){ SRN.push(n); SRG.push(g); SRX.push(x); } else RAW[b + g] += x; } } // a gated precious stone: one source, mined below if paid for
+          if (GEMZ[g] && !knows(MU[n].cu, KG[g])){ kUse(MU[n].cu, KG[g]); continue; } /* a stone its culture can't mine yet: left in the ground */ if (GATED[g]){ SRN.push(n); SRG.push(g); SRX.push(x); } else RAW[b + g] += x; } } // a gated precious stone: one source, mined below if paid for
       const live = []; for (let n = 0; n < NM; n++) if (MU[n].end == null) live.push(n);
       // what each domain yields this turn, before its own use and trade share: a Destitute domain only part of its potential (farmed crops in full)
       const gateOf = n => Math.min(1, (C.yieldLow + (100 - C.yieldLow) * Math.floor(Math.min(6, EC[n] || 0)) / 6) / 100);
@@ -10173,6 +10171,8 @@ function hgCore(I, post){
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
       TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
       if (momOn && y >= I.spRes) for (const [n, l] of TPART){ const k = new Set(l).size; if (k > (PMX[n] || 0)){ PMX[n] = k; moment(y, 5, MU[n].i, n, l[l.length - 1]); } }
+      if (khOn) for (const n of live){ const k = MU[n].cu, b = n * NG; if (k < 0) continue; kUse(k, KWR);
+        for (const c of CRAFTS){ const g = HG_GOODS[c]; if (ACC[b + g.fromI[0]] && (!g.altI || g.altI.some(z => ACC[b + z]))) kUse(k, KCR[c]); } } // metals whose ores it has
       khTurn(live, yrs, y);
       QUAR.fill(0);
       if (C.wrOn !== "off") writing(y, live, ship);
