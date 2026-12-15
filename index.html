@@ -3307,7 +3307,7 @@ function renderLibItems(){
     const groups = new Map();
     list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
     const item = sp => { const lv = TIERS.filter((t,i)=>i>=sp.tier && scaleText(sp,i));
-      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`; };
+      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}${sp.locked ? ` <span class="faint" title="Locked: kept when spells are founded again">🔒</span>` : ""}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`; };
     // within a school, spells are grouped by college (alphabetical), then those in no college
     el.innerHTML = [...groups].map(([k,arr]) => {
       const byCol = new Map(); arr.forEach(sp => { const c = spellCollege(sp), ck = c ? c.id : ""; if (!byCol.has(ck)) byCol.set(ck, []); byCol.get(ck).push(sp); });
@@ -3641,7 +3641,7 @@ function spellViewHTML(sp){
         <div class="faint" style="font-size:12px">Click a tier on the bar or in Power by tier to see the spell at it.</div>
       </div></div>` : "";
   return `<div class="ed spview">
-    <div class="edhead"><h3 class="spv-name">${esc(spellNameAt(sp, k))}${spellNameAt(sp, k) !== (sp.name || "Untitled spell") ? ` <span class="spv-basename">${esc(sp.name || "")} at ${TIERS[sp.tier]}</span>` : ""}</h3><button class="btn small" data-spell-edit>Edit</button></div>
+    <div class="edhead"><h3 class="spv-name">${esc(spellNameAt(sp, k))}${spellNameAt(sp, k) !== (sp.name || "Untitled spell") ? ` <span class="spv-basename">${esc(sp.name || "")} at ${TIERS[sp.tier]}</span>` : ""}</h3>${sp._personal ? "" : `<button class="btn small${sp.locked ? "" : " ghost"}" data-splock="${esc(sp.id)}" aria-pressed="${!!sp.locked}" data-tip="${esc(sp.locked ? "Locked: founding spells again keeps this spell and rolls only its founding (where, when, and the description's last sentence). Click to unlock." : "Lock it: founding spells again keeps this spell, rolling only its founding (where, when, and the description's last sentence).")}">${sp.locked ? "🔒 Locked" : "Lock"}</button>`}<button class="btn small" data-spell-edit>Edit</button></div>
     <div class="spv-meta"><span class="tierb">${TIERS[k]}</span> <span>${k === sp.tier ? "base tier" : `cast at ${TIERS[k]}; base tier ${TIERS[sp.tier]}`} · ${esc(sc ? sc.name || "Unnamed school" : "No school")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
     ${summary}
     <div class="spv-cols">
@@ -10724,13 +10724,13 @@ function spFound(){
   // each school's target, rolled in its range; the run's target is their sum
   const SC = new Map(sys.schools.map(sc => { const o = spSchCfg(cfg, sc.id); o.T = o.min + Math.floor(rnd() * (o.max - o.min + 1)); o.wT = 0; o.wN = 0; return [sc.id, o]; }));
   const target = [...SC.values()].reduce((t, o) => t + o.T, 0);
-  const keep = lib.spells.filter(sp => sp.place && sp.place.manual), keepCol = new Set(keep.map(sp => sp.collegeId).filter(Boolean));
-  const oldIds = new Set(lib.spells.map(sp => sp.id)); keep.forEach(sp => oldIds.delete(sp.id));
+  const keep = lib.spells.filter(sp => sp.place && sp.place.manual), locked = lib.spells.filter(sp => sp.locked && !(sp.place && sp.place.manual) && sys.schools.some(sc => sc.id === sp.schoolId)), keepCol = new Set(keep.map(sp => sp.collegeId).filter(Boolean));
+  const oldIds = new Set(lib.spells.map(sp => sp.id)); keep.forEach(sp => oldIds.delete(sp.id)); locked.forEach(sp => oldIds.delete(sp.id));
   // colleges you made yourself are kept and filled first (owner, 2026-12-14); only founded ones are replaced
   // the generator founds no colleges (owner, 2026-12-14): every college is yours, kept, and filled by fit; a spell that fits none is wild
   lib.colleges.forEach(c => delete c.founded); sys.schools.forEach(sc => delete sc.place);
   r.wonders = (r.wonders || []).filter(w => !String(w.id).startsWith("spell:"));
-  const spells = [], names = new Set(keep.map(sp => sp.name)), schools = sys.schools, cnt = new Map(schools.map(sc => [sc.id, 0]));
+  const spells = [], names = new Set([...keep, ...locked].map(sp => sp.name)), schools = sys.schools, cnt = new Map(schools.map(sc => [sc.id, 0]));
   const cols = new Map(schools.map(sc => [sc.id, new Map()])), colN = new Map(), colMt = new Map(); // school → discipline → college; spells in each college; each college's matter
   // each school's disciplines; a college of your own takes the place of the discipline its name and description best match (its effects and
   // settings), or, matching none, every effect of its school; effects of spells already in it come along. It counts toward Colleges per school.
@@ -10777,13 +10777,22 @@ function spFound(){
       if (g === 29) s += ` ${["II", "III", "IV", "V"][Math.floor(rnd() * 4)]}`;
       if (!names.has(s)){ names.add(s); return s; } }
     return n; };
+  let dawn = false;
+  // a locked spell refounded on moment mo: its place and the description's founding sentence change; the rest stays
+  const refound = (sp, mo) => { const sc = schools.find(x => x.id === sp.schoolId), m = muName(mo.muni), col = sp.collegeId ? lib.colleges.find(c => c.id === sp.collegeId) : null;
+    sp.place = {cell: mo.cell, y: mo.y, muni: m, why: mo.kind}; sp.founded = true;
+    const body = String(sp.desc || "").replace(/\s*First worked\b[\s\S]*$/, ""), fs = ` First worked ${m ? `at ${m} ` : ""}in ${hgYr(mo.y, SP_E)}, ${mo.y0 != null ? `remembering ${hgYr(mo.y0, SP_E)}, ` : ""}${mo.text}.`;
+    sp.desc = (body + fs).trim();
+    if (!dawn){ dawn = true; wonder("dawn", "Second Dawn of Magic", mo); }
+    if (sc && !sc.place){ sc.place = {cell: mo.cell, y: mo.y, muni: m}; wonder("school:" + sc.id, `Founding of the School of ${sc.name}`, mo); }
+    if (col && !col.place){ col.place = {cell: mo.cell, y: mo.y, muni: m}; wonder("college:" + col.id, `Founding of the College of ${col.name} (${sc ? sc.name : ""})`, mo); } };
   const made = (mo, left) => {
     // the school: lean × what it still lacks of its target; none past its maximum; when the spells left only just cover the minimums still
     // unmet, only schools under their minimum
     const need = schools.reduce((t, x) => t + Math.max(0, SC.get(x.id).min - cnt.get(x.id)), 0), only = left <= need;
     const scW = sc => (leans[mo.kind] || []).includes(sc.id) ? lean : 1, sc = pick(schools, x => { const o = SC.get(x.id), n = cnt.get(x.id);
       if (n >= o.max || only && n >= o.min) return 0; return scW(x) * Math.max(0.03, (o.T - n) / Math.max(1, o.T)); });
-    const first = !spells.length, newSchool = cnt.get(sc.id) === 0, D = DS.get(sc.id), O = SC.get(sc.id);
+    const first = !dawn, newSchool = !sc.place, D = DS.get(sc.id), O = SC.get(sc.id); dawn = true;
     const CM = cols.get(sc.id), have = [...CM.keys()], wild = D.filter(d => !d.own).map(d => { const e = d[2].filter(x => !O.colFx.has(x) || SP_MATTER_FX.has(x) && Object.keys(SP_MATTER).some(k => !O.claim.has(k))); return e.length ? [d[0], d[1], e, d[3]] : null; }).filter(Boolean);
     let disc, col = null;
     // wild while the school still lacks wild spells in proportion; otherwise the college furthest short of its even share
@@ -10833,8 +10842,14 @@ function spFound(){
       const got = []; while (k-- > 0 && byK.size){ const kind = pick([...byK.keys(), null], x => x == null ? (j < ys.length - 1 ? SP_SKIP : 0) : KW[x] || 1); if (kind == null) continue; // waits for a later span
         const l = byK.get(kind), mo = l.splice(Math.floor(rnd() * l.length), 1)[0]; if (!l.length) byK.delete(kind); got.push(mo); }
       got0 += got.length; chosen.push(...got); }
-    chosen.sort((a, b) => a.y - b.y); if (chosen.length) SP_E = chosen[0].y; chosen.forEach((mo, i) => made(mo, chosen.length - i)); }
-  lib.spells = [...keep, ...spells]; libSel.spells = null;
+    chosen.sort((a, b) => a.y - b.y); if (chosen.length) SP_E = chosen[0].y;
+    // locked spells take moments of their own (owner, 2026-12-15), those leaning toward their school likelier, and count toward their school's
+    // and college's targets
+    const res = new Map(), pool = chosen.slice();
+    for (const sp of locked){ if (!pool.length) break; const mo = pick(pool, x => (leans[x.kind] || []).includes(sp.schoolId) ? lean : 1); pool.splice(pool.indexOf(mo), 1); res.set(mo, sp);
+      cnt.set(sp.schoolId, (cnt.get(sp.schoolId) || 0) + 1); if (sp.collegeId) colN.set(sp.collegeId, (colN.get(sp.collegeId) || 0) + 1); else { const O = SC.get(sp.schoolId); if (O) O.wN++; } }
+    let left = chosen.length - res.size; chosen.forEach(mo => { if (res.has(mo)) refound(res.get(mo), mo); else made(mo, left--); }); }
+  lib.spells = [...keep, ...locked, ...spells]; libSel.spells = null;
   roster.forEach(c => { for (const f of ["spells", "spellMods"]) if (c[f]) for (const id of Object.keys(c[f])) if (oldIds.has(id)) delete c[f][id];
     if (c.prog) for (const k of Object.keys(c.prog)) if ([...oldIds].some(id => k.includes(id))) delete c.prog[k]; });
   saveRoster(); saveLib(); HG.rev++; SPVER++;
@@ -10927,14 +10942,18 @@ function spHexHTML(v){
   return `<div class="sp-hex">${rows.join("")}${opts ? `<select class="selsm" data-spplace="${v}" aria-label="Place a spell on this hex"><option value="">Place a spell here…</option>${opts}</select>` : ""}</div>`; }
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.spplace === undefined || !t.value) return; const sp = lib.spells.find(x => x.id === t.value); if (!sp) return;
   sp.place = {cell: +t.dataset.spplace, manual: true}; SPVER++; saveLib(); renderMapCell(); mapDraw(); });
-document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-spunplace],[data-spgo],[data-spmap]"); if (!t) return;
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-spunplace],[data-spgo],[data-spmap],[data-splock]"); if (!t) return;
+  if (t.dataset.splock){ const sp = lib.spells.find(x => x.id === t.dataset.splock); if (sp){ if (sp.locked) delete sp.locked; else sp.locked = true; saveLib(); renderLibrary(); } return; }
   if (t.dataset.spunplace){ const sp = lib.spells.find(x => x.id === t.dataset.spunplace); if (sp){ delete sp.place; SPVER++; saveLib(); renderMapCell(); mapDraw(); } return; }
   if (t.dataset.spgo){ libView = "spells"; store.set("libView", "spells"); libSel.spells = t.dataset.spgo; spellEditId = null; if (typeof clearPersonal === "function") clearPersonal(); renderLibrary(); window.scrollTo(0, 0); return; }
   if (t.dataset.spmap){ const sp = lib.spells.find(x => x.id === t.dataset.spmap); if (!sp || !sp.place) return; libView = "map"; store.set("libView", "map"); renderLibrary(); setTimeout(() => { if (!M) return; mapSel = sp.place.cell; mapRecentre(sp.place.cell); renderMapCell(); mapDraw(); }, 50); } });
 // the spell's page: where it was founded
-function spPlaceRow(sp){ if (!sp.place || !(sp.place.cell >= 0)) return `<div class="colrow"><span class="faint">Not on the map. Place it from any hex's details on the Map (Spells layer).</span></div>`;
+// locking (owner, 2026-12-15): a locked spell is kept when spells are founded again; only its founding (place, year, moment, and the
+// description's last sentence) is rolled anew
+const spLockBtn = sp => `<button class="linkbtn" data-splock="${esc(sp.id)}" data-tip="${esc(sp.locked ? "Locked: founding spells again keeps this spell and rolls only its founding (where, when, and the description's last sentence). Click to unlock." : "Lock it: founding spells again keeps this spell, rolling only its founding (where, when, and the description's last sentence).")}">${sp.locked ? "🔒 Locked" : "Lock"}</button>`;
+function spPlaceRow(sp){ if (!sp.place || !(sp.place.cell >= 0)) return `<div class="colrow"><span class="faint">Not on the map. Place it from any hex's details on the Map (Spells layer).</span>${spLockBtn(sp)}</div>`;
   const p = sp.place, ll = M && p.cell < M.N ? llS(p.cell) : "";
-  return `<div class="colrow"><span class="faint">${p.manual ? `Placed on the map by you${ll ? " at " + esc(ll) : ""}` : `Founded ${p.muni ? "at " + esc(p.muni) + " " : ""}in ${hgYr(p.y)}`}</span><button class="linkbtn" data-spmap="${esc(sp.id)}">Show on the map</button>${p.manual ? `<button class="linkbtn" data-spunplace="${esc(sp.id)}">Take it off the map</button>` : ""}</div>`; }
+  return `<div class="colrow"><span class="faint">${p.manual ? `Placed on the map by you${ll ? " at " + esc(ll) : ""}` : `Founded ${p.muni ? "at " + esc(p.muni) + " " : ""}in ${hgYr(p.y)}`}</span><button class="linkbtn" data-spmap="${esc(sp.id)}">Show on the map</button>${p.manual ? `<button class="linkbtn" data-spunplace="${esc(sp.id)}">Take it off the map</button>` : ""}${spLockBtn(sp)}</div>`; }
 // ---- baking (owner, 2026-12-13: every History run replaces the languages, orthographies and the characters' languages) ----
 // The run's language tree and its writing records go to the language engine (simulateHistory, as the old History generator fed it):
 // it gives every language its sounds, words and name, works out each orthography's form, and replaces the Library's languages and
