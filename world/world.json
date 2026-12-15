@@ -622,7 +622,7 @@
     "khCopper": 20,
     "khGold": 30,
     "khBronze": 60,
-    "khWrought": 90,
+    "khWrought": 50,
     "khWrite": 100
   },
   "sim": {
