@@ -155,7 +155,7 @@
     "span": 50000,
     "step": 100,
     "snaps": 21,
-    "seed": 935551,
+    "seed": 704448,
     "forage": 0.02,
     "foodMin": 0.01,
     "fish": 0.15,
@@ -623,7 +623,14 @@
     "khGold": 30,
     "khBronze": 80,
     "khWrought": 50,
-    "khWrite": 100
+    "khWrite": 100,
+    "foundScale": 5000,
+    "foundRiver": 0.3,
+    "foundCoast": 0.5,
+    "foundRes": 0.25,
+    "foundRef": 5000,
+    "hubVol": 400,
+    "hubMult": 2
   },
   "sim": {
     "kind": "settlements",
