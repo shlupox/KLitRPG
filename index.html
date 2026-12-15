@@ -9164,8 +9164,13 @@ const HG_SECTIONS = [
   {name: "Municipalities", note: "Villages, towns, cities and city-states, founded during the run by farming peoples (owner, 2026-12-09). A municipality is founded where a hex is crowded for what its land feeds, so it can be founded on poor land too. Its size is its city population (the people on its own hex): Reach and farming ceiling rise smoothly with it, and Village, Town, City and City-State only name the size. Its domain is every hex within its Reach that it pulls hardest, and its culture rules them all, whoever lives there. Farming in a domain rises toward the municipality's ceiling. Each domain hex grows toward what its own land feeds; Gravity draws people above the farm hands to the municipality, and the food they would have eaten goes with them, less haul loss, every hex giving in proportion to what its land produces. Settings marked with a driver are the controlling culture's (the one with most people on the municipality's hex).", fields: [
     ["muniOn", "Municipalities", "", "Off: no municipalities, and farming stays at each culture's Farming level everywhere", 0, 0, 0, "on", [["on", "On"], ["off", "Off"]]],
     "Founding: checked each century, most crowded hex first",
-    ["foundFull", "Founding fullness", "% of what it feeds", "A hex can found a municipality once its people reach this share of what its own land feeds them, its ruling culture farms (foragers never found one), it holds the Founding minimum, and no hex within Spacing is more crowded for its land. Measured against what the land feeds, so a crowded mountain valley qualifies as readily as a crowded river plain. Set by the founding culture.", 0, 200, 1, 80],
+    ["foundFull", "Founding fullness", "% of what it feeds", "A hex can found a municipality once its people reach this share of what its own land feeds them, its ruling culture farms (foragers never found one), it holds the Founding minimum, and no hex within Spacing is a worthier site (people × site bonus: rivers, coast, resources). Measured against what the land feeds, so a crowded mountain valley qualifies as readily as a crowded river plain. Set by the founding culture.", 0, 200, 1, 80],
     ["foundMin", "Founding minimum", "people", "The fewest people a hex can found a municipality with. Also the smallest size the Village anchors below belong to. Set by the founding culture.", 0, 1000000, 10, 100],
+    ["foundScale", "Founding pace", "people", "Each century a hex that qualifies founds a municipality with a chance that grows with its site's worth (its people × its site bonus): 1 − e^(−worth ÷ this), so at a worth of this many people about 63%. Rich, crowded sites are founded first and poor ones late or never, instead of all at once at even spacing. 0: at once, as before", 0, 1e8, 100, 5000],
+    ["foundRiver", "River site", "+ per river size", "A site's bonus for its river: this much for a stream, twice for a river, three times for a great river", 0, 10, 0.05, 0.3],
+    ["foundCoast", "Coastal site", "+", "A site's bonus on the coast", 0, 10, 0.05, 0.5],
+    ["foundRes", "Resource site", "+ per resource", "A site's bonus for each full grade of the resources its hex holds (wood, stone, ores, fuel, precious stones), summed", 0, 10, 0.05, 0.25],
+    ["foundRef", "Spacing worth", "people", "A site of this worth keeps Spacing; a worthier one can be founded closer (Spacing × √(this ÷ its worth), at least 1 hex) and a poorer one needs more room (up to 3 × Spacing), so towns crowd along rich rivers and coasts and thin out on poor land. 0: Spacing everywhere", 0, 1e8, 100, 5000],
     ["muniGap", "Spacing", "hexes", "No municipality is founded within this many hexes of a living one (ruins don't count), and a founding hex must be the most crowded for its land within this distance (at least its neighbours). Inside another's domain a municipality is founded only where it would hold its own hex.", 0, 20, 1, 2],
     "Size, by city population (the people on the municipality's own hex). Each Reach and farming ceiling below belongs to a size; between them it rises smoothly (by the logarithm of the population). The names only label the size.",
     ["popT", "Town from", "people", "City population from which a municipality is called a town, and the size the Town reach and ceiling belong to. Village's belong to the Founding minimum.", 0, 100000000, 100, 10000],
@@ -9219,6 +9224,8 @@ const HG_SECTIONS = [
     ["ceilLo", "Farming ceiling at Destitute", "0 to 1", "Rising evenly by level to the Opulent ceiling", 0, 1, 0.005, 0.02],
     ["ceilHi", "Farming ceiling at Opulent", "0 to 1", "", 0, 1, 0.005, 0.16],
     "Mining precious stones: each source of a gated stone in a domain is paid for in the Mining gates' goods, richest first, out of the domain's yield before its own use and trade (copper, wrought iron and other crafts left over from the turn before count too)",
+    "Trade hubs",
+    ["hubEvery", "Hub credit", "trade partners", "For every this many municipalities it trades goods with in a turn, a municipality gets one good its next Economy Level still lacks, free, from what its partners have (the most valuable first): goods passing through a hub. 0: off", 0, 1000, 1, 3],
     ["gemCost", "Mining cost", "units", "The first source of a rarity in a domain costs this many units of each good its gate asks for (stone tools: this many wood and this many worked stone)", 0, 1000, 0.5, 1],
     ["gemMult", "Each further source", "×", "Every further source of the same rarity in the domain costs this many times the one before: at 2, 1, 2, 4, 8… A domain mines until it can't pay for the next", 1, 100, 0.1, 2],
   ]},
@@ -9672,7 +9679,7 @@ function hgCore(I, post){
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, kh: Math.round((c.kh || 0) * 10) / 10, tk: c.tk | 0, tkY: c.tkY || null, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
-      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o})), writing: WN.map(o => ({...o})), moments: Int32Array.from(MOM)});
+      munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, sw: Math.round(m.sw || 0), gap: m.gap, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o})), writing: WN.map(o => ({...o})), moments: Int32Array.from(MOM)});
     const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
@@ -9722,6 +9729,11 @@ function hgCore(I, post){
     const PULL2 = new Float32Array(nL), DOM2 = new Int32Array(nL).fill(-1), FUL = new Float32Array(nL), PST = new Int32Array(nL); let pstamp = 0; // the second-hardest pull on a hex, and by whom; how full a hex is for its land
     let KD = new Float64Array(64), TD = new Float64Array(64), muLive = 0; // each domain's food it can send its municipality (in people, after haul loss), and what the municipality needs
     const muRnd = mulberry(C.seed * 3571 + 13), muNames = new Set(); // names, from their own stream
+    // a site's worth (owner, 2026-12-15: municipalities where food and resources are, not at even spacing): its people × its site bonus, 1 plus
+    // River site per river size (stream 1, river 2, great river 3), Coastal site on the coast, and Resources for each full grade of the resources
+    // it holds. Founding picks the worthiest hex around, and each century founds with a chance that grows with its worth (Founding pace)
+    const SITE = new Float32Array(nL), SWV = new Float32Array(nL), fdRnd = mulberry(C.seed * 2861 + 41);
+    for (let i = 0; i < nL; i++){ let r = 0; for (let z = I.resS[i]; z < I.resS[i + 1]; z++) r += I.resX[z]; SITE[i] = 1 + Math.max(0, C.foundRiver) * I.riv[i] + (I.seaS[i + 1] > I.seaS[i] || I.nb.subarray(i * 6, i * 6 + 6).includes(-1) ? Math.max(0, C.foundCoast) : 0) + Math.max(0, C.foundRes) * r; }
     const muPs = m => m.cu >= 0 && CU[m.cu] ? CU[m.cu].ps : base0; // the controlling culture's settings
     const muLvOf = t => t >= C.popS ? 3 : t >= C.popC ? 2 : t >= C.popT ? 1 : 0; // the size's name: 0 Village, 1 Town, 2 City, 3 City-State
     const REACH = ["reachV", "reachT", "reachC", "reachS"];
@@ -9748,20 +9760,21 @@ function hgCore(I, post){
       // culture farms, the most crowded for its land within Spacing, Spacing away from the living; most crowded first; on ruins, under the old name
       const ms = ++mstamp;
       const near = (i0, R) => { MST[i0] = ms; let fr = [i0]; for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== ms){ MST[v] = ms; nx.push(v); } } fr = nx; } };
-      for (const m of MU) if (m.end == null) near(m.i, C.muniGap);
+      for (const m of MU) if (m.end == null) near(m.i, m.gap ?? C.muniGap);
       let fMin = Infinity; for (const c of CU) if (!c.dead && c.farms && c.ps.foundMin < fMin) fMin = c.ps.foundMin; fMin = Math.max(1, fMin); // only hexes some farming culture could found in need their fullness
-      for (let i = 0; i < nL; i++){ FUL[i] = 0; if (T[i] >= fMin){ const K = ownK(i); FUL[i] = K > 0 ? T[i] / K : 0; } }
-      const R = Math.max(1, C.muniGap), cand = [];
-      const peak = i0 => { const st = ++pstamp; PST[i0] = st; let fr = [i0];
+      for (let i = 0; i < nL; i++){ FUL[i] = 0; SWV[i] = 0; if (T[i] >= fMin){ const K = ownK(i); FUL[i] = K > 0 ? T[i] / K : 0; SWV[i] = T[i] * SITE[i]; } }
+      // Spacing follows the site (owner, 2026-12-15): Spacing × √(Spacing worth ÷ the site's worth), from 1 hex to 3 × Spacing
+      const gapOf = i => C.foundRef > 0 && SWV[i] > 0 ? Math.max(1, Math.min(3 * Math.max(1, C.muniGap), Math.round(Math.max(1, C.muniGap) * Math.sqrt(C.foundRef / SWV[i])))) : Math.max(1, C.muniGap), cand = [];
+      const peak = i0 => { const st = ++pstamp, R = gapOf(i0); PST[i0] = st; let fr = [i0];
         for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || PST[v] === st) continue; PST[v] = st;
-          if (FUL[v] > FUL[i0] || (FUL[v] === FUL[i0] && T[v] > T[i0])) return false; nx.push(v); } fr = nx; }
+          if (SWV[v] > SWV[i0] || (SWV[v] === SWV[i0] && v < i0) || (MAT[v] >= 0 && MU[MAT[v]].end == null)) return false; nx.push(v); } fr = nx; } // the worthiest site around, none living within its spacing
         return true; };
       for (let i = 0; i < nL; i++){ if (!(FUL[i] > 0) || MST[i] === ms || !(T[i] > PULL[i])) continue; const k = topC(i); if (k < 0 || !CU[k].farms) continue;
         const q = CU[k].ps; if (T[i] < q.foundMin || FUL[i] < q.foundFull / 100) continue; cand.push(i); }
-      cand.sort((a, b) => FUL[b] - FUL[a] || T[b] - T[a]);
-      for (const i of cand){ if (MST[i] === ms || !peak(i)) continue; const k = topC(i), o = MAT[i], old = o >= 0 ? MU[o] : null, n = MU.length, lv = muLvOf(T[i]);
-        MU.push({name: old ? old.name : hgCultureNameRoll(muRnd, muNames), i, born: y, founder: k, cu: k, lv, peak: lv, low: 0, end: null, ruin: false, from: o, over: -1, reach: 0, par: -1, held: -1});
-        if (old) old.over = n; MAT[i] = n; near(i, C.muniGap); events.push({y, kind: old ? "refound" : "found", muni: n, culture: k, cell: landList[i]}); }
+      cand.sort((a, b) => SWV[b] - SWV[a] || a - b);
+      for (const i of cand){ if (MST[i] === ms || !peak(i)) continue; if (C.foundScale > 0 && fdRnd() >= 1 - Math.exp(-SWV[i] / C.foundScale)) continue; /* not this century */ const k = topC(i), o = MAT[i], old = o >= 0 ? MU[o] : null, n = MU.length, lv = muLvOf(T[i]);
+        MU.push({name: old ? old.name : hgCultureNameRoll(muRnd, muNames), i, born: y, founder: k, cu: k, lv, peak: lv, low: 0, end: null, ruin: false, from: o, over: -1, reach: 0, par: -1, held: -1, gap: gapOf(i), sw: SWV[i]});
+        if (old) old.over = n; MAT[i] = n; near(i, MU[n].gap); events.push({y, kind: old ? "refound" : "found", muni: n, culture: k, cell: landList[i]}); }
       // domains: each hex goes to the municipality that pulls it hardest, city population ÷ (1 + hexes away)^Pull falloff, within its Reach over land
       DOM.fill(-1); PULL.fill(0); DOM2.fill(-1); PULL2.fill(0); muLive = 0;
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue; muLive++;
@@ -9895,6 +9908,16 @@ function hgCore(I, post){
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u && DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); }
         const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); } }
       for (const n of live) root(n); for (const n of live) NA[n] = root(n);
+      // villages and towns (owner, 2026-12-15): one whose nation holds no City or City-State joins the nearest nation that does, whatever its
+      // culture: the nearest by hexes from that nation's domains, over land and across water within each hex's Days at sea. A town that grows
+      // into a City is a nation of its own again (with its own culture's neighbours, as above)
+      { const big = new Set(); for (const n of live) if (MU[n].lv >= 2) big.add(NA[n]);
+        if (big.size){ const lab = new Int32Array(nL).fill(-1), q = [];
+          for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null && big.has(NA[n])){ lab[i] = NA[n]; q.push(i); } }
+          for (let h = 0; h < q.length; h++){ const u = q[h], g = lab[u];
+            for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && lab[v] < 0){ lab[v] = g; q.push(v); } }
+            const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (lab[v] < 0){ lab[v] = g; q.push(v); } } }
+          const small = live.filter(n => !big.has(NA[n])); for (const n of small){ const g = lab[MU[n].i]; if (g >= 0) NA[n] = g; } } }
       // a nation collapses (owner, 2026-12-14: a moment for spells): one of four or more municipalities whose largest piece still held by its culture is under half of it
       if (momOn && y >= I.spRes){ const cur = new Map(); for (const n of live){ let a = cur.get(NA[n]); if (!a) cur.set(NA[n], a = {S: [], cu: NCU[NA[n]]}); a.S.push(n); }
         for (const [, o] of PNAT){ if (o.S.length < 4) continue; const cnt = new Map(); let mx = 0, big = -1, bt = -1;
@@ -10131,6 +10154,12 @@ function hgCore(I, post){
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
       if (warOn) warArmMetal(live, NAT, y);
       for (const n of live){ const b = n * NG; for (const z of KEEPG) STK[b + z] += NAT[b + z] + HOLD[b + z]; } // crafts left over (copper, wrought iron…): kept for next turn's mining
+      // trade hubs (owner, 2026-12-15): for every Hub credit trade partners (municipalities it traded goods with this turn), a municipality gets
+      // one good its next Economy Level still lacks, free, from what its partners have: merchants' goods passing through. Most valuable first
+      const HUBG = []; if (C.hubEvery > 0){ const PT = new Map(); for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ for (const [x, z] of [[ship.a[q], ship.b[q]], [ship.b[q], ship.a[q]]]){ let st = PT.get(x); if (!st) PT.set(x, st = new Set()); st.add(z); } }
+        for (const [n, ps] of PT){ let cr = Math.floor(ps.size / C.hubEvery); const b = n * NG;
+          while (cr > 0){ const W = wantsOf(n); let best = -1; for (const w of W) if (w.k > 0 && !w.inp) for (const z of w.gs){ if (ACC[b + z] || (best >= 0 && VAL[z] <= VAL[best])) continue; for (const q of ps) if (ACC[q * NG + z]){ best = z; break; } }
+            if (best < 0) break; ACC[b + best] = 1; HUBG.push(n, best); cr--; } } }
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; { const lv = Math.floor(EC[n] + 1e-9); if (lv > (ECP[n] || 0)){ ECP[n] = lv; if (lv >= 2) moment(y, 2, MU[n].i, n, lv); } } if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       // trade migration (owner, 2026-12-14): each link swaps people between its two municipalities' own hexes, a cross-section of each, the
       // smaller one's people × Trade migration on a municipality's busiest link, and less on quieter ones in proportion to their goods
@@ -10156,7 +10185,7 @@ function hgCore(I, post){
       for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (RAW[b + z] > 0){ na.push(n); ng.push(z); nr.push(RAW[b + z]); nu.push(U[b + z]); nc.push(USE[b + z]); } if (MADE[b + z] > 0){ ca.push(n); cg.push(z); cx.push(MADE[b + z]); } } }
       TRD = {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
         sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d), sk: Uint8Array.from(ship.k),
-        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), pop: Float32Array.from(POP), ...(warOn ? warSnap(NM) : {})};
+        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), hbn: Int32Array.from(HUBG.filter((x, q) => q % 2 === 0)), hbg: Uint8Array.from(HUBG.filter((x, q) => q % 2 === 1)), pop: Float32Array.from(POP), ...(warOn ? warSnap(NM) : {})};
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
@@ -11297,21 +11326,22 @@ function hgTr(){
   const lock = new Map(); if (tr.lkn) for (let q = 0; q < tr.lkn.length; q++) get(lock, tr.lkn[q]).set(tr.lkg[q], tr.lkx[q]);
   const add = (mp, n, g, o) => { const m = get(mp, n); (m.get(g) || m.set(g, []).get(g)).push(o); };
   for (let q = 0; q < tr.sa.length; q++){ const k = tr.sk ? tr.sk[q] : 0; add(imp, tr.sb[q], tr.sg[q], {n: tr.sa[q], x: tr.sx[q], d: tr.sd[q], k}); add(exp, tr.sa[q], tr.sg[q], {n: tr.sb[q], x: tr.sx[q], d: tr.sd[q], k}); }
-  return vw.tr = {tr, nat, made, imp, exp, lock, adj: null, cells: new Map()};
+  const hub = new Map(); if (tr.hbn) for (let q = 0; q < tr.hbn.length; q++){ let st = hub.get(tr.hbn[q]); if (!st) hub.set(tr.hbn[q], st = new Set()); st.add(tr.hbg[q]); }
+  return vw.tr = {tr, nat, made, imp, exp, lock, hub, adj: null, cells: new Map()};
 }
 // what municipality n had access to in this snapshot (in its domain, made, or a unit or more arrived), and its economy check
 function hgAcc(T, n){ const a = new Uint8Array(HG_GOODS.length);
   for (const g of (T.nat.get(n) || new Map()).keys()) a[g] = 1; for (const g of (T.made.get(n) || new Map()).keys()) a[g] = 1;
-  for (const [g, l] of T.imp.get(n) || new Map()) if (l.some(o => o.d >= 1 - 1e-6)) a[g] = 1; return a; }
+  for (const [g, l] of T.imp.get(n) || new Map()) if (l.some(o => o.d >= 1 - 1e-6)) a[g] = 1; for (const g of (T.hub && T.hub.get(n)) || []) a[g] = 1; return a; }
 // one good's access on the map (owner, 2026-12-13): which municipalities have it, and how (1 in their domain, 2 made it, 3 bought it:
 // a unit or more arrived). The map colours their domains by how, dims everyone else, and colours their marks the same way.
-const HG_ACC_COL = [null, [96, 190, 110], [236, 178, 60], [92, 170, 236]], HG_ACC_TXT = ["", "in its domain", "made it", "bought it"];
+const HG_ACC_COL = [null, [96, 190, 110], [236, 178, 60], [92, 170, 236], [196, 120, 230]], HG_ACC_TXT = ["", "in its domain", "made it", "bought it", "through its trade hub"];
 function hgAccess(){
   if (HG.accG == null) return null; const vw = hgView(); if (!vw) return null; if (vw.acc && vw.acc.g === HG.accG) return vw.acc;
   const T = hgTr(), mu = hgMu(), g = HG.accG; if (!T || !mu) return vw.acc = {g, st: null};
-  const st = new Map(), n = [0, 0, 0, 0]; let live = 0;
+  const st = new Map(), n = [0, 0, 0, 0, 0]; let live = 0;
   for (const e of mu.at.values()){ if (e.ruin) continue; live++;
-    const k = (T.nat.get(e.n) || new Map()).has(g) ? 1 : (T.made.get(e.n) || new Map()).has(g) ? 2 : ((T.imp.get(e.n) || new Map()).get(g) || []).some(o => o.d >= 1 - 1e-6) ? 3 : 0;
+    const k = (T.nat.get(e.n) || new Map()).has(g) ? 1 : (T.made.get(e.n) || new Map()).has(g) ? 2 : ((T.imp.get(e.n) || new Map()).get(g) || []).some(o => o.d >= 1 - 1e-6) ? 3 : T.hub && T.hub.has(e.n) && T.hub.get(e.n).has(g) ? 4 : 0;
     if (k){ st.set(e.n, k); n[k]++; } }
   return vw.acc = {g, st, n, live};
 }
@@ -11459,6 +11489,7 @@ function hgGoodsHTML(v){
     <div class="hg-gh">From its domain <span class="faint">· units to trade or craft</span></div><div class="mres-list">${nats.join("") || `<span class="faint">Nothing in its domain</span>`}</div>
     ${locks.length ? `<div class="hg-gh">Not mined <span class="faint">· it couldn't pay for the tools (Mining gates)</span></div><div class="mres-list">${locks.join("")}</div>` : ""}
     ${made.size ? `<div class="hg-gh">Made</div><div class="mres-list">${mades.join("")}</div>` : ""}
+    ${T.hub && T.hub.get(n) ? `<div class="hg-gh">Through its trade hub <span class="faint">· free, one for every ${esc(String(hgCfg().hubEvery))} trade partners (Hub credit)</span></div><div class="mres-list">${[...T.hub.get(n)].sort(ord).map(g => tag(g, "✦", `${rar(g)}. Its trade partners have it: a hub gets one good its next Economy Level lacks for every Hub credit partners`)).join("")}</div>` : ""}
     ${imp.size ? `<div class="hg-gh">Received <span class="faint">· click one to see where it comes from</span></div><div class="mres-list">${trs(imp, "in").join("")}</div>` : ""}
     ${exp.size ? `<div class="hg-gh">Sent <span class="faint">· click one to see where it goes</span></div><div class="mres-list">${trs(exp, "out").join("")}</div>` : ""}
     ${!imp.size && !exp.size ? `<p class="faint" style="margin:6px 0 0">It neither buys nor sells in this snapshot.</p>` : ""}${detail}`;
@@ -11549,7 +11580,7 @@ function hgAccLegHTML(){
   const sw = k => `<i style="background:rgb(${HG_ACC_COL[k].join(",")})"></i>`;
   const tot = A && A.st ? A.n[1] + A.n[2] + A.n[3] : 0;
   return `<div class="hg-mix hg-acc"><span class="faint">Access to ${esc(HG_GOODS[A.g].name)}</span>
-    ${A && A.st ? `<span><b>${fmt(tot)}</b> of ${fmt(A.live)} municipalities</span>${[1, 2, 3].filter(k => k !== 1 || HG_GOODS[A.g].cls !== 4).map(k => `<span>${sw(k)}${HG_ACC_TXT[k]} <b>${fmt(A.n[k])}</b></span>`).join("")}<span>${`<i style="background:rgb(70,72,80)"></i>`}no access <b>${fmt(A.live - tot)}</b></span>` : ""}</div>`;
+    ${A && A.st ? `<span><b>${fmt(tot)}</b> of ${fmt(A.live)} municipalities</span>${[1, 2, 3, 4].filter(k => k !== 1 || HG_GOODS[A.g].cls !== 4).map(k => `<span>${sw(k)}${HG_ACC_TXT[k]} <b>${fmt(A.n[k])}</b></span>`).join("")}<span>${`<i style="background:rgb(70,72,80)"></i>`}no access <b>${fmt(A.live - tot)}</b></span>` : ""}</div>`;
 }
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.hgacc === undefined || !HG.res) return;
   HG.accG = t.value === "" ? null : +t.value; hgLegRedraw(); mapDraw(); });
