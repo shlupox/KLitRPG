@@ -7506,13 +7506,13 @@ function linkOptions(p){
   return `<option value="">Link to…</option><optgroup label="Lineages and species">${lin}</optgroup><optgroup label="Languages">${langs}</optgroup><optgroup label="Orthographies">${scripts}</optgroup>`;
 }
 // ---------- the hex popups: General Info (left of the hex) and Point of Interest (right of it, when there is one) ----------
-let mapInfoTab = "food", mapInfoV = -1;
+let mapInfoTab = "res", mapInfoV = -1;
 function renderMapCell(el){
   if (el) el.hidden = true; // the map's hexes open in popups over the map, not below it
   const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !poi) return;
   const v = mapSel;
   if (!M || v < 0 || mapSt.tool === "route" || HS.placing){ info.hidden = poi.hidden = true; return; }
-  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "food"; const mu = HG.res ? hgMu() : null, me = mu && mu.at.get(v); if (me && !me.ruin && me.ec != null) mapInfoTab = "goods"; } // every newly clicked hex opens on its resources; a municipality on its goods
+  if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; } // every newly clicked hex opens on its resources; a municipality on its goods
   const L = id => M.layerById[id], val = id => fmtValue(L(id), v), land = !!M.land[v], lake = land && L("lake").data[v] >= 50;
   const row = (label, text, html) => text && text !== "—" ? `<dt>${esc(label)}</dt><dd>${html ? text : esc(text)}</dd>` : "";
   const ri = M.riverAt[v], riverTxt = ri >= 0 ? (M.rivers.size[ri] >= 170 ? "Great river" : M.rivers.size[ri] >= 90 ? "River" : "Stream") : "";
@@ -7527,6 +7527,9 @@ function renderMapCell(el){
     const mix = hexMix(v), t = mix.reduce((a, x) => a + x.pop, 0), list = mix.map(x => [x.p, x.l, Math.max(1, Math.round(x.pop / t * 100))]);
     people = `<div class="minfo-pop">${total >= 1 ? `<div class="minfo-n">About ${fmtPop(total)} people${sett ? ` <span class="faint">· ${fmtPop(sett.pop)} in the ${esc(sett.kind.toLowerCase())}</span>` : ""}</div>` : `<div class="minfo-n faint">No one lives here</div>`}${list.length ? `<div class="wmixes">${mixHTML(list)}</div>${writingHTML(v)}` : ""}</div>`;
   }
+  // resources
+  const res = land ? M.layerMeta.filter(m => m.kind === "res" && hasValue(m, v) && m.data[v]).map(m => ({m, x: realValue(m, v)})).sort((a, b) => b.x - a.x) : [];
+  const resHTML = res.length ? `<div class="mres-list">${res.map(r => `<${MAP_RAW ? "button" : "span"} class="mres" ${MAP_RAW ? `data-mres="${esc(r.m.id)}"` : ""} title="${esc(gradeWord(r.x))}"><span>${esc(r.m.name.replace(/ \((Bronze|Iron) Age reach\)/, ""))}</span><b>${grade(r.x)}</b></${MAP_RAW ? "button" : "span"}>`).join("")}</div>` : `<p class="faint" style="margin:0">${land ? "None found here." : "Open water."}</p>`;
   // the other tabs, condensed
   const pair = (a, b) => [a, b].filter(x => x && x !== "—").join(" · ");
   const suf = (id, t) => { const x = val(id); return x && x !== "—" ? x + t : ""; };
@@ -7542,9 +7545,10 @@ function renderMapCell(el){
   const terrain = row("Surface", lake ? "Lake" : land ? "Land" : "Sea") + row(land ? "Elevation" : "Depth", land ? val("elev") : fmtUnit(L("elev"), -realValue(L("elev"), v)).replace(/^-/, ""))
     + (land ? row("Highest point", val("peak")) + row("Relief", val("relief")) + row("Rock", val("rock")) + row("River", riverTxt) : "");
   const goods = land && HG.res ? hgGoodsHTML(v) : ""; // a municipality's goods and trade (2026-12-10)
-  const tabs = [...(goods ? [["goods", "Goods"]] : []), ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
-  if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "food"; // the Resources tab is gone (owner, 2026-12-15)
-  const body = {goods, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
+  // Resources (owner, 2026-12-15): the hex's resources; once its municipality trades, its goods and trade in their place (no tab of their own)
+  const tabs = [["res", "Resources"], ["food", land ? "Food & People" : "Sea"], ["climate", "Climate"], ["terrain", "Terrain"]];
+  if (!tabs.some(t => t[0] === mapInfoTab)) mapInfoTab = "res";
+  const body = {res: goods || resHTML, food: `<dl class="mkv">${food}</dl>`, climate: `<dl class="mkv">${climate}</dl>`, terrain: `<dl class="mkv">${terrain}</dl>`}[mapInfoTab];
   info.className = "mwin mpop"; info.hidden = false;
   info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
       <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcentre title="Centre the map on this hex" aria-label="Centre the map on this hex"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
@@ -11320,7 +11324,7 @@ function hgTradeDraw(ctx, pj, cellPx){
 // the hex popup's Goods tab for a municipality: its Economy Level and what its next one needs, what its domain yields, what it made, bought and sold
 function hgGoodsHTML(v){
   const mu = hgMu(), e = mu && mu.at.get(v); if (!e || e.ruin) return ""; const T = hgTr(), r = HG.res;
-  if (!T || e.ec == null) return `<p class="faint" style="margin:0">No trade in this snapshot${HG.res.snaps[HG.at].tr ? "" : " (trade is worked out once municipalities have traded once)"}.</p>`;
+  if (!T || e.ec == null) return ""; // not trading yet: the Resources tab shows the hex's resources
   const n = e.n, gc = r.gc || hgGoodsCfg(null), nat = T.nat.get(n) || new Map(), made = T.made.get(n) || new Map(), imp = T.imp.get(n) || new Map(), exp = T.exp.get(n) || new Map(), sel = HG.trSel && HG.trSel.n === n ? HG.trSel : null;
   const ec = hgEconCheck(hgAcc(T, n), gc), rar = g => HG_RAR[gc.rar[g]], ord = (a, b) => gc.cls[a] - gc.cls[b] || gc.rar[b] - gc.rar[a] || a - b;
   const sum = l => l.reduce((a, o) => a + o.x, 0), sumD = l => l.reduce((a, o) => a + o.d, 0), cn = c => HG_CLS[c].name.toLowerCase();
