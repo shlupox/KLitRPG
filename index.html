@@ -7410,7 +7410,7 @@ function mapBindEvents(){
   const popClick = e => { const t = e.target;
     if (t.closest("[data-iclose]")){ mapSelect(mapSel); return; }
     const pd = t.closest("[data-pdel]"); if (pd){ const p = world.places.find(x => x.id === pd.dataset.pdel); if (!p || !confirm(`Remove ${p.name || "this " + p.type.toLowerCase()} from the map?`)) return; placeRemove(p); renderMapCell(); return; }
-    const tb = t.closest("[data-itab]"); if (tb){ mapInfoTab = tb.dataset.itab; renderMapCell(); return; }
+    const tb = t.closest("[data-itab]"); if (tb){ mapInfoTab = tb.dataset.itab; mapTabJump = true; renderMapCell(); return; }
     if (t.closest("[data-mroute]")){ const st = routeSt(); st.stops = [mapSel]; st.min = false; mapSt.tool = "route"; saveMapSt(); renderMapViz(); renderMapCell(); mapDraw(); return; }
     if (t.closest("[data-mcentre]")){ mapRecentre(mapSel); return; }
     const cp = t.closest("[data-mcopy]"); if (cp){ const url = location.origin + location.pathname + "#map/" + mapSel; navigator.clipboard && navigator.clipboard.writeText(url); cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1200); return; }
@@ -7506,12 +7506,14 @@ function linkOptions(p){
   return `<option value="">Link to…</option><optgroup label="Lineages and species">${lin}</optgroup><optgroup label="Languages">${langs}</optgroup><optgroup label="Orthographies">${scripts}</optgroup>`;
 }
 // ---------- the hex popups: General Info (left of the hex) and Point of Interest (right of it, when there is one) ----------
-let mapInfoTab = "res", mapInfoV = -1;
+let mapInfoTab = "res", mapInfoV = -1, mapTabJump = false;
 function renderMapCell(el){
   if (el) el.hidden = true; // the map's hexes open in popups over the map, not below it
   const info = $("#mapInfo"), poi = $("#mapPoi"); if (!info || !poi) return;
   const v = mapSel;
   if (!M || v < 0 || mapSt.tool === "route" || HS.placing){ info.hidden = poi.hidden = true; return; }
+  // the same hex drawn again keeps its scroll (owner, 2026-12-15); a tab clicked brings the tabs to the top of the panel
+  const sameHex = v === mapInfoV && !info.hidden, oldB = info.querySelector(".mwin-b"), keepTop = sameHex && oldB ? oldB.scrollTop : 0;
   if (v !== mapInfoV){ mapInfoV = v; mapInfoTab = "res"; } // every newly clicked hex opens on its resources; a municipality on its goods
   const L = id => M.layerById[id], val = id => fmtValue(L(id), v), land = !!M.land[v], lake = land && L("lake").data[v] >= 50;
   const row = (label, text, html) => text && text !== "—" ? `<dt>${esc(label)}</dt><dd>${html ? text : esc(text)}</dd>` : "";
@@ -7553,6 +7555,8 @@ function renderMapCell(el){
   info.innerHTML = `<div class="mwin-h"><span>${land ? (lake ? "Lake" : "Land") : "Sea"} <span class="faint" style="font-weight:400;font-size:12px">${latS(M.clat[v])} ${lonS(M.clon[v])}</span></span><span class="spacer"></span>
       <button class="mico" data-mroute title="Route from here" aria-label="Route from here">↱</button><button class="mico" data-mcentre title="Centre the map on this hex" aria-label="Centre the map on this hex"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button><button class="mico" data-mcopy title="Copy a link to this hex" aria-label="Copy a link to this hex">⧉</button><button class="mico" data-iclose title="Close" aria-label="Close">×</button></div>
     <div class="mwin-b">${land && !lake && HG.res ? "" : spHexHTML(v)}${people}<div class="mtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === mapInfoTab}" class="${k === mapInfoTab ? "on" : ""}" data-itab="${k}">${esc(n)}</button>`).join("")}</div><div class="mtab-b">${body}</div></div>`;
+  { const b = info.querySelector(".mwin-b"); if (b){ b.scrollTop = keepTop; const tb = b.querySelector(".mtabs");
+    if (mapTabJump && tb) b.scrollTop += tb.getBoundingClientRect().top - b.getBoundingClientRect().top; } mapTabJump = false; }
   // a point of interest: a settlement or a place of your own (to be designed)
   const poiName = here.length ? here.map(x => x.name || x.type).join(", ") : sett ? sett.kind : "";
   if (poiName){ poi.className = "mwin mpop"; poi.hidden = false;
@@ -11167,10 +11171,9 @@ function hgMuniRows(v, row){
     if (e.ruin) return row("Founded", founded) + row(m.sack ? "Sacked" : "Abandoned", m.sack ? `${hgYr(m.sack.y)}, by the ${esc(hgCultureName(r, m.sack.cu))}${r.munis[m.sack.by] ? ` of <button class="linkbtn" data-hgmu="${r.munis[m.sack.by].cell}">${esc(r.munis[m.sack.by].name)}</button>` : ""}` : hgYr(m.end));
     let out = row("Founded", founded);
     if (W){ const n = e.n, w = W.tr.ww, pw = off => { const a = hgWpn(w, n, off); return {a, p: hgWpnPow(a, W.tr.wpv)}; }, wt = a => HG_WPN.map((nm, t) => a[t] >= 0.05 ? `${nm.toLowerCase()} ${fmtAmt(a[t])}` : "").filter(Boolean).join(", ") || "no weapons";
-      const att = pw(8), hex = pw(0), dom = pw(4), wl = W.walls.get(m.cell) || 0, built = [...W.tr.wlb].filter(b => b === n).length, fights = W.bat.filter(b => b.a === n || b.b === n);
+      const att = pw(8), wl = W.walls.get(m.cell) || 0, built = [...W.tr.wlb].filter(b => b === n).length, fights = W.bat.filter(b => b.a === n || b.b === n);
       out += row("Ruling nation", nat(W.na[n])) + row("Domain", `<span><b>${fmtPop(e.dom)}</b> people in <b>${fmt(e.nd)}</b> hex${e.nd === 1 ? "" : "es"}</span>`)
-        + row("Attack power", `<span title="${esc(wt(att.a))}"><b>${fmtAmt(att.p)}</b></span>`) + row("Power on hex", `<span title="${esc(wt(hex.a))}"><b>${fmtAmt(hex.p)}</b></span>`)
-        + row("Power in domain", `<span title="${esc(wt(dom.a))}"><b>${fmtAmt(dom.p)}</b></span>`) + row("Walls", `<span><b>${built}</b> built${built ? `, <b>${wl}</b> of 6 around its hex` : ""}</span>`)
+        + row("Attack power", `<span title="${esc(wt(att.a))}"><b>${fmtAmt(att.p)}</b></span>`) + row("Walls", `<span><b>${built}</b> built${built ? `, <b>${wl}</b> of 6 around its hex` : ""}</span>`)
         + (fights.length ? row("Battles", `<span>last turn <b>${fights.length}</b>: ${fights.filter(b => b.a === n && b.win).length} hexes taken, ${fights.filter(b => b.b === n && b.win).length} lost</span>`) : ""); }
     else out += row("Domain", `<span><b>${fmtPop(e.dom)}</b> people in <b>${fmt(e.nd)}</b> hex${e.nd === 1 ? "" : "es"}</span>`);
     return out; }
