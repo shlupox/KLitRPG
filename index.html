@@ -7243,8 +7243,8 @@ function mapRenderOverlay(cellPx){
   hgDiseaseDraw(ctx, pj, cellPx, inView);
   hgWarDraw(ctx, pj, cellPx, inView);
   spVeinDraw(ctx, pj, cellPx, inView);
-  hgWonderDraw(ctx, pj, cellPx, inView);
   hgMuniDraw(ctx, pj, cellPx, inView);
+  hgWonderDraw(ctx, pj, cellPx, inView);
   spMarkDraw(ctx, pj, cellPx, inView);
   // places
   if (mapSt.places && world){
@@ -11230,9 +11230,12 @@ function hgWonderHTML(v){ const ws = hgWonders().filter(w => w.cell === v), r = 
   return `<div class="hg-wonder">${ws.map(w => `<div><span class="hg-wico" aria-hidden="true"></span><b>${esc(w.name)}</b> <span class="faint">· ${hgYr(w.y)}${w.muni >= 0 && r.munis[w.muni] ? `, ${esc(r.munis[w.muni].name)}` : ""}${w.culture >= 0 ? `, by the ${esc(hgCultureName(r, w.culture))}` : ""}</span></div>`).join("")}</div>`; }
 function hgWonderDraw(ctx, pj, cellPx, inView){
   if (!HG.res || !M || !mapSt.places) return; /* with Places (owner, 2026-12-13) */ const ws = hgWonders(); if (!ws.length) return; const d = mapDpr, by = new Map();
-  for (const w of ws) by.set(w.cell, (by.get(w.cell) || 0) + 1);
-  const h = Math.max(9, Math.min(18, cellPx * 0.55)) * d, wd = h * 0.42;
-  for (const [cell, k] of by) for (const s of cellCentreScreen(pj, cell)){ if (!inView(s)) continue; const x = s[0] - h * 0.9, y = s[1] + h * 0.35; // an obelisk on a step, left of the municipality's mark
+  for (const w of ws) if (!HG.wDrawn || !HG.wDrawn.has(w.cell)) by.set(w.cell, (by.get(w.cell) || 0) + 1); // those no municipality's icon holds (owner, 2026-12-16): at the hex's centre
+  const big = cellPx * d * 0.25 >= 7 * d, h = Math.max(9, Math.min(18, cellPx * 0.55)) * d, wd = h * 0.42;
+  for (const [cell, k] of by) for (const s of cellCentreScreen(pj, cell)){ if (!inView(s)) continue;
+    if (big){ const H = cellPx * d * 0.28, m = Math.min(3, k); for (let q = 0; q < m; q++) hgStatue(ctx, s[0] + (q - (m - 1) / 2) * H * 0.42, s[1] + H * 0.45, H * (q === 0 ? 1 : 0.85), q === 0, d);
+      if (k > 3){ ctx.font = `700 ${9 * d}px ui-sans-serif, -apple-system, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.9)"; ctx.strokeText("×" + k, s[0], s[1] + H * 0.62); ctx.fillStyle = "#f2c94c"; ctx.fillText("×" + k, s[0], s[1] + H * 0.62); ctx.textAlign = "start"; } continue; }
+    const x = s[0], y = s[1] + h * 0.5; // an obelisk on a step at the hex's centre
     ctx.beginPath(); ctx.moveTo(x - wd * 0.9, y); ctx.lineTo(x + wd * 0.9, y); ctx.lineTo(x + wd * 0.9, y - h * 0.14); ctx.lineTo(x + wd * 0.5, y - h * 0.14); ctx.lineTo(x + wd * 0.32, y - h * 0.82); ctx.lineTo(x, y - h); ctx.lineTo(x - wd * 0.32, y - h * 0.82); ctx.lineTo(x - wd * 0.5, y - h * 0.14); ctx.lineTo(x - wd * 0.9, y - h * 0.14); ctx.closePath();
     ctx.lineJoin = "round"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.fillStyle = "#f2c94c"; ctx.fill(); ctx.lineWidth = 1 * d; ctx.strokeStyle = "#fff6d6"; ctx.stroke();
     if (k > 1){ ctx.font = `700 ${9 * d}px ui-sans-serif, -apple-system, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.9)"; ctx.strokeText("×" + k, x, y + 6 * d); ctx.fillStyle = "#f2c94c"; ctx.fillText("×" + k, x, y + 6 * d); ctx.textAlign = "start"; } }
@@ -11499,9 +11502,58 @@ function hgGoodsHTML(v){
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-hgtr]"); if (!b || !HG.res) return;
   const mu = hgMu(), e = mu && mu.at.get(mapSel); if (!e) return; const [dir, g] = b.dataset.hgtr.split(":"), s = HG.trSel;
   HG.trSel = s && s.n === e.n && s.g === +g && s.dir === dir ? null : {n: e.n, g: +g, dir}; renderMapCell(); mapDraw(); });
+// municipality icons (owner, 2026-12-16): zoomed in, a little settlement drawn inside its hex. Its footprint follows its level (a village about a
+// third of the hex across, a city-state nearly all of it), its buildings' materials and roofs its Economy Level (thatch and mud at Destitute,
+// timber, stone and tile, then purple slate, gold and maroon-and-gold at Opulent), their shape its climate (tropical steep thatch on stilts,
+// arid flat roofs and domes, temperate gables, continental steep dark gables, polar domes), and the ground it stands on the culture's colour.
+// Its wonders stand as statues in its square. Zoomed out, the plain marks below
+const HG_ICON_LV = [0.34, 0.5, 0.68, 0.86], HG_ICON_N = [4, 8, 14, 22]; // footprint (share of the hex across) and buildings, by level
+const HG_ICON_EC = [ // wall, roof, by Economy Level
+  [[138, 106, 72], [107, 79, 46]], [[156, 122, 82], [125, 90, 51]], [[190, 168, 128], [139, 90, 43]], [[224, 210, 176], [181, 72, 46]],
+  [[236, 228, 208], [91, 74, 138]], [[244, 236, 216], [212, 160, 23]], [[251, 246, 234], [138, 16, 40]]];
+const HG_ICON_CL = {tropical: {wall: [176, 140, 92], roof: [150, 140, 70]}, arid: {wall: [214, 178, 128], roof: [196, 160, 112]}, temperate: {wall: [170, 140, 104], roof: [120, 80, 50]}, continental: {wall: [140, 112, 86], roof: [70, 60, 58]}, polar: {wall: [232, 236, 240], roof: [214, 222, 232]}};
+function hgClimateOf(v){ const m = M.layerById.koppen; if (!m) return "temperate"; const g = ((m.cats[m.data[v]] || "").match(/\(([A-E])/) || [])[1]; return {A: "tropical", B: "arid", C: "temperate", D: "continental", E: "polar"}[g] || "temperate"; }
+const hgMix = (a, b, t) => a.map((x, k) => Math.round(x + (b[k] - x) * t)), hgRgb = (c, a) => a == null ? `rgb(${c.join(",")})` : `rgba(${c.join(",")},${a})`;
+// a statue for a wonder: a gilded figure (the first) or obelisk on a stone pedestal, h tall, standing at x, y
+function hgStatue(ctx, x, y, h, fig, d){ const pw = h * 0.42, ph = h * 0.16; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.rect(x - pw / 2, y - ph, pw, ph);
+  if (fig){ const bw = h * 0.22, top = y - ph - h * 0.62; ctx.moveTo(x - bw / 2, y - ph); ctx.lineTo(x - bw * 0.3, top + h * 0.16); ctx.lineTo(x + bw * 0.3, top + h * 0.16); ctx.lineTo(x + bw / 2, y - ph); ctx.closePath(); ctx.moveTo(x + h * 0.09, top + h * 0.08); ctx.arc(x, top + h * 0.08, h * 0.09, 0, 2 * Math.PI); }
+  else { const bw = h * 0.16; ctx.moveTo(x - bw / 2, y - ph); ctx.lineTo(x - bw * 0.32, y - h * 0.84); ctx.lineTo(x, y - h); ctx.lineTo(x + bw * 0.32, y - h * 0.84); ctx.lineTo(x + bw / 2, y - ph); ctx.closePath(); }
+  ctx.lineWidth = 2.4 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.fillStyle = "#f2c94c"; ctx.fill(); ctx.lineWidth = 0.8 * d; ctx.strokeStyle = "#fff6d6"; ctx.stroke();
+  ctx.beginPath(); ctx.rect(x - pw / 2, y - ph, pw, ph); ctx.fillStyle = "#b9b2a6"; ctx.fill(); }
+// the settlement: centre x, y; S its footprint radius in device pixels
+function hgTownIcon(ctx, x, y, S, lv, ec, clim, plate, v, nw, d){
+  let seed = (v * 2654435761) >>> 0; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const e = Math.max(0, Math.min(6, Math.floor(ec || 0))), cl = HG_ICON_CL[clim] || HG_ICON_CL.temperate, t = Math.min(1, e / 4);
+  const wall = hgMix(cl.wall, HG_ICON_EC[e][0], clim === "polar" ? t * 0.6 : t), roof = hgMix(cl.roof, HG_ICON_EC[e][1], e >= 4 ? 1 : clim === "polar" ? t * 0.6 : t);
+  // the ground: the culture's colour (or the access map's), an oval under the buildings
+  ctx.beginPath(); ctx.ellipse(x, y, S, S * 0.78, 0, 0, 2 * Math.PI); ctx.fillStyle = hgRgb(hgMix(plate, [120, 104, 80], 0.35), 0.8); ctx.fill(); ctx.lineWidth = 1 * d; ctx.strokeStyle = "rgba(10,12,20,.45)"; ctx.stroke();
+  // the buildings: around a square (wider when it holds statues), drawn back to front
+  const n = HG_ICON_N[lv], sq = nw ? 0.34 : lv >= 2 ? 0.2 : 0.12, B = [], bs = S * [0.42, 0.34, 0.28, 0.24][lv];
+  for (let k = 0; k < n; k++){ const a = (k / n) * 2 * Math.PI + rnd() * 0.6, rr = sq + (0.78 - sq) * (0.35 + 0.65 * rnd()); B.push([x + Math.cos(a) * S * rr * 0.86, y + Math.sin(a) * S * rr * 0.62 + bs * 0.35, bs * (0.75 + 0.5 * rnd())]); }
+  if (lv >= 2 && !nw) B.push([x, y + bs * 0.4, bs * (lv === 3 ? 1.7 : 1.35), 1]); // a city's hall or temple in the middle
+  B.sort((p, q) => p[1] - q[1]);
+  const W = hgRgb(wall), R = hgRgb(roof), edge = "rgba(10,12,20,.75)", lw = Math.max(0.6 * d, bs * 0.08);
+  for (const [bx, by, sz, big] of B){ const w = sz * (clim === "arid" ? 1.05 : 0.9), h = sz * (clim === "arid" ? 0.6 : clim === "tropical" ? 0.45 : 0.55) * (big ? 1.25 : 1), top = by - h;
+    ctx.lineJoin = "round"; ctx.lineWidth = lw; ctx.strokeStyle = edge;
+    if (clim === "polar"){ ctx.beginPath(); ctx.arc(bx, by, w * 0.55 * (big ? 1.3 : 1), Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fillStyle = e >= 4 ? R : W; ctx.fill(); ctx.stroke(); if (big && e >= 5){ ctx.beginPath(); ctx.arc(bx, by - w * 0.72, Math.max(0.8 * d, sz * 0.08), 0, 2 * Math.PI); ctx.fillStyle = "#f2c94c"; ctx.fill(); } continue; } // domes: snow, then stone and coloured
+    if (clim === "tropical"){ ctx.beginPath(); ctx.moveTo(bx - w * 0.3, by + sz * 0.18); ctx.lineTo(bx - w * 0.3, by); ctx.moveTo(bx + w * 0.3, by + sz * 0.18); ctx.lineTo(bx + w * 0.3, by); ctx.stroke(); } // stilts
+    ctx.beginPath(); ctx.rect(bx - w / 2, top, w, h); ctx.fillStyle = W; ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    if (clim === "arid"){ if (big || e >= 3 && rnd() < 0.35){ ctx.arc(bx, top, w * 0.32, Math.PI, 2 * Math.PI); ctx.closePath(); } else { ctx.rect(bx - w / 2 - lw, top - lw * 1.5, w + 2 * lw, lw * 1.5); } }
+    else { const rh = sz * (clim === "tropical" ? 0.62 : clim === "continental" ? 0.6 : 0.42) * (big ? 1.3 : 1), ov = clim === "tropical" ? w * 0.18 : w * 0.06; ctx.moveTo(bx - w / 2 - ov, top); ctx.lineTo(bx, top - rh); ctx.lineTo(bx + w / 2 + ov, top); ctx.closePath(); }
+    ctx.fillStyle = R; ctx.fill(); ctx.stroke();
+    if (big && e >= 5){ ctx.beginPath(); ctx.arc(bx, top - sz * (clim === "arid" ? 0.34 : 0.6), Math.max(0.8 * d, sz * 0.08), 0, 2 * Math.PI); ctx.fillStyle = "#f2c94c"; ctx.fill(); } } // a gilded finial
+  if (lv >= 2 && e >= 4){ const fx = x + S * 0.55, fy = y - S * 0.38; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - S * 0.35); ctx.lineWidth = Math.max(0.8 * d, S * 0.03); ctx.strokeStyle = edge; ctx.stroke(); // a banner from Wealthy
+    ctx.beginPath(); ctx.moveTo(fx, fy - S * 0.35); ctx.lineTo(fx + S * 0.2, fy - S * 0.29); ctx.lineTo(fx, fy - S * 0.23); ctx.closePath(); ctx.fillStyle = hgRgb(HG_ICON_EC[e][1]); ctx.fill(); }
+  // its wonders: statues in the square, side by side (a count past three)
+  if (nw){ const h = S * 0.5, k = Math.min(3, nw), gapX = h * 0.42; for (let q = 0; q < k; q++) hgStatue(ctx, x + (q - (k - 1) / 2) * gapX, y + S * 0.18, h * (q === 0 ? 1 : 0.85), q === 0, d);
+    if (nw > 3){ ctx.font = `700 ${9 * d}px ui-sans-serif, -apple-system, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3 * d; ctx.strokeStyle = "rgba(10,12,20,.9)"; ctx.strokeText("×" + nw, x, y + S * 0.36); ctx.fillStyle = "#f2c94c"; ctx.fillText("×" + nw, x, y + S * 0.36); ctx.textAlign = "start"; } }
+}
 // on the map: a mark for each municipality, sized by level and coloured by the culture that holds it, ruins as grey crosses;
 // smaller ones only as you zoom in. The selected municipality's domain is outlined (owner: only when one is clicked).
 function hgMuniDraw(ctx, pj, cellPx, inView){
+  HG.wDrawn = null;
   if (!HG.res || !M || !(mapSt.showMuni || mapSt.places)) return; const mu = hgMu(); if (!mu || !mu.at.size) return; // each can be hidden from the Layers panel (owner, 2026-12-10)
   const r = HG.res, d = mapDpr, sel = mapSel >= 0 ? mu.at.get(mapSel) : null;
   if (sel && !sel.ruin && mapSt.showMuni){ // the domain's edge: every side of a domain hex that borders a hex outside it
@@ -11520,15 +11572,19 @@ function hgMuniDraw(ctx, pj, cellPx, inView){
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++){ const c = grid.get((gx + a) * 65536 + gy + b); if (c && c.some(p => Math.hypot(p[0] - x, p[1] - y) < gap)) return false; }
     const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); return true; };
   ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  const WC = new Map(); if (mapSt.places) for (const w of hgWonders()) WC.set(w.cell, (WC.get(w.cell) || 0) + 1); HG.wDrawn = new Set(); // wonders stand in their municipality
   for (const [v, e] of list){ if (!(e.ruin ? mapSt.places : mapSt.showMuni)) continue; /* ruins show with Places (owner, 2026-12-13) */ const lv = e.ruin ? 3 : e.lv, vis = lv; if (vis < minLv && e !== sel) continue;
-    for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel && !e.ruin)) continue; const R = [2.4, 3.3, 4.6, 6][lv] * d * sc, small = R < 2.6 * d;
+    for (const s of cellCentreScreen(pj, v)){ if (!inView(s) || (!free(s[0], s[1]) && e !== sel && !e.ruin)) continue; let R = [2.4, 3.3, 4.6, 6][lv] * d * sc; const small = R < 2.6 * d;
       if (e.ruin){ ctx.beginPath(); ctx.moveTo(s[0] - R, s[1] - R); ctx.lineTo(s[0] + R, s[1] + R); ctx.moveTo(s[0] + R, s[1] - R); ctx.lineTo(s[0] - R, s[1] + R);
         ctx.lineCap = "round"; ctx.strokeStyle = "rgba(10,12,20,.8)"; ctx.lineWidth = (small ? 2.6 : 3.5) * d; ctx.stroke(); ctx.strokeStyle = "#b9b2a6"; ctx.lineWidth = (small ? 1.1 : 1.6) * d; ctx.stroke(); }
+      else if (HG_ICON_LV[lv] * cellPx * d / 2 >= 7 * d){ const A = hgAccess(), ak = A && A.st ? A.st.get(e.n) || 0 : -1, c = ak > 0 ? HG_ACC_COL[ak] : ak === 0 ? [70, 72, 80] : hgCultureColor(e.cu), S = HG_ICON_LV[lv] * cellPx * d / 2, nw = WC.get(v) || 0;
+        ctx.save(); hgTownIcon(ctx, s[0], s[1], S, lv, e.ec, hgClimateOf(v), c, v, nw, d); ctx.restore(); ctx.textBaseline = "middle"; ctx.font = `600 ${11 * d}px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`; if (nw) HG.wDrawn.add(v); R = S * 0.9; }
       else { const A = hgAccess(), ak = A && A.st ? A.st.get(e.n) || 0 : -1, c = ak > 0 ? HG_ACC_COL[ak] : ak === 0 ? [70, 72, 80] : hgCultureColor(e.cu); ctx.beginPath(); if (lv >= 2) ctx.rect(s[0] - R, s[1] - R, 2 * R, 2 * R); else ctx.arc(s[0], s[1], R, 0, 2 * Math.PI);
         ctx.fillStyle = `rgb(${c.join(",")})`; ctx.fill();
         if (small){ ctx.lineWidth = 1 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); } // a plain dark edge when small: the light ring would only add noise
         else { ctx.lineWidth = 3.5 * d; ctx.strokeStyle = "rgba(10,12,20,.85)"; ctx.stroke(); ctx.lineWidth = 1.5 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); }
-        if (lv === 3 && !small){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); } }
+        if (lv === 3 && !small){ ctx.beginPath(); ctx.rect(s[0] - R - 2.5 * d, s[1] - R - 2.5 * d, 2 * R + 5 * d, 2 * R + 5 * d); ctx.lineWidth = 1.2 * d; ctx.strokeStyle = "#f6f1e6"; ctx.stroke(); }
+        if (WC.get(v)){ ctx.beginPath(); ctx.moveTo(s[0], s[1] - R * 0.75); ctx.lineTo(s[0] + R * 0.38, s[1] + R * 0.45); ctx.lineTo(s[0] - R * 0.38, s[1] + R * 0.45); ctx.closePath(); ctx.lineWidth = 1 * d; ctx.strokeStyle = "rgba(10,12,20,.9)"; ctx.stroke(); ctx.fillStyle = "#f2c94c"; ctx.fill(); HG.wDrawn.add(v); } } // a wonder: a gold obelisk set in the mark
       if (vis >= labelLv || e === sel){ const txt = (e.ruin ? "Ruins of " : "") + r.munis[e.n].name, x = s[0] + R + 4 * d, w = ctx.measureText(txt).width, h = 13 * d;
         if (e !== sel && labs.some(L => x < L[2] && x + w > L[0] && s[1] - h / 2 < L[3] && s[1] + h / 2 > L[1])) continue; labs.push([x, s[1] - h / 2, x + w, s[1] + h / 2]);
         const ek = e.ruin ? null : HG_EC_NAME[Math.floor(e.ec || 0)]; // names coloured by Economy level (owner, 2026-12-14); maroon and purple sit on a light halo to stay readable
