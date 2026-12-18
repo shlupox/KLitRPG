@@ -10028,7 +10028,17 @@ function hgCore(I, post, pre){
     // ---- municipalities (owner, 2026-12-09): see the Municipalities settings. Levels 0 Village, 1 Town, 2 City, 3 City-State ----
     const muOn = C.muniOn === "on" && farmOn;
     const MU = [], MAT = new Int32Array(nL).fill(-1); // every municipality founded; the one on each hex (living, or its ruins)
-    const DOM = SA(Int32Array, nL).fill(-1), DD = new Uint8Array(nL), PULL = new Float32Array(nL), MST = new Int32Array(nL); let mstamp = 0; // DOM: whose domain a hex is in; DD: hexes from it
+    const DOM = SA(Int32Array, nL).fill(-1), DD = new Uint8Array(nL), PULL = new Float32Array(nL), MST = new Int32Array(nL); let mstamp = 0;
+    // each municipality's hexes over land, ring by ring out to its Reach, kept from century to century (for speed, 2026-12-18): at MBO[n] in MBP, the
+    // number of rings, where each starts and where the last ends, then the hexes. Worked out again only when its Reach grows past what is kept
+    let MBP = new Int32Array(1 << 22), MBN = 0, MBO = new Int32Array(64), MBR = new Int32Array(64).fill(-1); const MBT = new Int32Array(nL), MBS = [];
+    const mbRings = (n, c, R) => { if (n >= MBO.length){ const a = new Int32Array(MU.length * 2), b = new Int32Array(MU.length * 2).fill(-1); a.set(MBO); b.set(MBR); MBO = a; MBR = b; }
+      if (MBR[n] >= R) return MBO[n];
+      const st = ++mstamp; MST[c] = st; MBT[0] = c; let a = 0, b = 1; MBS.length = 0; MBS.push(0);
+      for (let d = 0; d < R && a < b; d++){ const e0 = b; for (let q = a; q < e0; q++){ const u = MBT[q]; for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== st){ MST[v] = st; MBT[b++] = v; } } } a = e0; if (a < b) MBS.push(a); }
+      const nr = MBS.length, need = nr + 2 + b; if (MBN + need > MBP.length){ if (need * 4 > MBP.length) MBP = new Int32Array(need * 8); MBN = 0; MBR.fill(-1); } // full: start again
+      const o = MBN; MBP[o] = nr; for (let d = 0; d < nr; d++) MBP[o + 1 + d] = MBS[d]; MBP[o + 1 + nr] = b; MBP.set(MBT.subarray(0, b), o + nr + 2); MBN += need;
+      MBO[n] = o; MBR[n] = nr <= R ? 1e9 : R; return o; }; // DOM: whose domain a hex is in; DD: hexes from it
     const SIG = SA(Float32Array, nL).fill(-1), LK = new Float32Array(nL); // SIG: a domain hex's food as a scale on its own land's (−1: none); LK: the people its own land feeds
     const PULL2 = new Float32Array(nL), DOM2 = new Int32Array(nL).fill(-1), FUL = new Float32Array(nL), PST = new Int32Array(nL); let pstamp = 0; // the second-hardest pull on a hex, and by whom; how full a hex is for its land
     let KD = new Float64Array(64), TD = new Float64Array(64), muLive = 0; // each domain's food it can send its municipality (in people, after haul loss), and what the municipality needs
@@ -10085,11 +10095,9 @@ function hgCore(I, post, pre){
       DOM.fill(-1); PULL.fill(0); DOM2.fill(-1); PULL2.fill(0); muLive = 0;
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue; muLive++;
         const q = muPs(m), t = Math.max(1, T[m.i]), Rr = Math.max(0, Math.min(30, muSize(q, t, REACH))), R = Math.floor(Rr + 1e-9), fall = Math.max(0, q.pullFall); m.reach = Rr;
-        const st = ++mstamp; MST[m.i] = st; let fr = [m.i];
-        for (let d = 0; d <= R && fr.length; d++){ const nx = [], p = t / Math.pow(1 + d, fall);
-          for (const u of fr){ if (p > PULL[u]){ PULL2[u] = PULL[u]; DOM2[u] = DOM[u]; PULL[u] = p; DOM[u] = n; DD[u] = d; } else if (p > PULL2[u]){ PULL2[u] = p; DOM2[u] = n; }
-            if (d < R) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== st){ MST[v] = st; nx.push(v); } } }
-          fr = nx; } }
+        const o = mbRings(n, m.i, R), nr = Math.min(MBP[o], R + 1), hb = o + MBP[o] + 2;
+        for (let d = 0; d < nr; d++){ const p = t / Math.pow(1 + d, fall), q1 = hb + MBP[o + 2 + d];
+          for (let q = hb + MBP[o + 1 + d]; q < q1; q++){ const u = MBP[q]; if (p > PULL[u]){ PULL2[u] = PULL[u]; DOM2[u] = DOM[u]; PULL[u] = p; DOM[u] = n; DD[u] = d; } else if (p > PULL2[u]){ PULL2[u] = p; DOM2[u] = n; } } } }
       // a municipality holding its own hex inside a larger one's Reach counts within it, for the accounts (the larger one pulling hardest there after itself)
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue; const p = DOM[m.i] === n ? DOM2[m.i] : -1; m.par = p >= 0 && T[MU[p].i] > T[m.i] ? p : -1; }
       if (KD.length < MU.length){ KD = new Float64Array(MU.length * 2); TD = new Float64Array(MU.length * 2); }
@@ -10645,7 +10653,6 @@ function hgCore(I, post, pre){
       // expansion: a crowded hex sends one band, a cross-section of its people, to a neighbouring hex with room for it, or across
       // the water. Its ruler decides when (settler pressure against what the hex feeds its people, on average) and how many.
       if (muLive && passed(y, BL)) muGravity(BL); // once per Blending interval, at the rate for that span (for speed)
-      const bsp = [];
       // where each crowded hex's band goes (hgkScout1, over the threads, all from the step's start; see there): empty land, or settled land where
       // its mix has room (Settle among others). Scouts look first at the hexes at the culture's Distance preference (a ring of hexes that many
       // away over land), from a random place in the ring, and take the one with the most room for the band; if none there has room, one ring
@@ -10658,8 +10665,8 @@ function hgCore(I, post, pre){
       if (!C.hgSerialScout) pool.run("hgkScout", hgkScout, nL, {y});
       const go = (i, w) => { if (w < 0){ idle[i] = y + HG_IDLE; return; } // nowhere to go: look again in a while
         const q = QH(i), k = RU[i], t = T[i], f = Math.min(q.shareMax, q.share) / 100, band = t * f;
-        bsp.length = 0; each(i, s => bsp.push(s));
-        for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; } iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
+        const bi = i * NS, bw = w * NS; for (let h = 0; h < 2; h++) for (let m = h ? mHi[i] : mLo[i]; m; m &= m - 1){ const s = (h ? 63 : 31) - Math.clz32(m & -m), v = P[bi + s] * f; P[bi + s] -= v; inc[bw + s] += v; }
+        iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
         lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); } };
       let nR = 0;
