@@ -9839,15 +9839,20 @@ function hgCore(I, post, pre){
       for (const [t] of sub){ const o = LG[t]; (o.sub || (o.sub = [])).includes(k) || o.sub.push(k); }
       lgEnd(k, y, "died"); L.into = [...sub].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 3); return true; };
     // a set of hexes as parts: connected over land and over water within reach; then any part wider than lim hops halved around its two farthest hexes
-    const lgParts = (hexes, wr, lim) => { const set = new Set(hexes), seen = new Map(), parts = [];
-      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && set.has(v)) fn(v); } const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (set.has(v)) fn(v); } };
-      const bfs = (src, inPart) => { const d = new Map(); let q = src.slice(), far = src[0]; for (const s0 of src) d.set(s0, 0);
-        while (q.length){ const nq = []; for (const u of q){ far = u; nbrs(u, v => { if (inPart(v) && !d.has(v)){ d.set(v, d.get(u) + 1); nq.push(v); } }); } q = nq; } return {d, far}; };
-      for (const s0 of hexes){ if (seen.has(s0)) continue; const id = parts.length, h = []; const r = bfs([s0], v => !seen.has(v)); for (const v of r.d.keys()){ seen.set(v, id); h.push(v); } parts.push(h); }
+    // (marks in typed arrays rather than Sets and Maps, the same hexes in the same order: for speed, 2026-12-18)
+    const LPA = new Int32Array(nL), LPB = new Int32Array(nL), LPC = new Int32Array(nL), LD1 = new Int32Array(nL), LS1 = new Int32Array(nL), LD2 = new Int32Array(nL), LS2 = new Int32Array(nL); let lpSt = 0;
+    const lgParts = (hexes, wr, lim) => { const s = ++lpSt, parts = []; for (const v of hexes) LPA[v] = s;
+      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && LPA[v] === s) fn(v); } const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (LPA[v] === s) fn(v); } };
+      // from s0 outward within the part: the hexes in the order reached (D their hops, where DS holds st), and the last reached
+      const bfs = (s0, inPart, D, DS) => { const st = ++lpSt, ord = [s0]; DS[s0] = st; D[s0] = 0; let far = s0, a = 0;
+        while (a < ord.length){ const b = ord.length; for (let q = a; q < b; q++){ const u = ord[q]; far = u; nbrs(u, v => { if (inPart(v) && DS[v] !== st){ DS[v] = st; D[v] = D[u] + 1; ord.push(v); } }); } a = b; }
+        return {ord, far, st}; };
+      for (const s0 of hexes){ if (LPB[s0] === s) continue; const h = bfs(s0, v => LPB[v] !== s, LD2, LS2).ord; for (const v of h) LPB[v] = s; parts.push(h); }
       if (!(lim > 0)) return parts;
-      const out = []; for (const h of parts){ if (h.length < 4){ out.push(h); continue; } const ps = new Set(h), inP = v => ps.has(v);
-        const A = bfs([h[0]], inP).far, rA = bfs([A], inP), B = rA.far, span = rA.d.get(B);
-        if (!(span > lim)){ out.push(h); continue; } const rB = bfs([B], inP).d, ha = [], hb = []; for (const v of h) ((rA.d.get(v) ?? 1e9) <= (rB.get(v) ?? 1e9) ? ha : hb).push(v); out.push(ha, hb); }
+      const out = []; for (const h of parts){ if (h.length < 4){ out.push(h); continue; } const ps = ++lpSt; for (const v of h) LPC[v] = ps; const inP = v => LPC[v] === ps;
+        const A = bfs(h[0], inP, LD1, LS1).far, rA = bfs(A, inP, LD1, LS1), B = rA.far, span = LD1[B];
+        if (!(span > lim)){ out.push(h); continue; } const rB = bfs(B, inP, LD2, LS2), ha = [], hb = [];
+        for (const v of h) ((LS1[v] === rA.st ? LD1[v] : 1e9) <= (LS2[v] === rB.st ? LD2[v] : 1e9) ? ha : hb).push(v); out.push(ha, hb); }
       return out; };
     // a set of hexes' speakers of k
     const lgX = (k, h) => { let x = 0; for (const i of h){ const b = i * LMAX; for (let z = 0; z < LGN[i]; z++) if (LGK[b + z] === k) x += LGV[b + z]; } return x; };
@@ -10348,20 +10353,19 @@ function hgCore(I, post, pre){
       // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
       const kmDay = C.tradeFoot * 1.609344, half = C.tradeDays / 2, MD = new Float32Array(NM); for (let n = 0; n < NM; n++) MD[n] = MU[n].end == null ? seaDaysMu(n) : 0; // each municipality's ships: its Days at sea
       const CST = new Float64Array(nL); for (let i = 0; i < nL; i++) CST[i] = I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity; // (each hex's once, for speed)
-      const cost = i => CST[i];
       tg.fill(Infinity); town.fill(-1); tpar.fill(-1); tdone.fill(0); const hp = new MinHeap();
       for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; hp.push(0, m.i); }
-      while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = cost(u), gu = tg[u];
-        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + cost(v)) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
-        const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(I.foot[v] > 0)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
+      while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = CST[u], gu = tg[u];
+        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + CST[v]) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
+        const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(CST[v] < Infinity)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
       // neighbours: where two market areas meet, the quickest way across
       const ek = new Map(), EA = [], EB = [], ED = [], EU = [], EV = [];
       const meet = (u, v, step) => { const a = town[u], b = town[v]; if (b < 0 || a === b) return; const d = tg[u] + step + tg[v]; if (d > C.tradeDays) return;
         const key = a < b ? a * NM + b : b * NM + a, x = ek.get(key);
         if (x === undefined){ ek.set(key, EA.length); EA.push(a); EB.push(b); ED.push(d); EU.push(u); EV.push(v); }
         else if (d < ED[x]){ ED[x] = d; EA[x] = a; EB[x] = b; EU[x] = u; EV[x] = v; } };
-      for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = cost(u);
-        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + cost(v)) / 2); }
+      for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = CST[u];
+        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + CST[v]) / 2); }
         const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) meet(u, sea[z], seaT[z] + 0.5); } // each way by its own winds
       const NE = EA.length, EDA = SA(Float64Array, NE), deg = SA(Int32Array, NM + 1); EDA.set(ED); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
       for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
