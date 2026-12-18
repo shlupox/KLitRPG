@@ -9604,7 +9604,16 @@ function hgkWander(K, i0, i1, a){ const {T, P, CPT, EK, FM, WGD, WGS, WGV, mLo, 
     for (let c = 0; c < 3; c++){ const x = hgkWanderTo(K, i, mi, dl, y, 2 + c * 5); if (x < 0 || x === i || !(EK[x] > 0)) continue; const h = FM[s * nL + x]; if (!(h > 0)) continue;
       const w = Math.pow(h, CPT[o + X.wanderPull]); tot += w; if (hgkHash(sw, y, i, 6 + c * 5) * tot < w) best = x; } // it chooses among 3 places by its habitat there
     if (best >= 0){ WGD[i] = best; WGS[i] = s; WGV[i] = v; } } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkWanderTo, hgkWander];
+// the people a hex's land feeds as it is peopled (ownK in hgCore), into OKA: domain hexes (a.dom), else those with a.fMin people or more
+function hgkOwnK(K, i0, i1, a){ const {T, OKA, RU, DOM} = K, dom = a.dom, fMin = a.fMin;
+  for (let i = i0; i < i1; i++){ const t = T[i]; if (!(t > 0) || (dom ? DOM[i] < 0 : !(t >= fMin))) continue; OKA[i] = hgkFood(K, RU[i] + 1, i) * hgkKb(K, i, i) / t; } }
+// farming's discovery (see hgCore): FDC[j] marks the cultures (by slot) in the j-th richest farmland hex whose draw would discover it at a.pf
+function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K, CMAX = K.CMAX, NP = K.NP, ff = K.PX.farmFind, fs = K.PX.farmScale, sd = K.seed ^ 0x2545f491;
+  for (let j = j0; j < j1; j++){ const i = FOD[j], b = i * CMAX; let m = 0;
+    for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
+      if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
+    FDC[j] = m; } }
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkWanderTo, hgkWander, hgkOwnK, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -9948,11 +9957,15 @@ function hgCore(I, post, pre){
       const o = {...eb}; for (const mk in m){ const k = mk[0] === "=" ? mk.slice(1) : mk; if (!(k in eb)) continue; let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); o[k] = v; } return o; };
     // a culture's settings after drift: only the settings its dials drive can change (for speed; the same as eff)
     const DRIVEN = [...new Set(cgAxes().flatMap(ax => ax.vars))];
-    const reEff = (ps, m) => { for (const k of DRIVEN){ let v = parVal(C[k], k, m); if (PCTS.has(k)) v = Math.min(100, v); if (CAP1.has(k)) v = Math.min(1, v); ps[k] = v; } };
+    // (for speed, 2026-12-18: parVal's lookups with their keys made once)
+    const DRV = DRIVEN.map(k => ({k, eq: "=" + k, b: C[k], pct: PCTS.has(k), cap: CAP1.has(k), j: PX[k] ?? -1}));
+    const reEff = (ps, m) => { for (const d of DRV){ let x = d.b; const s = m[d.eq]; if (s) for (const [v, w] of s) x += (v - x) * w; x *= m[d.k] ?? 1; if (d.pct) x = Math.min(100, x); if (d.cap) x = Math.min(1, x); ps[d.k] = x; } };
+    const cuRowD = k => { const q = CU[k].ps, o = (k + 1) * NP; for (const d of DRV) if (d.j >= 0) CPT[o + d.j] = +q[d.k]; }; // cuRow after drift: only the settings dials drive change
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     cuRow(-1);
     const farmRnd = mulberry(C.seed * 2654435 + 97);
     const farmOrder = Array.from({length: nL}, (_, i) => i).filter(i => peA[i] > 0).sort((a, b) => peA[b] - peA[a]); // richest farmland first
+    let FEL = SA(Uint8Array, 64); const FDC = SA(Int32Array, farmOrder.length); // (hgkFarm: the cultures that can still discover farming; each hex's discoveries)
     const farmStart = (k, y, i, from = -1) => { const c = CU[k]; c.farms = 1; cuRow(k); c.farmYear = y; c.farmCell = i >= 0 ? landList[i] : -1; c.farmFrom = from; c.farmLearn = from >= 0 ? y + Math.max(0, C.farmLearn) : 0; events.push({y, kind: "farming", culture: k, cell: c.farmCell, from});
       if (from < 0) wonder("farming", "First discovery of farming", y, c.farmCell >= 0 ? c.farmCell : c.cell, -1, k); };
     // The ruling culture of each hex (owner, 2026-12-07): the culture with the most people there rules it, and a tie keeps the
@@ -10004,6 +10017,7 @@ function hgCore(I, post, pre){
         return q[keys[k - 1]] + (q[keys[k]] - q[keys[k - 1]]) * Math.max(0, Math.min(1, (Math.log(t) - lo) / (hi - lo))); }
       return q[keys[3]]; };
     const topC = i => { const b = i * CMAX; let best = -1, bx = 0; for (let z = 0; z < CN[i]; z++) if (CV[b + z] > bx){ bx = CV[b + z]; best = CK[b + z]; } return bx >= 1 ? best : -1; }; // most people
+    const OKA = SA(Float64Array, nL); // ownK for many hexes at once (hgkOwnK, over the threads)
     const ownK = i => { const fo = foodR(i, RU[i]); let w = 0; each(i, s => { w += P[i * NS + s] * fm[s][i]; }); return T[i] > 0 ? fo * w / T[i] : 0; }; // the people its land feeds, as it is peopled
     // every settled hex of a domain is ruled by the municipality's culture, whoever lives there (owner, 2026-12-09)
     const domRule = () => { if (!muLive) return; for (let i = 0; i < nL; i++){ const d = DOM[i]; if (d >= 0 && CN[i] && MU[d].cu >= 0) RU[i] = MU[d].cu; } };
@@ -10021,7 +10035,8 @@ function hgCore(I, post, pre){
       const near = (i0, R) => { MST[i0] = ms; let fr = [i0]; for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== ms){ MST[v] = ms; nx.push(v); } } fr = nx; } };
       for (const m of MU) if (m.end == null) near(m.i, m.gap ?? C.muniGap);
       let fMin = Infinity; for (const c of CU) if (!c.dead && c.farms && c.ps.foundMin < fMin) fMin = c.ps.foundMin; fMin = Math.max(1, fMin); // only hexes some farming culture could found in need their fullness
-      for (let i = 0; i < nL; i++){ FUL[i] = 0; SWV[i] = 0; if (T[i] >= fMin){ const K = ownK(i); FUL[i] = K > 0 ? T[i] / K : 0; SWV[i] = T[i] * SITE[i]; } }
+      pool.run("hgkOwnK", hgkOwnK, nL, {dom: 0, fMin}); // (OKA: ownK, over the threads)
+      for (let i = 0; i < nL; i++){ FUL[i] = 0; SWV[i] = 0; if (T[i] >= fMin){ const K = OKA[i]; FUL[i] = K > 0 ? T[i] / K : 0; SWV[i] = T[i] * SITE[i]; } }
       // Spacing follows the site (owner, 2026-12-15): Spacing × √(Spacing worth ÷ the site's worth), from 1 hex to 3 × Spacing
       const gapOf = i => C.foundRef > 0 && SWV[i] > 0 ? Math.max(1, Math.min(3 * Math.max(1, C.muniGap), Math.round(Math.max(1, C.muniGap) * Math.sqrt(C.foundRef / SWV[i])))) : Math.max(1, C.muniGap), cand = [];
       const peak = i0 => { const st = ++pstamp, R = gapOf(i0); PST[i0] = st; let fr = [i0];
@@ -10313,10 +10328,11 @@ function hgCore(I, post, pre){
       // the municipality uses its share (rounded up) and can trade or craft the rest (owner, 2026-12-12)
       const SRN = [], SRG = [], SRX = []; // the sources of gated precious stones: municipality, stone, units
       if (STK.length < NM * NG){ const a = new Float64Array(NM * NG * 2); a.set(STK); STK = a; }
+      pool.run("hgkOwnK", hgkOwnK, nL, {dom: 1, fMin: 0}); // (OKA: ownK for every domain hex, over the threads)
       const RAW = new Float64Array(NM * NG), U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = SA(Float64Array, NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
       const ACC = new Uint8Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM), HUN = new Float64Array(NM);
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
-        if (T[i] > 0){ POP[n] += T[i]; const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
+        if (T[i] > 0){ POP[n] += T[i]; const K = OKA[i]; if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
         for (let z = I.resS[i]; z < I.resS[i + 1]; z++){ const g = I.resG[z], x = Math.round(I.resX[z] * 15); if (!(x > 0)) continue;
           if (GEMZ[g] && !knows(MU[n].cu, KG[g])){ kUse(MU[n].cu, KG[g]); continue; } /* a stone its culture can't mine yet: left in the ground */ if (GATED[g]){ SRN.push(n); SRG.push(g); SRX.push(x); } else RAW[b + g] += x; } } // a gated precious stone: one source, mined below if paid for
       const live = []; for (let n = 0; n < NM; n++) if (MU[n].end == null) live.push(n);
@@ -10536,18 +10552,21 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0]}); } // (hgScoutSeed: for tests)
+        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0]}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
       // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
       // culture discovering it (a culture still learning it from others also counts as discovering it then: its learning period ends)
       if (farmOn && y >= farmAt && !(farmHold && y < farmAt)) CU.forEach((c, k) => { if (!c.farms) farmStart(k, Math.max(farmAt, c.born), -1); });
       if (farmOn && passed(y, 100) && y < farmAt && y >= farmRes && !(farmHold && y < farmAt) && C.farmPct > 0){ const done = new Set(); let pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
-        // for speed (2026-12-18): which cultures can still discover it, worked out once; the search ends when none is left
-        const el = new Uint8Array(CU.length); let nel = 0; CU.forEach((c, k) => { if (!(c.farms && !(c.farmLearn > y))){ el[k] = 1; nel++; } });
-        for (const i of farmOrder){ if (peA[i] <= 0 || !nel) break; const b = i * CMAX;
-          for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !el[k]) continue; const c = CU[k];
-            if (peA[i] < c.ps.farmFind / Math.max(1e-9, c.ps.farmScale) || farmRnd() >= pf) continue; done.add(k); el[k] = 0; nel--; farmFound++; pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
+        // for speed (2026-12-18): which cultures can still discover it, worked out once; each hex's draws over the threads (hgkFarm: those that
+        // would discover it at this century's chance), then taken richest farmland first, each discovery making the next less likely
+        if (FEL.length < CU.length){ FEL = SA(Uint8Array, CU.length * 2); pool.set("FEL", FEL); } FEL.fill(0); let nel = 0; CU.forEach((c, k) => { if (!(c.farms && !(c.farmLearn > y))){ FEL[k] = 1; nel++; } });
+        if (nel) pool.run("hgkFarm", hgkFarm, farmOrder.length, {y, pf});
+        const sd = (C.seed + (C.hgScoutSeed || 0)) ^ 0x2545f491;
+        for (let j = 0; j < farmOrder.length && nel; j++){ const m = FDC[j]; if (!m) continue; const i = farmOrder[j], b = i * CMAX;
+          for (let z = 0; z < CN[i]; z++){ if (!(m & (1 << z))) continue; const k = CK[b + z]; if (!FEL[k] || hgkHash(sd, y, i, k) >= pf) continue; const c = CU[k];
+            done.add(k); FEL[k] = 0; nel--; farmFound++; pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
             if (c.farms){ c.farmLearn = 0; c.farmOwn = y; events.push({y, kind: "farming", culture: k, cell: landList[i], from: -1, own: true}); } else farmStart(k, y, i); } } }
       // ...or learns it from a farming culture: people living in a hex a farming culture rules bring farming to their whole culture. Each
       // century a farming culture teaches at most C.farmTeach cultures, and one that learned it from others teaches no one until its
@@ -10630,7 +10649,7 @@ function hgCore(I, post, pre){
           if (CN[i] && T[i] >= 1){ const cp = I.comp[i]; if (I.compBig[cp] && !CSEEN[cp]){ CSEEN[cp] = 1; momentAll(y, 12, i, -1, topC(i)); } // people reach a new continent
             const kp = I.kop[i]; if (!KSEEN[kp]){ KSEEN[kp] = 1; momentAll(y, 13, i, -1, kp); } } } // ...or a new climate
         for (let k = 0; k < LI.length; k++) if (LI[k] >= 0) CU[k].lastI = LI[k];
-        CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); ftPack(k); cuRow(k); }); updEK(); }
+        CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); ftPack(k); cuRowD(k); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
     }
