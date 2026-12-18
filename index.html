@@ -9536,8 +9536,12 @@ function hgkTrade(K, j0, j1, a){ const {TDEG: deg, TADJN: adjN, TADJE: adjE, TED
       const du = dist[u], ku = key[u]; for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = du + EDA[e], nk = ku + ELD[e]; if (nd <= TR && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
     TOC[j] = c; TOP.set(pe.subarray(0, NM), o); } }
 // expansion's scouting (see hgCore): a number in [0, 1) for hex i in year y, the same on every thread
-function hgkHash(s, a, b, c){ let h = Math.imul(s ^ 0x9e3779b9, 0x85ebca6b) ^ a; h = Math.imul(h ^ (h >>> 16), 0x7feb352d) ^ b; h = Math.imul(h ^ (h >>> 15), 0x846ca68b) ^ c;
-  h = Math.imul(h ^ (h >>> 16), 0x7feb352d); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
+// (each input fully mixed in turn, so draws that differ only in c are as good as independent)
+function hgkHash(s, a, b, c){ let h = s | 0;
+  h = Math.imul(h ^ a, 0x9e3779b1); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
+  h = Math.imul(h ^ b, 0xc2b2ae35); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
+  h = Math.imul(h ^ c, 0x27d4eb2f); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296; }
 // what a band from hex i would find at hex x: the people its species would have fed there under its culture k, less what is held there
 function hgkKb(K, i, x){ const P = K.P, FM = K.FM, NS = K.NS, nL = K.nL; let Kb = 0;
   for (let m = K.mLo[i]; m; m &= m - 1){ const s = 31 - Math.clz32(m & -m); Kb += P[i * NS + s] * FM[s * nL + x]; }
@@ -9574,7 +9578,33 @@ function hgkScout1(K, i, y, salt){ const {T, CPT, HK, EK, incT, nb, RPT, RP} = K
       const lo = T[x] > 0 ? need : 0; if (hgkRoom(K, i, x, lo, k, t, jw) > lo){ w = x; break; } } }
   return w; }
 function hgkScout(K, i0, i1, a){ const PW = K.PW; for (let i = i0; i < i1; i++) PW[i] = hgkScout1(K, i, a.y, 0); }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkRoom, hgkRings, hgkScout1, hgkScout];
+// wandering (see wanderAll in hgCore): where a group from hex i ends up, from its draws c0 to c0 + 3. A random bearing and a distance drawn
+// around the Wander distance mi (an exponential spread, up to 10×); it walks toward that point over land, and across the sea within dl
+// Days at sea, and stops where the way runs out
+function hgkWanderTo(K, i, mi, dl, y, c0){ const XYZ = K.XYZ, nb = K.nb, sea = K.sea, seaS = K.seaS, seaT = K.seaT, hexMi = K.hexMi, sw = K.seed ^ 0x5bd1e995;
+  const d = Math.min(10 * mi, -Math.log(1 - hgkHash(sw, y, i, c0)) * mi) / hexMi; if (d < 1) return -1;
+  const px = XYZ[i * 3], py = XYZ[i * 3 + 1], pz = XYZ[i * 3 + 2]; let ux = hgkHash(sw, y, i, c0 + 1) * 2 - 1, uy = hgkHash(sw, y, i, c0 + 2) * 2 - 1, uz = hgkHash(sw, y, i, c0 + 3) * 2 - 1; const dp = ux * px + uy * py + uz * pz;
+  ux -= dp * px; uy -= dp * py; uz -= dp * pz; const ul = Math.hypot(ux, uy, uz) || 1, th = Math.min(Math.PI, d * hexMi * 1.609344 / 6371), c = Math.cos(th), sn = Math.sin(th) / ul;
+  const tx = c * px + sn * ux, ty = c * py + sn * uy, tz = c * pz + sn * uz;
+  let u = i, cur = XYZ[i * 3] * tx + XYZ[i * 3 + 1] * ty + XYZ[i * 3 + 2] * tz, steps = 0;
+  while (steps < d){ let bx = -1, bd = cur, bc = 1;
+    for (let k = 0; k < 6; k++){ const v = nb[u * 6 + k]; if (v >= 0){ const dv = XYZ[v * 3] * tx + XYZ[v * 3 + 1] * ty + XYZ[v * 3 + 2] * tz; if (dv > bd){ bd = dv; bx = v; bc = 1; } } }
+    for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z], dv = XYZ[v * 3] * tx + XYZ[v * 3 + 1] * ty + XYZ[v * 3 + 2] * tz; if (dv > bd){ bd = dv; bx = v; bc = Math.max(1, seaT[z] * K.tradeBoat / hexMi); } }
+    if (bx < 0) break; u = bx; cur = bd; steps += bc; }
+  return u; }
+// each hex's group this blending interval, if it sends one (a.p of the settled hexes do): WGD[i] where it goes (-1 none), WGS[i] its species, WGV[i] how many
+function hgkWander(K, i0, i1, a){ const {T, P, CPT, EK, FM, WGD, WGS, WGV, mLo, mHi} = K, NS = K.NS, nL = K.nL, NP = K.NP, X = K.PX, y = a.y, p = a.p, sw = K.seed ^ 0x5bd1e995;
+  for (let i = i0; i < i1; i++){ WGD[i] = -1; if (!(T[i] >= 2) || hgkHash(sw, y, i, 0) >= p) continue;
+    const o = (K.RU[i] + 1) * NP, rate = hgkPerBlend(CPT[o + X.wander], a.BL), mi = CPT[o + X.wanderMi]; if (!(rate > 0) || !(mi > 0)) continue;
+    let r = hgkHash(sw, y, i, 1) * T[i], s = -1; // the group's species, drawn by its people
+    for (let m = mLo[i]; m && s < 0; m &= m - 1){ const q = 31 - Math.clz32(m & -m); r -= P[i * NS + q]; if (r <= 0) s = q; }
+    for (let m = mHi[i]; m && s < 0; m &= m - 1){ const q = 63 - Math.clz32(m & -m); r -= P[i * NS + q]; if (r <= 0) s = q; } if (s < 0) continue;
+    const v = Math.min(rate * T[i] / p, 0.5 * P[i * NS + s]); if (!(v >= 1)) continue;
+    const n = K.DOM[i], dl = (n >= 0 ? K.MSD[n] : K.SEAD0) * CPT[o + X.seaX]; let best = -1, tot = 0;
+    for (let c = 0; c < 3; c++){ const x = hgkWanderTo(K, i, mi, dl, y, 2 + c * 5); if (x < 0 || x === i || !(EK[x] > 0)) continue; const h = FM[s * nL + x]; if (!(h > 0)) continue;
+      const w = Math.pow(h, CPT[o + X.wanderPull]); tot += w; if (hgkHash(sw, y, i, 6 + c * 5) * tot < w) best = x; } // it chooses among 3 places by its habitat there
+    if (best >= 0){ WGD[i] = best; WGS[i] = s; WGV[i] = v; } } }
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkWanderTo, hgkWander];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10489,30 +10519,13 @@ function hgCore(I, post, pre){
       let n = CN[a]; for (let z = 0; z < n; z++){ GK[z] = CK[a * CMAX + z]; GV[z] = CV[a * CMAX + z] * g; } for (let z = 0; z < n; z++){ cadd(a, GK[z], -GV[z]); cadd(b, GK[z], GV[z]); } prune(a);
       n = LGN[a]; for (let z = 0; z < n; z++){ GK[z] = LGK[a * LMAX + z]; GV[z] = LGV[a * LMAX + z] * g; } for (let z = 0; z < n; z++){ ladd(a, GK[z], -GV[z]); ladd(b, GK[z], GV[z]); }
       if (RU[b] < 0) rule(b); if (!(T[a] >= 1)) rule(a); return moved; };
-    // where a group from hex i ends up: a random bearing and a distance drawn around the Wander distance (an exponential spread, up to 10×);
-    // it walks toward that point over land, and across the sea within the hex's Days at sea, and stops where the way runs out
-    const wRnd = mulberry(C.seed * 7331 + 29), XYZ = I.xyz;
-    const wanderTo = (i, mi, dl) => { const d = Math.min(10 * mi, -Math.log(1 - wRnd()) * mi) / hexMi; if (d < 1) return -1;
-      const px = XYZ[i * 3], py = XYZ[i * 3 + 1], pz = XYZ[i * 3 + 2]; let ux = wRnd() * 2 - 1, uy = wRnd() * 2 - 1, uz = wRnd() * 2 - 1; const dp = ux * px + uy * py + uz * pz;
-      ux -= dp * px; uy -= dp * py; uz -= dp * pz; const ul = Math.hypot(ux, uy, uz) || 1, th = Math.min(Math.PI, d * hexMi * 1.609344 / 6371), c = Math.cos(th), sn = Math.sin(th) / ul;
-      const tx = c * px + sn * ux, ty = c * py + sn * uy, tz = c * pz + sn * uz, dot = v => XYZ[v * 3] * tx + XYZ[v * 3 + 1] * ty + XYZ[v * 3 + 2] * tz;
-      let u = i, cur = dot(i), steps = 0;
-      while (steps < d){ let bx = -1, bd = cur, bc = 1;
-        for (let k = 0; k < 6; k++){ const v = nb[u * 6 + k]; if (v >= 0){ const dv = dot(v); if (dv > bd){ bd = dv; bx = v; bc = 1; } } }
-        for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z], dv = dot(v); if (dv > bd){ bd = dv; bx = v; bc = Math.max(1, seaT[z] * C.tradeBoat / hexMi); } }
-        if (bx < 0) break; u = bx; cur = bd; steps += bc; }
-      return u; };
     // each blending interval about this many groups set out, from hexes drawn at random; each carries a matching share, so every hex sends
-    // Wandering of its people on average. A group is of one species, drawn by its people, and chooses among 3 places by its habitat there
-    const WGOAL = 30000;
-    const wanderAll = () => { let settled = 0; for (let i = 0; i < nL; i++) if (T[i] >= 2) settled++; if (!settled) return; const p = Math.min(1, WGOAL / settled);
-      for (let i = 0; i < nL; i++){ if (!(T[i] >= 2) || wRnd() >= p) continue; const q = QH(i), rate = perBlend(q.wander); if (!(rate > 0) || !(q.wanderMi > 0)) continue;
-        let r = wRnd() * T[i], s = -1; each(i, k => { if (s < 0){ r -= P[i * NS + k]; if (r <= 0) s = k; } }); if (s < 0) continue;
-        const v = Math.min(rate * T[i] / p, 0.5 * P[i * NS + s]); if (!(v >= 1)) continue;
-        const dl = seaDaysAt(i, q); let best = -1, tot = 0;
-        for (let c = 0; c < 3; c++){ const x = wanderTo(i, q.wanderMi, dl); if (x < 0 || x === i || !(EK[x] > 0)) continue; const h = fm[s][x]; if (!(h > 0)) continue;
-          const w = Math.pow(h, q.wanderPull); tot += w; if (wRnd() * tot < w) best = x; }
-        if (best >= 0) moveGroup(i, best, s, v); } };
+    // Wandering of its people on average. A group is of one species, drawn by its people, and chooses among 3 places by its habitat there.
+    // Where each goes is worked out over the threads (hgkWander, from the interval's start; owner, 2026-12-18, for speed), then they go in turn
+    const WGOAL = 30000, WGD = SA(Int32Array, nL), WGS = SA(Int32Array, nL), WGV = SA(Float64Array, nL);
+    const wanderAll = y => { let settled = 0; for (let i = 0; i < nL; i++) if (T[i] >= 2) settled++; if (!settled) return;
+      pool.run("hgkWander", hgkWander, nL, {y, p: Math.min(1, WGOAL / settled), BL});
+      for (let i = 0; i < nL; i++){ const x = WGD[i]; if (x >= 0) moveGroup(i, x, WGS[i], WGV[i]); } };
     const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     let farmFound = 0; // independent discoveries of farming so far: each makes the next less likely (Discovery chance × Each further discovery^this)
@@ -10523,7 +10536,7 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0]}); } // (hgScoutSeed: for tests)
+        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0]}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
       // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
@@ -10598,7 +10611,7 @@ function hgCore(I, post, pre){
       // (hgkMixA and hgkMixB, over the threads: each hex works out what it sends and receives from copies made first, so all can work at once)
       if (blend){ pool.run("hgkMixA", hgkMixA, nL, {BL}); pool.run("hgkMixB", hgkMixB, nL, {BL}); }
       // wandering (owner, 2026-12-14): small groups set out whatever the crowding and join hexes far off
-      if (blend) wanderAll();
+      if (blend) wanderAll(y);
       // species normalization: each hex's species (those above the minimum share) move part of the way toward their split by birth rate (× their
       // habitat multiplier in the hex, with Normalize toward on habitat; owner, 2026-12-14), their total unchanged.
       // Assimilation: in each hex, part of every other culture's people take up the ruling culture, their species unchanged.
