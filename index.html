@@ -9458,6 +9458,7 @@ function hgCore(I, post){
   const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
   // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
   const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(rsLen); let stamp = 0;
+  const RPT = new Int32Array(nL), RPO = new Int32Array(nL), RP_MAX = 1 << 23; let RP = new Int32Array(1 << 16), rpN = 0; // each hex's rings, kept (up to 32 MB)
   const idle = new Int32Array(nL); // a crowded hex that found nowhere to settle waits until this year to look again
     // the run: people per hex and species, with a bitmask of who is there
     const P = new Float32Array(nL * NS), T = new Float32Array(nL), mLo = new Uint32Array(nL), mHi = new Uint32Array(nL);
@@ -9485,7 +9486,15 @@ function hgCore(I, post){
       let lo = 0; for (let z = 1; z < n; z++) if (CV[b + z] < CV[b + lo]) lo = z;
       if (x <= CV[b + lo]){ CV[b + closest(i, k)] += x; return; }
       const dk = CK[b + lo], dx = CV[b + lo]; CK[b + lo] = k; CV[b + lo] = x; CV[b + closest(i, dk)] += dx; };
-    const closest = (i, d) => { const b = i * CMAX, fd = CU[d].ft; let best = -1, bm = -1;
+    // for speed (2026-12-18): each culture's active features packed 4 bits a dial (feature + 1, 0 for none) in FCA, and in FZA a bit
+    // for each dial it has a feature on, so counting the features two cultures share is a few bit operations (up to 8 dials of up to 15 features)
+    const FPACK = cgAxes().length <= 8 && cgAxes().every(ax => ax.features.length < 15); let FCA = new Int32Array(1024), FZA = new Int32Array(1024);
+    const ftPack = k => { if (!FPACK) return; if (k >= FCA.length){ const a = new Int32Array(FCA.length * 2), z = new Int32Array(FCA.length * 2); a.set(FCA); z.set(FZA); FCA = a; FZA = z; }
+      const f = CU[k].ft; let c = 0; for (let a = 0; a < f.length; a++) c |= (f[a] + 1) << (4 * a); let t = c | (c >>> 1); t |= t >>> 2; FCA[k] = c; FZA[k] = t & 0x11111111; };
+    const closest = FPACK ? (i, d) => { const b = i * CMAX, cd = FCA[d], zd = FZA[d]; let best = -1, bm = -1;
+      for (let z = 0; z < CN[i]; z++){ const x = cd ^ FCA[CK[b + z]]; let t = x | (x >>> 1); t |= t >>> 2; const m = Math.imul(zd & ~t, 0x11111111) >>> 28;
+        if (m > bm || (m === bm && CV[b + z] < CV[b + best])){ bm = m; best = z; } }
+      return best; } : (i, d) => { const b = i * CMAX, fd = CU[d].ft; let best = -1, bm = -1;
       for (let z = 0; z < CN[i]; z++){ const fo = CU[CK[b + z]].ft; let m = 0; for (let a = 0; a < fd.length; a++) if (fd[a] >= 0 && fd[a] === fo[a]) m++;
         if (m > bm || (m === bm && CV[b + z] < CV[b + best])){ bm = m; best = z; } }
       return best; };
@@ -9632,7 +9641,7 @@ function hgCore(I, post){
     const splitOff = (k, len, y, rh) => { const p = CU[k], q = p.ps, roll = clone(p.roll);
       Object.values(roll.axes).forEach(v => { v.a = Math.round(cgWrap(v.a + (splitRnd() * 2 - 1) * q.splitShift) * 10) / 10; });
       const par = cultureParams(roll), n = CU.length;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom, farmLearn: p.farmLearn || 0, kh: p.kh || 0, tk: p.tk | 0});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom, farmLearn: p.farmLearn || 0, kh: p.kh || 0, tk: p.tk | 0}); ftPack(CU.length - 1);
       for (let a = 0; a < len; a++){ const i = RL[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++) if (CK[b + z] === k){ CK[b + z] = n; break; } if (RU[i] === k) RU[i] = n; }
       events.push({y, kind: "split", culture: n, from: k, cell: landList[rh]}); };
     const splitCheck = y => {
@@ -10040,7 +10049,7 @@ function hgCore(I, post){
       for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = cost(u);
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + cost(v)) / 2); }
         const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) meet(u, sea[z], seaT[z] + 0.5); } // each way by its own winds
-      const NE = EA.length, deg = new Int32Array(NM + 1); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
+      const NE = EA.length, EDA = Float64Array.from(ED), deg = new Int32Array(NM + 1); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
       for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
       const adjN = new Int32Array(2 * NE), adjE = new Int32Array(2 * NE), fillAt = deg.slice(0, NM);
       for (let e = 0; e < NE; e++){ let q = fillAt[EA[e]]++; adjN[q] = EB[e]; adjE[q] = e; q = fillAt[EB[e]]++; adjN[q] = EA[e]; adjE[q] = e; }
@@ -10129,17 +10138,22 @@ function hgCore(I, post){
       const liveT = live.filter(n => !QUAR[MU[n].i]); // struck by disease since the last trade turn: no trade this turn (owner, 2026-12-13)
       for (let round = 0; round < 3; round++){
         const W = []; for (const n of live) W[n] = QUAR[MU[n].i] ? [] : wantsOf(n);
+        // for speed (2026-12-18): for each good, the municipalities with a want it could answer, in liveT's order (wants only shrink in a round)
+        const WC = Array.from({length: NG}, () => []), wl = new Int32Array(NG).fill(-1);
+        for (const n of liveT) for (const w of W[n]) for (const z of w.gs) if (wl[z] !== n){ wl[z] = n; WC[z].push(n); }
         for (const n of liveT) craft(n, round === 2, W[n]);
         for (const z of ORDER){ const isF = UNITF[z] > 0; let anyB = false, anyS = false; seeks.fill(0);
-          for (const n of liveT){ if (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0)){ seeks[n] = 1; anyB = true; } if (NAT[n * NG + z] >= 1) anyS = true; }
+          for (const n of WC[z]) if (W[n].some(w => w.k > 0 && w.gs.has(z))){ seeks[n] = 1; anyB = true; }
+          if (isF) for (const n of liveT) if (HUN[n] > 0){ seeks[n] = 1; anyB = true; }
+          for (const n of liveT) if (NAT[n * NG + z] >= 1){ anyS = true; break; }
           // each buyer finds the seller that can land the most of it: one search from every seller at once, keyed by haul-loss days less the
           // seller's spare units (in days of loss), within the trade reach; twice, so a buyer whose seller ran out tries again
           for (let pass = 0; pass < 2 && anyB && anyS; pass++){
           key.fill(Infinity); dist.fill(Infinity); ld.fill(0); src.fill(-1); pe.fill(-1); dn.fill(0); const h = new MinHeap();
           for (const n of liveT) if (NAT[n * NG + z] >= 1){ key[n] = -NAT[n * NG + z] * LOSSD[z]; dist[n] = 0; src[n] = n; h.push(key[n], n); }
-          ord.length = 0;
-          while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (seeks[u] && src[u] !== u) ord.push(u);
-            for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = dist[u] + ED[e], nk = key[u] + ELD[e]; if (nd <= C.tradeRange && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
+          ord.length = 0; const TR = C.tradeRange; let sk = 0; for (const n of liveT) sk += seeks[n]; // (the search stops once every buyer is reached: nothing after can change their ways; for speed)
+          while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (seeks[u]){ if (src[u] !== u) ord.push(u); if (--sk === 0) break; }
+            const du = dist[u], ku = key[u]; for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = du + EDA[e], nk = ku + ELD[e]; if (nd <= TR && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
           for (const n of ord){ const s = src[n], js = s * NG + z; if (!(NAT[js] >= 1)) continue;
             const acc = W[n].some(w => w.k > 0 && w.gs.has(z)), lost = ld[n] / LOSSD[z];
             let want = acc ? 1 : 0; if (isF && HUN[n] > 0) want = Math.max(want, HUN[n] / UNITF[z]); if (!(want > 0)) continue;
@@ -10191,7 +10205,7 @@ function hgCore(I, post){
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1, farmLearn: p ? p.farmLearn || 0 : 0, kh: p ? p.kh || 0 : 0, tk: p ? p.tk | 0 : 0});
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1, farmLearn: p ? p.farmLearn || 0 : 0, kh: p ? p.kh || 0 : 0, tk: p ? p.tk | 0 : 0}); ftPack(CU.length - 1);
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
       const lp = peoples[s].core ? -1 : ltop(i), nk = newLang(y, i, lp, s, lp < 0 ? "root" : "species"); if (lp >= 0) LG[nk].gen = LG[lp].gen + 1; ladd(i, nk, n); // a sub-species' language is already a daughter of the next generation (a founder event): the next boundary passes it by // a species' first language (owner, 2026-12-13)
@@ -10271,15 +10285,18 @@ function hgCore(I, post){
     const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     let farmFound = 0; // independent discoveries of farming so far: each makes the next less likely (Discovery chance × Each further discovery^this)
+    const grA = [], grG = []; // each culture's growth over a step, kept until its growth rate changes (for speed)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
       // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
       // culture discovering it (a culture still learning it from others also counts as discovering it then: its learning period ends)
       if (farmOn && y >= farmAt && !(farmHold && y < farmAt)) CU.forEach((c, k) => { if (!c.farms) farmStart(k, Math.max(farmAt, c.born), -1); });
       if (farmOn && passed(y, 100) && y < farmAt && y >= farmRes && !(farmHold && y < farmAt) && C.farmPct > 0){ const done = new Set(); let pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
-        for (const i of farmOrder){ if (peA[i] <= 0) break; const b = i * CMAX;
-          for (let z = 0; z < CN[i]; z++){ const k = CK[b + z], c = CU[k]; if (CV[b + z] < 1 || done.has(k) || (c.farms && !(c.farmLearn > y))) continue;
-            if (peA[i] < c.ps.farmFind / Math.max(1e-9, c.ps.farmScale) || farmRnd() >= pf) continue; done.add(k); farmFound++; pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
+        // for speed (2026-12-18): which cultures can still discover it, worked out once; the search ends when none is left
+        const el = new Uint8Array(CU.length); let nel = 0; CU.forEach((c, k) => { if (!(c.farms && !(c.farmLearn > y))){ el[k] = 1; nel++; } });
+        for (const i of farmOrder){ if (peA[i] <= 0 || !nel) break; const b = i * CMAX;
+          for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !el[k]) continue; const c = CU[k];
+            if (peA[i] < c.ps.farmFind / Math.max(1e-9, c.ps.farmScale) || farmRnd() >= pf) continue; done.add(k); el[k] = 0; nel--; farmFound++; pf = Math.min(1, C.farmPct / 100 * C.farmPctX ** farmFound);
             if (c.farms){ c.farmLearn = 0; c.farmOwn = y; events.push({y, kind: "farming", culture: k, cell: landList[i], from: -1, own: true}); } else farmStart(k, y, i); } } }
       // ...or learns it from a farming culture: people living in a hex a farming culture rules bring farming to their whole culture. Each
       // century a farming culture teaches at most C.farmTeach cultures, and one that learned it from others teaches no one until its
@@ -10291,7 +10308,7 @@ function hgCore(I, post){
       origins.forEach(s => { if (born[s] == null && hearths[s] != null && start[s] <= y) birth(s, li[hearths[s]], C.startPop, y); });
       ruleAll();
       // growth this step under each hex's ruler, when the hex is empty: e^(rate × years / 100) − 1
-      const gr = CU.map(c => Math.exp(c.ps.growth * STEP / 100) - 1), gr0 = Math.exp(base0.growth * STEP / 100) - 1;
+      for (let k = grA.length; k < CU.length; k++){ grA.push(0); grG.push(NaN); } for (let k = 0; k < CU.length; k++){ const g = CU[k].ps.growth; if (grG[k] !== g){ grG[k] = g; grA[k] = Math.exp(g * STEP / 100) - 1; } } const gr = grA, gr0 = Math.exp(base0.growth * STEP / 100) - 1;
       if (muLive) muPool();
       // growth, against everyone in the hex: each species fills toward what the hex feeds it under its ruler:
       // x × (1 + g) ÷ (1 + g × (everyone ÷ what it feeds that species)^crowding), so an empty hex grows at the full rate and a full one holds
@@ -10341,21 +10358,25 @@ function hgCore(I, post){
           let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return Kb * foodR(x, k) / t; };
         const look = x => { if (incT[x] > 0 || (T[x] > 0 && !(jw > 0))) return; seen++; const r = roomAt(x, need); if (r > need && r > wa){ wa = r; w = x; } };
         const landReach = Math.max(1, Math.floor(q.scoutMi / hexMi + 1e-9)), tgt = Math.max(1, Math.min(landReach, rs.length - 3, Math.round(q.farPref / 100 * landReach)));
-        if (tgt >= 2){ bS[i] = ++stamp; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1; // rs[d + 1]: where ring d starts in RB (ring 0 is the hex)
-          for (let d = 1; d <= tgt; d++){ const end = e; for (; h < end; h++){ const u = RB[h]; for (let kk = 0; kk < 6; kk++){ const v = nb[u * 6 + kk]; if (v < 0 || bS[v] === stamp) continue; bS[v] = stamp; RB[e++] = v; } } rs[d + 2] = e; } }
+        // the rings only depend on the land, so each hex's are kept in RP once worked out (for speed, 2026-12-18): at RPO[i], its rs then its RB
+        let ro = -1; if (tgt >= 2){ if (RPT[i] === tgt) ro = RPO[i]; else { bS[i] = ++stamp; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1; // rs[d + 1]: where ring d starts in RB (ring 0 is the hex)
+          for (let d = 1; d <= tgt; d++){ const end = e; for (; h < end; h++){ const u = RB[h]; for (let kk = 0; kk < 6; kk++){ const v = nb[u * 6 + kk]; if (v < 0 || bS[v] === stamp) continue; bS[v] = stamp; RB[e++] = v; } } rs[d + 2] = e; }
+          const need = tgt + 3 + e; if (rpN + need <= RP_MAX){ if (rpN + need > RP.length){ const a = new Int32Array(Math.min(RP_MAX, Math.max(rpN + need, RP.length * 2))); a.set(RP.subarray(0, rpN)); RP = a; }
+            ro = rpN; RP.set(rs.subarray(0, tgt + 3), ro); RP.set(RB.subarray(0, e), ro + tgt + 3); rpN += need; RPT[i] = tgt; RPO[i] = ro; } else ro = -2; } }
         for (let d = tgt; d >= 1 && w < 0 && seen < cap; d--){
-          let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else { a = rs[d + 1]; b = rs[d + 2]; H = RB; }
+          let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else if (ro >= 0){ a = ro + tgt + 3 + RP[ro + d + 1]; b = ro + tgt + 3 + RP[ro + d + 2]; H = RP; } else { a = rs[d + 1]; b = rs[d + 2]; H = RB; }
           const n = b - a; if (!n) continue; const r0 = n > 1 ? Math.floor(srnd() * n) : 0;
           for (let z = 0; z < n && wa < good && seen < cap; z++){ const x = H[a + (r0 + z) % n]; if (x >= 0) look(x); } }
         const dl = seaDaysAt(i, q); // the longest voyage this hex's bands make: its Days at sea
         if (w < 0 && dl > 0) for (let z = seaS[i]; z < seaS[i + 1] && seaT[z] <= dl; z++){ const x = sea[z]; if (incT[x] > 0 || !(EK[x] > 0) || (T[x] > 0 && !(jw > 0))) continue; if (roomAt(x, T[x] > 0 ? need : 0) > (T[x] > 0 ? need : 0)){ w = x; break; } }
         if (w < 0){ idle[i] = y + HG_IDLE; continue; } // nowhere to go: look again in a while
-        for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; }
+        for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; } iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
         lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); }
       }
       flushPend();
-      for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let s = 0; s < NS; s++){ const x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); }
+      for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let m = iLo[w]; m; m &= m - 1){ const s = 31 - Math.clz32(m & -m), x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); }
+        for (let m = iHi[w]; m; m &= m - 1){ const s = 63 - Math.clz32(m & -m), x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); } iLo[w] = iHi[w] = 0;
         if (RU[w] < 0) rule(w); }
       tl.length = 0;
       // mixing, a straight swap: each pair of settled neighbours trades the same number of people, so no hex's total ever changes.
@@ -10370,8 +10391,9 @@ function hgCore(I, post){
       const mixSend = (a, b, amt) => { const f = amt / MT[a], fc = amt / T[a], pa = a * NS, pb = b * NS, ca = a * CMAX;
         for (let m = mLo[a]; m; m &= m - 1){ const s = 31 - Math.clz32(m & -m), v = MW[pa + s] * f; inc[pa + s] -= v; inc[pb + s] += v; }
         for (let m = mHi[a]; m; m &= m - 1){ const s = 63 - Math.clz32(m & -m), v = MW[pa + s] * f; inc[pa + s] -= v; inc[pb + s] += v; }
-        for (let z = 0; z < CN0[a]; z++){ const k = CK0[ca + z], v = CV0[ca + z] * fc; cadd(a, k, -v); cadd(b, k, v); }
-        for (let z = 0, la = a * LMAX; z < LGN0[a]; z++){ const k = LGK0[la + z], v = LGV0[la + z] * fc; ladd(a, k, -v); ladd(b, k, v); }
+        // (a culture or language usually still sits in the slot it had before mixing: try that first, the same as cadd and ladd would do; for speed)
+        for (let z = 0; z < CN0[a]; z++){ const k = CK0[ca + z], v = CV0[ca + z] * fc; if (z < CN[a] && CK[ca + z] === k) CV[ca + z] = Math.max(0, CV[ca + z] - v); else cadd(a, k, -v); cadd(b, k, v); }
+        for (let z = 0, la = a * LMAX; z < LGN0[a]; z++){ const k = LGK0[la + z], v = LGV0[la + z] * fc; if (z < LGN[a] && LGK[la + z] === k){ LGV[la + z] = Math.max(0, LGV[la + z] - v); if (LGV[la + z] < 0.5) ldel(a, z); } else ladd(a, k, -v); ladd(b, k, v); }
         iLo[b] |= mLo[a]; iHi[b] |= mHi[a];
         if (!touched[a]){ touched[a] = 1; tl.push(a); } if (!touched[b]){ touched[b] = 1; tl.push(b); } };
       for (let i = 0; i < nL; i++){ if (!MT[i]) continue;
@@ -10409,15 +10431,17 @@ function hgCore(I, post){
       if (trOn && muLive && passed(y, TY)) trade(y, TY);
       // culture drifts each century
       // (a culture with no people left is gone for good: it no longer drifts)
-      if (passed(y, 100)){ const al = new Uint8Array(CU.length); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; al[k] = 1; if (!(CV[b + z] < (CU[k].lastX || 0))){ CU[k].lastX = CV[b + z]; CU[k].lastI = i; } }
+      if (passed(y, 100)){ const al = new Uint8Array(CU.length), LX = new Float32Array(CU.length), LI = new Int32Array(CU.length).fill(-1); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; al[k] = 1; if (!(CV[b + z] < LX[k])){ LX[k] = CV[b + z]; LI[k] = i; } }
           if (CN[i] && T[i] >= 1){ const cp = I.comp[i]; if (I.compBig[cp] && !CSEEN[cp]){ CSEEN[cp] = 1; momentAll(y, 12, i, -1, topC(i)); } // people reach a new continent
             const kp = I.kop[i]; if (!KSEEN[kp]){ KSEEN[kp] = 1; momentAll(y, 13, i, -1, kp); } } } // ...or a new climate
-        CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); c.lastX = 0; if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); }); updEK(); }
+        for (let k = 0; k < LI.length; k++) if (LI[k] >= 0) CU[k].lastI = LI[k];
+        CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); ftPack(k); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
     }
   post({t: "done", meta: meta()});
 }
+let hgSeaCache = null; // the last run's sea chart
 async function hgRun(hearthsOnly){
   if (HS.run) return;
   if (!M) return alert("The map is still loading; try again in a moment.");
@@ -10483,8 +10507,12 @@ async function hgRun(hearthsOnly){
         const who = []; cgAxes().forEach(ax => { if (!ax.vars.includes(k)) return; ax.features.forEach(f => { const s = featSet(f, k), x = featMult(f, k); if (s != null && s > C[k]) who.push(`${ax.name}: ${f.name} = ${s}`); else if (x > 1) who.push(`${ax.name}: ${f.name} ×${x}`); }); });
         throw new Error(`${label} can reach ${Math.round(mi).toLocaleString()} miles (the setting is ${Math.round(C[k]).toLocaleString()} mi${who.length ? "; culture dials: " + who.join(", ") : ""}), too far to chart; keep it under about ${limMi.toLocaleString()} miles. × multiplies the setting (×2 doubles it); = sets it.`); };
       tooFar("scoutMi", "Scout distance"); }
-    const seaS = new Int32Array(nL + 1), seaL = [], seaTL = [];
-    if (seaMax > 0){
+    // the chart is kept between runs while the map, the land people can live on and the sea settings stay the same (for speed, 2026-12-18)
+    const seaKey = (() => { let h = 2166136261; for (let i = 0; i < nL; i++){ h ^= landList[i]; h = Math.imul(h, 16777619); h ^= coast[i]; h = Math.imul(h, 16777619); }
+      return JSON.stringify([M.N, nL, h, seaMax, C.tradeBoat, C.windEff, C.curEff, C.seaSlow]); })();
+    const seaHit = hgSeaCache && hgSeaCache.M === M && hgSeaCache.key === seaKey;
+    const seaS = seaHit ? hgSeaCache.seaS : new Int32Array(nL + 1), seaL = [], seaTL = [];
+    if (seaMax > 0 && !seaHit){
       const L = id => M.layerById[id], WU = L("windu"), WV = L("windv"), CX = L("curu"), CY = L("curv"), CP = M.CP, kmDay = Math.max(1, C.tradeBoat) * 1.609344;
       const wE = C.windEff / 100, cE = C.curEff / 100 * 86.4 / kmDay, slow = Math.max(0.05, C.seaSlow / 100); // 1 m/s = 86.4 km a day
       const ET = new Float32Array(N * 6); // days from each hex to each neighbour: sea hexes by their wind and current, land into the sea in still air
@@ -10510,7 +10538,8 @@ async function hgRun(hearthsOnly){
             if (stamp[w] !== i){ stamp[w] = i; dist[w] = Infinity; } else if (dist[w] < 0) continue;
             if (nd < dist[w]){ dist[w] = nd; push(nd, w); } } } }
       seaS[nL] = seaL.length; }
-    const sea = Int32Array.from(seaL), seaT = Float32Array.from(seaTL); // seaT: days at sea, quickest first
+    const sea = seaHit ? hgSeaCache.sea : Int32Array.from(seaL), seaT = seaHit ? hgSeaCache.seaT : Float32Array.from(seaTL); // seaT: days at sea, quickest first
+    if (!seaHit) hgSeaCache = {M, key: seaKey, seaS, sea, seaT};
     // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
     const rsLen = Math.floor(maxVal("scoutMi") / hexMi + 1e-9) + 4;
     // landmasses, for picking hearths on land big enough to grow on
@@ -11364,7 +11393,7 @@ function hgWar(){
   const vw = hgView(); if (!vw) return null; if (vw.war !== undefined) return vw.war;
   const T = hgTr(), tr = T && T.tr; if (!tr || !tr.ww) return vw.war = null;
   const r = HG.res, mu = hgMu(), nats = new Map();
-  for (const e of mu.byN.values()){ if (e.ruin) continue; const g = tr.wna[e.n]; if (g < 0) continue; let o = nats.get(g); if (!o) nats.set(g, o = {r: g, cu: tr.wnc[e.n], munis: [], pop: 0, cap: e.n, capPop: -1});
+  for (const e of mu.byN.values()){ if (e.ruin) continue; const g = tr.wna[e.n]; if (!(g >= 0)) continue; let o = nats.get(g); /* a municipality founded since the last war turn has no nation yet */ if (!o) nats.set(g, o = {r: g, cu: tr.wnc[e.n], munis: [], pop: 0, cap: e.n, capPop: -1});
     const x = (e.pop || 0) + (e.dom || 0); o.munis.push(e.n); o.pop += x; if (x > o.capPop){ o.capPop = x; o.cap = e.n; } }
   // each nation its own colour (owner, 2026-12-13): hues by the golden angle, largest nation first, in three tones; and one of six patterns
   const col = new Map(), pat = new Map(); [...nats.values()].sort((a, b) => b.pop - a.pop).forEach((o, k) => { col.set(o.r, hsl((k * 137.508 + 25) % 360, [70, 55, 80][Math.floor(k / 7) % 3], [52, 42, 62][Math.floor(k / 3) % 3])); pat.set(o.r, k % 6); });
