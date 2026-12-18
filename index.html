@@ -9757,7 +9757,7 @@ function hgCore(I, post, pre){
       for (let z = 0; z < CN[i]; z++){ const fo = CU[CK[b + z]].ft; let m = 0; for (let a = 0; a < fd.length; a++) if (fd[a] >= 0 && fd[a] === fo[a]) m++;
         if (m > bm || (m === bm && CV[b + z] < CV[b + best])){ bm = m; best = z; } }
       return best; };
-    const feats = roll => cgAxes().map(ax => { const v = roll.axes[ax.id]; return v ? cgRead(ax, v.a).k : -1; }); // each dial's active feature
+    const feats = roll => AXT.map(A => { const v = roll.axes[A.id]; return v ? Math.floor(cgWrap(v.a) / A.w) % A.n : -1; }); // each dial's active feature
     const prune = i => { const b = i * CMAX; for (let z = CN[i] - 1; z >= 0; z--) if (CV[b + z] < 0.5) cdel(i, z); }; // a culture under half a person goes
     // ---- languages (owner, 2026-12-13): each hex keeps its languages and their speakers, apart from cultures, so a culture or nation can be
     // multilingual. People carry them: they scale with the hex's people, settlers and every other move take a proportional mix. When a hex has
@@ -9901,8 +9901,8 @@ function hgCore(I, post, pre){
       for (;;){ let l = 2 * c + 1; if (l >= hn) break; if (l + 1 < hn && hD[l + 1] < hD[l]) l++; if (hD[l] >= ld) break; hN[c] = hN[l]; hD[c] = hD[l]; c = l; } hN[c] = lv; hD[c] = ld; } return d; };
     const splitOff = (k, len, y, rh) => { const p = CU[k], q = p.ps, roll = clone(p.roll);
       Object.values(roll.axes).forEach(v => { v.a = Math.round(cgWrap(v.a + (splitRnd() * 2 - 1) * q.splitShift) * 10) / 10; });
-      const par = cultureParams(roll), n = CU.length;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: eff(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom, farmLearn: p.farmLearn || 0, kh: p.kh || 0, tk: p.tk | 0}); ftPack(CU.length - 1); cuRow(CU.length - 1);
+      const par = cuParams(roll), n = CU.length;
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: p.species.slice(), born: y, cell: landList[rh], parent: k, roll, par, ps: effP(par), ft: feats(roll), farms: p.farms, farmYear: p.farmYear, farmCell: p.farmCell, farmFrom: p.farmFrom, farmLearn: p.farmLearn || 0, kh: p.kh || 0, tk: p.tk | 0}); ftPack(CU.length - 1); cuRow(CU.length - 1);
       for (let a = 0; a < len; a++){ const i = RL[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++) if (CK[b + z] === k){ CK[b + z] = n; break; } if (RU[i] === k) RU[i] = n; }
       events.push({y, kind: "split", culture: n, from: k, cell: landList[rh]}); };
     const splitCheck = y => {
@@ -9959,7 +9959,26 @@ function hgCore(I, post, pre){
     const DRIVEN = [...new Set(cgAxes().flatMap(ax => ax.vars))];
     // (for speed, 2026-12-18: parVal's lookups with their keys made once)
     const DRV = DRIVEN.map(k => ({k, eq: "=" + k, b: C[k], pct: PCTS.has(k), cap: CAP1.has(k), j: PX[k] ?? -1}));
-    const reEff = (ps, m) => { for (const d of DRV){ let x = d.b; const s = m[d.eq]; if (s) for (const [v, w] of s) x += (v - x) * w; x *= m[d.k] ?? 1; if (d.pct) x = Math.min(100, x); if (d.cap) x = Math.min(1, x); ps[d.k] = x; } };
+    // a culture's drivers (for speed, 2026-12-18; the same numbers as cultureParams, parVal and cgDrift): each dial's features' effects worked
+    // out once (AXT), and a culture's drivers kept as arrays by driven setting: S[j] the values its features set (value, entrenchment, …, in
+    // dial order), M[j] the product of its multipliers
+    const nDRV = DRV.length, DJ = new Map(DRV.map((d, j) => [d.k, j]));
+    const AXT = cgAxes().map(ax => { const n = ax.poles.length; return {id: ax.id, n, w: 360 / n, F: ax.features.map(f => f ? {abs: !!f.abs, ent: ax.vars.flatMap(k => {
+      const sv = featSet(f, k); if (sv != null) return [{j: DJ.get(k), set: sv}]; const m = featMult(f, k); return m !== 1 ? [{j: DJ.get(k), set: null, m}] : []; })} : null)}; });
+    const cuParams = roll => { const S = new Array(nDRV), M = new Float64Array(nDRV).fill(1);
+      for (const A of AXT){ const v = roll.axes[A.id]; if (!v) continue; const a = cgWrap(v.a), k = Math.floor(a / A.w) % A.n, F = A.F[k]; if (!F) continue;
+        const st = F.abs ? 1 : 1 - Math.abs(a - (k + 0.5) * A.w) / (A.w / 2);
+        for (const e of F.ent){ if (e.set != null) (S[e.j] || (S[e.j] = [])).push(e.set, st); else M[e.j] *= 1 + (e.m - 1) * st; } }
+      return {S, M}; };
+    const reEff = (ps, m) => { for (let j = 0; j < nDRV; j++){ const d = DRV[j]; let x = d.b; const s = m.S[j]; if (s) for (let q = 0; q < s.length; q += 2) x += (s[q] - x) * s[q + 1];
+      x *= m.M[j]; if (d.pct) x = Math.min(100, x); if (d.cap) x = Math.min(1, x); ps[d.k] = x; } };
+    const effP = m => { const o = eff({}); reEff(o, m); return o; }; // a new culture's settings
+    // a century's drift (cgDrift's, with the dials' widths worked out once)
+    const cuDrift = c => { const T = cgTime, before = c.years || 0, locks = c.locks || {};
+      for (const A of AXT){ if (locks[A.id]) continue; const v = c.axes[A.id]; if (!v) continue; const a = cgWrap(v.a), k = Math.floor(a / A.w) % A.n, st = 1 - Math.abs(a - (k + 0.5) * A.w) / (A.w / 2);
+        v.a = Math.round(cgWrap(v.a + (rnd() * 2 - 1) * T.drift * (1 - T.dampen * st)) * 10) / 10; }
+      c.years = before + 100;
+      if (Math.floor(c.years / 500) > Math.floor(before / 500)){ const L = {...locks}; CULTURE_SUP.forEach(x => { if (rnd() >= T.sup) L[x.id] = true; }); c.sup = cgSupRoll(c.sup, L, rnd); } };
     const cuRowD = k => { const q = CU[k].ps, o = (k + 1) * NP; for (const d of DRV) if (d.j >= 0) CPT[o + d.j] = +q[d.k]; }; // cuRow after drift: only the settings dials drive change
     const base0 = eff({}), Q = s => cuOf[s] >= 0 ? CU[cuOf[s]].ps : base0; // the settings a species' people live by
     cuRow(-1);
@@ -10072,8 +10091,8 @@ function hgCore(I, post, pre){
     // people pile up in strips). Each domain hex grows toward what its own land feeds. What it grows above its farm hands' share can go to the
     // municipality, after haul loss; the municipality can feed its own food's worth plus all of that. As many of its people as its own food can't
     // feed take the same share of every hex's surplus, and that much of each hex's land no longer feeds the hex itself.
-    const muPool = () => { SIG.fill(-1); KD.fill(0); TD.fill(0);
-      for (let i = 0; i < nL; i++){ const n = DOM[i]; LK[i] = 0; if (n < 0 || !(T[i] > 0)) continue; const m = MU[n], K = ownK(i); LK[i] = K; if (i === m.i || !(K > 0)) continue;
+    const muPool = () => { SIG.fill(-1); KD.fill(0); TD.fill(0); pool.run("hgkOwnK", hgkOwnK, nL, {dom: 1, fMin: 0}); // (OKA: ownK, over the threads)
+      for (let i = 0; i < nL; i++){ const n = DOM[i]; LK[i] = 0; if (n < 0 || !(T[i] > 0)) continue; const m = MU[n], K = OKA[i]; LK[i] = K; if (i === m.i || !(K > 0)) continue;
         const q = muPs(m), fh = Math.min(1, q.farmHands / 100), mn = fh * K, keep = Math.pow(1 - Math.min(1, q.haulLoss / 100), DD[i]);
         KD[n] += (1 - fh) * K * keep * (mn > 0 && T[i] < mn ? T[i] / mn : 1); }
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end == null) TD[n] = Math.max(0, T[m.i] - LK[m.i]); }
@@ -10175,8 +10194,14 @@ function hgCore(I, post, pre){
       const NM = MU.length; if (NA.length < NM){ NA = new Int32Array(NM * 2); NCU = new Int32Array(NM * 2); }
       // nations: each living municipality's majority culture across its domain (a conquered one counts for its conqueror while held),
       // joined with every neighbouring domain of the same culture, over land or across water within Days at sea
-      const sums = new Map(); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; let m = sums.get(n); if (!m) sums.set(n, m = new Map()); eachC(i, (k, z) => m.set(k, (m.get(k) || 0) + CV[i * CMAX + z])); }
-      for (const n of live){ const m = sums.get(n); let best = MU[n].cu, bx = -1; if (m) for (const [k, x] of m) if (x > bx){ bx = x; best = k; } NCU[n] = MU[n].held >= 0 ? MU[n].held : best; NA[n] = n; }
+      // (for speed, 2026-12-18: each domain's hexes in order, its cultures summed in typed arrays, the first-met winning ties as before)
+      const dc = new Int32Array(NM + 1); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) dc[n + 1]++; } for (let n = 0; n < NM; n++) dc[n + 1] += dc[n];
+      const dh = new Int32Array(dc[NM]); { const at = dc.slice(0, NM); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) dh[at[n]++] = i; } }
+      const cs = new Float64Array(CU.length), cseen = new Uint8Array(CU.length), cl = [];
+      for (const n of live){ let best = MU[n].cu, bx = -1; cl.length = 0;
+        for (let a = dc[n]; a < dc[n + 1]; a++){ const i = dh[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (!cseen[k]){ cseen[k] = 1; cl.push(k); } cs[k] += CV[b + z]; } }
+        for (const k of cl){ if (cs[k] > bx){ bx = cs[k]; best = k; } cs[k] = 0; cseen[k] = 0; }
+        NCU[n] = MU[n].held >= 0 ? MU[n].held : best; NA[n] = n; }
       const root = n => { while (NA[n] !== n){ NA[n] = NA[NA[n]]; n = NA[n]; } return n; };
       const join = (a, b) => { if (a === b || NCU[a] !== NCU[b]) return; a = root(a); b = root(b); if (a !== b) NA[Math.max(a, b)] = Math.min(a, b); };
       for (let u = 0; u < nL; u++){ const a = DOM[u]; if (a < 0 || MU[a].end != null) continue;
@@ -10301,7 +10326,8 @@ function hgCore(I, post, pre){
       FI.fill(0);
       // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
       const kmDay = C.tradeFoot * 1.609344, half = C.tradeDays / 2, MD = new Float32Array(NM); for (let n = 0; n < NM; n++) MD[n] = MU[n].end == null ? seaDaysMu(n) : 0; // each municipality's ships: its Days at sea
-      const cost = i => I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity;
+      const CST = new Float64Array(nL); for (let i = 0; i < nL; i++) CST[i] = I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity; // (each hex's once, for speed)
+      const cost = i => CST[i];
       tg.fill(Infinity); town.fill(-1); tpar.fill(-1); tdone.fill(0); const hp = new MinHeap();
       for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; hp.push(0, m.i); }
       while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = cost(u), gu = tg[u];
@@ -10380,17 +10406,19 @@ function hgCore(I, post, pre){
             if (g.altI && g.altI.reduce((x, z) => x + have(n, z), 0) < 1) W.push({gs: new Set(g.altI), k: 1, inp: true}); }
           if (FUEL.reduce((x, z) => x + have(n, z), 0) < 1) W.push({gs: new Set(FUEL), k: 1, inp: true}); }
         return W; };
-      const met = (W, z) => { for (const w of W) if (w.k > 0 && w.gs.has(z)) w.k--; };
+      // WZ[n * NG + z]: how many of n's open wants this round z answers (for speed, 2026-12-18: instead of searching its wants each time)
+      const WZ = new Int32Array(NM * NG);
+      const met = (W, z, n) => { for (const w of W) if (w.k > 0 && w.gs.has(z)){ w.k--; if (!w.k) for (const g of w.gs) WZ[n * NG + g]--; } };
       // crafting: 1 ore + 1 fuel make 1 metal (bronze: copper and tin or arsenic); a craft it decides on uses up all it can. First only the crafts its
       // next level needs; in the last round any craft worth more than what goes into it. A craft counts as its own good, to sell or pay with
       const craft = (n, all, W, arm) => { if (!FUEL.length || !canCraft(n)) return; const b = n * NG;
-        for (const c of CRAFTS){ if (!knows(MU[n].cu, KCR[c])) continue; const g = HG_GOODS[c], needed = !!W && !ACC[b + c] && W.some(w => w.k > 0 && w.gs.has(c));
+        for (const c of CRAFTS){ if (!knows(MU[n].cu, KCR[c])) continue; const g = HG_GOODS[c], needed = !!W && !ACC[b + c] && WZ[b + c] > 0;
           if (!needed){ if (!all) continue; if (arm && WARC.includes(c)){} else { const inV = g.fromI.reduce((x, z) => x + VAL[z], 0) + (g.altI ? Math.min(...g.altI.map(z => VAL[z])) : 0) + VAL[FUEL[0]]; if (VAL[c] <= inV) continue; } }
           let x = Math.min(FUEL.reduce((t, z) => t + have(n, z), 0), ...g.fromI.map(z => have(n, z)), g.altI ? g.altI.reduce((t, z) => t + have(n, z), 0) : Infinity); x = Math.floor(x + 1e-9); if (x < 1) continue;
           for (const z of g.fromI) take(n, z, x);
           if (g.altI){ let r = x; for (const z of g.altI){ const t = Math.min(have(n, z), r); take(n, z, t); r -= t; } }
           { let r = x; for (const z of FUEL){ const t = Math.min(have(n, z), r); take(n, z, t); r -= t; if (r <= 1e-9) break; } }
-          NAT[b + c] += x; MADE[b + c] += x; ACC[b + c] = 1; if (W) met(W, c);
+          NAT[b + c] += x; MADE[b + c] += x; ACC[b + c] = 1; if (W) met(W, c, n);
           if (g.id === "met_bronze") wonder("bronze", "First to craft bronze", y, landList[MU[n].i], n, MU[n].cu); else if (g.id === "met_gold") wonder("gold", "First to craft gold", y, landList[MU[n].i], n, MU[n].cu); } };
       // trade: for each good, cheapest first, everyone who seeks it buys from the nearest that has a unit to spare, nearest first. A shipment loses a
       // unit for every so many days (by rarity; roads cut it); the buyer pays for every unit sent, in its own goods (those the seller lacks first,
@@ -10414,6 +10442,7 @@ function hgCore(I, post, pre){
       // short (owner, 2026-12-18: the searches together, over the threads, for speed; before, each good searched after the last had traded)
       for (let round = 0; round < 3; round++){
         const W = []; for (const n of live) W[n] = QUAR[MU[n].i] ? [] : wantsOf(n);
+        WZ.fill(0); for (const n of live) for (const w of W[n]) if (w.k > 0) for (const z of w.gs) WZ[n * NG + z]++;
         // for speed (2026-12-18): for each good, the municipalities with a want it could answer, in liveT's order (wants only shrink in a round)
         const WC = Array.from({length: NG}, () => []), wl = new Int32Array(NG).fill(-1);
         for (const n of liveT) for (const w of W[n]) for (const z of w.gs) if (wl[z] !== n){ wl[z] = n; WC[z].push(n); }
@@ -10422,7 +10451,7 @@ function hgCore(I, post, pre){
         for (let pass = 0; pass < 2 && goods.length; pass++){
           let nJ = 0;
           for (const z of goods){ const o = nJ * TNC, isF = UNITF[z] > 0; TSK.fill(0, o, o + NM); let anyB = false, anyS = false;
-            for (const n of WC[z]) if (W[n].some(w => w.k > 0 && w.gs.has(z))){ TSK[o + n] = 1; anyB = true; }
+            for (const n of WC[z]) if (WZ[n * NG + z] > 0){ TSK[o + n] = 1; anyB = true; }
             if (isF) for (const n of liveT) if (HUN[n] > 0){ TSK[o + n] = 1; anyB = true; }
             if (anyB) for (const n of liveT) if (NAT[n * NG + z] >= 1){ anyS = true; break; }
             if (anyB && anyS) TJ[nJ++] = z; }
@@ -10431,12 +10460,12 @@ function hgCore(I, post, pre){
           const next = [];
           for (let j = 0; j < nJ; j++){ const z = TJ[j], o = j * TNC, isF = UNITF[z] > 0;
             for (let c = 0; c < TOC[j]; c++){ const n = TOO[o + c], s = TOS[o + c], js = s * NG + z; if (!(NAT[js] >= 1)) continue;
-              const acc = W[n].some(w => w.k > 0 && w.gs.has(z)), ldn = TOL[o + c], lost = ldn / LOSSD[z];
+              const acc = WZ[n * NG + z] > 0, ldn = TOL[o + c], lost = ldn / LOSSD[z];
               let want = acc ? 1 : 0; if (isF && HUN[n] > 0) want = Math.max(want, HUN[n] / UNITF[z]); if (!(want > 0)) continue;
               const q = Math.min(NAT[js], want + lost, worth(n) / VAL[z]), arr = q - lost; if (!(arr > 1e-6) || (acc && !(isF && HUN[n] > 0) && arr < 1 - 1e-9)) continue;
               NAT[js] -= q; pay(n, s, q * VAL[z], ldn);
               if (TOD[o + c] > RMAX * 1.1 + 1e-9){ RMAX = TOD[o + c]; momentAll(y, 11, MU[n].i, n, s); } // the longest trade route yet (a tenth longer than the last)
-              HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
+              HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z, n); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
               ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(q); ship.d.push(arr); ship.k.push(0);
               const tv = 2 * q * VAL[z]; for (let u = n; TOP[o + u] >= 0;){ const e = TOP[o + u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
             if (pass === 0) next.push(z); }
@@ -10473,16 +10502,19 @@ function hgCore(I, post, pre){
       for (let e = 0; e < NE; e++){ if (!(EF[e] > 0)) continue; walk(EU[e], EF[e]); walk(EV[e], EF[e]); }
       const r = 1 - Math.pow(1 - Math.min(1, C.roadRate / 100), yrs / 100);
       for (let i = 0; i < nL; i++){ TRF[i] += (CF[i] - TRF[i]) * r; const t = TRF[i]; ROAD[i] = t >= C.roadMajor ? 3 : t >= C.roadRoute ? 2 : t >= C.roadTrack ? 1 : 0; }
-      // for the popups: each domain's goods (its potential, what it yields, what it uses) and what each made
-      const na = [], ng = [], nr = [], nu = [], nc = [], ca = [], cg = [], cx = [];
-      for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (RAW[b + z] > 0){ na.push(n); ng.push(z); nr.push(RAW[b + z]); nu.push(U[b + z]); nc.push(USE[b + z]); } if (MADE[b + z] > 0){ ca.push(n); cg.push(z); cx.push(MADE[b + z]); } } }
-      TRD = {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
+      // for the popups: each domain's goods (its potential, what it yields, what it uses) and what each made; put together only when a
+      // snapshot takes this turn's trade (for speed, 2026-12-18)
+      const ws = warOn ? warSnap(NM) : {};
+      TRD = {lazy: () => {
+        const na = [], ng = [], nr = [], nu = [], nc = [], ca = [], cg = [], cx = [];
+        for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (RAW[b + z] > 0){ na.push(n); ng.push(z); nr.push(RAW[b + z]); nu.push(U[b + z]); nc.push(USE[b + z]); } if (MADE[b + z] > 0){ ca.push(n); cg.push(z); cx.push(MADE[b + z]); } } }
+        return {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
         sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d), sk: Uint8Array.from(ship.k),
-        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), hbn: Int32Array.from(HUBG.filter((x, q) => q % 2 === 0)), hbg: Uint8Array.from(HUBG.filter((x, q) => q % 2 === 1)), hvol: Float32Array.from(HVOL), pop: Float32Array.from(POP), ...(warOn ? warSnap(NM) : {})};
+        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), hbn: Int32Array.from(HUBG.filter((x, q) => q % 2 === 0)), hbg: Uint8Array.from(HUBG.filter((x, q) => q % 2 === 1)), hvol: Float32Array.from(HVOL), pop: Float32Array.from(POP), ...ws}; }};
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
-    const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cultureParams(roll), p = parent >= 0 ? CU[parent] : null;
-      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: eff(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1, farmLearn: p ? p.farmLearn || 0 : 0, kh: p ? p.kh || 0 : 0, tk: p ? p.tk | 0 : 0}); ftPack(CU.length - 1); cuRow(CU.length - 1);
+    const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cuParams(roll), p = parent >= 0 ? CU[parent] : null;
+      CU.push({name: hgCultureNameRoll(nameRnd, cuNames), species: [s], born: y, cell: landList[i], parent, roll, par, ps: effP(par), ft: feats(roll), farms: p ? p.farms : 0, farmYear: p && p.farms ? y : null, farmCell: p && p.farms ? landList[i] : -1, farmFrom: -1, farmLearn: p ? p.farmLearn || 0 : 0, kh: p ? p.kh || 0 : 0, tk: p ? p.tk | 0 : 0}); ftPack(CU.length - 1); cuRow(CU.length - 1);
       return CU.length - 1; };
     const birth = (s, i, n, y) => { born[s] = y; bornAt[s] = landList[i]; const o = peoples[s].origin; cuOf[s] = newCulture(s, y, i, peoples[s].core ? -1 : cuOf[o]);
       const lp = peoples[s].core ? -1 : ltop(i), nk = newLang(y, i, lp, s, lp < 0 ? "root" : "species"); if (lp >= 0) LG[nk].gen = LG[lp].gen + 1; ladd(i, nk, n); // a sub-species' language is already a daughter of the next generation (a founder event): the next boundary passes it by // a species' first language (owner, 2026-12-13)
@@ -10513,7 +10545,7 @@ function hgCore(I, post, pre){
         o.dC = Int32Array.from(dc); o.dM = Int32Array.from(dm); }
       // trade then (2026-12-10): the latest trade's links, shipments, yields and demands, the paths its areas met by, and the roads
       const tx = [];
-      if (TRD){ o.tr = {...TRD, par: tpar.slice()}; o.road = ROAD.slice(); tx.push(o.road.buffer, o.tr.par.buffer); }
+      if (TRD){ if (TRD.lazy) TRD = TRD.lazy(); o.tr = {...TRD, par: tpar.slice()}; o.road = ROAD.slice(); tx.push(o.road.buffer, o.tr.par.buffer); }
       post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.lCells.buffer, o.lK.buffer, o.lPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer, o.farm.buffer, ...tx]); };
     snap(0);
     const G = SA(Float32Array, nL * NS), inc = new Float32Array(nL * NS), incT = SA(Float32Array, nL), touched = new Uint8Array(nL), tl = [], MW = SA(Float32Array, nL * NS), MT = SA(Float32Array, nL), MN = SA(Uint8Array, nL), mLo0 = SA(Uint32Array, nL), mHi0 = SA(Uint32Array, nL);
@@ -10649,7 +10681,7 @@ function hgCore(I, post, pre){
           if (CN[i] && T[i] >= 1){ const cp = I.comp[i]; if (I.compBig[cp] && !CSEEN[cp]){ CSEEN[cp] = 1; momentAll(y, 12, i, -1, topC(i)); } // people reach a new continent
             const kp = I.kop[i]; if (!KSEEN[kp]){ KSEEN[kp] = 1; momentAll(y, 13, i, -1, kp); } } } // ...or a new climate
         for (let k = 0; k < LI.length; k++) if (LI[k] >= 0) CU[k].lastI = LI[k];
-        CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); if (!al[k]) c.dead = true; if (c.dead) return; cgDrift(c.roll, rnd); c.par = cultureParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); ftPack(k); cuRowD(k); }); updEK(); }
+        CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); if (!al[k]) c.dead = true; if (c.dead) return; cuDrift(c.roll); c.par = cuParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); ftPack(k); cuRowD(k); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
     }
