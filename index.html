@@ -9521,17 +9521,31 @@ function hgkRest(K, i0, i1, a){ const {P, T, mLo, mHi, RU, CPT, CK, CV, CN, LGK,
         if (pk < 0){ let bx = 0; for (let z = 0; z < LGN[i]; z++) if (LGV[b + z] > bx){ bx = LGV[b + z]; pk = LGK[b + z]; } }
         let moved = 0; for (let z = LGN[i] - 1; z >= 0; z--){ if (LGK[b + z] === pk || LGV[b + z] >= a.lim * tot) continue; const v = LGV[b + z] * a.lsf; LGV[b + z] -= v; moved += v; if (LGV[b + z] < 0.5){ moved += LGV[b + z]; hgkLdel(K, i, z); } }
         if (moved > 0) hgkLadd(K, i, pk, moved); } } } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest];
+// trade (see trade in hgCore): for each good of a pass (TJ[j]), one search from every seller at once over the market links, keyed by haul-loss
+// days less the seller's spare units in days of loss, within the trade reach, until every buyer of it (TSK) is reached. Each buyer reached
+// goes to TOO (in the order reached) with its seller (TOS), haul-loss days (TOL) and days (TOD); TOP keeps each municipality's last link
+function hgkTrade(K, j0, j1, a){ const {TDEG: deg, TADJN: adjN, TADJE: adjE, TEDA: EDA, TELD: ELD, TNAT: NAT, TLIVE: L, TSK, TJ, TOC, TOO, TOS, TOL, TOD, TOP, LOSSD} = K, NG = a.NG, NM = a.NM, NC = a.NC, TR = a.TR, nL = a.nLive;
+  let S = K._ts; if (!S || S.key.length < NM) S = K._ts = {key: new Float64Array(NC), dist: new Float64Array(NC), ld: new Float64Array(NC), src: new Int32Array(NC), pe: new Int32Array(NC), dn: new Uint8Array(NC), h: new MinHeap()};
+  const {key, dist, ld, src, pe, dn, h} = S;
+  for (let j = j0; j < j1; j++){ const z = TJ[j], o = j * NC, LZ = LOSSD[z]; h.n = 0;
+    key.fill(Infinity, 0, NM); dist.fill(Infinity, 0, NM); ld.fill(0, 0, NM); src.fill(-1, 0, NM); pe.fill(-1, 0, NM); dn.fill(0, 0, NM);
+    let sk = 0; for (let q = 0; q < nL; q++){ const n = L[q], x = NAT[n * NG + z]; if (x >= 1){ key[n] = -x * LZ; dist[n] = 0; src[n] = n; h.push(key[n], n); } sk += TSK[o + n]; }
+    let c = 0;
+    while (h.n && sk > 0){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1;
+      if (TSK[o + u]){ if (src[u] !== u){ TOO[o + c] = u; TOS[o + c] = src[u]; TOL[o + c] = ld[u]; TOD[o + c] = dist[u]; c++; } if (--sk === 0) break; }
+      const du = dist[u], ku = key[u]; for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = du + EDA[e], nk = ku + ELD[e]; if (nd <= TR && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
+    TOC[j] = c; TOP.set(pe.subarray(0, NM), o); } }
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
-function hgtWork(K, fn, n, a){ const C = K.CTL, nc = Math.ceil(n / HGT_CHUNK); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * HGT_CHUNK; fn(K, i0, Math.min(n, i0 + HGT_CHUNK), a); } }
+function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
-function hgHelperSrc(){ return `"use strict";\nconst HGT_CHUNK = ${HGT_CHUNK};\n` + [...HGT_KERNELS, hgtWork].map(String).join("\n") +
+function hgHelperSrc(){ return `"use strict";\nconst HGT_CHUNK = ${HGT_CHUNK};\n` + [MinHeap, ...HGT_KERNELS, hgtWork].map(String).join("\n") +
   `\nconst HGK = {${HGT_KERNELS.map(f => f.name).join(", ")}};
 let K = null;
 // the run's thread speaks through a port: a worker's messages to its own workers wait until its thread is free, a port's don't
 onmessage = e => { e.data.port.onmessage = work; postMessage(1); };
 const work = e => { const m = e.data; if (m.init){ K = m.init; Atomics.add(K.CTL, 4, 1); Atomics.notify(K.CTL, 4); return; } if (m.arr) Object.assign(K, m.arr);
-  try { hgtWork(K, HGK[m.k], m.n, m.a); } catch (err){ Atomics.store(K.CTL, 3, 1); console.error(err); }
+  try { hgtWork(K, HGK[m.k], m.n, m.a, m.c); } catch (err){ Atomics.store(K.CTL, 3, 1); console.error(err); }
   Atomics.add(K.CTL, 1, 1); Atomics.notify(K.CTL, 1); };
 postMessage(0);`; }
 // whether this thread can share memory with helpers (a worker on a cross-origin isolated page)
@@ -9558,12 +9572,12 @@ function hgtPool(K, pre){
     if (Atomics.load(K.CTL, 4) < nh){ for (const h of H) h.w.terminate(); nh = 0; pool.nh = 0; } };
   const pool = {nh, tm: {},
     set(name, arr){ K[name] = arr; if (live && nh) (dirty || (dirty = {}))[name] = arr; },
-    run(name, fn, n, a){ if (!live && nh) start(); const t0 = performance.now(); try { pool.run1(name, fn, n, a); } finally { pool.tm[name] = (pool.tm[name] || 0) + performance.now() - t0; } },
-    run1(name, fn, n, a){ const C = K.CTL;
+    run(name, fn, n, a, ch){ if (!live && nh) start(); const t0 = performance.now(); try { pool.run1(name, fn, n, a, ch); } finally { pool.tm[name] = (pool.tm[name] || 0) + performance.now() - t0; } },
+    run1(name, fn, n, a, ch){ const C = K.CTL;
       if (!nh){ fn(K, 0, n, a); return; }
-      Atomics.store(C, 0, 0); Atomics.store(C, 1, 0); Atomics.store(C, 3, 0); const msg = {k: name, n, a}; if (dirty){ msg.arr = dirty; dirty = null; }
+      Atomics.store(C, 0, 0); Atomics.store(C, 1, 0); Atomics.store(C, 3, 0); const msg = {k: name, n, a, c: ch}; if (dirty){ msg.arr = dirty; dirty = null; }
       for (const h of H) h.port.postMessage(msg);
-      hgtWork(K, fn, n, a);
+      hgtWork(K, fn, n, a, ch);
       const t0 = Date.now(); for (;;){ const d = Atomics.load(C, 1); if (d >= nh) break; if (Date.now() - t0 > 120000) throw new Error("A helper thread of the run stopped answering."); Atomics.wait(C, 1, d, 1000); }
       if (Atomics.load(C, 3)) throw new Error("A helper thread of the run failed (see the console)."); },
     end(){ for (const h of H) h.w.terminate(); } };
@@ -9851,7 +9865,7 @@ function hgCore(I, post, pre){
     const moment = (y, kind, i, n, x = 0) => { if (momOn && y >= I.spRes) MOM.push(y, kind, i, n, x); };
     // world firsts kept from any year, before Spell research too: a later spell can remember them (owner, 2026-12-14: holdovers)
     const momentAll = (y, kind, i, n, x = 0) => { if (momOn) MOM.push(y, kind, i, n, x); };
-    const CSEEN = new Uint8Array(I.compBig ? I.compBig.length : 0), KSEEN = new Uint8Array(256), FSEEN = new Uint8Array(HG_GOODS.length); let RMAX = 0;
+    const CSEEN = new Uint8Array(I.compBig ? I.compBig.length : 0), KSEEN = new Uint8Array(256), FSEEN = new Uint8Array(HG_GOODS.length); let RMAX = 0, TNC = 0; // (TNC: the municipalities the trade searches' results have room for)
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, kh: Math.round((c.kh || 0) * 10) / 10, tk: c.tk | 0, tkY: c.tkY || null, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
@@ -10219,19 +10233,19 @@ function hgCore(I, post, pre){
       for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = cost(u);
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + cost(v)) / 2); }
         const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) meet(u, sea[z], seaT[z] + 0.5); } // each way by its own winds
-      const NE = EA.length, EDA = Float64Array.from(ED), deg = new Int32Array(NM + 1); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
+      const NE = EA.length, EDA = SA(Float64Array, NE), deg = SA(Int32Array, NM + 1); EDA.set(ED); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
       for (let n = 0; n < NM; n++) deg[n + 1] += deg[n];
-      const adjN = new Int32Array(2 * NE), adjE = new Int32Array(2 * NE), fillAt = deg.slice(0, NM);
+      const adjN = SA(Int32Array, 2 * NE), adjE = SA(Int32Array, 2 * NE), fillAt = deg.slice(0, NM);
       for (let e = 0; e < NE; e++){ let q = fillAt[EA[e]]++; adjN[q] = EB[e]; adjE[q] = e; q = fillAt[EB[e]]++; adjN[q] = EA[e]; adjE[q] = e; }
       // each link's haul-loss days: its days, less what the roads along it cut (each hex's cut, averaged over the link's hexes)
-      const ELD = new Float64Array(NE), mitW = u => { let c = 0, x = 0; for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++){ c++; x += MIT[ROAD[u]]; } return [c, x]; };
+      const ELD = SA(Float64Array, NE), mitW = u => { let c = 0, x = 0; for (let g = 0; u >= 0 && g < 100000; u = tpar[u], g++){ c++; x += MIT[ROAD[u]]; } return [c, x]; };
       for (let e = 0; e < NE; e++){ const p = mitW(EU[e]), q = mitW(EV[e]), c = p[0] + q[0]; ELD[e] = ED[e] * (1 - (c ? (p[1] + q[1]) / c : 0)); }
       // what each domain yields, in units: a resource is its grade (1 to 15) in every domain hex, worked in full; a food is the people the hex's
       // land feeds with it ÷ the people a unit feeds (up to 15). Below Opulent only part of the potential is yielded (farmed crops excepted);
       // the municipality uses its share (rounded up) and can trade or craft the rest (owner, 2026-12-12)
       const SRN = [], SRG = [], SRX = []; // the sources of gated precious stones: municipality, stone, units
       if (STK.length < NM * NG){ const a = new Float64Array(NM * NG * 2); a.set(STK); STK = a; }
-      const RAW = new Float64Array(NM * NG), U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = new Float64Array(NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
+      const RAW = new Float64Array(NM * NG), U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = SA(Float64Array, NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
       const ACC = new Uint8Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM), HUN = new Float64Array(NM);
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
         if (T[i] > 0){ POP[n] += T[i]; const K = ownK(i); if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
@@ -10297,8 +10311,7 @@ function hgCore(I, post, pre){
       // trade: for each good, cheapest first, everyone who seeks it buys from the nearest that has a unit to spare, nearest first. A shipment loses a
       // unit for every so many days (by rarity; roads cut it); the buyer pays for every unit sent, in its own goods (those the seller lacks first,
       // then the cheapest), and those lose units on the way the same way. What arrives counts toward access from one unit, and food feeds
-      const EF = new Float64Array(NE), key = new Float64Array(NM), dist = new Float64Array(NM), ld = new Float64Array(NM), src = new Int32Array(NM), pe = new Int32Array(NM), dn = new Uint8Array(NM);
-      const ship = {a: [], b: [], g: [], x: [], d: [], k: []}, seeks = new Uint8Array(NM), ord = [], pl = [];
+      const EF = new Float64Array(NE), ship = {a: [], b: [], g: [], x: [], d: [], k: []}, pl = [];
       const pay = (n, s, P, L) => { const b = n * NG; pl.length = 0; for (let z = 0; z < NG; z++) if (NAT[b + z] > 1e-9) pl.push(z);
         pl.sort((p, q) => (ACC[s * NG + p] - ACC[s * NG + q]) || (VAL[p] - VAL[q])); let rem = P;
         for (const h of pl){ if (rem <= 1e-9) break; const x = Math.min(NAT[b + h], rem / VAL[h]); NAT[b + h] -= x; rem -= x * VAL[h];
@@ -10306,34 +10319,44 @@ function hgCore(I, post, pre){
           if (a > 0){ HOLD[s * NG + h] += a; if (a >= 1) ACC[s * NG + h] = 1; if (UNITF[h]) FI[s] += a * UNITF[h]; } } };
       const worth = n => { const b = n * NG; let w = 0; for (let z = 0; z < NG; z++) w += NAT[b + z] * VAL[z]; return w; };
       const liveT = live.filter(n => !QUAR[MU[n].i]); // struck by disease since the last trade turn: no trade this turn (owner, 2026-12-13)
+      // the searches run over the threads (hgkTrade): this turn's market links and stock shared with them, and room for every good's results
+      if (TNC < NM){ TNC = Math.max(64, NM * 2); for (const [k, T0] of [["TSK", Uint8Array], ["TOO", Int32Array], ["TOS", Int32Array], ["TOL", Float64Array], ["TOD", Float64Array], ["TOP", Int32Array]]) pool.set(k, SA(T0, NG * TNC)); pool.set("TLIVE", SA(Int32Array, TNC)); }
+      if (!K.TJ){ pool.set("TJ", SA(Int32Array, NG)); pool.set("TOC", SA(Int32Array, NG)); pool.set("LOSSD", sh(Float64Array.from(LOSSD))); }
+      pool.set("TDEG", deg); pool.set("TADJN", adjN); pool.set("TADJE", adjE); pool.set("TEDA", EDA); pool.set("TELD", ELD); pool.set("TNAT", NAT);
+      const {TSK, TJ, TOC, TOO, TOS, TOL, TOD, TOP, TLIVE} = K; TLIVE.set(liveT);
+      // trade: for each good, cheapest first, everyone who seeks it buys from the seller that can land the most of it, nearest first. Each
+      // round every good's search runs at once, from the stock at the round's start; the trades are then made good by good, cheapest first,
+      // with what is left by then (a seller out of it sells no more). A second pass searches again for the goods whose buyers are still
+      // short (owner, 2026-12-18: the searches together, over the threads, for speed; before, each good searched after the last had traded)
       for (let round = 0; round < 3; round++){
         const W = []; for (const n of live) W[n] = QUAR[MU[n].i] ? [] : wantsOf(n);
         // for speed (2026-12-18): for each good, the municipalities with a want it could answer, in liveT's order (wants only shrink in a round)
         const WC = Array.from({length: NG}, () => []), wl = new Int32Array(NG).fill(-1);
         for (const n of liveT) for (const w of W[n]) for (const z of w.gs) if (wl[z] !== n){ wl[z] = n; WC[z].push(n); }
         for (const n of liveT) craft(n, round === 2, W[n]);
-        for (const z of ORDER){ const isF = UNITF[z] > 0; let anyB = false, anyS = false; seeks.fill(0);
-          for (const n of WC[z]) if (W[n].some(w => w.k > 0 && w.gs.has(z))){ seeks[n] = 1; anyB = true; }
-          if (isF) for (const n of liveT) if (HUN[n] > 0){ seeks[n] = 1; anyB = true; }
-          for (const n of liveT) if (NAT[n * NG + z] >= 1){ anyS = true; break; }
-          // each buyer finds the seller that can land the most of it: one search from every seller at once, keyed by haul-loss days less the
-          // seller's spare units (in days of loss), within the trade reach; twice, so a buyer whose seller ran out tries again
-          for (let pass = 0; pass < 2 && anyB && anyS; pass++){
-          key.fill(Infinity); dist.fill(Infinity); ld.fill(0); src.fill(-1); pe.fill(-1); dn.fill(0); const h = new MinHeap();
-          for (const n of liveT) if (NAT[n * NG + z] >= 1){ key[n] = -NAT[n * NG + z] * LOSSD[z]; dist[n] = 0; src[n] = n; h.push(key[n], n); }
-          ord.length = 0; const TR = C.tradeRange; let sk = 0; for (const n of liveT) sk += seeks[n]; // (the search stops once every buyer is reached: nothing after can change their ways; for speed)
-          while (h.n){ const u = h.pop(); if (dn[u]) continue; dn[u] = 1; if (seeks[u]){ if (src[u] !== u) ord.push(u); if (--sk === 0) break; }
-            const du = dist[u], ku = key[u]; for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = du + EDA[e], nk = ku + ELD[e]; if (nd <= TR && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
-          for (const n of ord){ const s = src[n], js = s * NG + z; if (!(NAT[js] >= 1)) continue;
-            const acc = W[n].some(w => w.k > 0 && w.gs.has(z)), lost = ld[n] / LOSSD[z];
-            let want = acc ? 1 : 0; if (isF && HUN[n] > 0) want = Math.max(want, HUN[n] / UNITF[z]); if (!(want > 0)) continue;
-            const q = Math.min(NAT[js], want + lost, worth(n) / VAL[z]), arr = q - lost; if (!(arr > 1e-6) || (acc && !(isF && HUN[n] > 0) && arr < 1 - 1e-9)) continue;
-            NAT[js] -= q; pay(n, s, q * VAL[z], ld[n]);
-            if (dist[n] > RMAX * 1.1 + 1e-9){ RMAX = dist[n]; momentAll(y, 11, MU[n].i, n, s); } // the longest trade route yet (a tenth longer than the last)
-            HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
-            ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(q); ship.d.push(arr); ship.k.push(0);
-            const tv = 2 * q * VAL[z]; for (let u = n; pe[u] >= 0;){ const e = pe[u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
-          anyB = false; anyS = false; for (const n of liveT){ if (seeks[n] && (W[n].some(w => w.k > 0 && w.gs.has(z)) || (isF && HUN[n] > 0))) anyB = true; else seeks[n] = 0; if (NAT[n * NG + z] >= 1) anyS = true; } } } }
+        let goods = ORDER;
+        for (let pass = 0; pass < 2 && goods.length; pass++){
+          let nJ = 0;
+          for (const z of goods){ const o = nJ * TNC, isF = UNITF[z] > 0; TSK.fill(0, o, o + NM); let anyB = false, anyS = false;
+            for (const n of WC[z]) if (W[n].some(w => w.k > 0 && w.gs.has(z))){ TSK[o + n] = 1; anyB = true; }
+            if (isF) for (const n of liveT) if (HUN[n] > 0){ TSK[o + n] = 1; anyB = true; }
+            if (anyB) for (const n of liveT) if (NAT[n * NG + z] >= 1){ anyS = true; break; }
+            if (anyB && anyS) TJ[nJ++] = z; }
+          if (!nJ) break;
+          pool.run("hgkTrade", hgkTrade, nJ, {NG, NM, NC: TNC, TR: C.tradeRange, nLive: liveT.length}, 1);
+          const next = [];
+          for (let j = 0; j < nJ; j++){ const z = TJ[j], o = j * TNC, isF = UNITF[z] > 0;
+            for (let c = 0; c < TOC[j]; c++){ const n = TOO[o + c], s = TOS[o + c], js = s * NG + z; if (!(NAT[js] >= 1)) continue;
+              const acc = W[n].some(w => w.k > 0 && w.gs.has(z)), ldn = TOL[o + c], lost = ldn / LOSSD[z];
+              let want = acc ? 1 : 0; if (isF && HUN[n] > 0) want = Math.max(want, HUN[n] / UNITF[z]); if (!(want > 0)) continue;
+              const q = Math.min(NAT[js], want + lost, worth(n) / VAL[z]), arr = q - lost; if (!(arr > 1e-6) || (acc && !(isF && HUN[n] > 0) && arr < 1 - 1e-9)) continue;
+              NAT[js] -= q; pay(n, s, q * VAL[z], ldn);
+              if (TOD[o + c] > RMAX * 1.1 + 1e-9){ RMAX = TOD[o + c]; momentAll(y, 11, MU[n].i, n, s); } // the longest trade route yet (a tenth longer than the last)
+              HOLD[n * NG + z] += arr; if (arr >= 1 - 1e-9){ ACC[n * NG + z] = 1; met(W[n], z); } if (isF){ FI[n] += arr * UNITF[z]; HUN[n] = Math.max(0, HUN[n] - arr * UNITF[z]); }
+              ship.a.push(s); ship.b.push(n); ship.g.push(z); ship.x.push(q); ship.d.push(arr); ship.k.push(0);
+              const tv = 2 * q * VAL[z]; for (let u = n; TOP[o + u] >= 0;){ const e = TOP[o + u]; EF[e] += tv; u = EA[e] === u ? EB[e] : EA[e]; } }
+            if (pass === 0) next.push(z); }
+          goods = next; } }
       for (const n of live) craft(n, true, null, warOn && muPs(MU[n]).armShare > 0); // what is left: made into crafts worth more, for access (and copper and bronze for weapons)
       if (warOn) warArmMetal(live, NAT, y);
       for (const n of live){ const b = n * NG; for (const z of KEEPG) STK[b + z] += NAT[b + z] + HOLD[b + z]; } // crafts left over (copper, wrought iron…): kept for next turn's mining
