@@ -9535,7 +9535,46 @@ function hgkTrade(K, j0, j1, a){ const {TDEG: deg, TADJN: adjN, TADJE: adjE, TED
       if (TSK[o + u]){ if (src[u] !== u){ TOO[o + c] = u; TOS[o + c] = src[u]; TOL[o + c] = ld[u]; TOD[o + c] = dist[u]; c++; } if (--sk === 0) break; }
       const du = dist[u], ku = key[u]; for (let q = deg[u]; q < deg[u + 1]; q++){ const v = adjN[q], e = adjE[q], nd = du + EDA[e], nk = ku + ELD[e]; if (nd <= TR && nk < key[v] && nk < 0){ key[v] = nk; dist[v] = nd; ld[v] = ld[u] + ELD[e]; src[v] = src[u]; pe[v] = e; h.push(nk, v); } } }
     TOC[j] = c; TOP.set(pe.subarray(0, NM), o); } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade];
+// expansion's scouting (see hgCore): a number in [0, 1) for hex i in year y, the same on every thread
+function hgkHash(s, a, b, c){ let h = Math.imul(s ^ 0x9e3779b9, 0x85ebca6b) ^ a; h = Math.imul(h ^ (h >>> 16), 0x7feb352d) ^ b; h = Math.imul(h ^ (h >>> 15), 0x846ca68b) ^ c;
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
+// what a band from hex i would find at hex x: the people its species would have fed there under its culture k, less what is held there
+function hgkKb(K, i, x){ const P = K.P, FM = K.FM, NS = K.NS, nL = K.nL; let Kb = 0;
+  for (let m = K.mLo[i]; m; m &= m - 1){ const s = 31 - Math.clz32(m & -m); Kb += P[i * NS + s] * FM[s * nL + x]; }
+  for (let m = K.mHi[i]; m; m &= m - 1){ const s = 63 - Math.clz32(m & -m); Kb += P[i * NS + s] * FM[s * nL + x]; } return Kb; }
+function hgkRoom(K, i, x, lo, k, t, jw){ const EK = K.EK, T = K.T; if (EK[x] <= lo) return 0;
+  if (T[x] > 0){ const held = Math.max(T[x], K.HK[x]); if ((EK[x] - held) * jw <= lo) return 0; // not even the most any culture could get there leaves room
+    const fo = K.FOR[x] === k ? K.FO[x] : hgkFood(K, k + 1, x); if ((fo * K.fmMax[x] * 1.000001 - held) * jw <= lo) return 0;
+    return (hgkKb(K, i, x) * fo / t - held) * jw; }
+  return hgkKb(K, i, x) * hgkFood(K, k + 1, x) / t; }
+// the rings of hexes around i over land, out to tgt, breadth first: S.rs[d + 1] is where ring d starts in S.RB (ring 0 the hex)
+function hgkRings(K, S, i, tgt){ const nb = K.nb, bS = S.bS, RB = S.RB, rs = S.rs, st = ++S.stamp; bS[i] = st; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1;
+  for (let d = 1; d <= tgt; d++){ const end = e; for (; h < end; h++){ const u = RB[h]; for (let kk = 0; kk < 6; kk++){ const v = nb[u * 6 + kk]; if (v < 0 || bS[v] === st) continue; bS[v] = st; RB[e++] = v; } } rs[d + 2] = e; } }
+// where hex i's band goes this step (see expansion in hgCore): -2 it sends none, -1 nowhere, else the hex. Bands sent this step so far
+// (incT) are passed by; on the threads, at the step's start, there are none: the run's own thread asks again for a band whose hex was
+// taken (salt 1). Each hex's outer ring is kept in RP for every thread once worked out (RPT its distance, RPO its start, RPL its length)
+function hgkScout1(K, i, y, salt){ const {T, CPT, HK, EK, incT, nb, RPT, RP} = K, NP = K.NP, X = K.PX;
+  if (!K.mLo[i] && !K.mHi[i]) return -2; const k = K.RU[i], o = (k + 1) * NP, t = T[i]; if (!(t > 0)) return -2;
+  const Kh = HK[i]; if (!(Kh > 0) || t < Math.min(1, CPT[o + X.threshold] / 100) * Kh) return -2;
+  const f = Math.min(CPT[o + X.shareMax], CPT[o + X.share]) / 100, band = t * f; if (band < CPT[o + X.bandMin] || K.idle[i] > y) return -2;
+  const jw = CPT[o + X.joinW] / 100, need = band * CPT[o + X.room] / 100, en = CPT[o + X.enough], good = en > 0 ? en * band : Infinity, sc = CPT[o + X.scoutCap], cap = sc > 0 ? sc : Infinity;
+  const landReach = Math.max(1, Math.floor(CPT[o + X.scoutMi] / K.hexMi + 1e-9)), tgt = Math.max(1, Math.min(landReach, K.rsLen - 3, Math.round(CPT[o + X.farPref] / 100 * landReach)));
+  let S = K._ss; if (!S) S = K._ss = {bS: new Int32Array(K.nL), RB: new Int32Array(K.nL), rs: new Int32Array(K.rsLen), stamp: 0};
+  let w = -1, wa = 0, seen = 0, rb = false, ro = -1, rl = 0;
+  if (tgt >= 2){ if (RPT[i] === tgt){ ro = K.RPO[i]; rl = K.RPL[i]; }
+    else { hgkRings(K, S, i, tgt); rb = true; const r0 = S.rs[tgt + 1], len = S.rs[tgt + 2] - r0, at = Atomics.add(K.RPN, 0, len);
+      if (at + len <= RP.length){ RP.set(S.RB.subarray(r0, r0 + len), at); K.RPO[i] = at; K.RPL[i] = len; RPT[i] = tgt; ro = at; rl = len; } } } // (when full, the run's thread clears it between steps)
+  for (let d = tgt; d >= 1 && w < 0 && seen < cap; d--){
+    let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else if (d === tgt && ro >= 0){ a = ro; b = ro + rl; H = RP; } else { if (!rb){ hgkRings(K, S, i, tgt); rb = true; } a = S.rs[d + 1]; b = S.rs[d + 2]; H = S.RB; }
+    const n = b - a; if (!n) continue; const r0 = n > 1 ? Math.floor(hgkHash(K.seed, y, i, salt * 64 + d) * n) : 0; // from a random place in the ring
+    for (let z = 0; z < n && wa < good && seen < cap; z++){ const x = H[a + (r0 + z) % n]; if (x < 0 || incT[x] > 0 || (T[x] > 0 && !(jw > 0))) continue;
+      seen++; const r = hgkRoom(K, i, x, need, k, t, jw); if (r > need && r > wa){ wa = r; w = x; } } }
+  if (w < 0){ const n = K.DOM[i], dl = (n >= 0 ? K.MSD[n] : K.SEAD0) * CPT[o + X.seaX], sea = K.sea, seaS = K.seaS, seaT = K.seaT; // the longest voyage its bands make
+    if (dl > 0) for (let z = seaS[i]; z < seaS[i + 1] && seaT[z] <= dl; z++){ const x = sea[z]; if (incT[x] > 0 || !(EK[x] > 0) || (T[x] > 0 && !(jw > 0))) continue;
+      const lo = T[x] > 0 ? need : 0; if (hgkRoom(K, i, x, lo, k, t, jw) > lo){ w = x; break; } } }
+  return w; }
+function hgkScout(K, i0, i1, a){ const PW = K.PW; for (let i = i0; i < i1; i++) PW[i] = hgkScout1(K, i, a.y, 0); }
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkRoom, hgkRings, hgkScout1, hgkScout];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -9630,9 +9669,9 @@ function hgCore(I, post, pre){
   const {wildAt, foodAt, lifeAt, lvAt} = hgFoodFns({...I, LV}), GAME_KEYS = HG_GAME_KEYS;
   const rnd = mulberry(C.seed * 7919 + 17); for (let k = 0; k < I.rndN; k++) rnd(); // carry on the run's stream where the hearth picks left it
   // scouting over land is worked out per band, out to its ruler's own Scout distance: stamped breadth-first rings
-  const bS = new Int32Array(nL), RB = new Int32Array(nL), rs = new Int32Array(rsLen); let stamp = 0;
-  const RPT = new Int32Array(nL), RPO = new Int32Array(nL), RPL = new Int32Array(nL), RP_MAX = 1 << 23; let RP = new Int32Array(1 << 16), rpN = 0; // each hex's outer scouting ring, kept (up to 32 MB)
-  const idle = new Int32Array(nL); // a crowded hex that found nowhere to settle waits until this year to look again
+  // (hgkScout1, over the threads; each hex's outer ring kept in RP, up to 32 MB)
+  const RPT = SA(Int32Array, nL), RPO = SA(Int32Array, nL), RPL = SA(Int32Array, nL), RP = SA(Int32Array, 1 << 23), RPN = SA(Int32Array, 1), PW = SA(Int32Array, nL);
+  const idle = SA(Int32Array, nL); // a crowded hex that found nowhere to settle waits until this year to look again
     // the run: people per hex and species, with a bitmask of who is there
     const P = SA(Float32Array, nL * NS), T = SA(Float32Array, nL), mLo = SA(Uint32Array, nL), mHi = SA(Uint32Array, nL);
     const setBit = (i, s) => { if (s < 32) mLo[i] |= 1 << s; else mHi[i] |= 1 << (s - 32); };
@@ -9870,7 +9909,6 @@ function hgCore(I, post, pre){
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, kh: Math.round((c.kh || 0) * 10) / 10, tk: c.tk | 0, tkY: c.tkY || null, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
       munis: MU.map(m => ({name: m.name, cell: landList[m.i], born: m.born, sw: Math.round(m.sw || 0), gap: m.gap, founder: m.founder, end: m.end, ruin: m.ruin, peak: m.peak, from: m.from, ...(m.sack ? {sack: m.sack} : {})})), wonders: WON.map(o => ({...o})), diseases: DIS.map(o => ({...o, munis: o.munis.slice()})), langs: LG.map(o => ({...o})), writing: WN.map(o => ({...o})), moments: Int32Array.from(MOM)});
-    const srnd = mulberry(C.seed * 15485863 + 7); // where scouts start, from its own stream so it doesn't shift the run's other draws
     const nameRnd = mulberry(C.seed * 104729 + 31), cuNames = new Set(); // culture names, from their own stream
     // a culture's own settings: the generator's, with every driver its dials set multiplying or dividing the linked ones
     const PCT = ["wander", "tradeMig", "threshold", "share", "shareMax", "room", "farPref", "divShare", "mix", "speciesNorm", "normMin", "assim", "soilW", "snowW", "joinW", "splitChance", "farmUp", "farmDown", "gravity", "xeno", "haulLoss", "farmHands", "armShare", "wpnKeep", "wpnDom", "wpnAtk", "aggr", "fortShare", "conqRuin"];
@@ -10432,7 +10470,7 @@ function hgCore(I, post, pre){
       if (TRD){ o.tr = {...TRD, par: tpar.slice()}; o.road = ROAD.slice(); tx.push(o.road.buffer, o.tr.par.buffer); }
       post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.lCells.buffer, o.lK.buffer, o.lPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer, o.farm.buffer, ...tx]); };
     snap(0);
-    const G = SA(Float32Array, nL * NS), inc = new Float32Array(nL * NS), incT = new Float32Array(nL), touched = new Uint8Array(nL), tl = [], MW = SA(Float32Array, nL * NS), MT = SA(Float32Array, nL), MN = SA(Uint8Array, nL), mLo0 = SA(Uint32Array, nL), mHi0 = SA(Uint32Array, nL);
+    const G = SA(Float32Array, nL * NS), inc = new Float32Array(nL * NS), incT = SA(Float32Array, nL), touched = new Uint8Array(nL), tl = [], MW = SA(Float32Array, nL * NS), MT = SA(Float32Array, nL), MN = SA(Uint8Array, nL), mLo0 = SA(Uint32Array, nL), mHi0 = SA(Uint32Array, nL);
     // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
     // at the same point of the blending cycle (just after a blend) and the map doesn't flicker between snapshots (owner, 2026-12-08)
     const BL = (() => { const n = Math.round(snapEvery / STEP), want = Math.max(1, Math.round(C.blendYrs / STEP)); let best = 1;
@@ -10480,10 +10518,12 @@ function hgCore(I, post, pre){
     let farmFound = 0; // independent discoveries of farming so far: each makes the next less likely (Discovery chance × Each further discovery^this)
     const grG = []; // the growth rate each culture's step growth (GRT) was worked out for
     let MPL = SA(Int32Array, 64); // each municipality's prestige language, for language shift
+    let MSD = SA(Float64Array, 64); // each municipality's Days at sea before its culture's Seafaring, for the scouts
     { const FM = SA(Float32Array, NS * nL); fm.forEach((a, s) => FM.set(a, s * nL));
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
-        CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate)}); }
+        CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
+        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0]}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
       // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
@@ -10529,45 +10569,19 @@ function hgCore(I, post, pre){
       // the water. Its ruler decides when (settler pressure against what the hex feeds its people, on average) and how many.
       if (muLive && passed(y, BL)) muGravity(BL); // once per Blending interval, at the rate for that span (for speed)
       const bsp = [];
-      for (let i = 0; i < nL; i++){ if (!mLo[i] && !mHi[i]) continue; const q = QH(i), k = RU[i], t = T[i]; if (!(t > 0)) continue;
-        const Kh = HK[i]; // what the hex feeds its people, as growth found it this step (for speed)
-        if (!(Kh > 0) || t < Math.min(1, q.threshold / 100) * Kh) continue;
-        const f = Math.min(q.shareMax, q.share) / 100, band = t * f; if (band < q.bandMin || idle[i] > y) continue;
-        bsp.length = 0; each(i, s => bsp.push(s));
-        // where the band goes (owner, 2026-12-08): empty land, or settled land where its mix has room (Settle among others). Scouts look first at the hexes at
-        // the culture's Distance preference (a ring of hexes that many away over land), from a random place in the ring, and
-        // take the one with the most room for the band; if none there has room, one ring closer, and so on in to the
-        // neighbours. They stop early at a hex good enough or after the Scout limit. Only if no land in reach has
-        // room do they cross water, to the nearest land beyond it with room (empty land that feeds them at all).
-        let w = -1, wa = 0, seen = 0;
-        const need = band * q.room / 100, good = q.enough > 0 ? q.enough * band : Infinity, cap = q.scoutCap > 0 ? q.scoutCap : Infinity;
-        // room for the band: in empty land, what it would feed the band's species; in settled land (owner, 2026-12-08), that less the
-        // larger of the people there and what the hex feeds them now, times Settle among others, so only a better-suited mix finds room
-        const jw = q.joinW / 100;
-        const roomAt = (x, lo) => { if (EK[x] <= lo) return 0;
-          if (T[x] > 0){ // settled: what it feeds under this band's culture (this step's figure when that's its ruler), then a quick bound before the sum
-            const held = Math.max(T[x], HK[x]); if ((EK[x] - held) * jw <= lo) return 0; // not even the most any culture could get there leaves room
-            const fo = FOR[x] === k ? FO[x] : foodR(x, k); if ((fo * fmMax[x] * 1.000001 - held) * jw <= lo) return 0;
-            let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return (Kb * fo / t - held) * jw; }
-          let Kb = 0; for (const s of bsp) Kb += P[i * NS + s] * fm[s][x]; return Kb * foodR(x, k) / t; };
-        const look = x => { if (incT[x] > 0 || (T[x] > 0 && !(jw > 0))) return; seen++; const r = roomAt(x, need); if (r > need && r > wa){ wa = r; w = x; } };
-        const landReach = Math.max(1, Math.floor(q.scoutMi / hexMi + 1e-9)), tgt = Math.max(1, Math.min(landReach, rs.length - 3, Math.round(q.farPref / 100 * landReach)));
-        // the rings only depend on the land. Each hex's outer ring (where scouts look first, and nearly always only) is kept in RP once worked
-        // out (for speed, 2026-12-18): RPO[i] its start, RPL[i] its length, RPT[i] its distance; the inner rings are worked out when wanted
-        const rings = () => { bS[i] = ++stamp; RB[0] = i; let h = 0, e = 1; rs[1] = 0; rs[2] = 1; // rs[d + 1]: where ring d starts in RB (ring 0 is the hex)
-          for (let d = 1; d <= tgt; d++){ const end = e; for (; h < end; h++){ const u = RB[h]; for (let kk = 0; kk < 6; kk++){ const v = nb[u * 6 + kk]; if (v < 0 || bS[v] === stamp) continue; bS[v] = stamp; RB[e++] = v; } } rs[d + 2] = e; } };
-        let rb = false;
-        if (tgt >= 2 && RPT[i] !== tgt){ rings(); rb = true; const r0 = rs[tgt + 1], len = rs[tgt + 2] - r0;
-          if (rpN + len > RP_MAX){ rpN = 0; RPT.fill(0); } // full: start again
-          if (rpN + len > RP.length){ const a = new Int32Array(Math.min(RP_MAX, Math.max(rpN + len, RP.length * 2))); a.set(RP.subarray(0, rpN)); RP = a; }
-          RP.set(RB.subarray(r0, r0 + len), rpN); RPO[i] = rpN; RPL[i] = len; RPT[i] = tgt; rpN += len; }
-        for (let d = tgt; d >= 1 && w < 0 && seen < cap; d--){
-          let a, b, H; if (d === 1){ a = i * 6; b = a + 6; H = nb; } else if (d === tgt){ a = RPO[i]; b = a + RPL[i]; H = RP; } else { if (!rb){ rings(); rb = true; } a = rs[d + 1]; b = rs[d + 2]; H = RB; }
-          const n = b - a; if (!n) continue; const r0 = n > 1 ? Math.floor(srnd() * n) : 0;
-          for (let z = 0; z < n && wa < good && seen < cap; z++){ const x = H[a + (r0 + z) % n]; if (x >= 0) look(x); } }
-        const dl = seaDaysAt(i, q); // the longest voyage this hex's bands make: its Days at sea
-        if (w < 0 && dl > 0) for (let z = seaS[i]; z < seaS[i + 1] && seaT[z] <= dl; z++){ const x = sea[z]; if (incT[x] > 0 || !(EK[x] > 0) || (T[x] > 0 && !(jw > 0))) continue; if (roomAt(x, T[x] > 0 ? need : 0) > (T[x] > 0 ? need : 0)){ w = x; break; } }
+      // where each crowded hex's band goes (hgkScout1, over the threads, all from the step's start; see there): empty land, or settled land where
+      // its mix has room (Settle among others). Scouts look first at the hexes at the culture's Distance preference (a ring of hexes that many
+      // away over land), from a random place in the ring, and take the one with the most room for the band; if none there has room, one ring
+      // closer, and so on in to the neighbours. They stop early at a hex good enough or after the Scout limit. Only if no land in reach has
+      // room do they cross water, to the nearest land beyond it with room (empty land that feeds them at all). The bands then go in turn;
+      // one whose hex an earlier band took this step looks again (owner, 2026-12-18: all at once over the threads, for speed)
+      if (RPN[0] > RP.length - nL){ RPT.fill(0); RPN[0] = 0; } // the rings kept are full: start again
+      if (MSD.length < MU.length){ MSD = SA(Float64Array, MU.length * 2); pool.set("MSD", MSD); } for (let n = 0; n < MU.length; n++) MSD[n] = SEAD[MU[n].end == null ? seaLvOf(n) : 0];
+      if (!C.hgSerialScout) pool.run("hgkScout", hgkScout, nL, {y});
+      for (let i = 0; i < nL; i++){ let w = C.hgSerialScout ? hgkScout1(K, i, y, 0) : PW[i]; if (w === -2) continue; const q = QH(i), k = RU[i], t = T[i], f = Math.min(q.shareMax, q.share) / 100, band = t * f;
+        if (w >= 0 && incT[w] > 0) w = hgkScout1(K, i, y, 1);
         if (w < 0){ idle[i] = y + HG_IDLE; continue; } // nowhere to go: look again in a while
+        bsp.length = 0; each(i, s => bsp.push(s));
         for (const s of bsp){ const j = i * NS + s, v = P[j] * f; P[j] -= v; inc[w * NS + s] += v; } iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
         lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); }
