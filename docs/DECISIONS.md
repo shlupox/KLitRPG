@@ -1103,3 +1103,20 @@ How the History generator follows them (2026-12-14). First what the spell does a
   - Shape by climate (Köppen group of the hex): tropical steep overhanging thatch on stilts; arid flat roofs with some domes; temperate gables; continental steep, dark gables; polar domes (snow at first, then stone and coloured).
   - Wonders stand as statues in the town square: a gilded figure on a pedestal for the first, obelisks for the next two, a count past three. A wonder on a hex with no municipality (or ruins) stands at the hex's centre. Zoomed out, the plain marks stay as they were, with a small gold obelisk set into the mark of a municipality that has wonders.
   - The oval walls I first drew for cities were dropped: the War layer already draws real walls on the hex's lines.
+
+## History generator speed (2026-12-18)
+
+- Owner: "We can make simulations run 14x faster while maintaining accuracy and depth … evaluate all aspects." Profiled full runs on the owner's settings (seed 704448, Step 100, 21 snapshots), 28,000 and 50,000 years.
+- Where the time goes at 50,000 years (about 245 s in the worker): trade about 31% (one search per good per pass for buyers and sellers, 3 rounds a turn), neighbour mixing about 9%, settler scouting about 11%, growth and food about 8%, wandering 4%, municipalities and war about 7%, languages 2.5%, snapshots 3%, the rest spread thin. No single step dominates, which is why no one change can give a large factor. At 28,000 years mixing is the largest (about 30%).
+- **Done, with results identical to the bit** (checked by fingerprinting every part of the run's output against the old code at 28,000 and 50,000 years):
+  - A full hex's merge by likeness compares cultures' active features packed into bits instead of looping over dials (this alone was 20% of a 28,000-year run).
+  - Mixing tries each culture's and language's old slot first; band arrivals are applied by species mask; each culture's growth factor is kept until its rate changes; the century survey of cultures uses typed arrays; farming discovery skips cultures that can't discover it.
+  - Scouting rings are kept per hex once worked out (the land never changes in a run; up to 32 MB).
+  - Trade: buyers are indexed by the good they want, and each good's search ends once every buyer is reached.
+  - The sea chart is kept between runs while the map, the land and the sea settings are unchanged: a second run starts in 0.4 s instead of 8.9 s.
+  - Measured alone, 50,000 years: 243.5 s → 217.6 s in the worker (11%), plus the 8.5 s saved on every run after the first.
+- **Fixed on the way:** the legend's nation list broke on any municipality founded since the last war turn (it was counted as a nation with no culture). In the worker this silently stopped the legend updating mid-run; without workers it stopped the run.
+- **What a 14× speedup would take (not built; the owner's call):**
+  - **Several threads.** The only route to a large factor that keeps every rule. It needs SharedArrayBuffer, which needs headers GitHub Pages can't send. The known workaround is a service worker (coi-serviceworker) as a **second file** in the repo, with one page reload on the first visit. The run would also have to be rewritten phase by phase so threads split the hexes, and results would no longer match old runs number for number (only statistically). Published browser tests give 3–5× on 4 cores for easy work; this simulation's frequent hand-offs between phases would give less.
+  - **Coarser settings** (the owner's own dials). Trade interval 200 → 400 years: 13% faster at 50,000 years, but Opulent municipalities fell from 63 to 47, Extravagant from 126 to 116, municipalities from 8,218 to 8,119. The Blending interval already rounds to a divisor of the steps between snapshots (25 steps at 21 snapshots over 50,000 years), so it runs every 500 years and can't usefully go coarser.
+  - Not pursued: the GPU (see "No GPU" above: the costly steps are sequential and branchy), and WebAssembly (it needs a build step, against the one-file rule).
