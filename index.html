@@ -10468,10 +10468,14 @@ function hgCore(I, post, pre){
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + CST[v]) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
         const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(CST[v] < Infinity)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
       // neighbours: where two market areas meet, the quickest way across
-      const ek = new Map(), EA = [], EB = [], ED = [], EU = [], EV = [];
+      // (each pair's link found in a hash table of numbers rather than a Map: for speed, 2026-12-19)
+      const EA = [], EB = [], ED = [], EU = [], EV = []; let hB = 12; while ((1 << hB) < NM * 8) hB++; let hM = (1 << hB) - 1, HKA = new Int32Array(hM + 1).fill(-1), HKB = new Int32Array(hM + 1), HVX = new Int32Array(hM + 1);
+      const hSlot = (p, q) => { let h = (Math.imul(p, 0x9e3779b1) ^ Math.imul(q, 0x85ebca6b)) >>> (32 - hB); while (HKA[h] >= 0 && (HKA[h] !== p || HKB[h] !== q)) h = (h + 1) & hM; return h; };
       const meet = (u, v, step) => { const a = town[u], b = town[v]; if (b < 0 || a === b) return; const d = tg[u] + step + tg[v]; if (d > C.tradeDays) return;
-        const key = a < b ? a * NM + b : b * NM + a, x = ek.get(key);
-        if (x === undefined){ ek.set(key, EA.length); EA.push(a); EB.push(b); ED.push(d); EU.push(u); EV.push(v); }
+        const p = a < b ? a : b, q = a < b ? b : a, h = hSlot(p, q), x = HKA[h] >= 0 ? HVX[h] : -1;
+        if (x < 0){ HKA[h] = p; HKB[h] = q; HVX[h] = EA.length; EA.push(a); EB.push(b); ED.push(d); EU.push(u); EV.push(v);
+          if (EA.length * 2 > hM){ hB++; hM = (1 << hB) - 1; HKA = new Int32Array(hM + 1).fill(-1); HKB = new Int32Array(hM + 1); HVX = new Int32Array(hM + 1); // full: twice the room
+            for (let e = 0; e < EA.length; e++){ const p2 = Math.min(EA[e], EB[e]), q2 = Math.max(EA[e], EB[e]), h2 = hSlot(p2, q2); HKA[h2] = p2; HKB[h2] = q2; HVX[h2] = e; } } }
         else if (d < ED[x]){ ED[x] = d; EA[x] = a; EB[x] = b; EU[x] = u; EV[x] = v; } };
       for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = CST[u];
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + CST[v]) / 2); }
