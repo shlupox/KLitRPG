@@ -9620,13 +9620,41 @@ function hgkWander(K, i0, i1, a){ const {T, P, CPT, EK, FM, WGD, WGS, WGV, mLo, 
 // the people a hex's land feeds as it is peopled (ownK in hgCore), into OKA: domain hexes (a.dom), else those with a.fMin people or more
 function hgkOwnK(K, i0, i1, a){ const {T, OKA, RU, DOM} = K, dom = a.dom, fMin = a.fMin;
   for (let i = i0; i < i1; i++){ const t = T[i]; if (!(t > 0) || (dom ? DOM[i] < 0 : !(t >= fMin))) continue; OKA[i] = hgkFood(K, RU[i] + 1, i) * hgkKb(K, i, i) / t; } }
+// what hex i's food comes from under its ruler, as shares (F: 0 gathering, 1 hunting and herding, 2 fishing, 3 grain, 4 rice, 5 maize, 6 vegetables):
+// hgCore's foodParts, from the culture table
+function hgkFoodParts(K, i, F){ const Q = K.CPT, o = (K.RU[i] + 1) * K.NP, X = K.PX, z = K.zone[i], fl = K.fl[i]; let g = 0, h = 0; for (let q = 0; q < 7; q++) F[q] = 0;
+  if (z >= 0){ const tf = Math.max(0, 1 - Q[o + X.snowW] / 100 * K.snw[i]) / (1 + K.rel[i] / Q[o + X.reliefHalf]); g = tf * Q[o + X.peakGather] * K.npp[i] * (1 - Q[o + X.soilW] / 100 * (1 - K.soil[i])); h = tf * Q[o + X.peakGame] * K.snpp[i] * Q[o + K.GAMEX[z]]; }
+  let f = 0; if (Q[o + K.NP - 1] > 0){ const fa = Math.min(1, Math.max(Q[o + X.farmLevel], K.LV[i])) * K.peA[i] * Q[o + X.farmScale]; if ((g + h) * (1 - fl) + fa > g + h){ g *= 1 - fl; h *= 1 - fl; f = fa; } }
+  const rv = K.riv[i], s = (rv === 3 ? Q[o + X.greatFish] : rv === 2 ? Q[o + X.riverFish] : rv === 1 ? Q[o + X.streamFish] : 0) + (K.lake[i] ? Q[o + X.lakeFish] : 0) + Q[o + X.fish] * K.fz[i];
+  F[0] = g; F[1] = h; F[2] = s; if (f > 0){ const c = K.stp[i]; if (c === 1) F[4] = f; else if (fl > 0 && c !== 5) F[c === 2 ? 3 : c === 3 ? 5 : 6] = f; else F[1] += f; }
+  const t = g + h + s + f; if (t > 0) for (let q = 0; q < 7; q++) F[q] /= t; else F[0] = 1; }
+// trade's yields (see hgCore's trade): each municipality n's people (TPOP), the people its land feeds (TFOOD) and what its domain yields (TRAW,
+// n × NG + good): food by its parts, and every resource but the precious stones (those wait on what its culture knows and on mining, in hgCore).
+// Each domain's hexes in order (DH from DC[n] to DC[n + 1]), so the sums come out as they did one hex at a time
+function hgkDomY(K, n0, n1, a){ const {T, RU, DC, DH, TRAW: RAW, TPOP: POP, TFOOD: FOOD, FOODG, UNITF, resS, resG, resX, GEMZ} = K, NG = a.NG, F = K._fp || (K._fp = new Float64Array(7));
+  for (let n = n0; n < n1; n++){ const b = n * NG;
+    for (let q = DC[n]; q < DC[n + 1]; q++){ const i = DH[q], t = T[i];
+      if (t > 0){ POP[n] += t; const k = hgkFood(K, RU[i] + 1, i) * hgkKb(K, i, i) / t;
+        if (k > 0){ FOOD[n] += k; hgkFoodParts(K, i, F); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = k * F[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
+      for (let z = resS[i]; z < resS[i + 1]; z++){ const g = resG[z]; if (GEMZ[g]) continue; const x = Math.round(resX[z] * 15); if (x > 0) RAW[b + g] += x; } } } }
+// war's nations (see hgCore's war): each municipality's culture with the most people across its domain (NCB), the first met winning ties; MCU its own
+function hgkNatCu(K, n0, n1, a){ const {DC, DH, CK, CV, CN, MCU, NCB} = K, CMAX = K.CMAX; let S = K._nc;
+  if (!S || S.cs.length < a.nC) S = K._nc = {cs: new Float64Array(a.nC * 2), seen: new Uint8Array(a.nC * 2), cl: new Int32Array(a.nC * 2)};
+  const {cs, seen, cl} = S;
+  for (let n = n0; n < n1; n++){ let best = MCU[n], bx = -1, nc = 0;
+    for (let q = DC[n]; q < DC[n + 1]; q++){ const i = DH[q], b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (!seen[k]){ seen[k] = 1; cl[nc++] = k; } cs[k] += CV[b + z]; } }
+    for (let j = 0; j < nc; j++){ const k = cl[j]; if (cs[k] > bx){ bx = cs[k]; best = k; } cs[k] = 0; seen[k] = 0; }
+    NCB[n] = best; } }
+// each hex's Days at sea (hgCore's seaDaysAt): its municipality's (MSD; Destitute outside any domain) × its ruler's Seafaring
+function hgkSeaD(K, i0, i1){ const {SDH, DOM, MSD, RU, CPT} = K, NP = K.NP, sx = K.PX.seaX, s0 = K.SEAD0;
+  for (let i = i0; i < i1; i++){ const n = DOM[i]; SDH[i] = (n >= 0 ? MSD[n] : s0) * CPT[(RU[i] + 1) * NP + sx]; } }
 // farming's discovery (see hgCore): FDC[j] marks the cultures (by slot) in the j-th richest farmland hex whose draw would discover it at a.pf
 function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K, CMAX = K.CMAX, NP = K.NP, ff = K.PX.farmFind, fs = K.PX.farmScale, sd = K.seed ^ 0x2545f491;
   for (let j = j0; j < j1; j++){ const i = FOD[j], b = i * CMAX; let m = 0;
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFarm];
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10220,19 +10248,19 @@ function hgCore(I, post, pre){
       const NM = MU.length; if (NA.length < NM){ NA = new Int32Array(NM * 2); NCU = new Int32Array(NM * 2); }
       // nations: each living municipality's majority culture across its domain (a conquered one counts for its conqueror while held),
       // joined with every neighbouring domain of the same culture, over land or across water within Days at sea
-      // (for speed, 2026-12-18: each domain's hexes in order, its cultures summed in typed arrays, the first-met winning ties as before)
-      const dc = new Int32Array(NM + 1); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) dc[n + 1]++; } for (let n = 0; n < NM; n++) dc[n + 1] += dc[n];
-      const dh = new Int32Array(dc[NM]); { const at = dc.slice(0, NM); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) dh[at[n]++] = i; } }
-      const cs = new Float64Array(CU.length), cseen = new Uint8Array(CU.length), cl = [];
-      for (const n of live){ let best = MU[n].cu, bx = -1; cl.length = 0;
-        for (let a = dc[n]; a < dc[n + 1]; a++){ const i = dh[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (!cseen[k]){ cseen[k] = 1; cl.push(k); } cs[k] += CV[b + z]; } }
-        for (const k of cl){ if (cs[k] > bx){ bx = cs[k]; best = k; } cs[k] = 0; cseen[k] = 0; }
-        NCU[n] = MU[n].held >= 0 ? MU[n].held : best; NA[n] = n; }
+      // (for speed: each domain's cultures summed over the threads, hgkNatCu, from the domains' hexes trade listed this turn (DC, DH: no
+      // domain has changed since), 2026-12-19; and each hex's Days at sea worked out once, hgkSeaD, kept in SDH, and again for a hex conquered)
+      const {DC, DH, MCU, NCB} = K; for (const n of live) MCU[n] = MU[n].cu;
+      pool.run("hgkNatCu", hgkNatCu, NM, {nC: CU.length}, 64);
+      for (const n of live){ NCU[n] = MU[n].held >= 0 ? MU[n].held : NCB[n]; NA[n] = n; }
+      if (MSD.length < NM){ MSD = SA(Float64Array, NM * 2); pool.set("MSD", MSD); } for (let n = 0; n < NM; n++) MSD[n] = SEAD[MU[n].end == null ? seaLvOf(n) : 0];
+      pool.run("hgkSeaD", hgkSeaD, nL, {}); const SDH = K.SDH;
+      const sdFix = v => { SDH[v] = seaDaysAt(v); const mi = MAT[v]; if (mi >= 0 && mi < NM && MU[mi].end != null) for (let q = DC[mi]; q < DC[mi + 1]; q++) SDH[DH[q]] = seaDaysAt(DH[q]); };
       const root = n => { while (NA[n] !== n){ NA[n] = NA[NA[n]]; n = NA[n]; } return n; };
       const join = (a, b) => { if (a === b || NCU[a] !== NCU[b]) return; a = root(a); b = root(b); if (a !== b) NA[Math.max(a, b)] = Math.min(a, b); };
       for (let u = 0; u < nL; u++){ const a = DOM[u]; if (a < 0 || MU[a].end != null) continue;
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u && DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); }
-        const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); } }
+        const dl = SDH[u]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); } }
       for (const n of live) root(n); for (const n of live) NA[n] = root(n);
       // villages and towns (owner, 2026-12-15): one whose nation holds no City or City-State joins the nearest nation that does, whatever its
       // culture: the nearest by hexes from that nation's domains, over land and across water within each hex's Days at sea. A town that grows
@@ -10242,7 +10270,7 @@ function hgCore(I, post, pre){
           for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null && big.has(NA[n])){ lab[i] = NA[n]; q.push(i); } }
           for (let h = 0; h < q.length; h++){ const u = q[h], g = lab[u];
             for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && lab[v] < 0){ lab[v] = g; q.push(v); } }
-            const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (lab[v] < 0){ lab[v] = g; q.push(v); } } }
+            const dl = SDH[u]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (lab[v] < 0){ lab[v] = g; q.push(v); } } }
           const small = live.filter(n => !big.has(NA[n])); for (const n of small){ const g = lab[MU[n].i]; if (g >= 0) NA[n] = g; } } }
       // a nation collapses (owner, 2026-12-14: a moment for spells): one of four or more municipalities whose largest piece still held by its culture is under half of it
       if (momOn && y >= I.spRes){ const cur = new Map(); for (const n of live){ let a = cur.get(NA[n]); if (!a) cur.set(NA[n], a = {S: [], cu: NCU[NA[n]]}); a.S.push(n); }
@@ -10252,7 +10280,7 @@ function hgCore(I, post, pre){
         for (const o of cur.values()){ let bt = -1; for (const n of o.S) if (T[MU[n].i] > bt){ bt = T[MU[n].i]; o.cap = n; } }
         PNAT = cur; }
       const natOf = i => { const n = DOM[i]; return n >= 0 && MU[n].end == null ? NA[n] : -1; };
-      const domHex = new Map(); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null){ let a = domHex.get(n); if (!a) domHex.set(n, a = []); a.push(i); } }
+      const domHex = n => DH.subarray(DC[n], DC[n + 1]); // its domain's hexes, in order
       // walls: those no longer on their builder's hex or its domain's border with another nation are lost; a builder below City or Wealthy loses one a turn
       for (const [key, n] of WALL){ const u = Math.floor(key / nL), v = key % nL, m = MU[n];
         if (m.end != null){ WALL.delete(key); continue; } if (u === m.i || v === m.i) continue;
@@ -10264,25 +10292,26 @@ function hgCore(I, post, pre){
         for (let e = 0; e < 6 && can; e++){ const v = nb[m.i * 6 + e]; if (v < 0) continue; const k = wkey(m.i, v); if (!WALL.has(k)){ WALL.set(k, n); can--; if (!WLD.has(n)){ WLD.add(n); moment(y, 3, m.i, n); } } }
         { let land = 0; for (let e = 0; e < 6; e++) if (nb[m.i * 6 + e] >= 0) land++; if (land && wallsOn(m.i) >= land) wonder("fort", "First fully fortified municipality", y, landList[m.i], n, m.cu); }
         if (!can) continue; const lines = [];
-        for (const i of domHex.get(n) || []){ if (i === m.i) continue; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v < 0) continue; const o = natOf(v); if (o >= 0 && o !== NA[n] && !WALL.has(wkey(i, v))) lines.push([DD[i], wkey(i, v)]); } }
+        for (const i of domHex(n)){ if (i === m.i) continue; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v < 0) continue; const o = natOf(v); if (o >= 0 && o !== NA[n] && !WALL.has(wkey(i, v))) lines.push([DD[i], wkey(i, v)]); } }
         lines.sort((a, b) => a[0] - b[0]); for (const [, k] of lines){ if (!can) break; if (!WALL.has(k)){ WALL.set(k, n); can--; } } }
       // a domain hex's share of its domain's weapons: by the falloff, out from the municipality
       const fall = Math.max(0, C.wpnFall), wsum = new Float64Array(NM), wt = i => 1 / Math.pow(1 + DD[i], fall);
       for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) wsum[n] += wt(i); }
+      const defP = i => { const n = DOM[i], sh = wsum[n] > 0 ? wt(i) / wsum[n] : 0; return (ap(WD, n) * sh + (i === MU[n].i ? ap(WK, n) : 0)) * Math.max(1, wallsOn(i)) * (1 + Math.max(0, C.defBoost) / 100); }; // defOf(i).p
       const defOf = i => { const n = DOM[i], sh = wsum[n] > 0 ? wt(i) / wsum[n] : 0, own = i === MU[n].i; return {n, sh, own, p: (ap(WD, n) * sh + (own ? ap(WK, n) : 0)) * Math.max(1, wallsOn(i)) * (1 + Math.max(0, C.defBoost) / 100)}; };
       // attacks: nations in a random order; each attacks this turn by its culture's Aggression
       BAT = []; const roots = [...new Set(live.map(n => NA[n]))];
       for (let k = roots.length - 1; k > 0; k--){ const j = Math.floor(warRnd() * (k + 1)); [roots[k], roots[j]] = [roots[j], roots[k]]; }
       const members = new Map(); for (const n of live){ let a = members.get(NA[n]); if (!a) members.set(NA[n], a = []); a.push(n); }
       const enemy = (v, r, cu) => { const o = natOf(v); return o >= 0 && o !== r && NCU[o] !== cu && T[v] >= 1; };
-      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0) fn(v); } const dl = seaDaysAt(u); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) fn(sea[z]); };
+      const nbrs = (u, fn) => { for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0) fn(v); } const dl = SDH[u]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) fn(sea[z]); };
       for (const r of roots){ const cu = NCU[r]; if (cu < 0 || !CU[cu]) continue; if (!(warRnd() < Math.min(1, CU[cu].ps.aggr / 100))) continue;
         for (const n of members.get(r) || []){ if (MU[n].end != null || NA[n] !== r || !(ap(WA, n) > 0) || QUAR[MU[n].i]) continue; // struck by disease: no attack this turn
-          let best = -1, bp = Infinity; for (const u of domHex.get(n) || []) nbrs(u, v => { if (enemy(v, r, cu)){ const d = defOf(v).p; if (d < bp){ bp = d; best = v; } } });
+          let best = -1, bp = Infinity; for (const u of domHex(n)) nbrs(u, v => { if (enemy(v, r, cu)){ const d = defP(v); if (d < bp){ bp = d; best = v; } } });
           for (let push = 0; best >= 0 && push < Math.max(1, C.pushMax); push++){
             const d = defOf(best), A = ap(WA, n), D = d.p, b = d.n, win = A > D;
             BAT.push([n, b, best, A, D, win ? 1 : 0, wallsOn(best)]); WSTAT.battles++; if (!win){ moment(y, 6, best, b, n); moment(y, 7, MU[n].i, n, b); }
-            if (win){ lose(WA, n, D, 1); for (let t = 0; t < 4; t++){ WD[b * 4 + t] *= 1 - d.sh; if (d.own) WK[b * 4 + t] = 0; } conquer(best, n, r, cu, y); WSTAT.taken++; }
+            if (win){ lose(WA, n, D, 1); for (let t = 0; t < 4; t++){ WD[b * 4 + t] *= 1 - d.sh; if (d.own) WK[b * 4 + t] = 0; } conquer(best, n, r, cu, y); sdFix(best); WSTAT.taken++; }
             else { for (let t = 0; t < 4; t++) WA[n * 4 + t] = 0; const used = ap(WD, b) * d.sh + (d.own ? ap(WK, b) : 0);
               if (used > 0){ const f = Math.min(1, A / Math.max(1, wallsOn(best)) / (1 + Math.max(0, C.defBoost) / 100) / used); for (let t = 0; t < 4; t++){ const j = b * 4 + t; WD[j] -= WD[j] * d.sh * f; if (d.own) WK[j] -= WK[j] * f; } } break; }
             // push on: the enemy hex beside it nearest its own municipality
@@ -10347,6 +10376,8 @@ function hgCore(I, post, pre){
     // a famine's food comes back once it ends; what it cost: the people of the hexes it struck, then and now
     const famineEnd = y => { for (let q = famLive.length - 1; q >= 0; q--){ const f = famLive[q]; if (f.end > y) continue;
       let after = 0; for (const u of f.hexes){ after += T[u]; if (FEND[u] <= y){ FMUL[u] = 1; FEND[u] = 0; } } f.o.after = after; f.o.dead = Math.max(0, f.o.before - after); f.o.end = y; famLive.splice(q, 1); } };
+    // the hexes holding any precious stone (worked out once)
+    let GHXa = null; const GHX = () => GHXa || (GHXa = (() => { const a = []; for (let i = 0; i < nL; i++) for (let z = I.resS[i]; z < I.resS[i + 1]; z++) if (GEMZ[I.resG[z]]){ a.push(i); break; } return a; })());
     const trade = (y, yrs) => {
       const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
       FI.fill(0);
@@ -10379,13 +10410,19 @@ function hgCore(I, post, pre){
       // the municipality uses its share (rounded up) and can trade or craft the rest (owner, 2026-12-12)
       const SRN = [], SRG = [], SRX = []; // the sources of gated precious stones: municipality, stone, units
       if (STK.length < NM * NG){ const a = new Float64Array(NM * NG * 2); a.set(STK); STK = a; }
-      pool.run("hgkOwnK", hgkOwnK, nL, {dom: 1, fMin: 0}); // (OKA: ownK for every domain hex, over the threads)
-      const RAW = new Float64Array(NM * NG), U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = SA(Float64Array, NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
-      const ACC = new Uint8Array(NM * NG), POP = new Float64Array(NM), FOOD = new Float64Array(NM), HUN = new Float64Array(NM);
-      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
-        if (T[i] > 0){ POP[n] += T[i]; const K = OKA[i]; if (K > 0){ FOOD[n] += K; foodParts(i); for (let f = 0; f < 7; f++){ const z = FOODG[f], x = K * FP[f]; if (z >= 0 && x > 0) RAW[b + z] += Math.min(15, x / UNITF[z]); } } }
-        for (let z = I.resS[i]; z < I.resS[i + 1]; z++){ const g = I.resG[z], x = Math.round(I.resX[z] * 15); if (!(x > 0)) continue;
-          if (GEMZ[g] && !knows(MU[n].cu, KG[g])){ kUse(MU[n].cu, KG[g]); continue; } /* a stone its culture can't mine yet: left in the ground */ if (GATED[g]){ SRN.push(n); SRG.push(g); SRX.push(x); } else RAW[b + g] += x; } } // a gated precious stone: one source, mined below if paid for
+      // each living municipality's domain hexes in order, DH from DC[n] to DC[n + 1] (for the threads; war uses them too)
+      if (K.DC.length < NM + 1){ pool.set("DC", SA(Int32Array, NM * 2 + 1)); pool.set("MCU", SA(Int32Array, NM * 2)); pool.set("NCB", SA(Int32Array, NM * 2)); }
+      if (K.TRAW.length < NM * NG){ pool.set("TRAW", SA(Float64Array, NM * NG * 2)); pool.set("TPOP", SA(Float64Array, NM * 2)); pool.set("TFOOD", SA(Float64Array, NM * 2)); }
+      const {DC, DH} = K; DC.fill(0, 0, NM + 1); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) DC[n + 1]++; } for (let n = 0; n < NM; n++) DC[n + 1] += DC[n];
+      { const at = DC.slice(0, NM); for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null) DH[at[n]++] = i; } }
+      const RAW = K.TRAW, POP = K.TPOP, FOOD = K.TFOOD; RAW.fill(0, 0, NM * NG); POP.fill(0, 0, NM); FOOD.fill(0, 0, NM);
+      pool.run("hgkDomY", hgkDomY, NM, {NG}, 64); // (each domain's people, the people its land feeds and its yields, over the threads; for speed, 2026-12-19)
+      const U = new Float64Array(NM * NG), USE = new Float64Array(NM * NG), NAT = SA(Float64Array, NM * NG), HOLD = new Float64Array(NM * NG), MADE = new Float64Array(NM * NG);
+      const ACC = new Uint8Array(NM * NG), HUN = new Float64Array(NM);
+      // the precious stones, hex by hex: one its culture can't mine yet is left in the ground; a gated one is one source, mined below if paid for
+      for (const i of GHX()){ const n = DOM[i]; if (n < 0 || MU[n].end != null) continue; const b = n * NG;
+        for (let z = I.resS[i]; z < I.resS[i + 1]; z++){ const g = I.resG[z]; if (!GEMZ[g]) continue; const x = Math.round(I.resX[z] * 15); if (!(x > 0)) continue;
+          if (!knows(MU[n].cu, KG[g])){ kUse(MU[n].cu, KG[g]); continue; } if (GATED[g]){ SRN.push(n); SRG.push(g); SRX.push(x); } else RAW[b + g] += x; } }
       const live = []; for (let n = 0; n < NM; n++) if (MU[n].end == null) live.push(n);
       // what each domain yields this turn, before its own use and trade share: a Destitute domain only part of its potential (farmed crops in full)
       const gateOf = n => Math.min(1, (C.yieldLow + (100 - C.yieldLow) * Math.floor(Math.min(6, EC[n] || 0)) / 6) / 100);
@@ -10395,7 +10432,9 @@ function hgCore(I, post, pre){
       // source for every one already mined there this turn (1, 2, 4, 8…), until one can't be paid for. Payment comes out of the domain's yield
       // before its own use and trade share, then out of the crafts (copper, wrought iron…) kept from last turn. Unmined sources stay in the ground
       const lkN = [], lkG = [], lkX = [];
-      if (SRN.length){ const ord = Array.from(SRN.keys()).sort((p, q) => SRN[p] - SRN[q] || GC.rar[SRG[p]] - GC.rar[SRG[q]] || SRX[q] - SRX[p]);
+      // (the sources in order: by municipality, then rarity, then the richest first, ties as found; as one number each, for speed, 2026-12-19)
+      if (SRN.length){ const nS = SRN.length, kk = new Float64Array(nS); for (let p = 0; p < nS; p++) kk[p] = ((SRN[p] * 8 + GC.rar[SRG[p]]) * 64 + (63 - SRX[p])) * 1048576 + p;
+        const ord = nS < 1048576 ? Array.from(kk.sort(), v => v % 1048576) : Array.from(SRN.keys()).sort((p, q) => SRN[p] - SRN[q] || GC.rar[SRG[p]] - GC.rar[SRG[q]] || SRX[q] - SRX[p]);
         const lock = new Map(), avail = (n, a) => { let t = 0; for (const q of a) t += U[n * NG + q] + STK[n * NG + q]; return t; };
         const payOf = (n, a, x) => { for (const q of a){ const j = n * NG + q, h = Math.min(U[j], x); U[j] -= h; x -= h; const k2 = Math.min(STK[j], x); STK[j] -= k2; x -= k2; if (x <= 1e-9) return; } };
         let pn = -1, pr = -1, j = 0;
@@ -10422,18 +10461,22 @@ function hgCore(I, post, pre){
       const take = (n, z, x) => { const j = n * NG + z, h = Math.min(HOLD[j], x); HOLD[j] -= h; NAT[j] = Math.max(0, NAT[j] - (x - h)); };
       // what it seeks: for its next level, each class it lacks goods of (any of that class it hasn't got, so many of them) and each particular
       // good; for a craft it needs, the ore it lacks and a fuel if it has none. Each want: {gs: the goods that answer it, k: how many more}
+      // (the goods of a want as two bit masks, lo for goods 0–31 and hi for 32–63, rather than a Set: for speed, 2026-12-19)
+      const wm = (zs, k, inp) => { let lo = 0, hi = 0; for (const z of zs) if (z < 32) lo |= 1 << z; else hi |= 1 << (z - 32); return {lo, hi, k, inp}; };
+      const wHas = (w, z) => z < 32 ? (w.lo >>> z & 1) === 1 : (w.hi >>> (z - 32) & 1) === 1;
       const wantsOf = n => { const ec = hgEconCheck(accOf(n), GC), W = [], b = n * NG; if (ec.lv >= 6) return W;
-        ec.miss.c.forEach((k, c) => { if (!(k > 0)) return; const gs = new Set(); for (let z = 0; z < NG; z++) if (GCLS[z] === c && !ACC[b + z]) gs.add(z); if (gs.size) W.push({gs, k}); });
-        for (const z of ec.miss.g) W.push({gs: new Set([z]), k: 1});
-        const need = CRAFTS.filter(c => !ACC[b + c] && knows(MU[n].cu, KCR[c]) && W.some(w => w.gs.has(c)));
+        ec.miss.c.forEach((k, c) => { if (!(k > 0)) return; let lo = 0, hi = 0; for (let z = 0; z < NG; z++) if (GCLS[z] === c && !ACC[b + z]){ if (z < 32) lo |= 1 << z; else hi |= 1 << (z - 32); } if (lo || hi) W.push({lo, hi, k, inp: false}); });
+        for (const z of ec.miss.g) W.push(wm([z], 1, false));
+        const need = CRAFTS.filter(c => !ACC[b + c] && knows(MU[n].cu, KCR[c]) && W.some(w => wHas(w, c)));
         if (need.length){ for (const c of need){ const g = HG_GOODS[c];
-            for (const z of g.fromI) if (have(n, z) < 1) W.push({gs: new Set([z]), k: 1, inp: true});
-            if (g.altI && g.altI.reduce((x, z) => x + have(n, z), 0) < 1) W.push({gs: new Set(g.altI), k: 1, inp: true}); }
-          if (FUEL.reduce((x, z) => x + have(n, z), 0) < 1) W.push({gs: new Set(FUEL), k: 1, inp: true}); }
+            for (const z of g.fromI) if (have(n, z) < 1) W.push(wm([z], 1, true));
+            if (g.altI && g.altI.reduce((x, z) => x + have(n, z), 0) < 1) W.push(wm(g.altI, 1, true)); }
+          if (FUEL.reduce((x, z) => x + have(n, z), 0) < 1) W.push(wm(FUEL, 1, true)); }
         return W; };
       // WZ[n * NG + z]: how many of n's open wants this round z answers (for speed, 2026-12-18: instead of searching its wants each time)
       const WZ = new Int32Array(NM * NG);
-      const met = (W, z, n) => { for (const w of W) if (w.k > 0 && w.gs.has(z)){ w.k--; if (!w.k) for (const g of w.gs) WZ[n * NG + g]--; } };
+      const met = (W, z, n) => { const b = n * NG; for (const w of W) if (w.k > 0 && wHas(w, z)){ w.k--;
+        if (!w.k){ for (let m = w.lo; m; m &= m - 1) WZ[b + 31 - Math.clz32(m & -m)]--; for (let m = w.hi; m; m &= m - 1) WZ[b + 63 - Math.clz32(m & -m)]--; } } };
       // crafting: 1 ore + 1 fuel make 1 metal (bronze: copper and tin or arsenic); a craft it decides on uses up all it can. First only the crafts its
       // next level needs; in the last round any craft worth more than what goes into it. A craft counts as its own good, to sell or pay with
       const craft = (n, all, W, arm) => { if (!FUEL.length || !canCraft(n)) return; const b = n * NG;
@@ -10467,10 +10510,10 @@ function hgCore(I, post, pre){
       // short (owner, 2026-12-18: the searches together, over the threads, for speed; before, each good searched after the last had traded)
       for (let round = 0; round < 3; round++){
         const W = []; for (const n of live) W[n] = QUAR[MU[n].i] ? [] : wantsOf(n);
-        WZ.fill(0); for (const n of live) for (const w of W[n]) if (w.k > 0) for (const z of w.gs) WZ[n * NG + z]++;
+        WZ.fill(0); for (const n of live){ const b = n * NG; for (const w of W[n]) if (w.k > 0){ for (let m = w.lo; m; m &= m - 1) WZ[b + 31 - Math.clz32(m & -m)]++; for (let m = w.hi; m; m &= m - 1) WZ[b + 63 - Math.clz32(m & -m)]++; } }
         // for speed (2026-12-18): for each good, the municipalities with a want it could answer, in liveT's order (wants only shrink in a round)
-        const WC = Array.from({length: NG}, () => []), wl = new Int32Array(NG).fill(-1);
-        for (const n of liveT) for (const w of W[n]) for (const z of w.gs) if (wl[z] !== n){ wl[z] = n; WC[z].push(n); }
+        const WC = Array.from({length: NG}, () => []);
+        for (const n of liveT){ let lo = 0, hi = 0; for (const w of W[n]){ lo |= w.lo; hi |= w.hi; } for (let m = lo; m; m &= m - 1) WC[31 - Math.clz32(m & -m)].push(n); for (let m = hi; m; m &= m - 1) WC[63 - Math.clz32(m & -m)].push(n); }
         for (const n of liveT) craft(n, round === 2, W[n]);
         let goods = ORDER;
         for (let pass = 0; pass < 2 && goods.length; pass++){
@@ -10503,7 +10546,7 @@ function hgCore(I, post, pre){
       const HUBG = [], HVOL = new Float64Array(NM), PT = new Map(); for (let q = 0; q < ship.a.length; q++){ const w = ship.x[q] * VAL[ship.g[q]], a = ship.a[q], c = ship.b[q]; HVOL[a] += w; HVOL[c] += w; let st = PT.get(a); if (!st) PT.set(a, st = new Set()); st.add(c); st = PT.get(c); if (!st) PT.set(c, st = new Set()); st.add(a); } // its trade volume: the worth of all it sent and received
       if (C.hubVol > 0){
         for (const n of live){ const vol = HVOL[n]; let cr = 0; for (let need = C.hubVol, used = 0; used + need <= vol + 1e-9; used += need, need *= Math.max(1, C.hubMult)) cr++; if (!cr) continue; const b = n * NG, ps = PT.get(n) || []; // the first good costs Hub credit worth, each further one Each further good × the last
-          while (cr > 0){ const W = wantsOf(n); let best = -1; for (const w of W) if (w.k > 0 && !w.inp) for (const z of w.gs){ if (ACC[b + z] || (best >= 0 && VAL[z] <= VAL[best])) continue; for (const q of ps) if (ACC[q * NG + z]){ best = z; break; } }
+          while (cr > 0){ const W = wantsOf(n); let best = -1; for (const w of W) if (w.k > 0 && !w.inp) for (let h = 0; h < 2; h++) for (let m = h ? w.hi : w.lo; m; m &= m - 1){ const z = (h ? 63 : 31) - Math.clz32(m & -m); if (ACC[b + z] || (best >= 0 && VAL[z] <= VAL[best])) continue; for (const q of ps) if (ACC[q * NG + z]){ best = z; break; } }
             if (best < 0) break; ACC[b + best] = 1; HUBG.push(n, best); cr--; } } }
       for (const n of live){ EC[n] = hgEconCheck(accOf(n), GC).e; { const lv = Math.floor(EC[n] + 1e-9); if (lv > (ECP[n] || 0)){ ECP[n] = lv; if (lv >= 2) moment(y, 2, MU[n].i, n, lv); } } if (EC[n] >= 5) wonder("extravagant", "First Extravagant municipality", y, landList[MU[n].i], n, MU[n].cu); if (EC[n] >= 6) wonder("opulent", "First Opulent municipality", y, landList[MU[n].i], n, MU[n].cu); }
       // trade migration (owner, 2026-12-14): each link swaps people between its two municipalities' own hexes, a cross-section of each, the
@@ -10535,7 +10578,7 @@ function hgCore(I, post, pre){
         for (const n of live){ const b = n * NG; for (let z = 0; z < NG; z++){ if (RAW[b + z] > 0){ na.push(n); ng.push(z); nr.push(RAW[b + z]); nu.push(U[b + z]); nc.push(USE[b + z]); } if (MADE[b + z] > 0){ ca.push(n); cg.push(z); cx.push(MADE[b + z]); } } }
         return {y, ea: Int32Array.from(EA), eb: Int32Array.from(EB), ed: Float32Array.from(ED), eu: Int32Array.from(EU), ev: Int32Array.from(EV), ef: Float32Array.from(EF), ecl: Uint8Array.from(EF, x => x >= C.roadMajor ? 3 : x >= C.roadRoute ? 2 : x >= C.roadTrack ? 1 : 0),
         sa: Int32Array.from(ship.a), sb: Int32Array.from(ship.b), sg: Uint8Array.from(ship.g), sx: Float32Array.from(ship.x), sd: Float32Array.from(ship.d), sk: Uint8Array.from(ship.k),
-        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), hbn: Int32Array.from(HUBG.filter((x, q) => q % 2 === 0)), hbg: Uint8Array.from(HUBG.filter((x, q) => q % 2 === 1)), hvol: Float32Array.from(HVOL), pop: Float32Array.from(POP), ...ws}; }};
+        na: Int32Array.from(na), ng: Uint8Array.from(ng), nr: Float32Array.from(nr), nu: Float32Array.from(nu), nc: Float32Array.from(nc), ca: Int32Array.from(ca), cg: Uint8Array.from(cg), cx: Float32Array.from(cx), lkn: Int32Array.from(lkN), lkg: Uint8Array.from(lkG), lkx: Float32Array.from(lkX), hbn: Int32Array.from(HUBG.filter((x, q) => q % 2 === 0)), hbg: Uint8Array.from(HUBG.filter((x, q) => q % 2 === 1)), hvol: Float32Array.from(HVOL), pop: Float32Array.from(POP.subarray(0, NM)), ...ws}; }};
     };
     // a new culture, rolled when a species is born; one born from a culture's people keeps that culture's discoveries
     const newCulture = (s, y, i, parent) => { const roll = hgRollCulture(rnd), par = cuParams(roll), p = parent >= 0 ? CU[parent] : null;
@@ -10609,7 +10652,9 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0]}); } // (hgScoutSeed: for tests)
+        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
+        DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
+        stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
       // Farming research marker on, each century every hex where a culture's people live on rich enough farmland has C.farmPct of that
