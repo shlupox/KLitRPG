@@ -9648,13 +9648,22 @@ function hgkNatCu(K, n0, n1, a){ const {DC, DH, CK, CV, CN, MCU, NCB} = K, CMAX 
 // each hex's Days at sea (hgCore's seaDaysAt): its municipality's (MSD; Destitute outside any domain) × its ruler's Seafaring
 function hgkSeaD(K, i0, i1){ const {SDH, DOM, MSD, RU, CPT} = K, NP = K.NP, sx = K.PX.seaX, s0 = K.SEAD0;
   for (let i = i0; i < i1; i++){ const n = DOM[i]; SDH[i] = (n >= 0 ? MSD[n] : s0) * CPT[(RU[i] + 1) * NP + sx]; } }
+// war's nations (see hgCore's war): for each hex u of a living domain (MLV), the other domains beside it over land, or within its Days at sea,
+// whose culture (NCU) is the same, up to 6 in JB[u × 6 …] (JN[u]: how many; 7: more, worked out again in hgCore)
+function hgkWarJ(K, i0, i1){ const {DOM, MLV, NCU: NC, nb, seaS, seaT, sea, SDH, JN, JB} = K;
+  for (let u = i0; u < i1; u++){ JN[u] = 0; const a = DOM[u]; if (a < 0 || !MLV[a]) continue; const ca = NC[a], o = u * 6; let c = 0;
+    for (let q = 0, z = seaS[u], dl = SDH[u]; ; q++){ let v; if (q < 6) v = nb[u * 6 + q]; else { if (z >= seaS[u + 1] || seaT[z] > dl) break; v = sea[z++]; }
+      if (v < 0) continue; const b = DOM[v]; if (b < 0 || b === a || !MLV[b] || NC[b] !== ca) continue;
+      let dup = false; for (let k = 0; k < c; k++) if (JB[o + k] === b){ dup = true; break; } if (dup) continue;
+      if (c === 6){ c = 7; break; } JB[o + c++] = b; }
+    JN[u] = c; } }
 // farming's discovery (see hgCore): FDC[j] marks the cultures (by slot) in the j-th richest farmland hex whose draw would discover it at a.pf
 function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K, CMAX = K.CMAX, NP = K.NP, ff = K.PX.farmFind, fs = K.PX.farmScale, sd = K.seed ^ 0x2545f491;
   for (let j = j0; j < j1; j++){ const i = FOD[j], b = i * CMAX; let m = 0;
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkFarm];
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10221,7 +10230,7 @@ function hgCore(I, post, pre){
     let WK = new Float64Array(256), WD = new Float64Array(256), WA = new Float64Array(256), WST = new Float64Array(64); // each municipality's weapons by type (×4): kept on its hex, spread over its domain, for attacking; its stone for walls this turn
     const WALL = new Map(); // a wall on the line between two hexes: key → the municipality that built it
     const wkey = (u, v) => u < v ? u * nL + v : v * nL + u;
-    let NA = new Int32Array(64), NCU = new Int32Array(64), BAT = [], WSTAT = {battles: 0, taken: 0}; // each municipality's nation (its root municipality) and the nation's culture; this turn's battles
+    let NA = new Int32Array(64), NCU = SA(Int32Array, 64), BAT = [], WSTAT = {battles: 0, taken: 0}; // each municipality's nation (its root municipality) and the nation's culture; this turn's battles
     const warRnd = mulberry(C.seed * 7727 + 5); // its own stream, so it doesn't shift the run's other draws
     const warGrow = NM => { if (WK.length >= NM * 4) return; const g = a => { const b = new Float64Array(NM * 8); b.set(a); return b; }; WK = g(WK); WD = g(WD); WA = g(WA); WST = new Float64Array(NM * 2); };
     const ap = (A, n) => { const b = n * 4; return A[b] * WPV[0] + A[b + 1] * WPV[1] + A[b + 2] * WPV[2] + A[b + 3] * WPV[3]; };
@@ -10245,7 +10254,8 @@ function hgCore(I, post, pre){
     const lose = (A, n, x, sh) => { for (let t = 0; t < 4 && x > 1e-9; t++){ const j = n * 4 + t, have = A[j] * sh; if (!(have > 0) || !(WPV[t] > 0)) continue; const c = Math.min(have, x / WPV[t]); A[j] -= c; x -= c * WPV[t]; } };
     const wallsOn = i => { let c = 0; for (let e = 0; e < 6; e++){ const v = nb[i * 6 + e]; if (v >= 0 && WALL.has(wkey(i, v))) c++; } return c; };
     const war = (y, live) => {
-      const NM = MU.length; if (NA.length < NM){ NA = new Int32Array(NM * 2); NCU = new Int32Array(NM * 2); }
+      const NM = MU.length; if (NA.length < NM){ NA = new Int32Array(NM * 2); NCU = SA(Int32Array, NM * 2); }
+      if (!K.MLV || K.MLV.length < NM){ pool.set("MLV", SA(Uint8Array, NM * 2)); } const MLV = K.MLV; MLV.fill(0); for (const n of live) MLV[n] = 1; pool.set("NCU", NCU);
       // nations: each living municipality's majority culture across its domain (a conquered one counts for its conqueror while held),
       // joined with every neighbouring domain of the same culture, over land or across water within Days at sea
       // (for speed: each domain's cultures summed over the threads, hgkNatCu, from the domains' hexes trade listed this turn (DC, DH: no
@@ -10258,8 +10268,12 @@ function hgCore(I, post, pre){
       const sdFix = v => { SDH[v] = seaDaysAt(v); const mi = MAT[v]; if (mi >= 0 && mi < NM && MU[mi].end != null) for (let q = DC[mi]; q < DC[mi + 1]; q++) SDH[DH[q]] = seaDaysAt(DH[q]); };
       const root = n => { while (NA[n] !== n){ NA[n] = NA[NA[n]]; n = NA[n]; } return n; };
       const join = (a, b) => { if (a === b || NCU[a] !== NCU[b]) return; a = root(a); b = root(b); if (a !== b) NA[Math.max(a, b)] = Math.min(a, b); };
-      for (let u = 0; u < nL; u++){ const a = DOM[u]; if (a < 0 || MU[a].end != null) continue;
-        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u && DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); }
+      // (each hex's links to other domains of its culture found over the threads, hgkWarJ; joined here in any order, a nation's root
+      // always being its lowest municipality: for speed, 2026-12-19)
+      pool.run("hgkWarJ", hgkWarJ, nL, {}); const {JN, JB} = K;
+      for (let u = 0; u < nL; u++){ const c = JN[u]; if (!c) continue; const a = DOM[u];
+        if (c <= 6){ for (let k = 0; k < c; k++) join(a, JB[u * 6 + k]); continue; }
+        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); }
         const dl = SDH[u]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (DOM[v] >= 0 && MU[DOM[v]].end == null) join(a, DOM[v]); } }
       for (const n of live) root(n); for (const n of live) NA[n] = root(n);
       // villages and towns (owner, 2026-12-15): one whose nation holds no City or City-State joins the nearest nation that does, whatever its
@@ -10268,10 +10282,12 @@ function hgCore(I, post, pre){
       { const big = new Set(); for (const n of live) if (MU[n].lv >= 2) big.add(NA[n]);
         if (big.size){ const lab = new Int32Array(nL).fill(-1), q = [];
           for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n >= 0 && MU[n].end == null && big.has(NA[n])){ lab[i] = NA[n]; q.push(i); } }
-          for (let h = 0; h < q.length; h++){ const u = q[h], g = lab[u];
-            for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && lab[v] < 0){ lab[v] = g; q.push(v); } }
-            const dl = SDH[u]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (lab[v] < 0){ lab[v] = g; q.push(v); } } }
-          const small = live.filter(n => !big.has(NA[n])); for (const n of small){ const g = lab[MU[n].i]; if (g >= 0) NA[n] = g; } } }
+          // (the search stops once every small one's hex has been reached: for speed, 2026-12-19)
+          const small = live.filter(n => !big.has(NA[n])), tgt = new Uint8Array(nL); let left = 0; for (const n of small){ const i = MU[n].i; if (lab[i] < 0 && !tgt[i]){ tgt[i] = 1; left++; } }
+          for (let h = 0; h < q.length && left > 0; h++){ const u = q[h], g = lab[u];
+            for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && lab[v] < 0){ lab[v] = g; q.push(v); if (tgt[v]) left--; } }
+            const dl = SDH[u]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (lab[v] < 0){ lab[v] = g; q.push(v); if (tgt[v]) left--; } } }
+          for (const n of small){ const g = lab[MU[n].i]; if (g >= 0) NA[n] = g; } } }
       // a nation collapses (owner, 2026-12-14: a moment for spells): one of four or more municipalities whose largest piece still held by its culture is under half of it
       if (momOn && y >= I.spRes){ const cur = new Map(); for (const n of live){ let a = cur.get(NA[n]); if (!a) cur.set(NA[n], a = {S: [], cu: NCU[NA[n]]}); a.S.push(n); }
         for (const [, o] of PNAT){ if (o.S.length < 4) continue; const cnt = new Map(); let mx = 0, big = -1, bt = -1;
@@ -10653,7 +10669,7 @@ function hgCore(I, post, pre){
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
         EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
-        DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
+        DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
         stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
