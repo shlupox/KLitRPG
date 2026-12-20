@@ -9701,6 +9701,13 @@ function hgkCraft1(K, n, all, useW, arm){ const {TACC: A, TNAT: N, THOLD: H, TMA
   return fl; }
 function hgkWants(K, j0, j1){ const L = K.LST; for (let j = j0; j < j1; j++) hgkWant1(K, L[j], true); }
 function hgkCraft(K, j0, j1, a){ const L = K.LST, F = K.CRF, AR = K.ARM; for (let j = j0; j < j1; j++){ const n = L[j]; F[n] = hgkCraft1(K, n, a.all, a.useW, a.arm && AR[n]); } }
+// trade's market areas (see hgCore's trade): whether hex u of an area has a neighbour in another area (over land, the higher-numbered side; or
+// within its town's Days at sea) close enough for a link, Trade days (a.TD) or less in all; only those hexes are looked at for links
+function hgkMeetF(K, i0, i1, a){ const {TTOWN: town, TTG: tg, TCST: CST, TMD: MD, nb, seaS, seaT, sea, TMF: MF} = K, TD = a.TD;
+  for (let u = i0; u < i1; u++){ MF[u] = 0; const t = town[u]; if (t < 0) continue; const cu = CST[u];
+    for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v <= u) continue; const b = town[v]; if (b >= 0 && b !== t && !(tg[u] + (cu + CST[v]) / 2 + tg[v] > TD)){ MF[u] = 1; break; } }
+    if (MF[u]) continue; const dl = MD[t];
+    for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z], b = town[v]; if (b >= 0 && b !== t && !(tg[u] + (seaT[z] + 0.5) + tg[v] > TD)){ MF[u] = 1; break; } } } }
 // war's nations (see hgCore's war): for each hex u of a living domain (MLV), the other domains beside it over land, or within its Days at sea,
 // whose culture (NCU) is the same, up to 6 in JB[u × 6 …] (JN[u]: how many; 7: more, worked out again in hgCore)
 function hgkWarJ(K, i0, i1){ const {DOM, MLV, NCU: NC, nb, seaS, seaT, sea, SDH, JN, JB} = K;
@@ -9716,7 +9723,7 @@ function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K,
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
+const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10239,7 +10246,8 @@ function hgCore(I, post, pre){
     FUEL.sort((a, b) => VAL[a] - VAL[b]); CRAFTS.sort((a, b) => VAL[b] - VAL[a]); // cheapest fuel burns first; the worthiest craft is made first
     const ORDER = HG_GOODS.map((g, z) => z).sort((a, b) => VAL[a] - VAL[b] || a - b); // goods are traded cheapest first, so a need is met as cheaply as it can be
     const ROAD = new Uint8Array(nL), TRF = new Float32Array(nL), CF = new Float64Array(nL); // each hex's road level, smoothed traffic, and the traffic of this update
-    const tg = new Float64Array(nL), town = new Int32Array(nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
+    const tg = SA(Float64Array, nL), town = SA(Int32Array, nL), tpar = new Int32Array(nL), tdone = new Uint8Array(nL), FP = new Float64Array(7);
+    let BQH = new Int32Array(1024), BQN = new Int32Array(nL * 2), BQX = new Int32Array(nL * 2); // trade's bucket queue: each bucket's first entry; each entry's hex and the next
     // precious stones whose rarity has a mining gate, and the crafts any gate asks for (kept between turns for mining; owner, 2026-12-13)
     const GATED = HG_GOODS.map((g, z) => g.cls === 5 && g.id !== "salt" && (GC.gatePay[GC.rar[z]] || []).length > 0);
     const GEMZ = HG_GOODS.map(g => g.cls === 5 && g.id !== "salt"); // precious stones: a municipality's first of each is a moment for spells
@@ -10460,13 +10468,24 @@ function hgCore(I, post, pre){
       const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
       FI.fill(0);
       // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
-      const kmDay = C.tradeFoot * 1.609344, half = C.tradeDays / 2, MD = new Float32Array(NM); for (let n = 0; n < NM; n++) MD[n] = MU[n].end == null ? seaDaysMu(n) : 0; // each municipality's ships: its Days at sea
-      const CST = new Float64Array(nL); for (let i = 0; i < nL; i++) CST[i] = I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity; // (each hex's once, for speed)
-      tg.fill(Infinity); town.fill(-1); tpar.fill(-1); tdone.fill(0); const hp = new MinHeap();
-      for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; hp.push(0, m.i); }
-      while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = CST[u], gu = tg[u];
-        for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + CST[v]) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
-        const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(CST[v] < Infinity)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } }
+      const kmDay = C.tradeFoot * 1.609344, half = C.tradeDays / 2; if (K.TMD.length < NM) pool.set("TMD", SA(Float32Array, NM * 2));
+      const MD = K.TMD; for (let n = 0; n < NM; n++) MD[n] = MU[n].end == null ? seaDaysMu(n) : 0; // each municipality's ships: its Days at sea
+      const CST = K.TCST; let cMin = Infinity; for (let i = 0; i < nL; i++){ CST[i] = I.foot[i] > 0 ? hexKm / (kmDay * I.foot[i] * ROADM[ROAD[i]]) : Infinity; if (CST[i] < cMin) cMin = CST[i]; } // (each hex's once, for speed)
+      tg.fill(Infinity); town.fill(-1); tpar.fill(-1); tdone.fill(0);
+      // (owner, 2026-12-20, for speed: a bucket queue, each bucket as wide as the shortest step any hex can take (half a day or less), instead of a heap.
+      // Every hex is still reached by its quickest way; where two towns reach a hex equally quickly, which gets it can differ from before)
+      const dlt = Math.min(0.5, cMin), NBk = dlt > 0 ? Math.floor(half / dlt) + 2 : 0;
+      if (NBk > 0 && NBk < 1 << 23){ if (BQH.length < NBk) BQH = new Int32Array(NBk); BQH.fill(-1, 0, NBk); let ne = 0;
+        const bq = (v, d) => { if (ne === BQN.length){ const a = new Int32Array(ne * 2), b = new Int32Array(ne * 2); a.set(BQN); b.set(BQX); BQN = a; BQX = b; } const k = Math.floor(d / dlt); BQN[ne] = v; BQX[ne] = BQH[k]; BQH[k] = ne++; };
+        for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; bq(m.i, 0); }
+        for (let k = 0; k < NBk; k++) while (BQH[k] >= 0){ const q = BQH[k]; BQH[k] = BQX[q]; const u = BQN[q]; if (tdone[u]) continue; tdone[u] = 1; const cu = CST[u], gu = tg[u];
+          for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + CST[v]) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; bq(v, nd); } }
+          const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(CST[v] < Infinity)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; bq(v, nd); } } } }
+      else { const hp = new MinHeap(); // (no step to size the buckets by: the heap, as before)
+        for (let n = 0; n < NM; n++){ const m = MU[n]; if (m.end != null) continue; tg[m.i] = 0; town[m.i] = n; hp.push(0, m.i); }
+        while (hp.n){ const u = hp.pop(); if (tdone[u]) continue; tdone[u] = 1; const cu = CST[u], gu = tg[u];
+          for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || tdone[v]) continue; const nd = gu + (cu + CST[v]) / 2; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } }
+          const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (tdone[v] || !(CST[v] < Infinity)) continue; const nd = gu + seaT[z] + 0.5; if (nd <= half && nd < tg[v]){ tg[v] = nd; town[v] = town[u]; tpar[v] = u; hp.push(nd, v); } } } }
       // neighbours: where two market areas meet, the quickest way across
       // (each pair's link found in a hash table of numbers rather than a Map: for speed, 2026-12-19)
       const EA = [], EB = [], ED = [], EU = [], EV = []; let hB = 12; while ((1 << hB) < NM * 8) hB++; let hM = (1 << hB) - 1, HKA = new Int32Array(hM + 1).fill(-1), HKB = new Int32Array(hM + 1), HVX = new Int32Array(hM + 1);
@@ -10477,7 +10496,8 @@ function hgCore(I, post, pre){
           if (EA.length * 2 > hM){ hB++; hM = (1 << hB) - 1; HKA = new Int32Array(hM + 1).fill(-1); HKB = new Int32Array(hM + 1); HVX = new Int32Array(hM + 1); // full: twice the room
             for (let e = 0; e < EA.length; e++){ const p2 = Math.min(EA[e], EB[e]), q2 = Math.max(EA[e], EB[e]), h2 = hSlot(p2, q2); HKA[h2] = p2; HKB[h2] = q2; HVX[h2] = e; } } }
         else if (d < ED[x]){ ED[x] = d; EA[x] = a; EB[x] = b; EU[x] = u; EV[x] = v; } };
-      for (let u = 0; u < nL; u++){ if (town[u] < 0) continue; const cu = CST[u];
+      pool.run("hgkMeetF", hgkMeetF, nL, {TD: C.tradeDays}); const MF = K.TMF; // (the hexes on an area's edge, over the threads: for speed, 2026-12-20)
+      for (let u = 0; u < nL; u++){ if (!MF[u]) continue; const cu = CST[u];
         for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v > u) meet(u, v, (cu + CST[v]) / 2); }
         const dl = MD[town[u]]; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++) meet(u, sea[z], seaT[z] + 0.5); } // each way by its own winds
       const NE = EA.length, EDA = SA(Float64Array, NE), deg = SA(Int32Array, NM + 1); EDA.set(ED); for (let e = 0; e < NE; e++){ deg[EA[e] + 1]++; deg[EB[e] + 1]++; }
@@ -10710,7 +10730,7 @@ function hgCore(I, post, pre){
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
         EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
-        DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
+        DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), TTG: tg, TTOWN: town, TCST: SA(Float64Array, nL), TMD: SA(Float32Array, 1), TMF: SA(Uint8Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
         ...hgtTradeTabs(), stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
       // farming, a discovery of cultures (owner, 2026-12-13): forced on every culture from the Farming marker's year. Before that, from the
