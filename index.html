@@ -9862,15 +9862,28 @@ function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K,
 const HGT_KERNELS = [hgkMove1, hgkWMove, hgkTMove, hgkRndAt, hgkWrap, hgkDrift, hgkSurvey, hgkLife, hgkSplitTop, hgkSplitD, hgkArrive, hgkEkAt, hgkEK, hgkLV, hgkCand, hgkPoolA, hgkPoolB, hgkGo, hgkRule1, hgkRuleAll, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
-// a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
+// a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready,
+// [5] run count, [6] kernel, [7] items, [8] range size, [9] 1 when the run comes as a message, [10] the arguments' shape; ARG holds the arguments' numbers.
+// A helper waits on [5] between runs (Atomics.wait answers in microseconds, a message takes ~70 µs); a run whose kernel, argument shape
+// or shared arrays are new comes as a message, and the helper goes back to its event loop to read it
 function hgHelperSrc(){ return `"use strict";\nconst HGT_CHUNK = ${HGT_CHUNK};\n` + [MinHeap, ...HGT_KERNELS, hgtWork].map(String).join("\n") +
   `\nconst HGK = {${HGT_KERNELS.map(f => f.name).join(", ")}};
-let K = null;
+let K = null, seen = 0; const KF = [], SG = [];
 // the run's thread speaks through a port: a worker's messages to its own workers wait until its thread is free, a port's don't
 onmessage = e => { e.data.port.onmessage = work; postMessage(1); };
-const work = e => { const m = e.data; if (m.init){ K = m.init; Atomics.add(K.CTL, 4, 1); Atomics.notify(K.CTL, 4); return; } if (m.arr) Object.assign(K, m.arr);
-  try { hgtWork(K, HGK[m.k], m.n, m.a, m.c); } catch (err){ Atomics.store(K.CTL, 3, 1); console.error(err); }
+const one = (fn, n, a, c) => { try { hgtWork(K, fn, n, a, c); } catch (err){ Atomics.store(K.CTL, 3, 1); console.error(err); }
   Atomics.add(K.CTL, 1, 1); Atomics.notify(K.CTL, 1); };
+const loop = () => { const C = K.CTL, A = K.ARG;
+  for (;;){ let g = Atomics.load(C, 5);
+    if (g === seen){ for (let s = 0; s < 4000 && g === seen; s++) g = Atomics.load(C, 5);
+      if (g === seen){ Atomics.wait(C, 5, seen); continue; } }
+    seen = g; if (Atomics.load(C, 9)) return;
+    const sg = SG[Atomics.load(C, 10)]; let a = null;
+    if (sg){ a = {}; for (let q = 0; q < sg.length; q++){ const v = A[q]; a[sg[q][0]] = sg[q][1] ? v !== 0 : v; } }
+    one(KF[Atomics.load(C, 6)], Atomics.load(C, 7), a, Atomics.load(C, 8)); } };
+const work = e => { const m = e.data; if (m.init){ K = m.init; seen = Atomics.load(K.CTL, 5); Atomics.add(K.CTL, 4, 1); Atomics.notify(K.CTL, 4); loop(); return; }
+  if (m.arr) Object.assign(K, m.arr); if (m.kid != null) KF[m.kid] = HGK[m.k]; if (m.sid != null) SG[m.sid] = m.sg;
+  one(HGK[m.k], m.n, m.a, m.c); loop(); };
 postMessage(0);`; }
 // whether this thread can share memory with helpers (a worker on a cross-origin isolated page)
 // the helper threads (owner, 2026-12-18): one fewer than the machine's cores, the run's own thread being the other (C.hgThreads: helpers asked for, for tests)
@@ -9890,7 +9903,8 @@ function hgtSpawn(n, src){ return new Promise(res => {
 // the run's helpers (from hgtSpawn), given the shared arrays on the first kernel. pool.set(name, array) shares a replaced array with them
 function hgtPool(K, pre){
   const H = pre && pre.length ? pre : []; let nh = H.length, live = false, dirty = null;
-  K.CTL = nh ? new Int32Array(new SharedArrayBuffer(64)) : new Int32Array(16);
+  K.CTL = nh ? new Int32Array(new SharedArrayBuffer(64)) : new Int32Array(16); K.ARG = new Float64Array(nh ? new SharedArrayBuffer(8 * 64) : 8 * 64);
+  const KID = new Map(), SID = new Map(), SGS = [null];
   const start = () => { live = true; for (const h of H) h.port.postMessage({init: K});
     const t0 = Date.now(); while (Atomics.load(K.CTL, 4) < nh && Date.now() - t0 < 10000) Atomics.wait(K.CTL, 4, Atomics.load(K.CTL, 4), 200);
     if (Atomics.load(K.CTL, 4) < nh){ for (const h of H) h.w.terminate(); nh = 0; pool.nh = 0; } };
@@ -9899,10 +9913,22 @@ function hgtPool(K, pre){
     run(name, fn, n, a, ch){ if (!live && nh) start(); const t0 = performance.now(); try { pool.run1(name, fn, n, a, ch); } finally { pool.tm[name] = (pool.tm[name] || 0) + performance.now() - t0; } },
     run1(name, fn, n, a, ch){ const C = K.CTL;
       if (!nh){ fn(K, 0, n, a); return; }
-      Atomics.store(C, 0, 0); Atomics.store(C, 1, 0); Atomics.store(C, 3, 0); const msg = {k: name, n, a, c: ch}; if (dirty){ msg.arr = dirty; dirty = null; }
-      for (const h of H) h.port.postMessage(msg);
+      Atomics.store(C, 0, 0); Atomics.store(C, 1, 0); Atomics.store(C, 3, 0);
+      // the arguments' shape: their keys, and which are true/false; arguments other than numbers and true/false go by message
+      let key = "", ok = true;
+      if (a){ key = "{"; for (const q in a){ const v = a[q], t = typeof v; if (t === "number") key += q + ","; else if (t === "boolean") key += q + "!,"; else { ok = false; break; } } }
+      let kid = KID.get(name), sid = ok ? SID.get(key) : undefined; const fast = ok && kid != null && sid != null && !dirty;
+      if (fast){ if (a){ const A = K.ARG; let q = 0; for (const p in a){ const v = a[p]; A[q++] = typeof v === "boolean" ? (v ? 1 : 0) : v; } }
+        Atomics.store(C, 6, kid); Atomics.store(C, 7, n); Atomics.store(C, 8, ch || HGT_CHUNK); Atomics.store(C, 10, sid); Atomics.store(C, 9, 0); }
+      else { const msg = {k: name, n, a, c: ch};
+        if (kid == null){ kid = KID.size; KID.set(name, kid); msg.kid = kid; }
+        if (ok && sid == null){ sid = a ? SGS.length : 0; if (a){ SGS.push(1); msg.sid = sid; msg.sg = Object.keys(a).map(q => [q, typeof a[q] === "boolean" ? 1 : 0]); } SID.set(key, sid); }
+        if (dirty){ msg.arr = dirty; dirty = null; }
+        for (const h of H) h.port.postMessage(msg); Atomics.store(C, 9, 1); }
+      Atomics.add(C, 5, 1); Atomics.notify(C, 5);
       hgtWork(K, fn, n, a, ch);
-      const t0 = Date.now(); for (;;){ const d = Atomics.load(C, 1); if (d >= nh) break; if (Date.now() - t0 > 120000) throw new Error("A helper thread of the run stopped answering."); Atomics.wait(C, 1, d, 1000); }
+      let d = Atomics.load(C, 1); for (let s = 0; s < 20000 && d < nh; s++) d = Atomics.load(C, 1);
+      const t0 = Date.now(); while (d < nh){ if (Date.now() - t0 > 120000) throw new Error("A helper thread of the run stopped answering."); Atomics.wait(C, 1, d, 1000); d = Atomics.load(C, 1); }
       if (Atomics.load(C, 3)) throw new Error("A helper thread of the run failed (see the console)."); },
     end(){ for (const h of H) h.w.terminate(); } };
   return pool; }
@@ -10976,7 +11002,7 @@ function hgCore(I, post, pre){
         iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
         lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; TL[ntl++] = w; } };
-      let nR = 0, ntl = 0, n1 = 0, np = 0, nl = 0;
+      let nR = 0, ntl = 0, n1 = 0, np = 0, nl = 0; const xSM = PX.shareMax, xSH = PX.share;
       if (C.hgSerialScout) for (let i = 0; i < nL; i++){ const w = hgkScout1(K, i, y, 0); if (w === -2) continue;
         if (w >= 0 && incT[w] > 0) RSL[nR++] = i; else go(i, w); }
       else { // (for speed, 2026-12-20) the first band to each hex goes over the threads (hgkGo): which those are, and where their culture and languages
@@ -10985,7 +11011,7 @@ function hgCore(I, post, pre){
         for (let i = 0; i < nL; i++){ const w = PW[i]; if (w === -2) continue;
           if (w < 0){ idle[i] = y + HG_IDLE; continue; }
           if (incT[w] > 0){ RSL[nR++] = i; continue; }
-          const k = RU[i], o = (k + 1) * NP, band = T[i] * (Math.min(CPT[o + PX.shareMax], CPT[o + PX.share]) / 100);
+          const k = RU[i], o = (k + 1) * NP, band = T[i] * (Math.min(CPT[o + xSM], CPT[o + xSH]) / 100);
           iLo[w] |= mLo[i]; iHi[w] |= mHi[i]; if (!touched[w]){ touched[w] = 1; TL[ntl++] = w; }
           if (!(band > 0)) continue; // nothing leaves
           incT[w] += band; S1[n1] = i; POF[n1] = np; LOF[n1++] = nl; if (k >= 0) np++; nl += LGN[i]; }
@@ -10995,7 +11021,7 @@ function hgCore(I, post, pre){
           // (for speed, 2026-12-20) these may share a hex: each leaves its own over the threads (hgkGo, its people into VB), and what reaches each hex is added here in turn
           let n2 = 0, nv = 0, np2 = np, nl2 = nl;
           for (let j = 0; j < nR; j++){ const i = RSL[j], w = PW[i]; if (w < 0){ idle[i] = y + HG_IDLE; continue; }
-            const k = RU[i], o = (k + 1) * NP, band = T[i] * (Math.min(CPT[o + PX.shareMax], CPT[o + PX.share]) / 100);
+            const k = RU[i], o = (k + 1) * NP, band = T[i] * (Math.min(CPT[o + xSM], CPT[o + xSH]) / 100);
             iLo[w] |= mLo[i]; iHi[w] |= mHi[i]; if (!touched[w]){ touched[w] = 1; TL[ntl++] = w; }
             if (!(band > 0)) continue;
             incT[w] += band; const q = n1 + n2; S1[q] = i; POF[q] = np2; LOF[q] = nl2; VOF[n2++] = nv; if (k >= 0) np2++; nl2 += LGN[i];
