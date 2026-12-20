@@ -9552,7 +9552,11 @@ function hgkMove1(K, a, b, s, v){ const {P, T, mLo, mHi, CK, CV, CN, LGK, LGV, L
   n = LGN[a]; for (let z = 0; z < n; z++){ GK[z] = LGK[a * LMAX + z]; GV[z] = LGV[a * LMAX + z] * g; } for (let z = 0; z < n; z++){ hgkLadd(K, a, GK[z], -GV[z]); hgkLadd(K, b, GK[z], GV[z]); }
   if (RU[b] < 0) hgkRule1(K, b); if (!(T[a] >= 1)) hgkRule1(K, a); return moved; }
 // wandering groups (hgCore's wanderAll) go, a wave at a time (MVL from a.o): no two in a wave share a hex, and every hex sees its groups in turn
-function hgkWMove(K, j0, j1, a){ const {MVL, WGD, WGS, WGV} = K, o = a.o; for (let j = j0; j < j1; j++){ const i = MVL[o + j]; hgkMove1(K, i, WGD[i], WGS[i], WGV[i]); } }
+function hgkWMove(K, j0, j1, a){ const {MVL, MVO, WGD, WGS, WGV} = K, o = a.o; for (let j = j0; j < j1; j++){ const i = MVO[MVL[o + j]]; hgkMove1(K, i, WGD[i], WGS[i], WGV[i]); } }
+// trade migration (hgCore's trade), a wave at a time the same way: each link swaps people between its two municipalities' hexes (TMA, TMB)
+function hgkTMove(K, j0, j1, a){ const {MVL, T, TMA, TMB, TME, TMX, TRA, TRB} = K, o = a.o;
+  for (let j = j0; j < j1; j++){ const q = MVL[o + j], ia = TMA[q], ib = TMB[q], m = Math.min(T[ia], T[ib]) * TME[q] / TMX[q], va = TRA[q] * m, vb = TRB[q] * m;
+    if (va >= 1) hgkMove1(K, ia, ib, -1, va); if (vb >= 1) hgkMove1(K, ib, ia, -1, vb); } }
 // mulberry's draw from its state s (after the step): the run's stream taken by position
 function hgkRndAt(s){ let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 function hgkWrap(a){ return ((a % 360) + 360) % 360; }
@@ -9855,7 +9859,7 @@ function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K,
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkMove1, hgkWMove, hgkRndAt, hgkWrap, hgkDrift, hgkSurvey, hgkLife, hgkSplitTop, hgkSplitD, hgkArrive, hgkEkAt, hgkEK, hgkLV, hgkCand, hgkPoolA, hgkPoolB, hgkGo, hgkRule1, hgkRuleAll, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
+const HGT_KERNELS = [hgkMove1, hgkWMove, hgkTMove, hgkRndAt, hgkWrap, hgkDrift, hgkSurvey, hgkLife, hgkSplitTop, hgkSplitD, hgkArrive, hgkEkAt, hgkEK, hgkLV, hgkCand, hgkPoolA, hgkPoolB, hgkGo, hgkRule1, hgkRuleAll, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10300,7 +10304,7 @@ function hgCore(I, post, pre){
       const o = MBN; MBP[o] = nr; for (let d = 0; d < nr; d++) MBP[o + 1 + d] = MBS[d]; MBP[o + 1 + nr] = b; MBP.set(MBT.subarray(0, b), o + nr + 2); MBN += need;
       MBO[n] = o; MBR[n] = nr <= R ? 1e9 : R; return o; }; // DOM: whose domain a hex is in; DD: hexes from it
     const SIG = SA(Float32Array, nL).fill(-1), LK = SA(Float32Array, nL), KC = SA(Float64Array, nL); // SIG: a domain hex's food as a scale on its own land's (−1: none); LK: the people its own land feeds
-    const PULL2 = new Float32Array(nL), DOM2 = new Int32Array(nL).fill(-1), FUL = SA(Float32Array, nL), FCF = SA(Uint8Array, nL), PST = new Int32Array(nL); let pstamp = 0; // the second-hardest pull on a hex, and by whom; how full a hex is for its land
+    const NQ = new Int32Array(nL), PULL2 = new Float32Array(nL), DOM2 = new Int32Array(nL).fill(-1), FUL = SA(Float32Array, nL), FCF = SA(Uint8Array, nL), PST = new Int32Array(nL); let pstamp = 0; // the second-hardest pull on a hex, and by whom; how full a hex is for its land
     let KD = SA(Float64Array, 64), TD = SA(Float64Array, 64), MIX = SA(Int32Array, 64), MREACH = SA(Float64Array, 64), muLive = 0; // each domain's food it can send its municipality (in people, after haul loss), and what the municipality needs
     const muRnd = mulberry(C.seed * 3571 + 13), muNames = new Set(); // names, from their own stream
     // a site's worth (owner, 2026-12-15: municipalities where food and resources are, not at even spacing): its people × its site bonus, 1 plus
@@ -10334,16 +10338,18 @@ function hgCore(I, post, pre){
       // founding (owner, 2026-12-09): a hex crowded for what its land feeds (Founding fullness), with at least the Founding minimum, whose ruling
       // culture farms, the most crowded for its land within Spacing, Spacing away from the living; most crowded first; on ruins, under the old name
       const ms = ++mstamp;
-      const near = (i0, R) => { MST[i0] = ms; let fr = [i0]; for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== ms){ MST[v] = ms; nx.push(v); } } fr = nx; } };
+      // (rings in a typed queue rather than arrays, the same hexes in the same order: for speed, 2026-12-20)
+      const near = (i0, R) => { MST[i0] = ms; let h = 0, t = 0; NQ[t++] = i0;
+        for (let d = 1; d <= R && h < t; d++){ const e0 = t; for (; h < e0; h++){ const u = NQ[h]; for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v >= 0 && MST[v] !== ms){ MST[v] = ms; NQ[t++] = v; } } } } };
       for (const m of MU) if (m.end == null) near(m.i, m.gap ?? C.muniGap);
       let fMin = Infinity; for (const c of CU) if (!c.dead && c.farms && c.ps.foundMin < fMin) fMin = c.ps.foundMin; fMin = Math.max(1, fMin); // only hexes some farming culture could found in need their fullness
       pool.run("hgkOwnK", hgkOwnK, nL, {dom: 0, fMin}); // (OKA: ownK, over the threads)
       pool.run("hgkCand", hgkCand, nL, {fMin, ms}); // (FUL, SWV and which hexes could found (CF), over the threads)
       // Spacing follows the site (owner, 2026-12-15): Spacing × √(Spacing worth ÷ the site's worth), from 1 hex to 3 × Spacing
       const gapOf = i => C.foundRef > 0 && SWV[i] > 0 ? Math.max(1, Math.min(3 * Math.max(1, C.muniGap), Math.round(Math.max(1, C.muniGap) * Math.sqrt(C.foundRef / SWV[i])))) : Math.max(1, C.muniGap), cand = [];
-      const peak = i0 => { const st = ++pstamp, R = gapOf(i0); PST[i0] = st; let fr = [i0];
-        for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || PST[v] === st) continue; PST[v] = st;
-          if (SWV[v] > SWV[i0] || (SWV[v] === SWV[i0] && v < i0) || (MAT[v] >= 0 && MU[MAT[v]].end == null)) return false; nx.push(v); } fr = nx; } // the worthiest site around, none living within its spacing
+      const peak = i0 => { const st = ++pstamp, R = gapOf(i0); PST[i0] = st; let h = 0, t = 0; NQ[t++] = i0;
+        for (let d = 1; d <= R && h < t; d++){ const e0 = t; for (; h < e0; h++){ const u = NQ[h]; for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || PST[v] === st) continue; PST[v] = st;
+          if (SWV[v] > SWV[i0] || (SWV[v] === SWV[i0] && v < i0) || (MAT[v] >= 0 && MU[MAT[v]].end == null)) return false; NQ[t++] = v; } } } // the worthiest site around, none living within its spacing
         return true; };
       for (let i = 0; i < nL; i++) if (FCF[i]) cand.push(i);
       cand.sort((a, b) => SWV[b] - SWV[a] || a - b);
@@ -10784,8 +10790,14 @@ function hgCore(I, post, pre){
       // smaller one's people × Trade migration on a municipality's busiest link, and less on quieter ones in proportion to their goods
       { const mx = new Float64Array(NM); for (let e = 0; e < NE; e++){ if (EF[e] > mx[EA[e]]) mx[EA[e]] = EF[e]; if (EF[e] > mx[EB[e]]) mx[EB[e]] = EF[e]; }
         const rt = n => 1 - Math.pow(1 - Math.min(1, muPs(MU[n]).tradeMig / 100), yrs / 100);
-        for (let e = 0; e < NE; e++){ if (!(EF[e] > 0)) continue; const a = EA[e], b = EB[e], ia = MU[a].i, ib = MU[b].i, m = Math.min(T[ia], T[ib]) * EF[e] / Math.max(mx[a], mx[b]);
-          const va = rt(a) * m, vb = rt(b) * m; if (va >= 1) moveGroup(ia, ib, -1, va); if (vb >= 1) moveGroup(ib, ia, -1, vb); } }
+        // (for speed, 2026-12-20: in waves over the threads, hgkTMove, as wandering)
+        if (TMA.length < NE){ const c = NE * 2; TMA = SA(Int32Array, c); TMB = SA(Int32Array, c); TME = SA(Float64Array, c); TMX = SA(Float64Array, c); TRA = SA(Float64Array, c); TRB = SA(Float64Array, c);
+          pool.set("TMA", TMA); pool.set("TMB", TMB); pool.set("TME", TME); pool.set("TMX", TMX); pool.set("TRA", TRA); pool.set("TRB", TRB); }
+        let nq = 0; for (let e = 0; e < NE; e++){ if (!(EF[e] > 0)) continue; const a = EA[e], b = EB[e]; TMA[nq] = MU[a].i; TMB[nq] = MU[b].i; TME[nq] = EF[e]; TMX[nq] = Math.max(mx[a], mx[b]); TRA[nq] = rt(a); TRB[nq++] = rt(b); }
+        const w0 = waves(nq, q => TMA[q], q => TMB[q]);
+        if (w0) for (let l = 1; l + 1 < w0.length; l++) pool.run("hgkTMove", hgkTMove, w0[l + 1] - w0[l], {o: w0[l]}, 32);
+        else for (let q = 0; q < nq; q++){ const ia = TMA[q], ib = TMB[q], m = Math.min(T[ia], T[ib]) * TME[q] / TMX[q];
+          const va = TRA[q] * m, vb = TRB[q] * m; if (va >= 1) moveGroup(ia, ib, -1, va); if (vb >= 1) moveGroup(ib, ia, -1, vb); } }
       if (warOn) war(y, live);
       // who traded with whom this turn (disease rides these routes until the next), and the quarantine is over
       TPART = new Map(); { const pa = (a, b) => { let l = TPART.get(a); if (!l) TPART.set(a, l = []); l.push(b); }; for (let q = 0; q < ship.a.length; q++) if (ship.k[q] === 0){ pa(ship.a[q], ship.b[q]); pa(ship.b[q], ship.a[q]); } }
@@ -10873,17 +10885,24 @@ function hgCore(I, post, pre){
     const wanderAll = y => { let settled = 0; for (let i = 0; i < nL; i++) if (T[i] >= 2) settled++; if (!settled) return;
       pool.run("hgkWander", hgkWander, nL, {y, p: Math.min(1, WGOAL / settled), BL});
       // (for speed, 2026-12-20: in waves over the threads, hgkWMove; each group in the first wave after every earlier group sharing one of its hexes)
-      const st = ++mvSt; let n = 0, top = 0; for (let i = 0; i < nL; i++){ const x = WGD[i]; if (x < 0) continue;
-        const l = Math.max(MVS[i] === st ? MVV[i] : 0, MVS[x] === st ? MVV[x] : 0) + 1; MVS[i] = MVS[x] = st; MVV[i] = MVV[x] = l; MVQ[n] = l; MVO[n++] = i; if (l > top) top = l; }
-      if (!pool.nh || n < 64 * top){ for (let q = 0; q < n; q++){ const i = MVO[q]; moveGroup(i, WGD[i], WGS[i], WGV[i]); } return; } // (few to a wave: in turn here)
+      let n = 0; for (let i = 0; i < nL; i++) if (WGD[i] >= 0) MVO[n++] = i;
+      const w0 = waves(n, q => MVO[q], q => WGD[MVO[q]]);
+      if (!w0){ for (let q = 0; q < n; q++){ const i = MVO[q]; moveGroup(i, WGD[i], WGS[i], WGV[i]); } return; }
+      for (let l = 1; l + 1 < w0.length; l++) pool.run("hgkWMove", hgkWMove, w0[l + 1] - w0[l], {o: w0[l]}, 32); };
+    // moves that each touch two hexes, sorted into waves (MVL, the moves' indices; wave l from w0[l] to w0[l + 1]): each move in the first wave
+    // after every earlier move sharing one of its hexes, so no two in a wave share one and each hex sees its moves in turn. null: few to a wave
+    const MVS = new Int32Array(nL), MVV = new Int32Array(nL), MVO = SA(Int32Array, nL); let MVQ = new Int32Array(nL), MVL = SA(Int32Array, nL), mvSt = 0;
+    const waves = (n, ga, gb) => { if (!pool.nh) return null; if (MVL.length < n){ MVL = SA(Int32Array, n * 2); MVQ = new Int32Array(n * 2); pool.set("MVL", MVL); }
+      const st = ++mvSt; let top = 0; for (let q = 0; q < n; q++){ const a = ga(q), b = gb(q), l = Math.max(MVS[a] === st ? MVV[a] : 0, MVS[b] === st ? MVV[b] : 0) + 1;
+        MVS[a] = MVS[b] = st; MVV[a] = MVV[b] = l; MVQ[q] = l; if (l > top) top = l; }
+      if (n < 64 * top) return null;
       const at = new Int32Array(top + 2); for (let q = 0; q < n; q++) at[MVQ[q] + 1]++; for (let l = 1; l <= top + 1; l++) at[l] += at[l - 1];
-      const w0 = at.slice(); for (let q = 0; q < n; q++) MVL[at[MVQ[q]]++] = MVO[q];
-      for (let l = 1; l <= top; l++) pool.run("hgkWMove", hgkWMove, w0[l + 1] - w0[l], {o: w0[l]}, 32); };
-    const MVS = new Int32Array(nL), MVV = new Int32Array(nL), MVO = new Int32Array(nL), MVQ = new Int32Array(nL), MVL = SA(Int32Array, nL); let mvSt = 0; // (the waves)
+      const w0 = at.slice(); for (let q = 0; q < n; q++) MVL[at[MVQ[q]]++] = q; return w0; };
     const TY = Math.max(STEP, Math.round(C.tradeYrs / STEP) * STEP); // the trade interval, in whole steps
     const passed = (y, every) => Math.floor(y / every) > Math.floor((y - STEP) / every);
     let farmFound = 0; // independent discoveries of farming so far: each makes the next less likely (Discovery chance × Each further discovery^this)
     const grG = []; // the growth rate each culture's step growth (GRT) was worked out for
+    let TMA = SA(Int32Array, 64), TMB = SA(Int32Array, 64), TME = SA(Float64Array, 64), TMX = SA(Float64Array, 64), TRA = SA(Float64Array, 64), TRB = SA(Float64Array, 64); // (trade migration's links, for hgkTMove)
     let VB = SA(Float64Array, 1 << 16); // (the people of bands that may share a hex, for hgkGo)
     let MPL = SA(Int32Array, 64); // each municipality's prestige language, for language shift
     let MSD = SA(Float64Array, 64); // each municipality's Days at sea before its culture's Seafaring, for the scouts
@@ -10891,7 +10910,7 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, MRU, MVL, NAX, NFX, nDRV, AXN, AXW, FNUL, FABS, ESET, EMUL, DRB, DRP, DRC, DRJ, AXA, AXL, PSV, DJK, DOF, SS, SVA, SVB, SVI, CFH, KFH, CSN: CSEEN, KSN: KSEEN, COMP: sh(I.comp), CBIG: sh(I.compBig), KOP: sh(I.kop), SPB, SPH, SPC, SPJ, SPO: hord, MIX, MREACH, EKR, EC, FUL, FCF, SWV, SITE, PULL, MST, KD, TD, FI, KC, LK, DD, inc, VB, VOF, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
+        EK, incT, idle, MSD, MRU, MVL, MVO, NAX, NFX, nDRV, AXN, AXW, FNUL, FABS, ESET, EMUL, DRB, DRP, DRC, DRJ, AXA, AXL, PSV, DJK, DOF, SS, SVA, SVB, SVI, CFH, KFH, CSN: CSEEN, KSN: KSEEN, COMP: sh(I.comp), CBIG: sh(I.compBig), KOP: sh(I.kop), SPB, SPH, SPC, SPJ, SPO: hord, MIX, MREACH, EKR, EC, FUL, FCF, SWV, SITE, PULL, MST, KD, TD, FI, KC, LK, DD, inc, VB, VOF, TMA, TMB, TME, TMX, TRA, TRB, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
         DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), TTG: tg, TTOWN: town, TCST: SA(Float64Array, nL), TMD: SA(Float32Array, 1), TMF: SA(Uint8Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
         ...hgtTradeTabs(), stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
