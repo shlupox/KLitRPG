@@ -9457,6 +9457,25 @@ function hgkLadd(K, i, k, x){ const LGK = K.LGK, LGV = K.LGV, LMAX = K.LMAX, b =
   if (n < LMAX){ LGK[b + n] = k; LGV[b + n] = x; K.LGN[i] = n + 1; return; }
   let lo = 0, hi = 0; for (let z = 1; z < n; z++){ if (LGV[b + z] < LGV[b + lo]) lo = z; if (LGV[b + z] > LGV[b + hi]) hi = z; }
   if (x <= LGV[b + lo]){ LGV[b + hi] += x; return; } LGV[b + hi] += LGV[b + lo]; LGK[b + lo] = k; LGV[b + lo] = x; }
+// bands leaving (hgCore's go, the first band to each hex this step; each hex sends at most one and each of these lands where no other
+// of them does): the people out of the hex and into inc, their culture and languages into the pending lists at the places worked out first
+function hgkGo(K, j0, j1){ const {S1, PW, P, T, mLo, mHi, inc, RU, CPT, LGK, LGV, LGN, pW, pK, pX, lpW, lpK, lpX, POF, LOF} = K, NS = K.NS, NP = K.NP, X = K.PX, LMAX = K.LMAX;
+  for (let j = j0; j < j1; j++){ const i = S1[j], w = PW[i], k = RU[i], o = (k + 1) * NP, t = T[i], f = Math.min(CPT[o + X.shareMax], CPT[o + X.share]) / 100, band = t * f;
+    const bi = i * NS, bw = w * NS; for (let h = 0; h < 2; h++) for (let m = h ? mHi[i] : mLo[i]; m; m &= m - 1){ const s = (h ? 63 : 31) - Math.clz32(m & -m), v = P[bi + s] * f; P[bi + s] -= v; inc[bw + s] += v; }
+    const lb = i * LMAX; let q = LOF[j]; for (let z = 0; z < LGN[i]; z++){ lpW[q] = w; lpK[q] = LGK[lb + z]; lpX[q++] = LGV[lb + z] * f; }
+    T[i] -= band; hgkScaleC(K, i, 1 - f); if (k >= 0){ const e = POF[j]; pW[e] = w; pK[e] = k; pX[e] = band; } } }
+// the bands land (hgCore, after the pending lists are applied): each hex they reached takes in their people, and one with no ruler gets one
+function hgkRule1(K, i){ const {CK, CV, RU} = K, b = i * K.CMAX, own = RU[i]; let best = -1, bx = 0;
+  for (let z = 0; z < K.CN[i]; z++){ const k = CK[b + z], x = CV[b + z]; if (x > bx || (x === bx && (k === own || (best !== own && k < best)))){ bx = x; best = k; } } RU[i] = bx >= 1 ? best : -1; }
+function hgkLand(K, j0, j1){ const {TL, inc, incT, P, T, iLo, iHi, mLo, mHi, RU} = K, NS = K.NS;
+  for (let j = j0; j < j1; j++){ const w = TL[j], bw = w * NS; incT[w] = 0;
+    for (let h = 0; h < 2; h++){ for (let m = h ? iHi[w] : iLo[w]; m; m &= m - 1){ const s = (h ? 63 : 31) - Math.clz32(m & -m), x = inc[bw + s]; if (!x) continue; inc[bw + s] = 0; P[bw + s] += x; T[w] += x;
+      if (s < 32) mLo[w] |= 1 << s; else mHi[w] |= 1 << (s - 32); } }
+    iLo[w] = iHi[w] = 0; if (RU[w] < 0) hgkRule1(K, w); } }
+// the pending lists (hgCore's flushPend), each hex's arrivals in the order they came: jobs below a.nc are hexes' cultures, the rest hexes' languages
+function hgkFlush(K, j0, j1, a){ const {PQH, PQC, FPO, pK, pX, LQH, LQC, LPO, lpK, lpX} = K, nc = a.nc;
+  for (let j = j0; j < j1; j++){ if (j < nc){ const h = PQH[j]; for (let q = PQC[j]; q < PQC[j + 1]; q++){ const e = FPO[q]; hgkCadd(K, h, pK[e], pX[e]); } }
+    else { const jj = j - nc, h = LQH[jj]; for (let q = LQC[jj]; q < LQC[jj + 1]; q++){ const e = LPO[q]; hgkLadd(K, h, lpK[e], lpX[e]); } } } }
 function hgkScaleC(K, i, f){ if (f === 1) return; const LGV = K.LGV, lb = i * K.LMAX; for (let z = K.LGN[i] - 1; z >= 0; z--){ LGV[lb + z] *= f; if (LGV[lb + z] < 0.5) hgkLdel(K, i, z); }
   const CV = K.CV, b = i * K.CMAX; for (let z = K.CN[i] - 1; z >= 0; z--){ CV[b + z] *= f; if (CV[b + z] < 0.5) hgkCdel(K, i, z); } }
 // what hex i feeds under the culture in row r of the culture table (row 0: no culture), before habitat: hgCore's foodR
@@ -9723,7 +9742,7 @@ function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K,
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
+const HGT_KERNELS = [hgkGo, hgkRule1, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -9833,7 +9852,7 @@ function hgCore(I, post, pre){
     // up to HG_CMAX (culture id and people); when one more would arrive, the smallest there is absorbed by the largest.
     const CMAX = HG_CMAX, CK = SA(Int32Array, nL * CMAX), CV = SA(Float32Array, nL * CMAX), CN = SA(Uint8Array, nL);
     const CK0 = SA(Int32Array, nL * CMAX), CV0 = SA(Float32Array, nL * CMAX), CN0 = SA(Uint8Array, nL);
-    const iLo = new Uint32Array(nL), iHi = new Uint32Array(nL); // species arriving by mixing, so applying it walks only those
+    const iLo = SA(Uint32Array, nL), iHi = SA(Uint32Array, nL); // species arriving by mixing, so applying it walks only those
     const SB = new Int32Array(64); // a hex's species, listed
     const bits = (lo, hi, fn) => { for (let m = lo; m; m &= m - 1) fn(31 - Math.clz32(m & -m)); for (let m = hi; m; m &= m - 1) fn(63 - Math.clz32(m & -m)); };
     const eachC = (i, fn) => { const b = i * CMAX, n = CN[i]; for (let z = 0; z < n; z++) fn(CK[b + z], z); }; // (culture, slot); only for reading
@@ -9881,8 +9900,10 @@ function hgCore(I, post, pre){
       if (x <= LGV[b + lo]){ LGV[b + hi] += x; return; } LGV[b + hi] += LGV[b + lo]; LGK[b + lo] = k; LGV[b + lo] = x; };
     const lscale = (i, f) => { if (f === 1) return; const b = i * LMAX; for (let z = LGN[i] - 1; z >= 0; z--){ LGV[b + z] *= f; if (LGV[b + z] < 0.5) ldel(i, z); } };
     const ltop = i => { const b = i * LMAX; let best = -1, bx = 0; for (let z = 0; z < LGN[i]; z++) if (LGV[b + z] > bx){ bx = LGV[b + z]; best = LGK[b + z]; } return best; };
-    let lpCap = 1 << 16, lpW = new Int32Array(lpCap), lpK = new Int32Array(lpCap), lpX = new Float32Array(lpCap), lpn = 0;
-    const lpend = (i, k, x) => { if (lpn === lpCap){ lpCap *= 2; const a = new Int32Array(lpCap), b = new Int32Array(lpCap), c = new Float32Array(lpCap); a.set(lpW); b.set(lpK); c.set(lpX); lpW = a; lpK = b; lpX = c; } lpW[lpn] = i; lpK[lpn] = k; lpX[lpn++] = x; };
+    let lpCap = 1 << 16, lpW = SA(Int32Array, lpCap), lpK = SA(Int32Array, lpCap), lpX = SA(Float32Array, lpCap), lpn = 0, LPO = SA(Int32Array, lpCap);
+    const lpGrow = need => { if (need <= lpCap) return; while (lpCap < need) lpCap *= 2; const a = SA(Int32Array, lpCap), b = SA(Int32Array, lpCap), c = SA(Float32Array, lpCap); a.set(lpW); b.set(lpK); c.set(lpX); lpW = a; lpK = b; lpX = c;
+      LPO = SA(Int32Array, lpCap); pool.set("lpW", lpW); pool.set("lpK", lpK); pool.set("lpX", lpX); pool.set("LPO", LPO); };
+    const lpend = (i, k, x) => { if (lpn === lpCap) lpGrow(lpn + 1); lpW[lpn] = i; lpK[lpn] = k; lpX[lpn++] = x; };
     const lsend = (from, to, f) => { const b = from * LMAX; for (let z = 0; z < LGN[from]; z++) lpend(to, LGK[b + z], LGV[b + z] * f); }; // a share f of from's speakers, arriving at to (call before from is scaled)
     let LGEN = 1, lgDone = 0, HGY = 0; // the generation languages are born into now
     const newLang = (y, i, parent, s, kind) => { LG.push({name: hgCultureNameRoll(lgNameRnd, lgNames), parent, born: y, cell: landList[i], s, kind, gen: LGEN, root: parent >= 0 ? LG[parent].root : LG.length}); return LG.length - 1; };
@@ -9993,10 +10014,17 @@ function hgCore(I, post, pre){
       if (g >= D - 1){ let n = 0; for (const L of LG) if (L.end == null) n++; for (let q = n - Math.round(C.lTarget); q > 0; q--) if (!makeRoom()) break; } };
     const makeRoom = () => { const {sp: s2, hx: h2} = lgCount(); for (const k of [...h2.keys()].filter(k => LG[k].end == null).sort((a, b) => s2[a] - s2[b]).slice(0, 3)) if (lgDie(k, LG.length ? HGY : 0, h2.get(k), true)) return true; return false; };
     // bands arriving this step, applied once every band has left
-    let pCap = 1 << 16, pW = new Int32Array(pCap), pK = new Int32Array(pCap), pX = new Float32Array(pCap), pn = 0;
-    const pend = (i, k, x) => { if (pn === pCap){ pCap *= 2; const a = new Int32Array(pCap), b = new Int32Array(pCap), c = new Float32Array(pCap); a.set(pW); b.set(pK); c.set(pX); pW = a; pK = b; pX = c; }
-      pW[pn] = i; pK[pn] = k; pX[pn++] = x; };
-    const flushPend = () => { for (let q = 0; q < pn; q++) cadd(pW[q], pK[q], pX[q]); pn = 0; for (let q = 0; q < lpn; q++) ladd(lpW[q], lpK[q], lpX[q]); lpn = 0; };
+    let pCap = 1 << 16, pW = SA(Int32Array, pCap), pK = SA(Int32Array, pCap), pX = SA(Float32Array, pCap), pn = 0, FPO = SA(Int32Array, pCap);
+    const pGrow = need => { if (need <= pCap) return; while (pCap < need) pCap *= 2; const a = SA(Int32Array, pCap), b = SA(Int32Array, pCap), c = SA(Float32Array, pCap); a.set(pW); b.set(pK); c.set(pX); pW = a; pK = b; pX = c;
+      FPO = SA(Int32Array, pCap); pool.set("pW", pW); pool.set("pK", pK); pool.set("pX", pX); pool.set("FPO", FPO); };
+    const pend = (i, k, x) => { if (pn === pCap) pGrow(pn + 1); pW[pn] = i; pK[pn] = k; pX[pn++] = x; };
+    // applied in the order they came; a long list over the threads (hgkFlush), each hex's arrivals grouped in order (for speed, 2026-12-20)
+    const PQH = SA(Int32Array, nL), PQC = SA(Int32Array, nL + 1), LQH = SA(Int32Array, nL), LQC = SA(Int32Array, nL + 1), FJX = new Int32Array(nL), FCNT = new Int32Array(nL);
+    const pGroup = (W, n, H, Cx, O) => { let nh = 0; for (let q = 0; q < n; q++){ const w = W[q]; if (!FCNT[w]++){ H[nh] = w; FJX[w] = nh++; } }
+      Cx[0] = 0; for (let j = 0; j < nh; j++){ const w = H[j]; Cx[j + 1] = Cx[j] + FCNT[w]; FCNT[w] = Cx[j]; }
+      for (let q = 0; q < n; q++) O[FCNT[W[q]]++] = q; for (let j = 0; j < nh; j++) FCNT[H[j]] = 0; return nh; };
+    const flushPend = () => { if (!pool.nh || pn + lpn < 4096){ for (let q = 0; q < pn; q++) cadd(pW[q], pK[q], pX[q]); pn = 0; for (let q = 0; q < lpn; q++) ladd(lpW[q], lpK[q], lpX[q]); lpn = 0; return; }
+      const nc = pGroup(pW, pn, PQH, PQC, FPO), nl = pGroup(lpW, lpn, LQH, LQC, LPO); pool.run("hgkFlush", hgkFlush, nc + nl, {nc}, 64); pn = 0; lpn = 0; };
     // scale every culture in hex i by f (people left or arrived in proportion); a culture under half a person goes
     const scaleC = (i, f) => { if (f === 1) return; lscale(i, f); const b = i * CMAX; for (let z = CN[i] - 1; z >= 0; z--){ CV[b + z] *= f; if (CV[b + z] < 0.5) cdel(i, z); } };
     const born = new Array(NS).fill(null), bornAt = new Array(NS).fill(-1);
@@ -10693,7 +10721,7 @@ function hgCore(I, post, pre){
       if (TRD){ if (TRD.lazy) TRD = TRD.lazy(); o.tr = {...TRD, par: tpar.slice()}; o.road = ROAD.slice(); tx.push(o.road.buffer, o.tr.par.buffer); }
       post({t: "snap", snap: o, meta: meta()}, [o.cells.buffer, o.sp.buffer, o.pop.buffer, o.cCells.buffer, o.cK.buffer, o.cPop.buffer, o.lCells.buffer, o.lK.buffer, o.lPop.buffer, o.rule.buffer, o.dC.buffer, o.dM.buffer, o.farm.buffer, ...tx]); };
     snap(0);
-    const G = SA(Float32Array, nL * NS), inc = new Float32Array(nL * NS), incT = SA(Float32Array, nL), touched = new Uint8Array(nL), tl = [], MW = SA(Float32Array, nL * NS), MT = SA(Float32Array, nL), MN = SA(Uint8Array, nL), mLo0 = SA(Uint32Array, nL), mHi0 = SA(Uint32Array, nL);
+    const G = SA(Float32Array, nL * NS), inc = SA(Float32Array, nL * NS), incT = SA(Float32Array, nL), touched = new Uint8Array(nL), TL = SA(Int32Array, nL), S1 = SA(Int32Array, nL), POF = SA(Int32Array, nL), LOF = SA(Int32Array, nL), MW = SA(Float32Array, nL * NS), MT = SA(Float32Array, nL), MN = SA(Uint8Array, nL), mLo0 = SA(Uint32Array, nL), mHi0 = SA(Uint32Array, nL);
     // the blending interval, in whole steps, rounded to the nearest that divides the snapshot interval, so every snapshot falls
     // at the same point of the blending cycle (just after a blend) and the map doesn't flicker between snapshots (owner, 2026-12-08)
     const BL = (() => { const n = Math.round(snapEvery / STEP), want = Math.max(1, Math.round(C.blendYrs / STEP)); let best = 1;
@@ -10729,7 +10757,7 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
+        EK, incT, idle, MSD, inc, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
         DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), TTG: tg, TTOWN: town, TCST: SA(Float64Array, nL), TMD: SA(Float32Array, 1), TMF: SA(Uint8Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
         ...hgtTradeTabs(), stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
@@ -10794,17 +10822,26 @@ function hgCore(I, post, pre){
         const bi = i * NS, bw = w * NS; for (let h = 0; h < 2; h++) for (let m = h ? mHi[i] : mLo[i]; m; m &= m - 1){ const s = (h ? 63 : 31) - Math.clz32(m & -m), v = P[bi + s] * f; P[bi + s] -= v; inc[bw + s] += v; }
         iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
-        lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; tl.push(w); } };
-      let nR = 0;
-      for (let i = 0; i < nL; i++){ const w = C.hgSerialScout ? hgkScout1(K, i, y, 0) : PW[i]; if (w === -2) continue;
+        lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; TL[ntl++] = w; } };
+      let nR = 0, ntl = 0;
+      if (C.hgSerialScout) for (let i = 0; i < nL; i++){ const w = hgkScout1(K, i, y, 0); if (w === -2) continue;
         if (w >= 0 && incT[w] > 0) RSL[nR++] = i; else go(i, w); }
+      else { // (for speed, 2026-12-20) the first band to each hex goes over the threads (hgkGo): which those are, and where their culture and languages
+        // go in the pending lists, worked out here first in the same order
+        let n1 = 0, np = pn, nl = lpn;
+        for (let i = 0; i < nL; i++){ const w = PW[i]; if (w === -2) continue;
+          if (w < 0){ idle[i] = y + HG_IDLE; continue; }
+          if (incT[w] > 0){ RSL[nR++] = i; continue; }
+          const k = RU[i], o = (k + 1) * NP, band = T[i] * (Math.min(CPT[o + PX.shareMax], CPT[o + PX.share]) / 100);
+          iLo[w] |= mLo[i]; iHi[w] |= mHi[i]; if (!touched[w]){ touched[w] = 1; TL[ntl++] = w; }
+          if (!(band > 0)) continue; // nothing leaves
+          incT[w] += band; S1[n1] = i; POF[n1] = np; LOF[n1++] = nl; if (k >= 0) np++; nl += LGN[i]; }
+        pGrow(np); lpGrow(nl); pn = np; lpn = nl; if (n1) pool.run("hgkGo", hgkGo, n1, null, 256); }
       if (nR){ if (C.hgSerialScout) for (let j = 0; j < nR; j++) PW[RSL[j]] = hgkScout1(K, RSL[j], y, 1); else pool.run("hgkScout2", hgkScout2, nR, {y}, 64);
         for (let j = 0; j < nR; j++) go(RSL[j], PW[RSL[j]]); }
       flushPend();
-      for (const w of tl){ touched[w] = 0; incT[w] = 0; for (let m = iLo[w]; m; m &= m - 1){ const s = 31 - Math.clz32(m & -m), x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); }
-        for (let m = iHi[w]; m; m &= m - 1){ const s = 63 - Math.clz32(m & -m), x = inc[w * NS + s]; if (!x) continue; inc[w * NS + s] = 0; P[w * NS + s] += x; T[w] += x; setBit(w, s); } iLo[w] = iHi[w] = 0;
-        if (RU[w] < 0) rule(w); }
-      tl.length = 0;
+      // they land: each hex reached takes in their people and, with no ruler, gets one (hgkLand, over the threads)
+      if (ntl){ pool.run("hgkLand", hgkLand, ntl, null, 256); for (let j = 0; j < ntl; j++) touched[TL[j]] = 0; }
       // mixing, a straight swap: each pair of settled neighbours trades the same number of people, so no hex's total ever changes.
       // Each side offers its people × its ruler's mix rate ÷ its settled neighbours, taken evenly from everyone there; the pair swaps the smaller offer.
       // Mixing, species normalization and assimilation run once per Blending interval, at the rate for that span (for speed).
