@@ -9467,11 +9467,78 @@ function hgkGo(K, j0, j1){ const {S1, PW, P, T, mLo, mHi, inc, RU, CPT, LGK, LGV
 // the bands land (hgCore, after the pending lists are applied): each hex they reached takes in their people, and one with no ruler gets one
 function hgkRule1(K, i){ const {CK, CV, RU} = K, b = i * K.CMAX, own = RU[i]; let best = -1, bx = 0;
   for (let z = 0; z < K.CN[i]; z++){ const k = CK[b + z], x = CV[b + z]; if (x > bx || (x === bx && (k === own || (best !== own && k < best)))){ bx = x; best = k; } } RU[i] = bx >= 1 ? best : -1; }
+// every hex's ruler (hgCore's ruleAll): its largest culture, and with a.dom a domain hex follows its municipality's (MRU), where it has people
+function hgkRuleAll(K, i0, i1, a){ const {CN, RU, DOM, MRU} = K, dom = a.dom;
+  for (let i = i0; i < i1; i++){ if (!CN[i]){ RU[i] = -1; continue; } hgkRule1(K, i); if (dom){ const d = DOM[i]; if (d >= 0 && MRU[d] >= 0) RU[i] = MRU[d]; } } }
+// a municipality's food pool (hgCore's muPool), over the threads: hgkPoolA each domain hex's own food (LK) and what it can send (KC, summed per
+// municipality in hex order on the thread that called), hgkPoolB each domain hex's food scale (SIG); MRU, MIX: each municipality's culture and hex
+function hgkPoolA(K, i0, i1){ const {DOM, T, OKA, LK, KC, MIX, MRU, CPT, DD} = K, NP = K.NP, X = K.PX;
+  for (let i = i0; i < i1; i++){ const n = DOM[i]; LK[i] = 0; KC[i] = 0; if (n < 0 || !(T[i] > 0)) continue; const k = OKA[i]; LK[i] = k; if (i === MIX[n] || !(k > 0)) continue;
+    const o = (MRU[n] + 1) * NP, fh = Math.min(1, CPT[o + X.farmHands] / 100), mn = fh * k, keep = Math.pow(1 - Math.min(1, CPT[o + X.haulLoss] / 100), DD[i]);
+    KC[i] = (1 - fh) * k * keep * (mn > 0 && T[i] < mn ? T[i] / mn : 1); } }
+function hgkPoolB(K, i0, i1, a){ const {DOM, T, LK, KD, TD, FI, MIX, MRU, CPT, SIG} = K, NP = K.NP, X = K.PX, nf = a.nf;
+  for (let i = i0; i < i1; i++){ SIG[i] = -1; const n = DOM[i]; if (n < 0 || !(LK[i] > 0)) continue;
+    if (i === MIX[n]){ SIG[i] = Math.max(0, LK[i] + KD[n] + (n < nf ? FI[n] : 0)) / LK[i]; continue; }
+    const o = (MRU[n] + 1) * NP, fh = Math.min(1, CPT[o + X.farmHands] / 100), mn = fh * LK[i], phi = KD[n] > 0 ? Math.min(1, TD[n] / KD[n]) : 0;
+    SIG[i] = 1 - phi * (1 - fh) * (mn > 0 && T[i] < mn ? T[i] / mn : 1); } }
+// EK (hgCore's ekAt): the most hex i could feed under the settings in EKR (the largest of each that adds food over every culture)
+function hgkEkAt(K, i){ const Q = K.EKR, X = K.PX, z = K.zone[i]; let wild = 0;
+  if (z >= 0){ const tf = Math.max(0, 1 - Q[X.snowW] / 100 * K.snw[i]) / (1 + K.rel[i] / Q[X.reliefHalf]);
+    wild = tf * (Q[X.peakGather] * K.npp[i] * (1 - Q[X.soilW] / 100 * (1 - K.soil[i])) + Q[X.peakGame] * K.snpp[i] * Q[K.GAMEX[z]]); }
+  const rv = K.riv[i], fishing = (rv === 3 ? Q[X.greatFish] : rv === 2 ? Q[X.riverFish] : rv === 1 ? Q[X.streamFish] : 0) + (K.lake[i] ? Q[X.lakeFish] : 0) + Q[X.fish] * K.fz[i];
+  return Q[X.foodYield] * Math.max(Q[X.foodMin], wild + K.peA[i] * Q[X.farmScale] * Math.min(1, Math.max(Q[X.farmLevel], K.LV[i])) + fishing) * K.area * K.fmMax[i] * 1.0001; }
+function hgkEK(K, i0, i1){ const EK = K.EK; for (let i = i0; i < i1; i++) EK[i] = hgkEkAt(K, i); }
+// farming levels each century (hgCore's muniTick): a domain hex toward its municipality's ceiling, any other back toward its culture's own
+function hgkLV(K, i0, i1, a){ const {DOM, LV, EK, MRU, MREACH, EC, DD, CPT, RU} = K, NP = K.NP, X = K.PX, ne = a.ne, ek = a.ek;
+  for (let i = i0; i < i1; i++){ const n = DOM[i];
+    if (n >= 0){ const o = (MRU[n] + 1) * NP, e = Math.max(0, Math.min(6, (n < ne ? EC[n] : 0) || 0)), lo = CPT[o + X.ceilLo], tg = Math.min(1, lo + (CPT[o + X.ceilHi] - lo) * e / 6) * Math.max(0, 1 - DD[i] / (MREACH[n] + 1)), v = LV[i];
+      LV[i] += (tg - LV[i]) * Math.min(1, CPT[o + X.farmUp] / 100); if (LV[i] > v && ek){ const x = hgkEkAt(K, i); if (x > EK[i]) EK[i] = x; } }
+    else if (LV[i] > 0){ LV[i] -= LV[i] * Math.min(1, CPT[(RU[i] + 1) * NP + X.farmDown] / 100); if (LV[i] < 1e-5) LV[i] = 0; } } }
+// founding candidates each century (hgCore's muniTick): how full each hex is for its land (FUL) and its site's worth (SWV), and CF whether it could found
+function hgkCand(K, i0, i1, a){ const {T, OKA, FUL, SWV, SITE, MST, PULL, CK, CV, CN, CPT, FCF: CF} = K, fMin = a.fMin, ms = a.ms, NP = K.NP, X = K.PX, CMAX = K.CMAX;
+  for (let i = i0; i < i1; i++){ FUL[i] = 0; SWV[i] = 0; CF[i] = 0; if (!(T[i] >= fMin)) continue; const k0 = OKA[i]; FUL[i] = k0 > 0 ? T[i] / k0 : 0; SWV[i] = T[i] * SITE[i];
+    if (!(FUL[i] > 0) || MST[i] === ms || !(T[i] > PULL[i])) continue;
+    const b = i * CMAX; let k = -1, bx = 0; for (let z = 0; z < CN[i]; z++) if (CV[b + z] > bx){ bx = CV[b + z]; k = CK[b + z]; } if (!(bx >= 1)) continue;
+    const o = (k + 1) * NP; if (!(CPT[o + NP - 1] > 0) || T[i] < CPT[o + X.foundMin] || FUL[i] < CPT[o + X.foundFull] / 100) continue; CF[i] = 1; } }
 function hgkLand(K, j0, j1){ const {TL, inc, incT, P, T, iLo, iHi, mLo, mHi, RU} = K, NS = K.NS;
   for (let j = j0; j < j1; j++){ const w = TL[j], bw = w * NS; incT[w] = 0;
     for (let h = 0; h < 2; h++){ for (let m = h ? iHi[w] : iLo[w]; m; m &= m - 1){ const s = (h ? 63 : 31) - Math.clz32(m & -m), x = inc[bw + s]; if (!x) continue; inc[bw + s] = 0; P[bw + s] += x; T[w] += x;
       if (s < 32) mLo[w] |= 1 << s; else mHi[w] |= 1 << (s - 32); } }
     iLo[w] = iHi[w] = 0; if (RU[w] < 0) hgkRule1(K, w); } }
+// how hex i's people mostly live under the settings in row o of the culture table (hgFoodFns' lifeAt): 0 gathering, 1 hunting, 2 fishing, 3 farming
+function hgkLife(K, o, i, farms){ const Q = K.CPT, X = K.PX, z = K.zone[i]; let g = 0, h = 0;
+  if (z >= 0){ const tf = Math.max(0, 1 - Q[o + X.snowW] / 100 * K.snw[i]) / (1 + K.rel[i] / Q[o + X.reliefHalf]); g = tf * Q[o + X.peakGather] * K.npp[i] * (1 - Q[o + X.soilW] / 100 * (1 - K.soil[i])); h = tf * Q[o + X.peakGame] * K.snpp[i] * Q[o + K.GAMEX[z]]; }
+  let f = 0; if (farms){ const fa = Math.min(1, Math.max(Q[o + X.farmLevel], K.LV[i])) * K.peA[i] * Q[o + X.farmScale], fl = K.fl[i]; if ((g + h) * (1 - fl) + fa > g + h){ g *= 1 - fl; h *= 1 - fl; f = fa; } }
+  const rv = K.riv[i], s = (rv === 3 ? Q[o + X.greatFish] : rv === 2 ? Q[o + X.riverFish] : rv === 1 ? Q[o + X.streamFish] : 0) + (K.lake[i] ? Q[o + X.lakeFish] : 0) + Q[o + X.fish] * K.fz[i];
+  let best = 0, bx = g; if (h > bx){ best = 1; bx = h; } if (s > bx){ best = 2; bx = s; } if (f > bx) best = 3; return best; }
+// culture splitting (hgCore's splitCheck), over the threads: hgkSplitTop each culture's most people in one hex (as float bits, SPB) and then
+// the first hex holding that many (its heart, SPH); hgkSplitD, a job a culture (SPJ), its contact distance from its heart and each of its hexes' strain (SS)
+function hgkSplitTop(K, i0, i1, a){ const {CK, CN, SPB, SPH} = K, CMAX = K.CMAX, CB = new Int32Array(K.CV.buffer, K.CV.byteOffset, K.CV.length);
+  for (let i = i0; i < i1; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z], x = CB[b + z];
+    if (a.pass === 0){ for (let c = Atomics.load(SPB, k); x > c;){ const o = Atomics.compareExchange(SPB, k, c, x); if (o === c) break; c = o; } }
+    else if (x === SPB[k] && x > 0) for (let c = Atomics.load(SPH, k); i < c;){ const o = Atomics.compareExchange(SPH, k, c, i); if (o === c) break; c = o; } } } }
+function hgkSplitD(K, j0, j1){ const {SPJ, SPH, SPC, SPO, RU, nb, rel, riv, sea, seaS, seaT, DOM, MSD, CPT, zone, SS} = K, NP = K.NP, X = K.PX, nL = K.nL, hexMi = K.hexMi, boat = K.tradeBoat, sd0 = K.SEAD0;
+  let S = K._sd; if (!S || S.DS.length < nL) S = K._sd = {DS: new Float32Array(nL), DST: new Int32Array(nL), st: 0, hN: new Int32Array(1 << 12), hD: new Float32Array(1 << 12)};
+  const DS = S.DS, DST = S.DST; let hN = S.hN, hD = S.hD, hn = 0;
+  const push = (v, d) => { if (hn === hN.length){ const a = new Int32Array(hn * 2), b = new Float32Array(hn * 2); a.set(hN); b.set(hD); hN = S.hN = a; hD = S.hD = b; }
+    let c = hn++; while (c > 0){ const p = (c - 1) >> 1; if (hD[p] <= d) break; hN[c] = hN[p]; hD[c] = hD[p]; c = p; } hN[c] = v; hD[c] = d; };
+  for (let j = j0; j < j1; j++){ const k = SPJ[j], h = SPH[k], o = (k + 1) * NP, R = CPT[o + X.cohesionMi], lim = 2 * R, rM = CPT[o + X.roughM], rT = CPT[o + X.riverTravel], sX = CPT[o + X.seaX], sT = CPT[o + X.seaTravel];
+    const st = ++S.st; hn = 0; DS[h] = 0; DST[h] = st; push(h, 0);
+    while (hn){ const u = hN[0], d = hD[0]; hn--; if (hn > 0){ const lv = hN[hn], ld = hD[hn]; let c = 0;
+        for (;;){ let l = 2 * c + 1; if (l >= hn) break; if (l + 1 < hn && hD[l + 1] < hD[l]) l++; if (hD[l] >= ld) break; hN[c] = hN[l]; hD[c] = hD[l]; c = l; } hN[c] = lv; hD[c] = ld; }
+      if (d > DS[u]) continue;
+      for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || RU[v] !== k) continue;
+        const nd = d + hexMi * (1 + rel[v] / rM) * (riv[v] ? rT : 1);
+        if (nd <= lim && (DST[v] !== st || nd < DS[v])){ DST[v] = st; DS[v] = nd; push(v, nd); } }
+      const n = DOM[u], dl = (n >= 0 ? MSD[n] : sd0) * sX; for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (RU[v] !== k) continue;
+        const nd = d + seaT[z] * boat * sT;
+        if (nd <= lim && (DST[v] !== st || nd < DS[v])){ DST[v] = st; DS[v] = nd; push(v, nd); } } }
+    const farms = CPT[o + NP - 1] > 0, hl = hgkLife(K, o, h, farms), hz = zone[h], wS = CPT[o + X.wolStrain], cS = CPT[o + X.climStrain];
+    for (let a = SPC[k]; a < SPC[k + 1]; a++){ const i = SPO[a]; SS[i] = (DST[i] === st ? DS[i] / R : 2) + (hgkLife(K, o, i, farms) !== hl ? wS : 0) + (zone[i] !== hz ? cS : 0); } } }
+// the first bands' arrivals (hgkGo's), each band's together in the pending lists; applied before any later arrival there
+function hgkArrive(K, j0, j1, a){ const {S1, PW, POF, LOF, pK, pX, lpK, lpX} = K, n1 = a.n1;
+  for (let j = j0; j < j1; j++){ const w = PW[S1[j]], p1 = j + 1 < n1 ? POF[j + 1] : a.np, l1 = j + 1 < n1 ? LOF[j + 1] : a.nl;
+    for (let e = POF[j]; e < p1; e++) hgkCadd(K, w, pK[e], pX[e]); for (let e = LOF[j]; e < l1; e++) hgkLadd(K, w, lpK[e], lpX[e]); } }
 // the pending lists (hgCore's flushPend), each hex's arrivals in the order they came: jobs below a.nc are hexes' cultures, the rest hexes' languages
 function hgkFlush(K, j0, j1, a){ const {PQH, PQC, FPO, pK, pX, LQH, LQC, LPO, lpK, lpX} = K, nc = a.nc;
   for (let j = j0; j < j1; j++){ if (j < nc){ const h = PQH[j]; for (let q = PQC[j]; q < PQC[j + 1]; q++){ const e = FPO[q]; hgkCadd(K, h, pK[e], pX[e]); } }
@@ -9742,7 +9809,7 @@ function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K,
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkGo, hgkRule1, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
+const HGT_KERNELS = [hgkLife, hgkSplitTop, hgkSplitD, hgkArrive, hgkEkAt, hgkEK, hgkLV, hgkCand, hgkPoolA, hgkPoolB, hgkGo, hgkRule1, hgkRuleAll, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10020,11 +10087,12 @@ function hgCore(I, post, pre){
     const pend = (i, k, x) => { if (pn === pCap) pGrow(pn + 1); pW[pn] = i; pK[pn] = k; pX[pn++] = x; };
     // applied in the order they came; a long list over the threads (hgkFlush), each hex's arrivals grouped in order (for speed, 2026-12-20)
     const PQH = SA(Int32Array, nL), PQC = SA(Int32Array, nL + 1), LQH = SA(Int32Array, nL), LQC = SA(Int32Array, nL + 1), FJX = new Int32Array(nL), FCNT = new Int32Array(nL);
-    const pGroup = (W, n, H, Cx, O) => { let nh = 0; for (let q = 0; q < n; q++){ const w = W[q]; if (!FCNT[w]++){ H[nh] = w; FJX[w] = nh++; } }
+    const pGroup = (W, q0, n, H, Cx, O) => { let nh = 0; for (let q = q0; q < n; q++){ const w = W[q]; if (!FCNT[w]++){ H[nh] = w; FJX[w] = nh++; } }
       Cx[0] = 0; for (let j = 0; j < nh; j++){ const w = H[j]; Cx[j + 1] = Cx[j] + FCNT[w]; FCNT[w] = Cx[j]; }
-      for (let q = 0; q < n; q++) O[FCNT[W[q]]++] = q; for (let j = 0; j < nh; j++) FCNT[H[j]] = 0; return nh; };
-    const flushPend = () => { if (!pool.nh || pn + lpn < 4096){ for (let q = 0; q < pn; q++) cadd(pW[q], pK[q], pX[q]); pn = 0; for (let q = 0; q < lpn; q++) ladd(lpW[q], lpK[q], lpX[q]); lpn = 0; return; }
-      const nc = pGroup(pW, pn, PQH, PQC, FPO), nl = pGroup(lpW, lpn, LQH, LQC, LPO); pool.run("hgkFlush", hgkFlush, nc + nl, {nc}, 64); pn = 0; lpn = 0; };
+      for (let q = q0; q < n; q++) O[FCNT[W[q]]++] = q; for (let j = 0; j < nh; j++) FCNT[H[j]] = 0; return nh; };
+    // (p0, l0: the entries before these are already applied)
+    const flushPend = (p0 = 0, l0 = 0) => { if (!pool.nh || pn - p0 + lpn - l0 < 4096){ for (let q = p0; q < pn; q++) cadd(pW[q], pK[q], pX[q]); pn = 0; for (let q = l0; q < lpn; q++) ladd(lpW[q], lpK[q], lpX[q]); lpn = 0; return; }
+      const nc = pGroup(pW, p0, pn, PQH, PQC, FPO), nl = pGroup(lpW, l0, lpn, LQH, LQC, LPO); pool.run("hgkFlush", hgkFlush, nc + nl, {nc}, 64); pn = 0; lpn = 0; };
     // scale every culture in hex i by f (people left or arrived in proportion); a culture under half a person goes
     const scaleC = (i, f) => { if (f === 1) return; lscale(i, f); const b = i * CMAX; for (let z = CN[i] - 1; z >= 0; z--){ CV[b + z] *= f; if (CV[b + z] < 0.5) cdel(i, z); } };
     const born = new Array(NS).fill(null), bornAt = new Array(NS).fill(-1);
@@ -10036,12 +10104,8 @@ function hgCore(I, post, pre){
     const CU = [], cuOf = new Int16Array(NS).fill(-1); // cuOf: the culture a species' people hold
     // culture splitting (owner, 2026-12-08): see the Culture splitting settings. Its own random stream, so it doesn't shift the run's other draws.
     const splitRnd = mulberry(C.seed * 2654435 + 101);
-    const DS = new Float32Array(nL), DST = new Int32Array(nL), SS = new Float32Array(nL), RG = new Int32Array(nL), RL = new Int32Array(nL), hord = new Int32Array(nL); let dstamp = 0, rstamp = 0;
-    let hCap = 1 << 16, hN = new Int32Array(hCap), hD = new Float32Array(hCap), hn = 0, popV = -1; // a binary heap for contact distance
-    const hpush = (v, d) => { if (hn === hCap){ hCap *= 2; const a = new Int32Array(hCap), b = new Float32Array(hCap); a.set(hN); b.set(hD); hN = a; hD = b; }
-      let c = hn++; while (c > 0){ const p = (c - 1) >> 1; if (hD[p] <= d) break; hN[c] = hN[p]; hD[c] = hD[p]; c = p; } hN[c] = v; hD[c] = d; };
-    const hpop = () => { popV = hN[0]; const d = hD[0]; hn--; if (hn > 0){ const lv = hN[hn], ld = hD[hn]; let c = 0;
-      for (;;){ let l = 2 * c + 1; if (l >= hn) break; if (l + 1 < hn && hD[l + 1] < hD[l]) l++; if (hD[l] >= ld) break; hN[c] = hN[l]; hD[c] = hD[l]; c = l; } hN[c] = lv; hD[c] = ld; } return d; };
+    const SS = SA(Float32Array, nL), RG = new Int32Array(nL), RL = new Int32Array(nL), hord = SA(Int32Array, nL); let rstamp = 0;
+    let SPB = SA(Int32Array, 256), SPH = SA(Int32Array, 256), SPC = SA(Int32Array, 257), SPJ = SA(Int32Array, 256); // (for the threads: see hgkSplitTop and hgkSplitD)
     const splitOff = (k, len, y, rh) => { const p = CU[k], q = p.ps, roll = clone(p.roll);
       Object.values(roll.axes).forEach(v => { v.a = Math.round(cgWrap(v.a + (splitRnd() * 2 - 1) * q.splitShift) * 10) / 10; });
       const par = cuParams(roll), n = CU.length;
@@ -10049,25 +10113,21 @@ function hgCore(I, post, pre){
       for (let a = 0; a < len; a++){ const i = RL[a], b = i * CMAX; for (let z = 0; z < CN[i]; z++) if (CK[b + z] === k){ CK[b + z] = n; break; } if (RU[i] === k) RU[i] = n; }
       events.push({y, kind: "split", culture: n, from: k, cell: landList[rh]}); };
     const splitCheck = y => {
-      const nC = CU.length, top = new Float32Array(nC), heart = new Int32Array(nC).fill(-1), cnt = new Int32Array(nC + 1);
-      for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] > top[k]){ top[k] = CV[b + z]; heart[k] = i; } } if (RU[i] >= 0) cnt[RU[i] + 1]++; }
+      const nC = CU.length;
+      if (SPB.length < nC){ SPB = SA(Int32Array, nC * 2); SPH = SA(Int32Array, nC * 2); SPC = SA(Int32Array, nC * 2 + 1); SPJ = SA(Int32Array, nC * 2); pool.set("SPB", SPB); pool.set("SPH", SPH); pool.set("SPC", SPC); pool.set("SPJ", SPJ); }
+      const heart = SPH, cnt = SPC; SPB.fill(0, 0, nC); SPH.fill(nL, 0, nC); cnt.fill(0, 0, nC + 1);
+      // each culture's heart: the first hex with the most of its people (hgkSplitTop, over the threads)
+      pool.run("hgkSplitTop", hgkSplitTop, nL, {pass: 0}); pool.run("hgkSplitTop", hgkSplitTop, nL, {pass: 1}); for (let k = 0; k < nC; k++) if (SPH[k] >= nL) SPH[k] = -1;
+      for (let i = 0; i < nL; i++) if (RU[i] >= 0) cnt[RU[i] + 1]++;
       for (let k = 0; k < nC; k++) cnt[k + 1] += cnt[k];
-      { const at = cnt.slice(); for (let i = 0; i < nL; i++) if (RU[i] >= 0) hord[at[RU[i]]++] = i; } // each culture's hexes: hord[cnt[k] .. cnt[k + 1])
+      { const at = cnt.slice(0, nC + 1); for (let i = 0; i < nL; i++) if (RU[i] >= 0) hord[at[RU[i]]++] = i; } // each culture's hexes: hord[cnt[k] .. cnt[k + 1])
+      // contact distance from the heartland, over land the culture rules and across water within its crossing reach (days at sea as miles
+      // at Boat pace), and from it each hex's strain (hgkSplitD, a culture a job, over the threads)
+      let nj = 0; for (let k = 0; k < nC; k++){ const q = CU[k].ps; if (heart[k] < 0 || cnt[k + 1] - cnt[k] < 2 || !(q.splitChance > 0) || !(q.cohesionMi > 0)) continue; SPJ[nj++] = k; }
+      if (MSD.length < MU.length){ MSD = SA(Float64Array, MU.length * 2); pool.set("MSD", MSD); } for (let n = 0; n < MU.length; n++) MSD[n] = SEAD[MU[n].end == null ? seaLvOf(n) : 0];
+      if (nj) pool.run("hgkSplitD", hgkSplitD, nj, null, 1);
       let made = 0;
-      for (let k = 0; k < nC; k++){ const q = CU[k].ps, h = heart[k], a0 = cnt[k], a1 = cnt[k + 1];
-        if (h < 0 || a1 - a0 < 2 || !(q.splitChance > 0) || !(q.cohesionMi > 0)) continue;
-        const R = q.cohesionMi, lim = 2 * R;
-        // contact distance from the heartland, over land the culture rules and across water within its crossing reach
-        dstamp++; hn = 0; DS[h] = 0; DST[h] = dstamp; hpush(h, 0);
-        while (hn){ const d = hpop(), u = popV; if (d > DS[u]) continue;
-          for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || RU[v] !== k) continue;
-            const nd = d + hexMi * (1 + rel[v] / q.roughM) * (riv[v] ? q.riverTravel : 1);
-            if (nd <= lim && (DST[v] !== dstamp || nd < DS[v])){ DST[v] = dstamp; DS[v] = nd; hpush(v, nd); } }
-          const dl = seaDaysAt(u, q); for (let z = seaS[u]; z < seaS[u + 1] && seaT[z] <= dl; z++){ const v = sea[z]; if (RU[v] !== k) continue;
-            const nd = d + seaT[z] * C.tradeBoat * q.seaTravel; // days at sea as miles at Boat pace
-            if (nd <= lim && (DST[v] !== dstamp || nd < DS[v])){ DST[v] = dstamp; DS[v] = nd; hpush(v, nd); } } }
-        const farms = CU[k].farms, hl = lifeAt(q, h, farms), hz = zone[h];
-        for (let a = a0; a < a1; a++){ const i = hord[a]; SS[i] = (DST[i] === dstamp ? DS[i] / R : 2) + (lifeAt(q, i, farms) !== hl ? q.wolStrain : 0) + (zone[i] !== hz ? q.climStrain : 0); }
+      for (let j = 0; j < nj; j++){ const k = SPJ[j], q = CU[k].ps, h = heart[k], a0 = cnt[k], a1 = cnt[k + 1];
         // strained hexes, joined into regions over land; each region may break away
         rstamp++;
         for (let a = a0; a < a1; a++){ const i0 = hord[a]; if (RU[i0] !== k || !(SS[i0] > 1) || RG[i0] === rstamp || i0 === h) continue;
@@ -10150,15 +10210,20 @@ function hgCore(I, post, pre){
     let ekQ = null, ekN = 0;
     const updEK = () => { const qm = {...base0}; for (const c of CU){ if (c.dead) continue; FOOD_KEYS.forEach(k => { if (c.ps[k] > qm[k]) qm[k] = c.ps[k]; }); FOOD_LESS.forEach(k => { if (c.ps[k] < qm[k]) qm[k] = c.ps[k]; }); }
       if (ekQ && ++ekN % 10 && FOOD_KEYS.every(k => qm[k] <= ekQ[k]) && FOOD_LESS.every(k => qm[k] >= ekQ[k])) return; ekQ = qm;
-      for (let i = 0; i < nL; i++) EK[i] = ekAt(qm, i); };
+      if (!K.zone){ for (let i = 0; i < nL; i++) EK[i] = ekAt(qm, i); return; } // (the first births, before the threads have their arrays)
+      for (let j = 0; j < NP - 1; j++) EKR[j] = +qm[HG_LINKABLE[j]]; pool.run("hgkEK", hgkEK, nL); }; // (hgkEK: ekAt over the threads)
+    const EKR = SA(Float64Array, NP); // ekQ's settings, for hgkEkAt
     const ekAt = (qm, i) => { const wild = wildAt(qm, i);
       const fishing = (riv[i] === 3 ? qm.greatFish : riv[i] === 2 ? qm.riverFish : riv[i] === 1 ? qm.streamFish : 0) + (lake[i] ? qm.lakeFish : 0) + qm.fish * fz[i];
       return qm.foodYield * Math.max(qm.foodMin, wild + peA[i] * qm.farmScale * Math.min(1, Math.max(qm.farmLevel, LV[i])) + fishing) * area * fmMax[i] * 1.0001; };
-    const ruleAll = () => { for (let i = 0; i < nL; i++){ if (!CN[i]) RU[i] = -1; else rule(i); } domRule(); };
+    // (over the threads, 2026-12-20: hgkRuleAll, the same as rule on every hex then domRule)
+    let MRU = SA(Int32Array, 64); // each municipality's culture, for hgkRuleAll
+    const ruleAll = () => { const dom = muLive ? 1 : 0; if (dom) muSync();
+      pool.run("hgkRuleAll", hgkRuleAll, nL, {dom}); };
     // ---- municipalities (owner, 2026-12-09): see the Municipalities settings. Levels 0 Village, 1 Town, 2 City, 3 City-State ----
     const muOn = C.muniOn === "on" && farmOn;
     const MU = [], MAT = new Int32Array(nL).fill(-1); // every municipality founded; the one on each hex (living, or its ruins)
-    const DOM = SA(Int32Array, nL).fill(-1), DD = new Uint8Array(nL), PULL = new Float32Array(nL), MST = new Int32Array(nL); let mstamp = 0;
+    const DOM = SA(Int32Array, nL).fill(-1), DD = SA(Uint8Array, nL), PULL = SA(Float32Array, nL), MST = SA(Int32Array, nL); let mstamp = 0;
     // each municipality's hexes over land, ring by ring out to its Reach, kept from century to century (for speed, 2026-12-18): at MBO[n] in MBP, the
     // number of rings, where each starts and where the last ends, then the hexes. Worked out again only when its Reach grows past what is kept
     let MBP = new Int32Array(1 << 22), MBN = 0, MBO = new Int32Array(64), MBR = new Int32Array(64).fill(-1); const MBT = new Int32Array(nL), MBS = [];
@@ -10169,14 +10234,14 @@ function hgCore(I, post, pre){
       const nr = MBS.length, need = nr + 2 + b; if (MBN + need > MBP.length){ if (need * 4 > MBP.length) MBP = new Int32Array(need * 8); MBN = 0; MBR.fill(-1); } // full: start again
       const o = MBN; MBP[o] = nr; for (let d = 0; d < nr; d++) MBP[o + 1 + d] = MBS[d]; MBP[o + 1 + nr] = b; MBP.set(MBT.subarray(0, b), o + nr + 2); MBN += need;
       MBO[n] = o; MBR[n] = nr <= R ? 1e9 : R; return o; }; // DOM: whose domain a hex is in; DD: hexes from it
-    const SIG = SA(Float32Array, nL).fill(-1), LK = new Float32Array(nL); // SIG: a domain hex's food as a scale on its own land's (−1: none); LK: the people its own land feeds
-    const PULL2 = new Float32Array(nL), DOM2 = new Int32Array(nL).fill(-1), FUL = new Float32Array(nL), PST = new Int32Array(nL); let pstamp = 0; // the second-hardest pull on a hex, and by whom; how full a hex is for its land
-    let KD = new Float64Array(64), TD = new Float64Array(64), muLive = 0; // each domain's food it can send its municipality (in people, after haul loss), and what the municipality needs
+    const SIG = SA(Float32Array, nL).fill(-1), LK = SA(Float32Array, nL), KC = SA(Float64Array, nL); // SIG: a domain hex's food as a scale on its own land's (−1: none); LK: the people its own land feeds
+    const PULL2 = new Float32Array(nL), DOM2 = new Int32Array(nL).fill(-1), FUL = SA(Float32Array, nL), FCF = SA(Uint8Array, nL), PST = new Int32Array(nL); let pstamp = 0; // the second-hardest pull on a hex, and by whom; how full a hex is for its land
+    let KD = SA(Float64Array, 64), TD = SA(Float64Array, 64), MIX = SA(Int32Array, 64), MREACH = SA(Float64Array, 64), muLive = 0; // each domain's food it can send its municipality (in people, after haul loss), and what the municipality needs
     const muRnd = mulberry(C.seed * 3571 + 13), muNames = new Set(); // names, from their own stream
     // a site's worth (owner, 2026-12-15: municipalities where food and resources are, not at even spacing): its people × its site bonus, 1 plus
     // River site per river size (stream 1, river 2, great river 3), Coastal site on the coast, and Resources for each full grade of the resources
     // it holds. Founding picks the worthiest hex around, and each century founds with a chance that grows with its worth (Founding pace)
-    const SITE = new Float32Array(nL), SWV = new Float32Array(nL), fdRnd = mulberry(C.seed * 2861 + 41);
+    const SITE = SA(Float32Array, nL), SWV = SA(Float32Array, nL), fdRnd = mulberry(C.seed * 2861 + 41);
     for (let i = 0; i < nL; i++){ let r = 0; for (let z = I.resS[i]; z < I.resS[i + 1]; z++) r += I.resX[z]; SITE[i] = 1 + Math.max(0, C.foundRiver) * I.riv[i] + (I.seaS[i + 1] > I.seaS[i] || I.nb.subarray(i * 6, i * 6 + 6).includes(-1) ? Math.max(0, C.foundCoast) : 0) + Math.max(0, C.foundRes) * r; }
     const muPs = m => m.cu >= 0 && CU[m.cu] ? CU[m.cu].ps : base0; // the controlling culture's settings
     const muLvOf = t => t >= C.popS ? 3 : t >= C.popC ? 2 : t >= C.popT ? 1 : 0; // the size's name: 0 Village, 1 Town, 2 City, 3 City-State
@@ -10208,15 +10273,14 @@ function hgCore(I, post, pre){
       for (const m of MU) if (m.end == null) near(m.i, m.gap ?? C.muniGap);
       let fMin = Infinity; for (const c of CU) if (!c.dead && c.farms && c.ps.foundMin < fMin) fMin = c.ps.foundMin; fMin = Math.max(1, fMin); // only hexes some farming culture could found in need their fullness
       pool.run("hgkOwnK", hgkOwnK, nL, {dom: 0, fMin}); // (OKA: ownK, over the threads)
-      for (let i = 0; i < nL; i++){ FUL[i] = 0; SWV[i] = 0; if (T[i] >= fMin){ const K = OKA[i]; FUL[i] = K > 0 ? T[i] / K : 0; SWV[i] = T[i] * SITE[i]; } }
+      pool.run("hgkCand", hgkCand, nL, {fMin, ms}); // (FUL, SWV and which hexes could found (CF), over the threads)
       // Spacing follows the site (owner, 2026-12-15): Spacing × √(Spacing worth ÷ the site's worth), from 1 hex to 3 × Spacing
       const gapOf = i => C.foundRef > 0 && SWV[i] > 0 ? Math.max(1, Math.min(3 * Math.max(1, C.muniGap), Math.round(Math.max(1, C.muniGap) * Math.sqrt(C.foundRef / SWV[i])))) : Math.max(1, C.muniGap), cand = [];
       const peak = i0 => { const st = ++pstamp, R = gapOf(i0); PST[i0] = st; let fr = [i0];
         for (let d = 1; d <= R && fr.length; d++){ const nx = []; for (const u of fr) for (let e = 0; e < 6; e++){ const v = nb[u * 6 + e]; if (v < 0 || PST[v] === st) continue; PST[v] = st;
           if (SWV[v] > SWV[i0] || (SWV[v] === SWV[i0] && v < i0) || (MAT[v] >= 0 && MU[MAT[v]].end == null)) return false; nx.push(v); } fr = nx; } // the worthiest site around, none living within its spacing
         return true; };
-      for (let i = 0; i < nL; i++){ if (!(FUL[i] > 0) || MST[i] === ms || !(T[i] > PULL[i])) continue; const k = topC(i); if (k < 0 || !CU[k].farms) continue;
-        const q = CU[k].ps; if (T[i] < q.foundMin || FUL[i] < q.foundFull / 100) continue; cand.push(i); }
+      for (let i = 0; i < nL; i++) if (FCF[i]) cand.push(i);
       cand.sort((a, b) => SWV[b] - SWV[a] || a - b);
       for (const i of cand){ if (MST[i] === ms || !peak(i)) continue; if (C.foundScale > 0 && fdRnd() >= 1 - Math.exp(-SWV[i] / C.foundScale)) continue; /* not this century */ const k = topC(i), o = MAT[i], old = o >= 0 ? MU[o] : null, n = MU.length, lv = muLvOf(T[i]);
         MU.push({name: old ? old.name : hgCultureNameRoll(muRnd, muNames), i, born: y, founder: k, cu: k, lv, peak: lv, low: 0, end: null, ruin: false, from: o, over: -1, reach: 0, par: -1, held: -1, gap: gapOf(i), sw: SWV[i]});
@@ -10230,27 +10294,24 @@ function hgCore(I, post, pre){
           for (let q = hb + MBP[o + 1 + d]; q < q1; q++){ const u = MBP[q]; if (p > PULL[u]){ PULL2[u] = PULL[u]; DOM2[u] = DOM[u]; PULL[u] = p; DOM[u] = n; DD[u] = d; } else if (p > PULL2[u]){ PULL2[u] = p; DOM2[u] = n; } } } }
       // a municipality holding its own hex inside a larger one's Reach counts within it, for the accounts (the larger one pulling hardest there after itself)
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end != null) continue; const p = DOM[m.i] === n ? DOM2[m.i] : -1; m.par = p >= 0 && T[MU[p].i] > T[m.i] ? p : -1; }
-      if (KD.length < MU.length){ KD = new Float64Array(MU.length * 2); TD = new Float64Array(MU.length * 2); }
+      if (KD.length < MU.length){ KD = SA(Float64Array, MU.length * 2); TD = SA(Float64Array, MU.length * 2); pool.set("KD", KD); pool.set("TD", TD); }
       // farming: a domain hex moves toward its municipality's ceiling, which follows its Economy Level (owner, 2026-12-12: Destitute to Opulent,
       // evenly), falling off evenly to nothing one hex past its Reach; a hex outside every domain loses what it gained, back toward its culture's own Farming level
-      for (let i = 0; i < nL; i++){ const n = DOM[i];
-        if (n >= 0){ const m = MU[n], q = muPs(m), e = Math.max(0, Math.min(6, (trOn && n < EC.length ? EC[n] : 0) || 0)), tg = Math.min(1, q.ceilLo + (q.ceilHi - q.ceilLo) * e / 6) * Math.max(0, 1 - DD[i] / (m.reach + 1)), o = LV[i];
-          LV[i] += (tg - LV[i]) * Math.min(1, q.farmUp / 100); if (LV[i] > o && ekQ){ const e = ekAt(ekQ, i); if (e > EK[i]) EK[i] = e; } }
-        else if (LV[i] > 0){ LV[i] -= LV[i] * Math.min(1, QH(i).farmDown / 100); if (LV[i] < 1e-5) LV[i] = 0; } }
+      // (hgkLV, over the threads)
+      muSync(); pool.run("hgkLV", hgkLV, nL, {ne: trOn ? EC.length : 0, ek: ekQ ? 1 : 0});
     };
     // food in a domain, in proportion to what each hex's land produces (owner, 2026-12-09, replacing one pool shared by headcount, which let
     // people pile up in strips). Each domain hex grows toward what its own land feeds. What it grows above its farm hands' share can go to the
     // municipality, after haul loss; the municipality can feed its own food's worth plus all of that. As many of its people as its own food can't
     // feed take the same share of every hex's surplus, and that much of each hex's land no longer feeds the hex itself.
-    const muPool = () => { SIG.fill(-1); KD.fill(0); TD.fill(0); pool.run("hgkOwnK", hgkOwnK, nL, {dom: 1, fMin: 0}); // (OKA: ownK, over the threads)
-      for (let i = 0; i < nL; i++){ const n = DOM[i]; LK[i] = 0; if (n < 0 || !(T[i] > 0)) continue; const m = MU[n], K = OKA[i]; LK[i] = K; if (i === m.i || !(K > 0)) continue;
-        const q = muPs(m), fh = Math.min(1, q.farmHands / 100), mn = fh * K, keep = Math.pow(1 - Math.min(1, q.haulLoss / 100), DD[i]);
-        KD[n] += (1 - fh) * K * keep * (mn > 0 && T[i] < mn ? T[i] / mn : 1); }
+    // (over the threads, 2026-12-20: hgkPoolA and hgkPoolB; each domain's sum still taken in hex order here)
+    const muSync = () => { const NM = MU.length; if (MRU.length < NM){ MRU = SA(Int32Array, NM * 2); pool.set("MRU", MRU); } if (MIX.length < NM){ MIX = SA(Int32Array, NM * 2); pool.set("MIX", MIX); } if (MREACH.length < NM){ MREACH = SA(Float64Array, NM * 2); pool.set("MREACH", MREACH); }
+      for (let n = 0; n < NM; n++){ const m = MU[n]; MRU[n] = m.cu >= 0 && CU[m.cu] ? m.cu : -1; MIX[n] = m.i; MREACH[n] = m.reach; } };
+    const muPool = () => { KD.fill(0); TD.fill(0); pool.run("hgkOwnK", hgkOwnK, nL, {dom: 1, fMin: 0}); // (OKA: ownK, over the threads)
+      muSync(); pool.run("hgkPoolA", hgkPoolA, nL);
+      for (let i = 0; i < nL; i++){ const x = KC[i]; if (x !== 0) KD[DOM[i]] += x; }
       for (let n = 0; n < MU.length; n++){ const m = MU[n]; if (m.end == null) TD[n] = Math.max(0, T[m.i] - LK[m.i]); }
-      for (let i = 0; i < nL; i++){ const n = DOM[i]; if (n < 0 || !(LK[i] > 0)) continue; const m = MU[n];
-        if (i === m.i){ SIG[i] = Math.max(0, LK[i] + KD[n] + (n < FI.length ? FI[n] : 0)) / LK[i]; continue; } // and the food it buys, less what it sells (2026-12-10)
-        const q = muPs(m), fh = Math.min(1, q.farmHands / 100), mn = fh * LK[i], phi = KD[n] > 0 ? Math.min(1, TD[n] / KD[n]) : 0;
-        SIG[i] = 1 - phi * (1 - fh) * (mn > 0 && T[i] < mn ? T[i] / mn : 1); } };
+      pool.run("hgkPoolB", hgkPoolB, nL, {nf: FI.length}); }; // (the hex of a municipality: and the food it buys, less what it sells; 2026-12-10)
     // Gravity (owner, 2026-12-09): each step part of the people above the farm hands on every domain hex move to the municipality's
     // own hex, other cultures' people as Xenophobia allows; the food they ate goes with them (see muPool)
     const muGravity = span => { const yrs = span / 100;
@@ -10298,7 +10359,7 @@ function hgCore(I, post, pre){
         if (bt >= 0 && c.kh >= bp){ c.tk = (c.tk | 0) | 1 << bt; (c.tkY || (c.tkY = {}))[bt] = y; c.kh = 0; } }
       KUSE = new Map(); };
     const KEEPG = [...new Set(GC.gatePay.flat(2))].filter(z => HG_GOODS[z].cls === 4); let STK = new Float64Array(0);
-    let EC = new Float32Array(64), FI = new Float64Array(64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
+    let EC = SA(Float32Array, 64), FI = SA(Float64Array, 64), TRD = null; // each municipality's Economy Level and the food it got by trade (people fed); the latest trade, for snapshots
     // Days at sea (owner, 2026-12-13): by the Economy Level of the municipality whose domain holds the hex (Destitute outside any domain),
     // × the Seafaring of the culture whose settings apply (the hex's ruler unless given)
     const SEAD = [0, 1, 2, 3, 4, 5, 6].map(k => Math.max(0, C["seaDays" + k] || 0)), seaLvOf = n => Math.max(0, Math.min(6, Math.round(EC[n] || 0)));
@@ -10493,7 +10554,7 @@ function hgCore(I, post, pre){
         REQC: sh(Int32Array.from(GC.req.flatMap(q => q.c.slice(0, 6)))), REQGS: sh(Int32Array.from(rgs)), REQGI: sh(Int32Array.from(rg)), TACC: SA(Uint8Array, 0)}; };
     let GHXa = null; const GHX = () => GHXa || (GHXa = (() => { const a = []; for (let i = 0; i < nL; i++) for (let z = I.resS[i]; z < I.resS[i + 1]; z++) if (GEMZ[I.resG[z]]){ a.push(i); break; } return a; })());
     const trade = (y, yrs) => {
-      const NM = MU.length; if (EC.length < NM){ const a = new Float32Array(NM * 2); a.set(EC); EC = a; FI = new Float64Array(NM * 2); }
+      const NM = MU.length; if (EC.length < NM){ const a = SA(Float32Array, NM * 2); a.set(EC); EC = a; FI = SA(Float64Array, NM * 2); pool.set("FI", FI); pool.set("EC", EC); }
       FI.fill(0);
       // market areas: one search from every living municipality at once, in travel days; roads speed overland travel
       const kmDay = C.tradeFoot * 1.609344, half = C.tradeDays / 2; if (K.TMD.length < NM) pool.set("TMD", SA(Float32Array, NM * 2));
@@ -10757,7 +10818,7 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, inc, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
+        EK, incT, idle, MSD, MRU, SS, SPB, SPH, SPC, SPJ, SPO: hord, MIX, MREACH, EKR, EC, FUL, FCF, SWV, SITE, PULL, MST, KD, TD, FI, KC, LK, DD, inc, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
         DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), TTG: tg, TTOWN: town, TCST: SA(Float64Array, nL), TMD: SA(Float32Array, 1), TMF: SA(Uint8Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
         ...hgtTradeTabs(), stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
@@ -10823,12 +10884,12 @@ function hgCore(I, post, pre){
         iLo[w] |= mLo[i]; iHi[w] |= mHi[i];
         // the band leaves in proportion from every culture there, and settles as the hex's ruling culture (owner, 2026-12-07)
         lsend(i, w, f); T[i] -= band; scaleC(i, 1 - f); if (k >= 0) pend(w, k, band); incT[w] += band; if (!touched[w]){ touched[w] = 1; TL[ntl++] = w; } };
-      let nR = 0, ntl = 0;
+      let nR = 0, ntl = 0, n1 = 0, np = 0, nl = 0;
       if (C.hgSerialScout) for (let i = 0; i < nL; i++){ const w = hgkScout1(K, i, y, 0); if (w === -2) continue;
         if (w >= 0 && incT[w] > 0) RSL[nR++] = i; else go(i, w); }
       else { // (for speed, 2026-12-20) the first band to each hex goes over the threads (hgkGo): which those are, and where their culture and languages
         // go in the pending lists, worked out here first in the same order
-        let n1 = 0, np = pn, nl = lpn;
+        if (pn || lpn) flushPend(); n1 = 0; np = pn; nl = lpn;
         for (let i = 0; i < nL; i++){ const w = PW[i]; if (w === -2) continue;
           if (w < 0){ idle[i] = y + HG_IDLE; continue; }
           if (incT[w] > 0){ RSL[nR++] = i; continue; }
@@ -10839,7 +10900,8 @@ function hgCore(I, post, pre){
         pGrow(np); lpGrow(nl); pn = np; lpn = nl; if (n1) pool.run("hgkGo", hgkGo, n1, null, 256); }
       if (nR){ if (C.hgSerialScout) for (let j = 0; j < nR; j++) PW[RSL[j]] = hgkScout1(K, RSL[j], y, 1); else pool.run("hgkScout2", hgkScout2, nR, {y}, 64);
         for (let j = 0; j < nR; j++) go(RSL[j], PW[RSL[j]]); }
-      flushPend();
+      // their culture and languages arrive: the first band to each hex over the threads (hgkArrive), then the rest in turn
+      if (n1){ pool.run("hgkArrive", hgkArrive, n1, {n1, np, nl}, 256); flushPend(np, nl); } else flushPend();
       // they land: each hex reached takes in their people and, with no ruler, gets one (hgkLand, over the threads)
       if (ntl){ pool.run("hgkLand", hgkLand, ntl, null, 256); for (let j = 0; j < ntl; j++) touched[TL[j]] = 0; }
       // mixing, a straight swap: each pair of settled neighbours trades the same number of people, so no hex's total ever changes.
