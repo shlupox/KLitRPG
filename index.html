@@ -9535,6 +9535,16 @@ function hgkSplitD(K, j0, j1){ const {SPJ, SPH, SPC, SPO, RU, nb, rel, riv, sea,
         if (nd <= lim && (DST[v] !== st || nd < DS[v])){ DST[v] = st; DS[v] = nd; push(v, nd); } } }
     const farms = CPT[o + NP - 1] > 0, hl = hgkLife(K, o, h, farms), hz = zone[h], wS = CPT[o + X.wolStrain], cS = CPT[o + X.climStrain];
     for (let a = SPC[k]; a < SPC[k + 1]; a++){ const i = SPO[a]; SS[i] = (DST[i] === st ? DS[i] / R : 2) + (hgkLife(K, o, i, farms) !== hl ? wS : 0) + (zone[i] !== hz ? cS : 0); } } }
+// the century's survey of cultures (hgCore), over the threads: pass 0 marks each culture alive (SVA) and finds its most people in a hex (as
+// float bits, SVB), and the first hex where people reach a continent or climate no one had (CFH, KFH); pass 1 the last hex holding that most (SVI)
+function hgkSurvey(K, i0, i1, a){ const {CK, CN, T, SVA, SVB, SVI, COMP, CBIG, KOP, CSN, KSN, CFH, KFH} = K, CMAX = K.CMAX, CB = new Int32Array(K.CV.buffer, K.CV.byteOffset, K.CV.length), p0 = a.pass === 0;
+  for (let i = i0; i < i1; i++){ const b = i * CMAX, n = CN[i];
+    for (let z = 0; z < n; z++){ const k = CK[b + z], x = CB[b + z];
+      if (p0){ SVA[k] = 1; for (let c = Atomics.load(SVB, k); x > c;){ const o = Atomics.compareExchange(SVB, k, c, x); if (o === c) break; c = o; } }
+      else if (x === SVB[k]) for (let c = Atomics.load(SVI, k); i > c;){ const o = Atomics.compareExchange(SVI, k, c, i); if (o === c) break; c = o; } }
+    if (!p0 || !n || !(T[i] >= 1)) continue;
+    const cp = COMP[i]; if (CBIG[cp] && !CSN[cp]) for (let c = Atomics.load(CFH, cp); i < c;){ const o = Atomics.compareExchange(CFH, cp, c, i); if (o === c) break; c = o; }
+    const kp = KOP[i]; if (!KSN[kp]) for (let c = Atomics.load(KFH, kp); i < c;){ const o = Atomics.compareExchange(KFH, kp, c, i); if (o === c) break; c = o; } } }
 // the first bands' arrivals (hgkGo's), each band's together in the pending lists; applied before any later arrival there
 function hgkArrive(K, j0, j1, a){ const {S1, PW, POF, LOF, pK, pX, lpK, lpX} = K, n1 = a.n1;
   for (let j = j0; j < j1; j++){ const w = PW[S1[j]], p1 = j + 1 < n1 ? POF[j + 1] : a.np, l1 = j + 1 < n1 ? LOF[j + 1] : a.nl;
@@ -9809,7 +9819,7 @@ function hgkFarm(K, j0, j1, a){ const {FOD, FDC, FEL, CK, CV, CN, CPT, peA} = K,
     for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; if (CV[b + z] < 1 || !FEL[k]) continue; const o = (k + 1) * NP;
       if (peA[i] < CPT[o + ff] / Math.max(1e-9, CPT[o + fs]) || hgkHash(sd, a.y, i, k) >= a.pf) continue; m |= 1 << z; }
     FDC[j] = m; } }
-const HGT_KERNELS = [hgkLife, hgkSplitTop, hgkSplitD, hgkArrive, hgkEkAt, hgkEK, hgkLV, hgkCand, hgkPoolA, hgkPoolB, hgkGo, hgkRule1, hgkRuleAll, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
+const HGT_KERNELS = [hgkSurvey, hgkLife, hgkSplitTop, hgkSplitD, hgkArrive, hgkEkAt, hgkEK, hgkLV, hgkCand, hgkPoolA, hgkPoolB, hgkGo, hgkRule1, hgkRuleAll, hgkLand, hgkFlush, hgkCdel, hgkClosest, hgkCadd, hgkPrune, hgkLdel, hgkLadd, hgkScaleC, hgkFood, hgkGrow, hgkPerBlend, hgkMixA, hgkMixB, hgkRest, hgkTrade, hgkHash, hgkKb, hgkFoodY, hgkRoom, hgkRings, hgkScout1, hgkScout, hgkScout2, hgkWanderTo, hgkWander, hgkOwnK, hgkFoodParts, hgkDomY, hgkNatCu, hgkSeaD, hgkWarJ, hgkMeetF, hgkEcon, hgkWant1, hgkMet, hgkCraft1, hgkWants, hgkCraft, hgkFarm];
 // work through a kernel's ranges, taking the next free range each time (shared counter CTL[0]), until none is left
 function hgtWork(K, fn, n, a, ch){ ch = ch || HGT_CHUNK; const C = K.CTL, nc = Math.ceil(n / ch); for (;;){ const c = Atomics.add(C, 0, 1); if (c >= nc) return; const i0 = c * ch; fn(K, i0, Math.min(n, i0 + ch), a); } }
 // a helper thread's code: the kernels, then a loop answering the run. CTL: [0] next range, [1] helpers done, [3] a helper failed, [4] helpers ready
@@ -10146,7 +10156,8 @@ function hgCore(I, post, pre){
     const moment = (y, kind, i, n, x = 0) => { if (momOn && y >= I.spRes) MOM.push(y, kind, i, n, x); };
     // world firsts kept from any year, before Spell research too: a later spell can remember them (owner, 2026-12-14: holdovers)
     const momentAll = (y, kind, i, n, x = 0) => { if (momOn) MOM.push(y, kind, i, n, x); };
-    const CSEEN = new Uint8Array(I.compBig ? I.compBig.length : 0), KSEEN = new Uint8Array(256), FSEEN = new Uint8Array(HG_GOODS.length); let RMAX = 0, TNC = 0; // (TNC: the municipalities the trade searches' results have room for)
+    const CSEEN = SA(Uint8Array, I.compBig ? I.compBig.length : 0), KSEEN = SA(Uint8Array, 256), FSEEN = new Uint8Array(HG_GOODS.length); let SVA = SA(Uint8Array, 256), SVB = SA(Int32Array, 256), SVI = SA(Int32Array, 256); const CFH = SA(Int32Array, CSEEN.length), KFH = SA(Int32Array, 256), MOK = new Int32Array(CSEEN.length + 256); // (hgkSurvey's)
+    let RMAX = 0, TNC = 0; // (TNC: the municipalities the trade searches' results have room for)
     const wonder = (id, name, y, cell, n, cu) => { if (WSEEN.has(id)) return; WSEEN.add(id); WON.push({id, name, y, cell, muni: n, culture: cu}); events.push({y, kind: "wonder", wonder: id, name, muni: n, cell}); };
     const meta = () => ({cuOf: Array.from(cuOf), cultures: CU.map(c => ({name: c.name, species: c.species, born: c.born, cell: c.cell, parent: c.parent, farmYear: c.farmYear, farmCell: c.farmCell, farmFrom: c.farmFrom, kh: Math.round((c.kh || 0) * 10) / 10, tk: c.tk | 0, tkY: c.tkY || null, roll: clone(c.roll)})),
       born: born.slice(), bornAt: bornAt.slice(), events: events.slice(),
@@ -10818,7 +10829,7 @@ function hgCore(I, post, pre){
       Object.assign(K, {nL, NS, CMAX, LMAX, NP, PX, ND, FPACK, GAMEX: HG_GAME_KEYS.map(k => PX[k]), area,
         P, T, mLo, mHi, CK, CV, CN, CK0, CV0, CN0, LGK, LGV, LGN, LGK0, LGV0, LGN0, RU, G, HK, FO, FOR, MW, MT, MN, mLo0, mHi0, LV, FMUL, SIG, GEND, GCF, DOM, MPL,
         CPT, GRT, FTA, FCA, FZA, FM, nb: sh(nb), zone: sh(zone), snw: sh(I.snw), rel: sh(rel), npp: sh(I.npp), snpp: sh(I.snpp), soil: sh(I.soil), riv: sh(riv), lake: sh(lake), fz: sh(fz), fl: sh(I.fl), peA: sh(peA), brate: Float64Array.from(brate),
-        EK, incT, idle, MSD, MRU, SS, SPB, SPH, SPC, SPJ, SPO: hord, MIX, MREACH, EKR, EC, FUL, FCF, SWV, SITE, PULL, MST, KD, TD, FI, KC, LK, DD, inc, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
+        EK, incT, idle, MSD, MRU, SS, SVA, SVB, SVI, CFH, KFH, CSN: CSEEN, KSN: KSEEN, COMP: sh(I.comp), CBIG: sh(I.compBig), KOP: sh(I.kop), SPB, SPH, SPC, SPJ, SPO: hord, MIX, MREACH, EKR, EC, FUL, FCF, SWV, SITE, PULL, MST, KD, TD, FI, KC, LK, DD, inc, iLo, iHi, TL, S1, POF, LOF, pW, pK, pX, lpW, lpK, lpX, FPO, LPO, PQH, PQC, LQH, LQC, RPT, RPO, RPL, RP, RPN, PW, RSL, fmMax: sh(fmMax), sea: sh(sea), seaS: sh(seaS), seaT: sh(seaT), hexMi, rsLen, WGD, WGS, WGV, OKA, FEL, FDC, FOD: sh(Int32Array.from(farmOrder)), XYZ: sh(I.xyz), tradeBoat: C.tradeBoat, seed: (C.seed + (C.hgScoutSeed || 0)) | 0, SEAD0: SEAD[0],
         DC: SA(Int32Array, 1), DH: SA(Int32Array, nL), TTG: tg, TTOWN: town, TCST: SA(Float64Array, nL), TMD: SA(Float32Array, 1), TMF: SA(Uint8Array, nL), JN: SA(Uint8Array, nL), JB: SA(Int32Array, nL * 6), MCU: SA(Int32Array, 1), NCB: SA(Int32Array, 1), TRAW: SA(Float64Array, 1), TPOP: SA(Float64Array, 1), TFOOD: SA(Float64Array, 1), SDH: SA(Float64Array, nL),
         ...hgtTradeTabs(), stp: sh(I.stp), resS: sh(I.resS), resG: sh(I.resG), resX: sh(I.resX), GEMZ: sh(Uint8Array.from(GEMZ)), FOODG: sh(Int32Array.from(FOODG)), UNITF: sh(Float64Array.from(UNITF))}); } // (hgScoutSeed: for tests)
     for (let y = STEP; y <= span; y += STEP){
@@ -10926,10 +10937,14 @@ function hgCore(I, post, pre){
       if (trOn && muLive && passed(y, TY)) trade(y, TY);
       // culture drifts each century
       // (a culture with no people left is gone for good: it no longer drifts)
-      if (passed(y, 100)){ const al = new Uint8Array(CU.length), LX = new Float32Array(CU.length), LI = new Int32Array(CU.length).fill(-1); for (let i = 0; i < nL; i++){ const b = i * CMAX; for (let z = 0; z < CN[i]; z++){ const k = CK[b + z]; al[k] = 1; if (!(CV[b + z] < LX[k])){ LX[k] = CV[b + z]; LI[k] = i; } }
-          if (CN[i] && T[i] >= 1){ const cp = I.comp[i]; if (I.compBig[cp] && !CSEEN[cp]){ CSEEN[cp] = 1; momentAll(y, 12, i, -1, topC(i)); } // people reach a new continent
-            const kp = I.kop[i]; if (!KSEEN[kp]){ KSEEN[kp] = 1; momentAll(y, 13, i, -1, kp); } } } // ...or a new climate
-        for (let k = 0; k < LI.length; k++) if (LI[k] >= 0) CU[k].lastI = LI[k];
+      // (the survey over the threads, 2026-12-20: hgkSurvey; the same as walking the hexes in turn)
+      if (passed(y, 100)){ const nC = CU.length; if (SVA.length < nC){ SVA = SA(Uint8Array, nC * 2); SVB = SA(Int32Array, nC * 2); SVI = SA(Int32Array, nC * 2); pool.set("SVA", SVA); pool.set("SVB", SVB); pool.set("SVI", SVI); }
+        SVA.fill(0, 0, nC); SVB.fill(-1, 0, nC); SVI.fill(-1, 0, nC); CFH.fill(nL); KFH.fill(nL);
+        pool.run("hgkSurvey", hgkSurvey, nL, {pass: 0}); pool.run("hgkSurvey", hgkSurvey, nL, {pass: 1});
+        const al = SVA, LI = SVI, mo = []; for (let c = 0; c < CFH.length; c++) if (CFH[c] < nL) mo.push(CFH[c] * 2, c); for (let c = 0; c < 256; c++) if (KFH[c] < nL) mo.push(KFH[c] * 2 + 1, c);
+        for (let q = 0; q < mo.length; q += 2) MOK[q >> 1] = q; const ord = Array.from(MOK.subarray(0, mo.length >> 1)).sort((a, b) => mo[a] - mo[b]);
+        for (const q of ord){ const i = mo[q] >> 1, c = mo[q + 1]; if (mo[q] & 1){ KSEEN[c] = 1; momentAll(y, 13, i, -1, c); } else { CSEEN[c] = 1; momentAll(y, 12, i, -1, topC(i)); } } // people reach a new continent or a new climate
+        for (let k = 0; k < nC; k++) if (LI[k] >= 0) CU[k].lastI = LI[k];
         CU.forEach((c, k) => { if (!al[k] && !c.dead && c.lastI != null) moment(y, 10, c.lastI, -1, k); if (!al[k]) c.dead = true; if (c.dead) return; cuDrift(c.roll); c.par = cuParams(c.roll); reEff(c.ps, c.par); c.ft = feats(c.roll); ftPack(k); cuRowD(k); }); updEK(); }
       if (passed(y, snapEvery) || y === span){ ruleAll(); snap(y); }
       if (passed(y, Math.max(STEP, Math.round(span / 40 / STEP) * STEP))){ post({t: "prog", y}); }
