@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:40:02.610Z",
+  "savedAt": "2026-12-29T23:40:16.534Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8280,8 +8280,8 @@
         },
         {
           "id": "range-3",
-          "name": "Far: out of earshot, up to about a mile",
-          "cost": 4
+          "name": "Arm's reach",
+          "cost": 3
         },
         {
           "id": "range-4",
