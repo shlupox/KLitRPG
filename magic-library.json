@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:21:40.692Z",
+  "savedAt": "2026-12-29T16:21:51.109Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8194,7 +8194,8 @@
       "id": "college-my8wyfwsn0g",
       "systemId": "adjuration",
       "schoolId": "necromancy",
-      "name": "Telepathy"
+      "name": "Telepathy",
+      "desc": "Communication between minds over varying distances. Advanced users have the ability to send more than speech, but also collected sound from an area, images, or abstract visualizations."
     }
   ],
   "cultures": [],
