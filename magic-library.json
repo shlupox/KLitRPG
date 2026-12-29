@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:20:18.191Z",
+  "savedAt": "2026-12-29T16:20:31.189Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8215,6 +8215,13 @@
       "schoolId": "primordials",
       "name": "Confoundation",
       "desc": "Blocking knowledge, removing memories, befuddling a target on a given subject, preventing the ability to learn."
+    },
+    {
+      "id": "college-my8wwuletnx",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Impartation",
+      "desc": "Granting revelation to a person or group, teaching and giving degrees of clarity to match that of the caster."
     }
   ],
   "cultures": [],
