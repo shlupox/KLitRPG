@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:51:04.201Z",
+  "savedAt": "2026-12-29T23:51:15.401Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8196,12 +8196,12 @@
         },
         {
           "id": "lv-my9ca3bu4xw",
-          "name": "Hand",
+          "name": "Within 6\"",
           "cost": 5
         },
         {
           "id": "lv-my9caao6uj0",
-          "name": "Eyeball",
+          "name": "Within 2\"",
           "cost": 6
         },
         {
