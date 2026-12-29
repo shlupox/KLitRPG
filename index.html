@@ -335,17 +335,11 @@ details.editor[open] summary::before{transform:rotate(90deg)}
 details.editor[open] summary{margin-bottom:14px}
 .ed-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
 .ed-top label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-.ed-top input,.ed-top select,.ed-top textarea,.scard input,.scard textarea{padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;width:100%;min-width:0}
+.ed-top input,.ed-top select,.ed-top textarea{padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;width:100%;min-width:0}
 .ed-top textarea{resize:vertical;min-height:54px}
 .thr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .thr label{font-size:11px;font-weight:700;text-align:center;color:var(--muted);gap:2px}
 .thr input{text-align:center;padding:4px 2px}
-.schools-ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
-.scard{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
-.scard input,.scard textarea{background:var(--panel)}
-.scard .sname-in{font-family:ui-serif,Georgia,serif;font-weight:600;font-size:15px}
-.scard textarea{resize:vertical;min-height:38px;font-size:12.5px}
-.scard h4{margin:2px 0 0;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
 .wgrid{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:3px;font-size:11px;align-items:center}
 .wgrid .h{color:var(--faint);text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
 .wgrid .r{color:var(--faint);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
@@ -356,10 +350,6 @@ details.editor[open] summary{margin-bottom:14px}
 .egrid label{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11.5px;color:var(--muted)}
 .egrid input{width:52px;padding:3px 5px;text-align:right}
 .egrid input.on{border-color:var(--accent);background:var(--accent-soft)}
-.scard .row{display:flex;justify-content:flex-end}
-.colls{display:flex;flex-direction:column;gap:6px}
-.colldesc{min-height:30px!important;margin:-2px 0 4px;font-size:12px!important}
-.collrow{display:flex;align-items:center;gap:8px;font-size:12px}.collrow input{flex:1;min-width:0}
 @media (max-width:640px){
   .ladder{grid-template-columns:1fr;gap:4px}
   .lname{margin-top:8px}
@@ -1093,7 +1083,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .mkv-wide{grid-template-columns:auto 1fr}
 .map-head .mseg + .mseg{margin-left:6px}
 @media (max-width:640px){ #mapRoute{width:calc(100% - 20px)} #mapInfo.mpop{width:calc(100% - 60px);max-height:45%} #mapPoi.mpop{left:auto;right:10px;top:auto;bottom:10px;width:calc(100% - 60px)} #mapTR{top:auto;right:50px;flex-direction:column;align-items:flex-end} #mapTR #mapSide{max-height:60vh} }
-/* Library → Magic → Spell Designer: effects sorted into colleges, each with its base cost */
+/* Library → Magic → Magic Designer: effects sorted into colleges, each with its base cost */
 .fx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .fx-bar input[type=search]{flex:1 1 160px;min-width:0}
 .fx-stat{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--muted);font-size:13px;margin-bottom:12px}
@@ -1103,7 +1093,12 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .fx-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .fx-col{background:rgb(0 0 0/.22);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .fx-col h4{margin:0;font-size:15px;color:inherit;text-transform:none;letter-spacing:0}
-.fx-d{font-size:12.5px;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.fx-d.full{display:block}
+.fx-d{font-size:12.5px;line-height:1.35;margin:0 -5px}.fx-ch{display:flex;align-items:flex-start;gap:4px;margin-left:-5px}.fx-ch h4{flex:1;min-width:0}
+.fx-sd{flex:1 1 280px;font-size:13px;min-width:0}.fx-school .fx-top h3{flex:0 1 auto;min-width:180px;margin-left:-5px}
+.fx-school .fx-text:hover{background:rgb(255 255 255/.14)}.fx-school .fx-chip .fx-text:hover{background:var(--accent-soft)}.fx-school .fx-text.faint{color:inherit;opacity:.75}.fx-school .fx-chip .fx-text.faint{color:var(--faint);opacity:1}
+.fx-x,.fx-sb,.fx-lat{font:inherit;color:inherit;background:none;border:0;border-radius:6px;cursor:pointer}.fx-x{padding:2px 7px;opacity:.75}.fx-sb{font-size:12.5px;padding:5px 9px;background:rgb(0 0 0/.22)}.fx-lat{font-size:13px;padding:5px 9px;text-align:left;background:rgb(0 0 0/.22)}.fx-x:hover,.fx-sb:hover,.fx-lat:hover{background:rgb(255 255 255/.16);opacity:1}
+.fx-sbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.fx-sbar .spacer{flex:1}
+.fx-wts{background:var(--panel);color:var(--ink);border-radius:8px;padding:10px 12px;margin-bottom:10px;max-width:520px;gap:6px 8px}.fx-addsch{margin-bottom:12px}#crafterViz .fx-wts input.on{border-color:var(--accent);background:var(--accent-soft)}#crafterViz .fx-wts input{padding:4px 6px}@media (max-width:640px){.fx-sd{margin-left:-5px}}
 .fx-chips{display:flex;flex-direction:column;gap:5px;flex:1;min-height:40px}
 .fx-tray .fx-chips{flex-direction:row;flex-wrap:wrap;margin-top:8px}
 .fx-chip{background:var(--panel);color:var(--ink);border:1px solid var(--panel);border-radius:7px;line-height:1.25;cursor:grab}
@@ -1124,11 +1119,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .fx-comp textarea{display:block;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;resize:none;field-sizing:content;box-sizing:border-box}.fx-comphead{display:flex;gap:8px;margin-bottom:6px}#crafterViz .fx-cn{font-weight:600;font-size:16px}
 .fx-comp table{width:100%;border-collapse:collapse;margin:8px 0}.fx-comp th{font-weight:500;font-size:12px;color:var(--muted);text-align:left}.fx-comp td{padding:2px 6px 2px 0}.fx-comp td:first-child{width:100%}
 #crafterViz .fx-comp .fx-cost{width:50px;margin:0;padding:6px 4px}.fx-lb{white-space:nowrap}.fx-lb .linkbtn{padding:4px 6px}.fx-lb .linkbtn:disabled{opacity:.3}
-.fx-off{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.fx-off span{color:var(--muted);width:100%}.fx-off label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}.fx-grid input,.fx-off input{width:auto}
-.fx-grid{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px}.fx-grid table{border-collapse:separate;border-spacing:0;width:100%}
-.fx-grid th,.fx-grid td{border-bottom:1px solid var(--line);padding:0 8px;text-align:center;font-weight:400;font-size:13px;height:32px}.fx-grid tr>th:first-child{text-align:left;position:sticky;left:0;background:var(--panel);min-width:150px}
-.fx-grid thead th{position:sticky;top:0;background:var(--panel);z-index:1;font-weight:600;padding:8px;vertical-align:bottom}.fx-grid thead th:first-child{z-index:2}
-.fx-grid td label{display:block;padding:6px;cursor:pointer}.fx-g td,.fx-grid .fx-g>th:first-child{background:var(--bg);font-weight:600}
+.fx-off{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.fx-off span{color:var(--muted);width:100%}.fx-off label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}.fx-off input{width:auto}
 .fx-tray .fx-chip{border-color:var(--line2)}
 .fx-chip.sel{outline:3px solid var(--accent);outline-offset:1px}.fx-school .fx-chip.sel{outline-color:#fff}
 .fx-over{outline:3px dashed currentColor;outline-offset:2px}
@@ -1381,7 +1372,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
       <button data-libview="lineages" data-group="lineages culture monsters">Anthropology</button>
       <button data-libview="map">Map</button>
       <button data-libview="languages" data-group="languages scripts">Linguistics</button>
-      <button data-libview="spells" data-group="crafter spells schools">Magic</button>
+      <button data-libview="spells" data-group="crafter spells">Magic</button>
       <button data-libview="skills">Skills<span class="n"></span></button>
     </div>
     <div class="seg libsub" id="libSub" role="tablist">
@@ -1390,9 +1381,8 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
       <button data-libview="monsters" data-in="lineages culture monsters">Bestiary<span class="n"></span></button>
       <button data-libview="languages" data-in="languages scripts">Languages<span class="n"></span></button>
       <button data-libview="scripts" data-in="languages scripts">Orthographies<span class="n"></span></button>
-      <button data-libview="crafter" data-in="crafter spells schools">Spell Designer</button>
-      <button data-libview="spells" data-in="crafter spells schools">Spells<span class="n"></span></button>
-      <button data-libview="schools" data-in="crafter spells schools">Schools<span class="n"></span></button>
+      <button data-libview="crafter" data-in="crafter spells">Magic Designer</button>
+      <button data-libview="spells" data-in="crafter spells">Spells<span class="n"></span></button>
     </div>
     <div class="panel linmap" id="linMap" hidden></div>
     <div class="panel" id="cultureView" hidden></div>
@@ -1402,7 +1392,6 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
     <div class="panel vizpanel" id="scriptViz" hidden></div>
     <div class="panel vizpanel" id="skillViz" hidden></div>
     <div class="panel vizpanel" id="crafterViz" hidden></div>
-    <div class="panel vizpanel" id="schoolViz" hidden></div>
     <div class="panel vizpanel" id="spellViz" hidden></div>
     <div class="lib-layout">
       <div class="panel lib-list"><div id="libListHead"></div><div id="libItems"></div></div>
@@ -1436,7 +1425,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
       <div class="magic-head">
         <h2>Magic System Rules</h2>
       </div>
-      <p class="note">The system's name, how latents combine and its tier thresholds. Its schools, their latent weights and colleges are in Library → Schools. Learning magic always takes study, practice and experimentation.</p>
+      <p class="note">The system's name, how latents combine and its tier thresholds. Its schools, their latent weights and colleges are in Library → Magic → Magic Designer. Learning magic always takes study, practice and experimentation.</p>
       <div id="editorBody"></div>
     </div>
     <div class="panel" style="margin-top:16px">
@@ -2781,7 +2770,7 @@ function renderMagic(){
 
   $("#ladder").innerHTML = order.length
     ? order.map(r=>ladderRow({kind:"school", id:r.s.id, name:r.s.name, desc:r.s.desc, r, steps:0, growth:sys.growth, weights:true, readonly:true})).join("")
-    : `<div class="empty">This system has no schools yet. Add one in Library → Schools.</div>`;
+    : `<div class="empty">This system has no schools yet. Add one in Library → Magic → Magic Designer.</div>`;
 
   $("#radar").innerHTML = radar(rows.map(r => ({...r, name:r.s.name})));
 
@@ -2945,68 +2934,6 @@ $("#editorBody").addEventListener("change", e => {
   } else return;
   systemsChanged(false);
 });
-// ---------------- Library → Schools: each school's description, latent weights and colleges ----------------
-function renderSchoolViz(){
-  const el = $("#schoolViz"); el.hidden = libView !== "schools"; if (el.hidden) return;
-  const sys = curSystem();
-  el.innerHTML = `<div class="vizbar"><h2>Schools</h2><span class="faint" style="font-size:13px">of ${esc(sys.name || "this system")}; how each draws its potential from latents, and the colleges that organize its spells</span><span class="spacer"></span>
-      <button class="btn small primary" id="addSchool">+ School</button></div>
-    ${sys.schools.length ? "" : `<div class="empty">No schools yet. Add one with + School.</div>`}
-    <div class="schools-ed">${sys.schools.map((s,i)=>{ const cols = collegesOf(sys.id, s.id), nSp = lib.spells.filter(sp => sp.systemId === sys.id && sp.schoolId === s.id).length;
-      return `
-      <div class="scard">
-        <input class="sname-in" data-sch="${i}" data-f="name" value="${esc(s.name)}" aria-label="School name">
-        <textarea data-sch="${i}" data-f="desc" aria-label="Description">${esc(s.desc||"")}</textarea>
-        <h4>Latent weights</h4>
-        <div class="wgrid"><span></span>${COLS.map(c=>`<span class="h">${c.slice(0,4)}</span>`).join("")}
-          ${ROWS.map((rw,r)=>`<span class="r">${rw}</span>`+[0,1,2].map(c=>{ const [id,nm]=ATTRS[r*3+c], w=s.latents[id]||0;
-            return `<label>${nm}<input type="number" min="0" step="0.05" data-sch="${i}" data-lw="${id}" value="${w}" class="${w>0?"on":""}"></label>`; }).join("")).join("")}
-        </div>
-        <h4>Colleges <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:400">${nSp} spell${nSp === 1 ? "" : "s"} in the school</span></h4>
-        <div class="colls">${cols.map(c => { const k = lib.spells.filter(sp => sp.collegeId === c.id).length;
-          return `<div class="collrow"><input data-colname="${esc(c.id)}" value="${esc(c.name || "")}" placeholder="Unnamed college" aria-label="College name"><span class="faint">${k} spell${k === 1 ? "" : "s"}</span><button class="skrow-x" data-coldel="${esc(c.id)}" aria-label="Delete the ${esc(c.name || "unnamed")} college">×</button></div>
-            <textarea class="colldesc" data-coldesc="${esc(c.id)}" placeholder="What this college covers" aria-label="${esc(c.name || "College")} description">${esc(c.desc || "")}</textarea>`; }).join("") || `<span class="faint" style="font-size:12.5px">None yet; spells sit in the school directly.</span>`}
-          <div><button class="btn small" data-coladd="${i}">+ College</button></div></div>
-        <div class="row"><button class="btn small ghost" data-rmsch="${i}">Remove school</button></div>
-      </div>`; }).join("")}
-    </div>`;
-}
-$("#schoolViz").addEventListener("change", e => {
-  const t = e.target, d = t.dataset, sys = curSystem();
-  if (d.colname != null){ const c = collegeById(d.colname); if (!c) return; c.name = t.value.trim(); saveLib(); renderRosterView(); return; }
-  if (d.coldesc != null){ const c = collegeById(d.coldesc); if (!c) return; const v = t.value.trim(); if (v) c.desc = v; else delete c.desc; saveLib(); return; }
-  if (d.sch == null) return;
-  const s = sys.schools[+d.sch];
-  if (d.f) s[d.f] = t.value;
-  else if (d.lw){ const w=Math.max(0,+t.value||0); if (w) s.latents[d.lw]=w; else delete s.latents[d.lw]; t.classList.toggle("on", w>0); }
-  else return;
-  systemsChanged(false);
-});
-$("#schoolViz").addEventListener("click", e => {
-  const sys = curSystem(), b = e.target.closest("button"); if (!b) return;
-  const d = b.dataset;
-  if (d.coladd != null){
-    const s = sys.schools[+d.coladd], c = {id:uid("college"), systemId:sys.id, schoolId:s.id, name:"New college"}; lib.colleges.push(c); saveLib(); renderSchoolViz();
-    const inp = $("#schoolViz").querySelector(`[data-colname="${CSS.escape(c.id)}"]`); if (inp){ inp.focus(); inp.select(); }
-    return;
-  }
-  if (d.coldel != null){
-    const c = collegeById(d.coldel); if (!c) return; const n = lib.spells.filter(x => x.collegeId === c.id).length;
-    if (n && !confirm(`Delete the ${c.name || "unnamed"} college? Its ${n} spell${n === 1 ? "" : "s"} stay in the school, in no college.`)) return;
-    lib.spells.forEach(x => { if (x.collegeId === c.id) delete x.collegeId; }); lib.colleges = lib.colleges.filter(x => x !== c);
-    saveLib(); renderSchoolViz(); renderRosterView(); return;
-  }
-  if (b.dataset.rmsch != null){
-    const s = sys.schools[+b.dataset.rmsch];
-    const used = lib.spells.filter(sp=>sp.systemId===sys.id && sp.schoolId===s.id).length;
-    if (used && !confirm(`${used} spell${used>1?"s use":" uses"} ${s.name}. Remove the school anyway? Those spells will show "No school".`)) return;
-    lib.colleges = lib.colleges.filter(c => !(c.systemId === sys.id && c.schoolId === s.id)); // its colleges go with it
-    lib.spells.forEach(sp => { if (sp.systemId === sys.id && sp.schoolId === s.id) delete sp.collegeId; }); saveLib();
-    sys.schools.splice(+b.dataset.rmsch,1); systemsChanged(true);
-  }
-  else if (b.id === "addSchool"){ sys.schools.push({id:"sch-"+Date.now().toString(36),name:"New school",desc:"",latents:{}}); systemsChanged(true);
-    const ins = $("#schoolViz").querySelectorAll(".sname-in"), last = ins[ins.length - 1]; if (last){ last.focus(); last.select(); } }
-});
 $("#editorBody").addEventListener("click", e => {
   const sys = curSystem();
   if (e.target.id === "resetSystems"){
@@ -3095,7 +3022,7 @@ $("#skillRulesBody").addEventListener("change", e => {
   saveLib(); renderGenSkills(); renderRosterView();
 });
 
-// ---------------- Library → Magic → Spell Designer: which school and college each effect belongs to (owner, 2026-12-29) ----------------
+// ---------------- Library → Magic → Magic Designer: which school and college each effect belongs to (owner, 2026-12-29) ----------------
 // Each school's effects are its own; an effect goes to one college, or is Wild only, or set aside. lib.effects holds them once the owner
 // changes one: [{id, name, desc, at, cost, off, isNew, gone}], `at` a college's id, "wild", "aside" or "" (not placed), `cost` its base cost in points, `off` the ids of the components that can't
 // improve it (owner, 2026-12-29: every effect takes every component unless limited). lib.components: [{id, name, note, levels: [{id, name, cost}]}].
@@ -3236,7 +3163,7 @@ const fxcSeed = () => { const L = (id, name, note, levels) => ({id, name, note, 
     L("precision", "Where on the body", "", CRAFT_PRECISION), L("targets", "Targets", "", CRAFT_TARGETS),
     L("range", "Range", "", CRAFT_RANGE), FX_SPEED(), L("dur", "Duration", "", CRAFT_DUR), L("cert", "Certainty", "", CRAFT_CERT),
     L("bind", "Binding", "", CRAFT_BIND), L("cast", "Casting time", "", CRAFT_CAST), FX_FOCUS(), L("lang", "Languages", "More languages make it easier to cast, fewer make it harder.", CRAFT_LANG.map(([v, n]) => [n, v ? -v : 0]))]; };
-let fxSeeded = null, fxcSeeded = null, fxSel = null, fxView = "board", fxUndo = [], fxFor = null, fxcFor = null, fxDrag = null; const fxFull = new Set();
+let fxSeeded = null, fxcSeeded = null, fxSel = null, fxView = "board", fxUndo = [], fxFor = null, fxcFor = null, fxDrag = null;
 const fxCost = e => { if (Number.isInteger(e.cost)) return e.cost; const d = (fxSeeded || (fxSeeded = fxSeed())).find(x => x.id === e.id); return d ? d.cost : 0; }; // effects saved before costs take the list's
 const fxAll = () => lib.effects || fxSeeded || (fxSeeded = fxSeed());
 // components saved before sustained focus (1) and moving target (2) existed gain each once; deleting one afterwards sticks
@@ -3248,16 +3175,15 @@ function fxcFix(){ const C = lib.components, v = lib.componentsRev || 0; if (!C 
     C.forEach(c => { if ((c.id === "range" || c.id === "targets") && /^(In today's crafter, an effect on a mind or body pays|Paid twice when the spell targets a mind or body\.$)/.test(c.note || "")) c.note = ""; }); } }
 const fxComps = () => (fxcFix(), lib.components) || fxcSeeded || (fxcSeeded = fxcSeed());
 const fxAllows = (e, id) => !(e.off || []).includes(id);
-let fxtFor = null;
-const fxMark = () => { fxFor = lib.effects; fxcFor = lib.components; fxtFor = lib.tierPoints; };
-const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components || fxtFor !== lib.tierPoints){ fxMark(); fxUndo = []; } }; // another library was loaded: nothing to undo
-const fxSnap = () => { fxFresh(); fxUndo.push({e: lib.effects && clone(lib.effects), c: lib.components && clone(lib.components), t: lib.tierPoints}); if (fxUndo.length > 100) fxUndo.shift(); };
+let fxtFor = null, fxpFor = 0; const fxWt = new Set(); // schools with their latent weights open
+const fxMark = () => { fxFor = lib.effects; fxcFor = lib.components; fxtFor = lib.tierPoints; fxpFor = SPVER; };
+const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components || fxtFor !== lib.tierPoints || fxpFor !== SPVER){ fxMark(); fxUndo = []; } }; // another library was loaded: nothing to undo
+const fxSnap = () => { fxFresh(); fxUndo.push({e: lib.effects && clone(lib.effects), c: lib.components && clone(lib.components), t: lib.tierPoints, col: clone(lib.colleges), sch: clone(curSystem().schools)}); if (fxUndo.length > 100) fxUndo.shift(); };
 const fxSaved = () => { fxMark(); let n = 0; lib.spells.forEach(sp => { if (craftSettle(sp)) n++; }); if (n){ saveRoster(); renderRosterView(); } saveLib(); $('#crafterViz [data-fx="undo"]').disabled = !fxUndo.length; };
 // the points a tier starts at (owner, 2026-12-29: editable). A tier pushed into its neighbours moves them along, so they stay in order
 function fxTier(k, n){ const T = tierMins().slice(); T[k] = Math.max(k, n); for (let j = k + 1; j < T.length; j++) T[j] = Math.max(T[j], T[j - 1] + 1); for (let j = k - 1; j > 0; j--) T[j] = Math.min(T[j], T[j + 1] - 1);
   if (T.every((x, j) => x === tierMins()[j])) return fxDraw(); fxSnap(); lib.tierPoints = T; fxSaved(); fxDraw(); }
 const fxAt = e => e.at in FX_PLACES ? e.at : collegeById(e.at) ? e.at : ""; // a deleted college's effects are not placed
-const fxPlace = at => { if (at in FX_PLACES) return FX_PLACES[at]; const c = collegeById(at), sc = c && curSystem().schools.find(s => s.id === c.schoolId); return `${sc ? sc.name + " / " : ""}${c ? c.name || "Unnamed college" : ""}`; };
 // every change goes through here: L = [[effect id, fields]], an unknown id adds one
 function fxChange(L, wording){ // a wording change updates its card in place, so a click that ends the edit isn't lost
   if (!L.length) return; fxSnap(); if (!lib.effects) lib.effects = clone(fxAll());
@@ -3270,110 +3196,119 @@ function fxcChange(f, wording){ fxSnap(); if (!lib.components){ lib.components =
 // allow or bar a component for some effects
 const fxAllow = (ids, comp, on) => fxChange(ids.map(id => { const e = fxAll().find(x => x.id === id), off = (e.off || []).filter(x => x !== comp && fxComps().some(c => c.id === x)); if (!on) off.push(comp); return [id, {off}]; }));
 const fxPut = (id, at) => { const e = fxAll().find(x => x.id === id); if (e && fxAt(e) !== at) fxChange([[id, {at}]]); };
+// schools and colleges: f makes the change; wording leaves the page as it stands
+function fxSchool(f, wording){ fxSnap(); f(curSystem()); fxSaved(); systemsChanged(!wording); renderRosterView(); }
 function renderCrafterViz(){
   const el = $("#crafterViz"); el.hidden = libView !== "crafter"; if (el.hidden) return;
-  if (!el.firstChild) el.innerHTML = `<div class="vizbar"><h2>Spell Designer</h2><span class="faint" style="font-size:13px">effects say what a spell does; components improve it. Click a name or a cost to edit it, drag a card to move it, ⋯ for the rest.</span></div>
-    <div class="fx-bar"><button class="btn small" data-fx="board">Board</button><button class="btn small" data-fx="comps">Components</button><button class="btn small" data-fx="limits">Limits</button><button class="btn small" data-fx="tiers">Tiers</button><button class="btn small" data-fx="list">Current effects</button>
+  if (!el.firstChild) el.innerHTML = `<div class="vizbar"><h2>Magic Designer</h2><span class="faint" style="font-size:13px">click any name, description or cost to edit it; drag a card to move it; ⋯ for the rest</span></div>
+    <div class="fx-bar"><button class="btn small" data-fx="board">Board</button><button class="btn small" data-fx="comps">Components</button><button class="btn small" data-fx="tiers">Tiers</button>
       <input type="search" id="fxQ" placeholder="Find an effect" aria-label="Find an effect">
-      <select id="fxShow" aria-label="Which effects to show"><option value="">All effects</option><option value="cur">Current only</option><option value="new">New only</option></select>
-      <button class="btn small" data-fx="undo">Undo</button><button class="btn small primary" data-fx="add">+ Effect</button></div>
+      <button class="btn small" data-fx="undo">Undo</button></div>
     <div class="fx-stat" id="fxStat" aria-live="polite"></div><div id="fxBody"></div>`;
   fxDraw();
 }
-const fxHit = e => { const q = $("#fxQ").value.trim().toLowerCase(), w = $("#fxShow").value;
-  return !e.gone && (!q || (e.name + " " + (e.desc || "")).toLowerCase().includes(q)) && (!w || (w === "cur" ? !e.isNew : e.isNew)); };
+const fxHit = e => { const q = $("#fxQ").value.trim().toLowerCase(); return !e.gone && (!q || (e.name + " " + (e.desc || "")).toLowerCase().includes(q)); };
 function fxDraw(){
   if (libView !== "crafter" || !$("#fxBody")) return; fxFresh();
   const sys = curSystem(), all = fxAll().filter(e => !e.gone), A = all.filter(fxHit), at = k => A.filter(e => fxAt(e) === k);
   const cost = e => `<input type="number" class="fx-cost" min="0" step="1" inputmode="numeric" value="${fxCost(e)}" data-fxcost="${esc(e.id)}" aria-label="Base cost of ${esc(e.name)}" title="Base cost">`;
   const comps = fxComps(), barred = e => comps.filter(c => !fxAllows(e, c.id)).map(c => c.name).join(", ");
   // text edited where it stands: a click turns it into a field (fxEdit)
-  const text = (e, k) => `<span class="fx-text${e[k] ? "" : " faint"}" role="button" tabindex="0" data-fxtext="${k}|${esc(e.id)}" ${k === "name" ? `title="${esc(e.desc)}"` : ""}>${esc(e[k] || "Add a description")}</span>`;
+  const words = (k, id, v, none, tip) => `<span class="fx-text${v ? "" : " faint"}" role="button" tabindex="0" data-fxtext="${k}|${esc(id)}" ${tip ? `title="${esc(tip)}"` : ""}>${esc(v || none)}</span>`;
+  const text = (e, k) => words(k, e.id, e[k], "Add a description", k === "name" ? e.desc : "");
   const opt = (v, t, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
   // the rest of an effect, opened inside its card
   const more = e => `<div class="fx-more">${text(e, "desc")}
       <label>School and college<select data-fxto="${esc(e.id)}">${opt("", FX_PLACES[""], fxAt(e))}${sys.schools.map(s => `<optgroup label="${esc(s.name)}">${collegesOf(sys.id, s.id).map(c => opt(c.id, c.name || "Unnamed college", fxAt(e))).join("")}</optgroup>`).join("")}<optgroup label="Elsewhere">${opt("wild", "Wild only", fxAt(e))}${opt("aside", "Set aside", fxAt(e))}</optgroup></select></label>
       <div class="fx-off"><span>Can be improved by</span>${comps.map(c => `<label><input type="checkbox" data-fxone="${esc(e.id)}" data-fxc="${esc(c.id)}" ${fxAllows(e, c.id) ? "checked" : ""}> ${esc(c.name)}</label>`).join("")}</div>
-      ${(FX_CUR[e.id] || [])[1] ? `<p class="faint">${esc(FX_CUR[e.id][1])}</p>` : ""}${e.isNew ? `<button type="button" class="linkbtn" data-fxdel="${esc(e.id)}">Delete effect</button>` : ""}</div>`;
+      ${(FX_CUR[e.id] || [])[1] ? `<p class="faint">${esc(FX_CUR[e.id][1])}</p>` : ""}<button type="button" class="linkbtn" data-fxdel="${esc(e.id)}">Delete effect</button></div>`;
   const chip = e => { const o = fxSel === e.id; return `<div class="fx-chip${o ? " sel" : ""}" draggable="true" data-fxcard="${esc(e.id)}"><div class="fx-row"><div class="fx-nm">${text(e, "name")}${!o && barred(e) ? `<small>no ${esc(barred(e).toLowerCase())}</small>` : ""}</div>${cost(e)}<button type="button" class="fx-dots" data-fxid="${esc(e.id)}" aria-expanded="${o}" aria-label="More on ${esc(e.name)}" title="Description, college and components">⋯</button></div>${o ? more(e) : ""}</div>`; };
   const chips = k => `<div class="fx-chips">${at(k).map(chip).join("")}</div>`;
-  if (fxView === "comps") $("#fxBody").innerHTML = `<p class="faint fx-help">Each component improves an effect. A level's cost is added to the effect's base cost; a negative cost makes the spell cheaper.</p><div class="fx-comps">${comps.map(c => { const n = all.filter(e => fxAllows(e, c.id)).length;
-      return `<div class="fx-comp"><div class="fx-comphead"><input class="fx-cn" data-fxcn="${esc(c.id)}" value="${esc(c.name)}" maxlength="60" aria-label="Component name"><button type="button" class="btn small ghost" data-fxcdel="${esc(c.id)}">Delete</button></div>
+  if (fxView === "comps") $("#fxBody").innerHTML = `<p class="faint fx-help">Each component improves an effect. A level's cost is added to the effect's base cost; a negative cost makes the spell cheaper.</p><div class="fx-comps">${comps.map(c => `<div class="fx-comp"><div class="fx-comphead"><input class="fx-cn" data-fxcn="${esc(c.id)}" value="${esc(c.name)}" maxlength="60" aria-label="Component name"><button type="button" class="btn small ghost" data-fxcdel="${esc(c.id)}">Delete</button></div>
         <textarea rows="1" data-fxcnote="${esc(c.id)}" maxlength="240" placeholder="Note" aria-label="Note on ${esc(c.name)}">${esc(c.note || "")}</textarea>
         <table><thead><tr><th>Level</th><th>Cost</th><th></th></tr></thead><tbody>${c.levels.map((l, i) => `<tr><td><textarea rows="1" data-fxln="${esc(c.id)}|${esc(l.id)}" maxlength="140" aria-label="Level ${i + 1} of ${esc(c.name)}">${esc(l.name)}</textarea></td>
           <td><input type="number" step="1" class="fx-cost" data-fxlc="${esc(c.id)}|${esc(l.id)}" value="${+l.cost || 0}" aria-label="Cost of ${esc(l.name)}"></td>
           <td class="fx-lb"><button type="button" class="linkbtn" data-fxlup="${esc(c.id)}|${esc(l.id)}" ${i ? "" : "disabled"} title="Move up" aria-label="Move ${esc(l.name)} up">↑</button><button type="button" class="linkbtn" data-fxldel="${esc(c.id)}|${esc(l.id)}" title="Remove this level" aria-label="Remove ${esc(l.name)}">×</button></td></tr>`).join("")}</tbody></table>
-        <div class="fx-btns"><button type="button" class="btn small" data-fxladd="${esc(c.id)}">+ Level</button><span class="spacer"></span><button type="button" class="linkbtn" data-fx="limits">${n === all.length ? "Every effect can use it" : `${n} of ${all.length} effects can use it`}</button></div></div>`; }).join("")}</div>
+        <div class="fx-btns"><button type="button" class="btn small" data-fxladd="${esc(c.id)}">+ Level</button></div></div>`).join("")}</div>
       <button type="button" class="btn small primary" data-fx="addcomp" style="margin-top:12px">+ Component</button>`;
   else if (fxView === "tiers"){ const T = tierMins(), top = T[7] + Math.max(2, T[7] - T[6]);
     $("#fxBody").innerHTML = `<p class="faint fx-help">A spell's points are its effect's base cost plus the cost of each component's level. Set the points each tier starts at; pushing one into the next moves the next along.</p>
       <div class="fx-tbar" aria-hidden="true">${TIERS.map((t, k) => `<div style="flex:${(k < 7 ? T[k + 1] : top) - T[k]}"><b>${t}</b><span>${tierSpan(k)}</span></div>`).join("")}</div>
       <table class="mtab fx-ttab"><thead><tr><th>Tier</th><th>Starts at</th><th>Points</th></tr></thead><tbody>${TIERS.map((t, k) => `<tr><td><span class="tierb">${t}</span></td><td>${k ? `<input type="number" step="1" min="${k}" class="fx-cost" data-fxtier="${k}" value="${T[k]}" aria-label="Points ${t} starts at">` : `<span class="faint">the lowest</span>`}</td><td>${tierSpan(k)}</td></tr>`).join("")}</tbody></table>`; }
-  else if (fxView === "limits"){ const G = [["", "Not placed"], ...sys.schools.flatMap(s => collegesOf(sys.id, s.id).map(c => [c.id, `${s.name} / ${c.name || "Unnamed college"}`, s.id])), ["wild", "Wild only"]].map(([k, n, sc]) => ({k, n, sc, L: at(k)})).filter(g => g.L.length), shown = G.flatMap(g => g.L);
-    const box = (L, c, attr, label) => { const n = L.filter(e => fxAllows(e, c.id)).length; return `<td><label><input type="checkbox" ${attr}="${esc(c.id)}" ${L.length && n === L.length ? "checked" : ""} ${n && n < L.length ? "data-part" : ""} aria-label="${esc(label)}: ${esc(c.name)}"></label></td>`; };
-    const Y = $("#fxBody .fx-grid"), top = Y ? [Y.scrollTop, Y.scrollLeft] : [0, 0];
-    $("#fxBody").innerHTML = `<p class="faint fx-help">Every effect can be improved by every component. Untick the ones that make no sense. A college's row, or the top row, changes all of its effects at once.</p><div class="fx-grid"><table><thead><tr><th>Effect</th>${comps.map(c => `<th>${esc(c.name)}</th>`).join("")}</tr></thead><tbody>
-      <tr class="fx-g"><th>All shown (${shown.length})</th>${comps.map(c => box(shown, c, 'data-fxgrp="*" data-fxc', "All shown")).join("")}</tr>
-      ${G.map(g => `<tr class="fx-g"><th>${g.sc ? `<i class="sp-dot" style="background:${spSchoolCol(g.sc)}"></i> ` : ""}${esc(g.n)}</th>${comps.map(c => box(g.L, c, `data-fxgrp="${esc(g.k)}" data-fxc`, g.n)).join("")}</tr>` +
-        g.L.map(e => `<tr><th>${text(e, "name")}</th>${comps.map(c => box([e], c, `data-fxone="${esc(e.id)}" data-fxc`, e.name)).join("")}</tr>`).join("")).join("")}</tbody></table></div>`;
-    document.querySelectorAll("#fxBody [data-part]").forEach(b => b.indeterminate = true); const Z = $("#fxBody .fx-grid"); Z.scrollTop = top[0]; Z.scrollLeft = top[1]; }
-  else if (fxView === "list"){ const use = {}; lib.spells.forEach(sp => { if (craftReady(sp)){ const k = sp.craft.effect; use[k] = (use[k] || 0) + 1; } });
-    $("#fxBody").innerHTML = `<div style="overflow-x:auto"><table class="mtab" style="width:100%"><thead><tr><th>Effect</th><th>Base cost</th><th>Spells</th><th>Goes to</th></tr></thead><tbody>${A.filter(e => !e.isNew).map(e => `<tr><td>${text(e, "name")}<div style="font-size:13px">${text(e, "desc")}</div></td><td>${cost(e)}</td><td>${use[e.id] || 0}</td><td>${esc(fxPlace(fxAt(e)))}</td></tr>`).join("")}</tbody></table></div>`; }
-  else $("#fxBody").innerHTML = `<div class="fx-tray" data-fxdrop=""><div class="fx-top"><h3>Not placed</h3><p>Effects without a college. Open one with ⋯ to see why.</p></div>${chips("")}</div>` +
+  else $("#fxBody").innerHTML = `<div class="fx-tray" data-fxdrop=""><div class="fx-top"><h3>Not placed</h3><p>Effects without a college.</p><button type="button" class="btn small primary" data-fx="add">+ Effect</button></div>${chips("")}</div>` +
     sys.schools.map(s => { const cols = collegesOf(sys.id, s.id);
-      return `<div class="fx-school" style="background:color-mix(in srgb,${spSchoolCol(s.id)} 52%,#14101c)"><div class="fx-top"><h3>${esc(s.name)}</h3><p>${esc(s.desc || "")}</p></div>
-        <div class="fx-cols">${cols.map(c => `<div class="fx-col" data-fxdrop="${esc(c.id)}"><h4>${esc(c.name || "Unnamed college")}</h4><p class="fx-d${fxFull.has(c.id) ? " full" : ""}" data-fxd="${esc(c.id)}" title="Click for all of it">${esc(c.desc || "")}</p>${chips(c.id)}</div>`).join("") || `<p>No colleges yet. Add them under Schools.</p>`}</div></div>`; }).join("") +
+      const wt = ATTRS.filter(([id]) => s.latents[id] > 0).sort((a, b) => s.latents[b[0]] - s.latents[a[0]]).map(([id, nm]) => `${nm} ${s.latents[id]}`), open = fxWt.has(s.id);
+      return `<div class="fx-school" style="background:color-mix(in srgb,${spSchoolCol(s.id)} 52%,#14101c)"><div class="fx-top"><h3>${words("sname", s.id, s.name, "Unnamed school")}</h3><div class="fx-sd">${words("sdesc", s.id, s.desc, "Add a description")}</div></div>
+        <div class="fx-sbar"><button type="button" class="fx-lat" data-fxwt="${esc(s.id)}" aria-expanded="${open}"><b>Latent weights</b> ${esc(wt.join(" · ") || "none set")} <span aria-hidden="true">${open ? "▴" : "▾"}</span></button><span class="spacer"></span><button type="button" class="fx-sb" data-fxcoladd="${esc(s.id)}">+ College</button><button type="button" class="fx-sb" data-fxschdel="${esc(s.id)}">Delete school</button></div>
+        ${open ? `<div class="wgrid fx-wts"><span></span>${COLS.map(c => `<span class="h">${esc(c)}</span>`).join("")}${ROWS.map((rw, r) => `<span class="r">${esc(rw)}</span>` + [0, 1, 2].map(c => { const [id, nm] = ATTRS[r * 3 + c], w = s.latents[id] || 0; return `<label>${esc(nm)}<input type="number" min="0" step="0.05" data-fxlw="${esc(s.id)}|${id}" value="${w}" class="${w > 0 ? "on" : ""}"></label>`; }).join("")).join("")}</div>` : ""}
+        <div class="fx-cols">${cols.map(c => `<div class="fx-col" data-fxdrop="${esc(c.id)}"><div class="fx-ch"><h4>${words("cname", c.id, c.name, "Unnamed college")}</h4><button type="button" class="fx-x" data-fxcoldel="${esc(c.id)}" aria-label="Delete the ${esc(c.name || "unnamed")} college" title="Delete this college">×</button></div><div class="fx-d">${words("cdesc", c.id, c.desc, "Add a description")}</div>${chips(c.id)}</div>`).join("") || `<p>No colleges yet.</p>`}</div></div>`; }).join("") +
+    `<button type="button" class="btn small primary fx-addsch" data-fx="addsch">+ School</button>` +
     `<div class="fx-two"><div class="fx-tray" data-fxdrop="wild"><h3>Wild only</h3><p class="faint">Effects no school teaches. A wild spell belongs to the one character who discovers it, and can borrow from any school.</p>${chips("wild")}</div>
       <div class="fx-tray" data-fxdrop="aside"><h3>Set aside</h3><p class="faint">Effects the new system won't use.</p>${chips("aside")}</div></div>`;
-  $("#fxStat").innerHTML = `<span>${all.length} effects</span><span>${all.filter(e => !fxAt(e)).length} not placed</span><span>${comps.length} components</span><span>${all.filter(e => barred(e)).length} effects with limits</span>`;
-  const V = $("#crafterViz"); V.querySelector('[data-fx="undo"]').disabled = !fxUndo.length; ["board", "comps", "limits", "tiers", "list"].forEach(k => V.querySelector(`[data-fx="${k}"]`).classList.toggle("on", fxView === k));
-  ["#fxQ", "#fxShow"].forEach(k => $(k).disabled = fxView === "comps" || fxView === "tiers"); }
+  $("#fxStat").innerHTML = `<span>${all.length} effects</span><span>${all.filter(e => !fxAt(e)).length} not placed</span>`;
+  const V = $("#crafterViz"); V.querySelector('[data-fx="undo"]').disabled = !fxUndo.length; ["board", "comps", "tiers"].forEach(k => V.querySelector(`[data-fx="${k}"]`).classList.toggle("on", fxView === k));
+  $("#fxQ").disabled = fxView !== "board"; }
 const fxOpen = id => { fxSel = id; fxDraw(); };
 // edit a name or description where it stands: Enter or clicking away keeps it, Escape doesn't
-function fxEdit(b){ const [k, id] = b.dataset.fxtext.split("|"), e = fxAll().find(x => x.id === id); if (!e || b.querySelector("textarea")) return; const old = e[k] || "", card = b.closest(".fx-chip"); let done = false;
-  if (card) card.draggable = false; const t = document.createElement("textarea"); t.value = old; t.rows = 1; t.maxLength = k === "name" ? 90 : 240; const R = b.getBoundingClientRect(); b.style.width = R.width + "px"; t.setAttribute("aria-label", k === "name" ? "Effect name" : "What it does");
+function fxWords(k, id){ const f = k.endsWith("name") ? "name" : "desc", L = k[0] === "s" ? curSystem().schools : k[0] === "c" ? lib.colleges : null, x = (L || fxAll()).find(y => y.id === id); if (!x) return null;
+  const kind = !L ? "Effect" : k[0] === "s" ? "School" : "College";
+  return {v:x[f] || "", need:f === "name", max:f === "name" ? 90 : !L ? 240 : 1000, label:kind + (f === "name" ? " name" : " description"), save:v => !L ? fxChange([[id, {[f]: v}]], true) : fxSchool(sys => { const y = (k[0] === "s" ? sys.schools : lib.colleges).find(z => z.id === id); y[f] = v; }, true)}; }
+function fxEdit(b){ const i = b.dataset.fxtext.indexOf("|"), W = fxWords(b.dataset.fxtext.slice(0, i), b.dataset.fxtext.slice(i + 1)); if (!W || b.querySelector("textarea")) return; const card = b.closest(".fx-chip"), was = b.textContent; let done = false;
+  if (card) card.draggable = false; const t = document.createElement("textarea"); t.value = W.v; t.rows = 1; t.maxLength = W.max; const R = b.getBoundingClientRect(); b.style.width = R.width + "px"; t.setAttribute("aria-label", W.label);
   const fit = () => { t.style.height = "auto"; const h = t.scrollHeight + 2; t.style.height = (h <= R.height + 1 ? R.height : h) + "px"; }; b.textContent = ""; b.classList.remove("faint"); b.append(t); fit(); t.focus(); t.select(); t.oninput = fit;
-  const end = keep => { if (done) return; done = true; b.style.width = ""; const v = t.value.replace(/\s+/g, " ").trim(); if (card) card.draggable = true;
-    b.textContent = old || "Add a description"; b.classList.toggle("faint", !(keep ? v : old)); if (keep && v !== old && (v || k === "desc")) fxChange([[id, {[k]: v}]], true); };
+  const end = keep => { if (done) return; done = true; b.style.width = ""; const v = t.value.replace(/\s+/g, " ").trim(), ch = keep && v !== W.v && (v || !W.need), now = ch ? v : W.v; if (card) card.draggable = true;
+    b.textContent = now || (W.v ? "Add a description" : was); b.classList.toggle("faint", !now); if (ch) W.save(v); };
   t.onblur = () => end(true); t.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter"){ ev.preventDefault(); end(true); b.focus(); } else if (ev.key === "Escape"){ end(false); b.focus(); } }; }
 { const V = $("#crafterViz"), over = z => { V.querySelectorAll(".fx-over").forEach(x => x.classList.remove("fx-over")); if (z) z.classList.add("fx-over"); };
-  V.addEventListener("click", e => { const t = e.target.closest("[data-fxtext],[data-fxid],[data-fxdel],[data-fxd],[data-fx],[data-fxcdel],[data-fxladd],[data-fxldel],[data-fxlup]"); if (!t) return; const d = t.dataset;
+  const editNew = k => { const b = [...V.querySelectorAll("[data-fxtext]")].find(x => x.dataset.fxtext === k); if (b){ b.scrollIntoView({block:"nearest"}); fxEdit(b); } };
+  V.addEventListener("click", e => { const t = e.target.closest("[data-fxtext],[data-fxid],[data-fxdel],[data-fxwt],[data-fxcoladd],[data-fxcoldel],[data-fxschdel],[data-fx],[data-fxcdel],[data-fxladd],[data-fxldel],[data-fxlup]"); if (!t) return; const d = t.dataset;
     if (d.fxtext) fxEdit(t);
     else if (d.fxid) fxOpen(d.fxid === fxSel ? null : d.fxid);
     else if (d.fxdel){ fxSel = null; fxChange([[d.fxdel, {gone: true}]]); }
-    else if (d.fxd){ fxFull.has(d.fxd) ? fxFull.delete(d.fxd) : fxFull.add(d.fxd); t.classList.toggle("full"); }
-    else if (["board", "comps", "limits", "tiers", "list"].includes(d.fx)){ fxView = d.fx; fxDraw(); }
+    else if (d.fxwt){ fxWt.has(d.fxwt) ? fxWt.delete(d.fxwt) : fxWt.add(d.fxwt); fxDraw(); }
+    else if (d.fxcoladd){ const id = uid("college"); fxSchool(sys => lib.colleges.push({id, systemId:sys.id, schoolId:d.fxcoladd, name:"New college"})); editNew("cname|" + id); }
+    else if (d.fxcoldel) fxSchool(() => { lib.spells.forEach(x => { if (x.collegeId === d.fxcoldel) delete x.collegeId; }); lib.colleges = lib.colleges.filter(x => x.id !== d.fxcoldel); });
+    else if (d.fxschdel){ const s = curSystem().schools.find(x => x.id === d.fxschdel); if (!s || !confirm(`Delete ${s.name || "this school"} and its colleges? Its effects go back to Not placed.`)) return;
+      fxSchool(sys => { const gone = new Set(lib.colleges.filter(c => c.systemId === sys.id && c.schoolId === s.id).map(c => c.id)); lib.colleges = lib.colleges.filter(c => !gone.has(c.id)); lib.spells.forEach(x => { if (gone.has(x.collegeId)) delete x.collegeId; }); sys.schools = sys.schools.filter(x => x.id !== s.id); }); }
+    else if (d.fx === "addsch"){ const id = uid("sch"); fxWt.add(id); fxSchool(sys => sys.schools.push({id, name:"New school", desc:"", latents:{}})); editNew("sname|" + id); }
+    else if (["board", "comps", "tiers"].includes(d.fx)){ fxView = d.fx; fxDraw(); }
     else if (d.fxcdel) fxcChange(C => C.splice(C.findIndex(c => c.id === d.fxcdel), 1));
     else if (d.fxladd){ fxcChange(C => { const c = C.find(x => x.id === d.fxladd), l = c.levels[c.levels.length - 1]; c.levels.push({id: uid("lv"), name: "New level", cost: l ? (+l.cost || 0) + 1 : 0}); });
       const I = [...V.querySelectorAll("[data-fxln]")].filter(x => x.dataset.fxln.startsWith(d.fxladd + "|")).pop(); if (I){ I.focus(); I.select(); } }
     else if (d.fxldel || d.fxlup){ const [ci, li] = (d.fxldel || d.fxlup).split("|"); fxcChange(C => { const L = C.find(x => x.id === ci).levels, i = L.findIndex(l => l.id === li); if (d.fxldel) L.splice(i, 1); else if (i > 0) L.splice(i - 1, 0, L.splice(i, 1)[0]); }); }
     else if (d.fx === "addcomp"){ const id = uid("comp"); fxcChange(C => C.push({id, name: "New component", note: "", levels: [{id: uid("lv"), name: "None", cost: 0}, {id: uid("lv"), name: "Improved", cost: 1}]})); const I = [...V.querySelectorAll("[data-fxcn]")].pop(); I.focus(); I.select(); }
-    else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = p.e; lib.components = p.c; lib.tierPoints = p.t; fxSaved(); fxDraw(); } }
-    else if (d.fx === "add"){ const id = uid("fx"); $("#fxQ").value = ""; $("#fxShow").value = ""; fxView = "board"; fxChange([[id, {}]]); fxEdit([...V.querySelectorAll("[data-fxtext]")].find(x => x.dataset.fxtext === "name|" + id)); }
+    else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = p.e; lib.components = p.c; lib.tierPoints = p.t; lib.colleges = p.col; curSystem().schools = p.sch; fxSaved(); systemsChanged(true); } }
+    else if (d.fx === "add"){ const id = uid("fx"); $("#fxQ").value = ""; fxChange([[id, {}]]); editNew("name|" + id); }
   });
   V.addEventListener("input", e => { if (e.target.id === "fxQ") fxDraw(); });
-  V.addEventListener("change", e => { const i = e.target.id, v = e.target.value.trim();
+  V.addEventListener("change", e => { const v = e.target.value.trim();
     if (e.target.dataset.fxcost){ const id = e.target.dataset.fxcost, n = Math.max(0, Math.round(+v)), x = fxAll().find(y => y.id === id), old = fxCost(x); if (v === "" || !isFinite(n) || n === old) e.target.value = old; else fxChange([[id, {cost: n}]], true); return; }
     const D = e.target.dataset, lv = D.fxln || D.fxlc, was = t => { e.target.value = t; };
-    if (D.fxc){ const G = D.fxgrp != null ? fxAll().filter(x => fxHit(x) && (D.fxgrp === "*" ? fxAt(x) !== "aside" : fxAt(x) === D.fxgrp)).map(x => x.id) : [D.fxone], on = e.target.checked, k = [D.fxgrp, D.fxone, D.fxc];
-      fxAllow(G, D.fxc, on); const b = [...V.querySelectorAll("#fxBody [data-fxc]")].find(x => x.dataset.fxgrp === k[0] && x.dataset.fxone === k[1] && x.dataset.fxc === k[2]); if (b && document.activeElement === document.body) b.focus({preventScroll: true}); return; }
+    if (D.fxc){ const k = D.fxc, id = D.fxone; fxAllow([id], k, e.target.checked); const b = [...V.querySelectorAll("#fxBody [data-fxc]")].find(x => x.dataset.fxone === id && x.dataset.fxc === k); if (b && document.activeElement === document.body) b.focus({preventScroll: true}); return; }
+    if (D.fxlw){ const [si, a] = D.fxlw.split("|"), w = Math.max(0, +v || 0); fxSchool(sys => { const s = sys.schools.find(x => x.id === si); if (w) s.latents[a] = w; else delete s.latents[a]; }, true); was(w); e.target.classList.toggle("on", w > 0);
+      const s = curSystem().schools.find(x => x.id === si), L = V.querySelector(`[data-fxwt="${CSS.escape(si)}"]`); if (L && L.childNodes[1]) L.childNodes[1].textContent = " " + (ATTRS.filter(([id]) => s.latents[id] > 0).sort((x, y) => s.latents[y[0]] - s.latents[x[0]]).map(([id, nm]) => `${nm} ${s.latents[id]}`).join(" · ") || "none set") + " "; return; }
     if (D.fxtier){ const n = Math.round(+v); if (v === "" || !isFinite(n)) was(tierMins()[+D.fxtier]); else { fxTier(+D.fxtier, n); const I = V.querySelector(`[data-fxtier="${+D.fxtier}"]`); if (I && document.activeElement === document.body) I.focus({preventScroll: true}); } return; }
     if (D.fxcn || D.fxcnote != null){ const c = fxComps().find(x => x.id === (D.fxcn || D.fxcnote)); if (D.fxcn && !v) was(c.name); else fxcChange(C => { C.find(x => x.id === c.id)[D.fxcn ? "name" : "note"] = v; }, true); return; }
     if (lv){ const [ci, li] = lv.split("|"), l = fxComps().find(x => x.id === ci).levels.find(x => x.id === li), n = Math.round(+v);
       if (D.fxln){ if (!v) was(l.name); else fxcChange(C => { C.find(x => x.id === ci).levels.find(x => x.id === li).name = v; }, true); }
       else if (v === "" || !isFinite(n)) was(l.cost); else { was(n); if (n !== l.cost) fxcChange(C => { C.find(x => x.id === ci).levels.find(x => x.id === li).cost = n; }, true); } return; }
-    if (i === "fxShow") fxDraw(); else if (D.fxto){ fxSel = null; fxPut(D.fxto, e.target.value); } });
+    if (D.fxto){ fxSel = null; fxPut(D.fxto, e.target.value); } });
   V.addEventListener("keydown", e => { if (e.key === "Escape" && fxSel) fxOpen(null); if ((e.key === "Enter" || e.key === " ") && e.target.dataset.fxtext){ e.preventDefault(); fxEdit(e.target); } if (e.key === "Enter" && e.target.matches("input:not([type=checkbox]),.fx-comp textarea")){ e.preventDefault(); e.target.blur(); } });
   // a card isn't draggable while its cost is being edited, so the number can be selected
   V.addEventListener("pointerdown", e => { const c = e.target.closest(".fx-chip"); if (c) c.draggable = !e.target.closest("input,textarea,select,label"); });
   V.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".fx-chip"); if (!c) return; fxDrag = c.dataset.fxcard; e.dataTransfer.setData("text/plain", fxDrag); e.dataTransfer.effectAllowed = "move"; });
   V.addEventListener("dragover", e => { const z = fxDrag && e.target.closest("[data-fxdrop]"); if (!z) return; e.preventDefault(); if (!z.classList.contains("fx-over")) over(z); });
   V.addEventListener("drop", e => { const z = fxDrag && e.target.closest("[data-fxdrop]"); if (!z) return; e.preventDefault(); const id = fxDrag; fxDrag = null; over(null); fxPut(id, z.dataset.fxdrop); });
-  V.addEventListener("dragend", () => { fxDrag = null; over(null); }); }
+  V.addEventListener("dragend", () => { fxDrag = null; over(null); });
+  // near the top or bottom of the window, a dragged card scrolls the page, faster the nearer the edge
+  let dy = 0, on = 0, last = 0;
+  const roll = t => { if (!fxDrag){ on = 0; return; } const z = Math.min(160, innerHeight / 4), k = dy < z ? (dy - z) / z : dy > innerHeight - z ? (dy - innerHeight + z) / z : 0, dt = Math.min(50, t - last); last = t;
+    if (k) scrollBy({top: Math.sign(k) * (0.15 + 1.6 * Math.min(1, Math.abs(k)) ** 2) * dt, behavior: "instant"}); on = requestAnimationFrame(roll); };
+  document.addEventListener("dragover", e => { if (!fxDrag) return; dy = e.clientY; if (!on){ last = performance.now(); on = requestAnimationFrame(roll); } }); }
 
 // ---------------- library tab ----------------
-let libView = store.get("libView", "map");
-if (!["map","crafter","spells","skills","schools","lineages","languages","scripts"].includes(libView)) libView = "lineages";
+let libView = store.get("libView", "map"); if (libView === "schools") libView = "crafter"; // Schools are in the Magic Designer (2026-12-29)
+if (!["map","crafter","spells","skills","lineages","languages","scripts"].includes(libView)) libView = "lineages";
 const libSel = {spells:null, skills:null, lineages:null, languages:null, scripts:null};
 let spellEditId = null; // the spell open for editing; every other spell opens as a read-only page
 const libFilter = {q:"", school:"", tier:"", college:""};
@@ -3458,17 +3393,17 @@ function renderLibrary(){
   document.querySelectorAll("#libSeg button, #libSub button").forEach(b => {
     b.classList.toggle("on", b.dataset.group ? b === grp : b.dataset.libview===libView);
     const n = b.querySelector(".n"); if (!n) return;
-    n.textContent = b.dataset.libview === "schools" ? curSystem().schools.length : b.dataset.libview === "map" ? (world ? world.places.length : "") : lib[b.dataset.libview].length;
+    n.textContent = b.dataset.libview === "map" ? (world ? world.places.length : "") : lib[b.dataset.libview].length;
   });
   // languages, orthographies and skills are shown as charts, with the selected one's page below instead of a list
   const solo = true; // every view is a chart with the selected item's page below; the side list is kept only for its markup
   document.querySelector(".lib-list").hidden = solo; document.querySelector(".lib-layout").classList.toggle("solo", solo);
-  const own = libView === "crafter" || libView === "schools" || libView === "culture" || libView === "monsters"; // these views draw their own panel
+  const own = libView === "crafter" || libView === "culture" || libView === "monsters"; // these views draw their own panel
   document.querySelector(".lib-layout").hidden = own; // the school cards are edited in place
   renderCulture(); renderBestiary();
-  if (own){ renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); renderCrafterViz(); return; }
+  if (own){ renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderCrafterViz(); return; }
   if (!solo){ renderLibHead(); renderLibItems(); }
-  renderLibEditor(); renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderSchoolViz(); renderCrafterViz();
+  renderLibEditor(); renderMapViz(); renderLinMap(); renderLangViz(); renderScriptViz(); renderSkillViz(); renderSpellViz(); renderCrafterViz();
 }
 // ---------- habitat: where a species prefers to settle (2026-12-07) ----------
 // Each lineage, and any sub-species overriding it, may prefer one class of each of four map measures: climate (the five
@@ -3687,7 +3622,7 @@ $("#libEditor").addEventListener("toggle", e => {
   if (d.open) openOvr.add(d.dataset.ovr); else openOvr.delete(d.dataset.ovr);
 }, true);
 // ---------------- the Spell Crafter (each spell's editor; docs/spell-power.md) ----------------
-// A spell is one effect plus a level of each component the effect allows, all as the Spell Designer has them (owner, 2026-12-29). Its points
+// A spell is one effect plus a level of each component the effect allows, all as the Magic Designer has them (owner, 2026-12-29). Its points
 // are the plain sum of their costs, each paid once, and its base tier is the tier those points fall in. The lists here only seed the Designer.
 const CRAFT_EFFECTS = [
   // [id, label, points, "mind" | "body" when it works on one]
@@ -3735,7 +3670,7 @@ const CRAFT_DUR = [["Instant, or a moment", 0], ["Minutes", 1], ["Hours", 2], ["
 const CRAFT_CERT = [["Can be resisted, dodged or blocked", 0], ["Works partly even when resisted", 1], ["Can't be resisted", 3]];
 const CRAFT_BIND = [["Cast and used at once", 0], ["Bound into an object, used or triggered later", 1], ["Bound to a place", 1], ["Bound to a person", 2]];
 const CRAFT_CAST = [["In a moment", 0], ["Takes minutes", -1], ["Takes hours", -2], ["A rite of a day or more", -3]];
-// the points each tier starts at, F … SSS: the owner's (Spell Designer → Tiers), else these. Anything below D is F
+// the points each tier starts at, F … SSS: the owner's (Magic Designer → Tiers), else these. Anything below D is F
 const CRAFT_TIER_MIN = [0, 2, 3, 4, 6, 8, 10, 12];
 const tierMins = () => lib.tierPoints || CRAFT_TIER_MIN;
 const tierMax = k => k + 1 < TIERS.length ? tierMins()[k + 1] - 1 : Infinity;
@@ -3747,7 +3682,7 @@ const LANG_STD = [0, 0, 1, 1, 2, 2, 3, 3]; // the standard level for F … SSS
 const CRAFT_LANG = [[-2, "Two levels simpler than its tier calls for"], [-1, "One level simpler than its tier calls for"], [0, "What its tier calls for"], [1, "One level more than its tier calls for"], [2, "Two levels more than its tier calls for"]];
 const craftLangAt = (c, k) => { const m = c && craftComps(c).find(x => x.id === "lang"), n = m && craftLv(c, m).id.match(/^lang-(\d)$/); return SPELL_LANG[Math.max(0, Math.min(SPELL_LANG.length - 1, LANG_STD[k] + (n ? n[1] - 2 : 0)))]; }; // as cast at tier k
 // a spell's craft: {v: 2, effect: effect id, lv: {component id: level id}, grow: {tier: {component id: level id}}}. A component not in lv is at
-// its plain level; grow holds what each tier above the base changes. Crafts from before the Spell Designer (no v) are not read
+// its plain level; grow holds what each tier above the base changes. Crafts from before the Magic Designer (no v) are not read
 const CRAFT_V = 2;
 const fxById = id => id && fxAll().find(e => e.id === id && !e.gone) || null;
 const craftReady = sp => !!(sp && sp.craft && sp.craft.v === CRAFT_V && fxById(sp.craft.effect));
@@ -3855,7 +3790,7 @@ function craftHTML(sp, powerRows){
       ${sp._personal ? "" : `<label class="f">School<select data-sp="school">${sys.schools.map(s => `<option value="${esc(s.id)}" ${s.id === sp.schoolId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}${sp.schoolId && !sys.schools.some(s => s.id === sp.schoolId) ? `<option value="${esc(sp.schoolId)}" selected>A school that is gone</option>` : ""}<option value="" ${sp.schoolId ? "" : "selected"}>Wild: no school</option></select></label>
       ${sp.schoolId ? "" : `<p class="faint craft-note">A wild spell belongs to the one character who discovers it, and can use any school's effects.</p>`}`}
       <label class="f">Base effect<select data-craft="effect">${e ? "" : `<option value="" selected>Choose an effect</option>`}${groups.map(([n, L]) => `<optgroup label="${esc(n)}">${L.map(opt).join("")}</optgroup>`).join("")}</select></label>
-      ${groups.length ? "" : `<p class="faint craft-note">This school has no effects yet. Place some in the Spell Designer.</p>`}
+      ${groups.length ? "" : `<p class="faint craft-note">This school has no effects yet. Place some in the Magic Designer.</p>`}
       ${e ? `<p class="faint craft-note">${e.desc ? esc(e.desc) + ". " : ""}${spellCollege(sp) ? `Its college is ${esc(spellCollege(sp).name || "unnamed")}.` : ""}</p>` : ""}`;
   if (!e) return `<div class="craft"><div class="craft-cols">${what}</div><div class="craft-start faint">Choose a base effect. Its components, points and tier appear here.</div></div></div>`;
   const P = craftPoints(c), fk = craftFocusOf(sp), ck = craftAtTier(c, sp.tier, fk), Pk = craftPoints(ck), barred = fxComps().filter(m => !fxAllows(e, m.id));
@@ -3885,7 +3820,7 @@ function craftHTML(sp, powerRows){
       ${what}
         <h4>Components</h4>
         ${comps.map(m => { const now = craftLv(c, m); return `<label class="f">${esc(m.name)}${m.note ? ` <span class="faint">${esc(m.note)}</span>` : ""}<select data-craft-lv="${esc(m.id)}">${m.levels.map(l => `<option value="${esc(l.id)}" ${l === now ? "selected" : ""}>${esc(craftLvName(c, m, l))} (${craftSigned(lvCost(l))})</option>`).join("")}</select></label>`; }).join("")}
-        ${barred.length ? `<p class="faint craft-note">This effect can't use ${esc(barred.map(m => m.name).join(", "))} (Spell Designer → Limits).</p>` : ""}
+        ${barred.length ? `<p class="faint craft-note">This effect can't use ${esc(barred.map(m => m.name).join(", "))} (set on its card in the Magic Designer).</p>` : ""}
       </div>
       <div class="craft-grow">
         <h4>How it grows <span class="sub">${sp._personal ? "its base tier is the original's; each tier shows the original's points beside its own" : "its points set its base tier; choose what each tier above it improves"}</span></h4>
@@ -3984,7 +3919,7 @@ function renderLibEditorView(){
     el.innerHTML = pbar + `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name">${sp._personal ? "" : `<button class="btn small ghost" data-del-spell>Delete</button>`}<button class="btn small primary" data-spell-done>Done</button></div>
       ${sp._personal ? "" : spPlaceRow(sp)}
-      <h4>Spell Crafter <span class="sub">effects, components, costs and tiers come from the Spell Designer</span></h4>
+      <h4>Spell Crafter <span class="sub">effects, components, costs and tiers come from the Magic Designer</span></h4>
       ${craftHTML(sp, rows)}
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
     </div>`;
@@ -4013,7 +3948,7 @@ function renderLibEditorView(){
 }
 ["#libSeg", "#libSub"].forEach(id => $(id).addEventListener("click", e => {
   const b = e.target.closest("[data-libview]"); if (!b) return;
-  libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on the Spell Designer, Linguistics on Languages
+  libView = b.dataset.group ? b.dataset.group.split(" ")[0] : b.dataset.libview; store.set("libView", libView); renderLibrary(); // Magic opens on the Magic Designer, Linguistics on Languages
 }));
 // a dial named on a History generator setting opens that dial's builder in the Culture system (owner, 2026-12-09)
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-hgdial]"); if (!b) return; e.preventDefault(); e.stopPropagation();
@@ -6594,9 +6529,9 @@ function snapshot(){
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
     colleges:lib.colleges,
-    components:lib.components, componentsRev:lib.components ? lib.componentsRev : undefined, // the Spell Designer's components, their levels and costs; absent until the owner first changes one
+    components:lib.components, componentsRev:lib.components ? lib.componentsRev : undefined, // the Magic Designer's components, their levels and costs; absent until the owner first changes one
     tierPoints:lib.tierPoints, // the points each tier starts at, F to SSS; absent until the owner first changes one
-    effects:lib.effects, // the Spell Designer's sorted effects; absent until the owner first sorts one
+    effects:lib.effects, // the Magic Designer's sorted effects; absent until the owner first sorts one
     cultures:lib.cultures,
     cultureDials:lib.cultureDials, warDials:!!lib.warDials,
     habitatMult:lib.habitatMult,
@@ -11655,7 +11590,7 @@ function spFound(){
   const start = cfg.off.spellRes ? Infinity : cfg.spellResAt != null ? cfg.spellResAt : 0;
   const rnd = mulberry((r.seed * 92821 + 3 + (cfg.spRoll || 0) * 7919) >>> 0), pick = (list, wf) => { let t = 0; for (const x of list) t += wf(x); let v = rnd() * t; for (const x of list){ if ((v -= wf(x)) <= 0) return x; } return list[list.length - 1]; };
   // each school's target, rolled in its range; the run's target is their sum
-  // each college's effects are the ones the Spell Designer gives it; a college or school without any founds nothing
+  // each college's effects are the ones the Magic Designer gives it; a college or school without any founds nothing
   const FE = new Map(); for (const e of fxAll()) if (!e.gone){ const c = collegeById(fxAt(e)); if (c && c.systemId === sys.id){ let a = FE.get(c.id); if (!a) FE.set(c.id, a = []); a.push(e); } }
   const schools = sys.schools.filter(sc => collegesOf(sys.id, sc.id).some(c => FE.has(c.id)));
   const SC = new Map(schools.map(sc => { const o = spSchCfg(cfg, sc.id); o.T = o.min + Math.floor(rnd() * (o.max - o.min + 1)); return [sc.id, o]; }));
