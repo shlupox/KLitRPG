@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:50:23.862Z",
+  "savedAt": "2026-12-29T16:53:31.476Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -125,9 +125,9 @@
           "name": "Hermetics",
           "desc": "Manipulating solid objects, crafts, tools, weapons, and structures. Programming physical substances to behave according to your will.",
           "latents": {
-            "cognition": 0.35,
             "adaptability": 0.35,
-            "dexterity": 0.3
+            "dexterity": 0.3,
+            "awareness": 0.35
           }
         },
         {
@@ -153,7 +153,7 @@
         {
           "id": "primordials",
           "name": "Primordials",
-          "desc": "The ability to understand the world, history, languages, and life forces. ",
+          "desc": "The ability to understand the world, history, languages, and life forces. Grant or block access to knowledge. ",
           "latents": {
             "dexterity": 0.2,
             "awareness": 0.3,
