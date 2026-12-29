@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:40:27.818Z",
+  "savedAt": "2026-12-29T23:40:41.184Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8285,13 +8285,18 @@
         },
         {
           "id": "range-4",
-          "name": "A stone's throw",
+          "name": "Stone's throw",
           "cost": 4
         },
         {
           "id": "range-5",
-          "name": "Anywhere: a place or person you can't see",
-          "cost": 8
+          "name": "Within Bowshot",
+          "cost": 5
+        },
+        {
+          "id": "lv-my9cn2r85hu",
+          "name": "New level",
+          "cost": 6
         }
       ]
     },
