@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T22:55:24.013Z",
+  "savedAt": "2026-12-29T22:55:36.579Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8448,9 +8448,9 @@
   "tierPoints": [
     0,
     2,
-    3,
     4,
     6,
+    7,
     8,
     10,
     14
