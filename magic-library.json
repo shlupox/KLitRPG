@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:32:05.667Z",
+  "savedAt": "2026-12-29T23:32:51.633Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8213,7 +8213,7 @@
     },
     {
       "id": "targets",
-      "name": "Targets",
+      "name": "Area of Effect",
       "note": "",
       "levels": [
         {
