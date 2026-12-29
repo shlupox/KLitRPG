@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:44:19.634Z",
+  "savedAt": "2026-12-29T23:44:50.434Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8261,7 +8261,7 @@
     {
       "id": "range",
       "name": "Range",
-      "note": "",
+      "note": "Distance at which the caster can effectively maintain control over the spell.",
       "levels": [
         {
           "id": "range-0",
