@@ -1103,14 +1103,14 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .fx-chips{display:flex;flex-direction:column;gap:5px;flex:1;min-height:40px}
 .fx-tray .fx-chips{flex-direction:row;flex-wrap:wrap;margin-top:8px}
 .fx-chip{background:var(--panel);color:var(--ink);border:1px solid var(--panel);border-radius:7px;line-height:1.25;cursor:grab}
-.fx-row{display:flex;align-items:center}.fx-nm{flex:1;min-width:0;padding:4px 4px 4px 7px}
-.fx-text{cursor:text;border-radius:4px;padding:2px;display:inline-block;max-width:100%}.fx-text:hover{background:var(--accent-soft)}.fx-text:has(textarea){display:block}
+.fx-row{display:flex;align-items:center}.fx-nm{flex:1;min-width:0;padding:1px 2px}
+.fx-text{cursor:text;border:1px solid transparent;border-radius:5px;padding:3px 5px;display:block;width:100%;box-sizing:border-box;overflow-wrap:break-word;white-space:pre-wrap}.fx-text:hover{background:var(--accent-soft)}.fx-text:has(textarea){padding:0;border:0}
 .fx-text textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--accent);border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;box-sizing:border-box}
 .fx-dots{flex:none;font:inherit;color:var(--muted);background:none;border:0;padding:4px 8px 4px 2px;cursor:pointer}.fx-dots:hover{color:var(--ink)}
 .fx-more{border-top:1px solid var(--line);padding:8px 9px 10px;display:flex;flex-direction:column;gap:8px;font-size:13px;cursor:default;align-items:flex-start}.fx-more>label{width:100%;color:var(--muted)}.fx-more select{width:100%}.fx-more p{margin:0}
 #crafterViz .fx-cost{width:46px;flex:none;padding:3px 4px;margin:3px 4px 3px 0;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
 .fx-cost::-webkit-inner-spin-button{display:none}
-.fx-chip small{display:block;font-size:11.5px;color:var(--muted)}
+.fx-chip small{display:block;padding:0 6px 3px;font-size:11.5px;color:var(--muted)}
 .fx-help{margin:0 0 10px;font-size:13px}
 .fx-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
 .fx-comp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
@@ -3221,15 +3221,20 @@ const FX_PLACES = {"": "Not placed", wild: "Wild only", aside: "Set aside"};
 const fxSeed = () => [...CRAFT_EFFECTS.map(e => { const m = e[1].match(/^(.*?)(?: \((.*)\))?$/), d = m[2] || ""; return {id: e[0], name: m[1], desc: d.charAt(0).toUpperCase() + d.slice(1), at: FX_COLLEGES[(FX_CUR[e[0]] || [""])[0]] || "", cost: e[2]}; }),
   ...FX_NEW.split("\n").map(l => { const [c, name, desc, cost] = l.split("|"); return {id: "n-" + name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""), name, desc, at: FX_COLLEGES[c] || "", cost: +cost, isNew: true}; })];
 // the components, as the spell crafter's own dropdowns have them
+const FX_FOCUS = () => ({id: "focus", name: "Sustained focus", note: "With it, the spell ends if the caster is distracted or casts again.", levels: [{id: "focus-0", name: "Not needed", cost: 0}, {id: "focus-1", name: "Needs sustained focus", cost: -1}]});
 const fxcSeed = () => { const L = (id, name, note, levels) => ({id, name, note, levels: levels.map(([n, c], i) => ({id: id + "-" + i, name: n, cost: c}))});
   return [L("mag", "Magnitude", "The tier of its damage, healing or protection; for a space or a volume, its size.", TIERS.map((t, i) => [t, i])),
     L("precision", "Where on the body", "", CRAFT_PRECISION), L("targets", "Targets", "In today's crafter, an effect on a mind or body pays twice beyond a room.", CRAFT_TARGETS),
-    L("range", "Range", "In today's crafter, an effect on a mind or body pays this twice.", CRAFT_RANGE), L("dur", "Duration", "", CRAFT_DUR), L("cert", "Certainty", "", CRAFT_CERT),
-    L("bind", "Binding", "", CRAFT_BIND), L("cast", "Casting time", "", CRAFT_CAST), L("lang", "Languages", "More languages make it easier to cast, fewer make it harder.", CRAFT_LANG.map(([v, n]) => [n, v ? -v : 0]))]; };
+    L("range", "Range", "Paid twice when the spell targets a mind or body.", CRAFT_RANGE), L("dur", "Duration", "", CRAFT_DUR), L("cert", "Certainty", "", CRAFT_CERT),
+    L("bind", "Binding", "", CRAFT_BIND), L("cast", "Casting time", "", CRAFT_CAST), FX_FOCUS(), L("lang", "Languages", "More languages make it easier to cast, fewer make it harder.", CRAFT_LANG.map(([v, n]) => [n, v ? -v : 0]))]; };
 let fxSeeded = null, fxcSeeded = null, fxSel = null, fxView = "board", fxUndo = [], fxFor = null, fxcFor = null, fxDrag = null; const fxFull = new Set();
 const fxCost = e => { if (Number.isInteger(e.cost)) return e.cost; const d = (fxSeeded || (fxSeeded = fxSeed())).find(x => x.id === e.id); return d ? d.cost : 0; }; // effects saved before costs take the list's
 const fxAll = () => lib.effects || fxSeeded || (fxSeeded = fxSeed());
-const fxComps = () => lib.components || fxcSeeded || (fxcSeeded = fxcSeed());
+// components saved before sustained focus became one (owner, 2026-12-29) gain it once; deleting it afterwards sticks
+function fxcFix(){ const C = lib.components; if (!C || lib.componentsRev) return; lib.componentsRev = 1;
+  if (!C.some(c => c.id === "focus")){ const i = C.findIndex(c => c.id === "lang"); C.splice(i < 0 ? C.length : i, 0, FX_FOCUS()); }
+  const r = C.find(c => c.id === "range"); if (r && r.note === "In today's crafter, an effect on a mind or body pays this twice.") r.note = "Paid twice when the spell targets a mind or body."; }
+const fxComps = () => (fxcFix(), lib.components) || fxcSeeded || (fxcSeeded = fxcSeed());
 const fxAllows = (e, id) => !(e.off || []).includes(id);
 const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components){ fxFor = lib.effects; fxcFor = lib.components; fxUndo = []; } }; // another library was loaded: nothing to undo
 const fxSnap = () => { fxFresh(); fxUndo.push({e: lib.effects && clone(lib.effects), c: lib.components && clone(lib.components)}); if (fxUndo.length > 100) fxUndo.shift(); };
@@ -3244,7 +3249,7 @@ function fxChange(L, wording){ // a wording change updates its card in place, so
   L.forEach(([id, f]) => document.querySelectorAll("#fxBody [data-fxtext]").forEach(b => { const [k, i] = b.dataset.fxtext.split("|"); if (i !== id) return; if (f[k] != null) b.textContent = f[k] || "Add a description"; if (k === "name" && f.desc != null) b.title = f.desc; }));
   L.forEach(([id]) => document.querySelectorAll("#fxBody [data-fxcost]").forEach(b => { if (b.dataset.fxcost === id) b.value = fxCost(lib.effects.find(x => x.id === id)); })); }
 // changes to the components: f edits lib.components
-function fxcChange(f, wording){ fxSnap(); if (!lib.components) lib.components = clone(fxComps()); f(lib.components); fxSaved(); if (!wording){ fxDraw(); } }
+function fxcChange(f, wording){ fxSnap(); if (!lib.components){ lib.components = clone(fxComps()); lib.componentsRev = 1; } f(lib.components); fxSaved(); if (!wording){ fxDraw(); } }
 // allow or bar a component for some effects
 const fxAllow = (ids, comp, on) => fxChange(ids.map(id => { const e = fxAll().find(x => x.id === id), off = (e.off || []).filter(x => x !== comp && fxComps().some(c => c.id === x)); if (!on) off.push(comp); return [id, {off}]; }));
 const fxPut = (id, at) => { const e = fxAll().find(x => x.id === id); if (e && fxAt(e) !== at) fxChange([[id, {at}]]); };
@@ -3305,9 +3310,9 @@ function fxDraw(){
 const fxOpen = id => { fxSel = id; fxDraw(); };
 // edit a name or description where it stands: Enter or clicking away keeps it, Escape doesn't
 function fxEdit(b){ const [k, id] = b.dataset.fxtext.split("|"), e = fxAll().find(x => x.id === id); if (!e || b.querySelector("textarea")) return; const old = e[k] || "", card = b.closest(".fx-chip"); let done = false;
-  if (card) card.draggable = false; const t = document.createElement("textarea"); t.value = old; t.rows = 1; t.maxLength = k === "name" ? 90 : 240; t.setAttribute("aria-label", k === "name" ? "Effect name" : "What it does");
-  const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }; b.textContent = ""; b.classList.remove("faint"); b.append(t); fit(); t.focus(); t.select(); t.oninput = fit;
-  const end = keep => { if (done) return; done = true; const v = t.value.replace(/\s+/g, " ").trim(); if (card) card.draggable = true;
+  if (card) card.draggable = false; const t = document.createElement("textarea"); t.value = old; t.rows = 1; t.maxLength = k === "name" ? 90 : 240; const R = b.getBoundingClientRect(); b.style.width = R.width + "px"; t.setAttribute("aria-label", k === "name" ? "Effect name" : "What it does");
+  const fit = () => { t.style.height = "auto"; const h = t.scrollHeight + 2; t.style.height = (h <= R.height + 1 ? R.height : h) + "px"; }; b.textContent = ""; b.classList.remove("faint"); b.append(t); fit(); t.focus(); t.select(); t.oninput = fit;
+  const end = keep => { if (done) return; done = true; b.style.width = ""; const v = t.value.replace(/\s+/g, " ").trim(); if (card) card.draggable = true;
     b.textContent = old || "Add a description"; b.classList.toggle("faint", !(keep ? v : old)); if (keep && v !== old && (v || k === "desc")) fxChange([[id, {[k]: v}]], true); };
   t.onblur = () => end(true); t.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter"){ ev.preventDefault(); end(true); b.focus(); } else if (ev.key === "Escape"){ end(false); b.focus(); } }; }
 { const V = $("#crafterViz"), over = z => { V.querySelectorAll(".fx-over").forEach(x => x.classList.remove("fx-over")); if (z) z.classList.add("fx-over"); };
@@ -6669,7 +6674,7 @@ function snapshot(){
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
     colleges:lib.colleges,
-    components:lib.components, // the Spell Crafter's components, their levels and costs; absent until the owner first changes one
+    components:lib.components, componentsRev:lib.components ? 1 : undefined, // the Spell Crafter's components, their levels and costs; absent until the owner first changes one
     effects:lib.effects, // the Spell Crafter's sorted effects; absent until the owner first sorts one
     cultures:lib.cultures,
     cultureDials:lib.cultureDials, warDials:!!lib.warDials,
@@ -6699,7 +6704,7 @@ function applySnapshot(d){
     if (d.habitatMult && typeof d.habitatMult === "object") lib.habitatMult = d.habitatMult; // older files lack it: keep this browser's
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
-    lib.effects = Array.isArray(d.effects) ? d.effects : undefined; lib.components = Array.isArray(d.components) ? d.components : undefined;
+    lib.effects = Array.isArray(d.effects) ? d.effects : undefined; lib.components = Array.isArray(d.components) ? d.components : undefined; lib.componentsRev = d.componentsRev; fxcFix();
     lib.cultureDials = Array.isArray(d.cultureDials) ? d.cultureDials : []; lib.warDials = !!d.warDials;
     if (Array.isArray(d.simDrivers)) lib.simDrivers = d.simDrivers; else delete lib.simDrivers; // folded into the dials by cleanLib
     lib.monsters = Array.isArray(d.monsters) ? d.monsters : [];
