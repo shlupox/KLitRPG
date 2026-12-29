@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T22:23:02.198Z",
+  "savedAt": "2026-12-29T22:55:24.013Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8178,7 +8178,7 @@
     {
       "id": "targets",
       "name": "Targets",
-      "note": "In today's crafter, an effect on a mind or body pays twice beyond a room.",
+      "note": "",
       "levels": [
         {
           "id": "targets-0",
@@ -8210,7 +8210,7 @@
     {
       "id": "range",
       "name": "Range",
-      "note": "In today's crafter, an effect on a mind or body pays this twice.",
+      "note": "",
       "levels": [
         {
           "id": "range-0",
@@ -8241,6 +8241,48 @@
           "id": "range-5",
           "name": "Anywhere: a place or person you can't see",
           "cost": 8
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "name": "Moving target",
+      "note": "The caster can hit a target of the chosen size moving up to this fast.",
+      "levels": [
+        {
+          "id": "speed-0",
+          "name": "Still, or barely moving",
+          "cost": 0
+        },
+        {
+          "id": "speed-1",
+          "name": "Walking",
+          "cost": 1
+        },
+        {
+          "id": "speed-2",
+          "name": "Running, or dodging in a fight",
+          "cost": 2
+        },
+        {
+          "id": "speed-3",
+          "name": "A galloping horse, or a bird in flight",
+          "cost": 3
+        },
+        {
+          "id": "speed-4",
+          "name": "A diving falcon, or a thrown spear",
+          "cost": 4
+        },
+        {
+          "id": "speed-5",
+          "name": "An arrow in flight",
+          "cost": 5
+        },
+        {
+          "id": "speed-6",
+          "name": "Faster than the eye can follow",
+          "cost": 7
         }
       ]
     },
@@ -8353,6 +8395,23 @@
       ]
     },
     {
+      "id": "focus",
+      "name": "Sustained focus",
+      "note": "With it, the spell ends if the caster is distracted or casts again.",
+      "levels": [
+        {
+          "id": "focus-0",
+          "name": "Not needed",
+          "cost": 0
+        },
+        {
+          "id": "focus-1",
+          "name": "Needs sustained focus",
+          "cost": -1
+        }
+      ]
+    },
+    {
       "id": "lang",
       "name": "Languages",
       "note": "More languages make it easier to cast, fewer make it harder.",
@@ -8384,6 +8443,17 @@
         }
       ]
     }
+  ],
+  "componentsRev": 2,
+  "tierPoints": [
+    0,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    14
   ],
   "effects": [
     {
