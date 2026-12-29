@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:56:26.068Z",
+  "savedAt": "2026-12-29T23:56:33.134Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8406,7 +8406,7 @@
       "levels": [
         {
           "id": "cert-0",
-          "name": "Can be dodged",
+          "name": "0%",
           "cost": 0
         },
         {
