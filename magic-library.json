@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:55:01.934Z",
+  "savedAt": "2026-12-29T23:55:16.583Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8406,7 +8406,7 @@
       "levels": [
         {
           "id": "cert-0",
-          "name": "Can be resisted, dodged or blocked",
+          "name": "Can be dodged",
           "cost": 0
         },
         {
@@ -8418,6 +8418,11 @@
           "id": "cert-2",
           "name": "Can't be resisted",
           "cost": 3
+        },
+        {
+          "id": "lv-my9d5u7wcg8",
+          "name": "New level",
+          "cost": 4
         }
       ]
     },
