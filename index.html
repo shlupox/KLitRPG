@@ -1102,20 +1102,34 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .fx-d{font-size:12.5px;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.fx-d.full{display:block}
 .fx-chips{display:flex;flex-direction:column;gap:5px;flex:1;min-height:40px}
 .fx-tray .fx-chips{flex-direction:row;flex-wrap:wrap;margin-top:8px}
-.fx-chip{background:var(--panel);color:var(--ink);border:1px solid var(--panel);border-radius:7px;line-height:1.25;display:flex;align-items:center;cursor:grab}
-.fx-chip button{flex:1;min-width:0;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:6px 9px;cursor:inherit}
+.fx-chip{background:var(--panel);color:var(--ink);border:1px solid var(--panel);border-radius:7px;line-height:1.25;cursor:grab}
+.fx-row{display:flex;align-items:center}.fx-nm{flex:1;min-width:0;padding:4px 4px 4px 7px}
+.fx-text{cursor:text;border-radius:4px;padding:2px;display:inline-block;max-width:100%}.fx-text:hover{background:var(--accent-soft)}.fx-text:has(textarea){display:block}
+.fx-text textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--accent);border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;box-sizing:border-box}
+.fx-dots{flex:none;font:inherit;color:var(--muted);background:none;border:0;padding:4px 8px 4px 2px;cursor:pointer}.fx-dots:hover{color:var(--ink)}
+.fx-more{border-top:1px solid var(--line);padding:8px 9px 10px;display:flex;flex-direction:column;gap:8px;font-size:13px;cursor:default;align-items:flex-start}.fx-more>label{width:100%;color:var(--muted)}.fx-more select{width:100%}.fx-more p{margin:0}
 #crafterViz .fx-cost{width:46px;flex:none;padding:3px 4px;margin:3px 4px 3px 0;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
 .fx-cost::-webkit-inner-spin-button{display:none}
+.fx-chip small{display:block;font-size:11.5px;color:var(--muted)}
+.fx-help{margin:0 0 10px;font-size:13px}
+.fx-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.fx-comp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.fx-comp input,.fx-comp textarea{width:100%}
+.fx-comp textarea{display:block;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;resize:none;field-sizing:content;box-sizing:border-box}.fx-comphead{display:flex;gap:8px;margin-bottom:6px}#crafterViz .fx-cn{font-weight:600;font-size:16px}
+.fx-comp table{width:100%;border-collapse:collapse;margin:8px 0}.fx-comp th{font-weight:500;font-size:12px;color:var(--muted);text-align:left}.fx-comp td{padding:2px 6px 2px 0}.fx-comp td:first-child{width:100%}
+#crafterViz .fx-comp .fx-cost{width:50px;margin:0;padding:6px 4px}.fx-lb{white-space:nowrap}.fx-lb .linkbtn{padding:4px 6px}.fx-lb .linkbtn:disabled{opacity:.3}
+.fx-off{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.fx-off span{color:var(--muted);width:100%}.fx-off label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}.fx-grid input,.fx-off input{width:auto}
+.fx-grid{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px}.fx-grid table{border-collapse:separate;border-spacing:0;width:100%}
+.fx-grid th,.fx-grid td{border-bottom:1px solid var(--line);padding:0 8px;text-align:center;font-weight:400;font-size:13px;height:32px}.fx-grid tr>th:first-child{text-align:left;position:sticky;left:0;background:var(--panel);min-width:150px}
+.fx-grid thead th{position:sticky;top:0;background:var(--panel);z-index:1;font-weight:600;padding:8px;vertical-align:bottom}.fx-grid thead th:first-child{z-index:2}
+.fx-grid td label{display:block;padding:6px;cursor:pointer}.fx-g td,.fx-grid .fx-g>th:first-child{background:var(--bg);font-weight:600}
 .fx-tray .fx-chip{border-color:var(--line2)}
 .fx-chip.sel{outline:3px solid var(--accent);outline-offset:1px}.fx-school .fx-chip.sel{outline-color:#fff}
 .fx-over{outline:3px dashed currentColor;outline-offset:2px}
 .fx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.fx-ed{position:sticky;bottom:0;z-index:20;background:var(--panel);border:1px solid var(--line2);border-top:3px solid var(--accent);border-radius:10px;padding:12px;box-shadow:0 -6px 24px rgb(0 0 0/.2)}
-.fx-f{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px}
+.fx-tray .fx-chip.sel{width:min(100%,340px)}
 .fx-btns{display:flex;flex-wrap:wrap;gap:8px}.fx-btns .spacer{flex:1}
-.fx-ed input,.fx-ed select{width:100%}
 #crafterViz input,#crafterViz select{padding:6px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)}
-@media(max-width:700px){.fx-f{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -3076,7 +3090,8 @@ $("#skillRulesBody").addEventListener("change", e => {
 
 // ---------------- Library → Magic → Spell Crafter: which school and college each effect belongs to (owner, 2026-12-29) ----------------
 // Each school's effects are its own; an effect goes to one college, or is Wild only, or set aside. lib.effects holds them once the owner
-// changes one: [{id, name, desc, at, cost, isNew, gone}], `at` a college's id, "wild", "aside" or "" (not placed), `cost` its base cost in points.
+// changes one: [{id, name, desc, at, cost, off, isNew, gone}], `at` a college's id, "wild", "aside" or "" (not placed), `cost` its base cost in points, `off` the ids of the components that can't
+// improve it (owner, 2026-12-29: every effect takes every component unless limited). lib.components: [{id, name, note, levels: [{id, name, cost}]}].
 // Until then the list below is shown, with Claude's suggestions. The crafter in each spell still uses CRAFT_EFFECTS.
 const FX_COLLEGES = {"purging": "college-mxmneozolvy", "shield": "college-mxmneozqwt6", "sanctum": "college-my8x1hgs8di", "accumulation": "college-my8x6976l15", "animation": "college-mxmneozpmzt", "surfacing": "college-mxmneozp70k", "exportation": "college-mxmneozrmw2", "artificing": "college-my8x0pfz8f3", "aquatics": "college-mxmneozn98c", "arcana": "college-mxmneozprk6", "pyromancy": "college-mxmneozpjes", "weatherwork": "college-my8wzww7162", "death": "college-mxmneozmqle", "life": "college-mxmneoznq9k", "neuromancy": "college-my8wy4npd15", "telepathy": "college-my8wyfwsn0g", "absolutes": "college-mxmneoznc93", "latents": "college-mxmneozpzl1", "impartation": "college-my8wwuletnx", "intuition": "college-my8wx4ocij0"};
 // today's effects: [suggested college, why]
@@ -3205,78 +3220,125 @@ intuition|Read an object's past|Learn a thing's history and who has held it|1`;
 const FX_PLACES = {"": "Not placed", wild: "Wild only", aside: "Set aside"};
 const fxSeed = () => [...CRAFT_EFFECTS.map(e => { const m = e[1].match(/^(.*?)(?: \((.*)\))?$/), d = m[2] || ""; return {id: e[0], name: m[1], desc: d.charAt(0).toUpperCase() + d.slice(1), at: FX_COLLEGES[(FX_CUR[e[0]] || [""])[0]] || "", cost: e[2]}; }),
   ...FX_NEW.split("\n").map(l => { const [c, name, desc, cost] = l.split("|"); return {id: "n-" + name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""), name, desc, at: FX_COLLEGES[c] || "", cost: +cost, isNew: true}; })];
-let fxSeeded = null, fxSel = null, fxList = false, fxUndo = [], fxFor = null, fxDrag = null; const fxFull = new Set();
+// the components, as the spell crafter's own dropdowns have them
+const fxcSeed = () => { const L = (id, name, note, levels) => ({id, name, note, levels: levels.map(([n, c], i) => ({id: id + "-" + i, name: n, cost: c}))});
+  return [L("mag", "Magnitude", "The tier of its damage, healing or protection; for a space or a volume, its size.", TIERS.map((t, i) => [t, i])),
+    L("precision", "Where on the body", "", CRAFT_PRECISION), L("targets", "Targets", "In today's crafter, an effect on a mind or body pays twice beyond a room.", CRAFT_TARGETS),
+    L("range", "Range", "In today's crafter, an effect on a mind or body pays this twice.", CRAFT_RANGE), L("dur", "Duration", "", CRAFT_DUR), L("cert", "Certainty", "", CRAFT_CERT),
+    L("bind", "Binding", "", CRAFT_BIND), L("cast", "Casting time", "", CRAFT_CAST), L("lang", "Languages", "More languages make it easier to cast, fewer make it harder.", CRAFT_LANG.map(([v, n]) => [n, v ? -v : 0]))]; };
+let fxSeeded = null, fxcSeeded = null, fxSel = null, fxView = "board", fxUndo = [], fxFor = null, fxcFor = null, fxDrag = null; const fxFull = new Set();
 const fxCost = e => { if (Number.isInteger(e.cost)) return e.cost; const d = (fxSeeded || (fxSeeded = fxSeed())).find(x => x.id === e.id); return d ? d.cost : 0; }; // effects saved before costs take the list's
 const fxAll = () => lib.effects || fxSeeded || (fxSeeded = fxSeed());
+const fxComps = () => lib.components || fxcSeeded || (fxcSeeded = fxcSeed());
+const fxAllows = (e, id) => !(e.off || []).includes(id);
+const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components){ fxFor = lib.effects; fxcFor = lib.components; fxUndo = []; } }; // another library was loaded: nothing to undo
+const fxSnap = () => { fxFresh(); fxUndo.push({e: lib.effects && clone(lib.effects), c: lib.components && clone(lib.components)}); if (fxUndo.length > 100) fxUndo.shift(); };
+const fxSaved = () => { fxFor = lib.effects; fxcFor = lib.components; saveLib(); $('#crafterViz [data-fx="undo"]').disabled = !fxUndo.length; };
 const fxAt = e => e.at in FX_PLACES ? e.at : collegeById(e.at) ? e.at : ""; // a deleted college's effects are not placed
 const fxPlace = at => { if (at in FX_PLACES) return FX_PLACES[at]; const c = collegeById(at), sc = c && curSystem().schools.find(s => s.id === c.schoolId); return `${sc ? sc.name + " / " : ""}${c ? c.name || "Unnamed college" : ""}`; };
 // every change goes through here: L = [[effect id, fields]], an unknown id adds one
 function fxChange(L, wording){ // a wording change updates its card in place, so a click that ends the edit isn't lost
-  if (!L.length) return; if (!lib.effects) lib.effects = clone(fxAll()); if (fxFor !== lib.effects){ fxFor = lib.effects; fxUndo = []; }
-  fxUndo.push(clone(lib.effects)); if (fxUndo.length > 100) fxUndo.shift();
+  if (!L.length) return; fxSnap(); if (!lib.effects) lib.effects = clone(fxAll());
   for (const [id, f] of L){ let e = lib.effects.find(x => x.id === id); if (!e) lib.effects.push(e = {id, name: "New effect", desc: "", at: "", cost: 0, isNew: true}); Object.assign(e, f); delete e.ok; }
-  saveLib(); if (!wording){ fxDraw(); fxSync(); return; }
-  L.forEach(([id, f]) => document.querySelectorAll("#fxBody [data-fxid]").forEach(b => { if (b.dataset.fxid !== id) return; if (f.name) (b.querySelector("span") || b).textContent = f.name; if (f.desc != null) b.title = f.desc; }));
-  L.forEach(([id]) => document.querySelectorAll("#fxBody [data-fxcost]").forEach(b => { if (b.dataset.fxcost === id) b.value = fxCost(lib.effects.find(x => x.id === id)); }));
-  $('#crafterViz [data-fx="undo"]').disabled = false; }
+  fxSaved(); if (!wording){ fxDraw(); return; }
+  L.forEach(([id, f]) => document.querySelectorAll("#fxBody [data-fxtext]").forEach(b => { const [k, i] = b.dataset.fxtext.split("|"); if (i !== id) return; if (f[k] != null) b.textContent = f[k] || "Add a description"; if (k === "name" && f.desc != null) b.title = f.desc; }));
+  L.forEach(([id]) => document.querySelectorAll("#fxBody [data-fxcost]").forEach(b => { if (b.dataset.fxcost === id) b.value = fxCost(lib.effects.find(x => x.id === id)); })); }
+// changes to the components: f edits lib.components
+function fxcChange(f, wording){ fxSnap(); if (!lib.components) lib.components = clone(fxComps()); f(lib.components); fxSaved(); if (!wording){ fxDraw(); } }
+// allow or bar a component for some effects
+const fxAllow = (ids, comp, on) => fxChange(ids.map(id => { const e = fxAll().find(x => x.id === id), off = (e.off || []).filter(x => x !== comp && fxComps().some(c => c.id === x)); if (!on) off.push(comp); return [id, {off}]; }));
 const fxPut = (id, at) => { const e = fxAll().find(x => x.id === id); if (e && fxAt(e) !== at) fxChange([[id, {at}]]); };
 function renderCrafterViz(){
   const el = $("#crafterViz"); el.hidden = libView !== "crafter"; if (el.hidden) return;
-  if (!el.firstChild) el.innerHTML = `<div class="vizbar"><h2>Spell Crafter</h2><span class="faint" style="font-size:13px">give every effect one school and one college: drag a card, or click it and choose. The number on each card is the effect's base cost.</span></div>
-    <div class="fx-bar"><button class="btn small" data-fx="board">Board</button><button class="btn small" data-fx="list">Current effects</button>
+  if (!el.firstChild) el.innerHTML = `<div class="vizbar"><h2>Spell Crafter</h2><span class="faint" style="font-size:13px">effects say what a spell does; components improve it. Click a name or a cost to edit it, drag a card to move it, ⋯ for the rest.</span></div>
+    <div class="fx-bar"><button class="btn small" data-fx="board">Board</button><button class="btn small" data-fx="comps">Components</button><button class="btn small" data-fx="limits">Limits</button><button class="btn small" data-fx="list">Current effects</button>
       <input type="search" id="fxQ" placeholder="Find an effect" aria-label="Find an effect">
       <select id="fxShow" aria-label="Which effects to show"><option value="">All effects</option><option value="cur">Current only</option><option value="new">New only</option></select>
       <button class="btn small" data-fx="undo">Undo</button><button class="btn small primary" data-fx="add">+ Effect</button></div>
-    <div class="fx-stat" id="fxStat" aria-live="polite"></div><div id="fxBody"></div><div class="fx-ed" id="fxEd" hidden></div>`;
-  fxDraw(); if (!fxSel || !$("#fxEd").contains(document.activeElement)) fxOpen(fxSel);
+    <div class="fx-stat" id="fxStat" aria-live="polite"></div><div id="fxBody"></div>`;
+  fxDraw();
 }
 const fxHit = e => { const q = $("#fxQ").value.trim().toLowerCase(), w = $("#fxShow").value;
   return !e.gone && (!q || (e.name + " " + (e.desc || "")).toLowerCase().includes(q)) && (!w || (w === "cur" ? !e.isNew : e.isNew)); };
 function fxDraw(){
-  if (libView !== "crafter" || !$("#fxBody")) return; if (fxFor !== lib.effects){ fxFor = lib.effects; fxUndo = []; }
+  if (libView !== "crafter" || !$("#fxBody")) return; fxFresh();
   const sys = curSystem(), all = fxAll().filter(e => !e.gone), A = all.filter(fxHit), at = k => A.filter(e => fxAt(e) === k);
   const cost = e => `<input type="number" class="fx-cost" min="0" step="1" inputmode="numeric" value="${fxCost(e)}" data-fxcost="${esc(e.id)}" aria-label="Base cost of ${esc(e.name)}" title="Base cost">`;
-  const chip = e => `<div class="fx-chip${fxSel === e.id ? " sel" : ""}" draggable="true" data-fxcard="${esc(e.id)}"><button type="button" data-fxid="${esc(e.id)}" title="${esc(e.desc)}"><span>${esc(e.name)}</span></button>${cost(e)}</div>`;
+  const comps = fxComps(), barred = e => comps.filter(c => !fxAllows(e, c.id)).map(c => c.name).join(", ");
+  // text edited where it stands: a click turns it into a field (fxEdit)
+  const text = (e, k) => `<span class="fx-text${e[k] ? "" : " faint"}" role="button" tabindex="0" data-fxtext="${k}|${esc(e.id)}" ${k === "name" ? `title="${esc(e.desc)}"` : ""}>${esc(e[k] || "Add a description")}</span>`;
+  const opt = (v, t, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
+  // the rest of an effect, opened inside its card
+  const more = e => `<div class="fx-more">${text(e, "desc")}
+      <label>School and college<select data-fxto="${esc(e.id)}">${opt("", FX_PLACES[""], fxAt(e))}${sys.schools.map(s => `<optgroup label="${esc(s.name)}">${collegesOf(sys.id, s.id).map(c => opt(c.id, c.name || "Unnamed college", fxAt(e))).join("")}</optgroup>`).join("")}<optgroup label="Elsewhere">${opt("wild", "Wild only", fxAt(e))}${opt("aside", "Set aside", fxAt(e))}</optgroup></select></label>
+      <div class="fx-off"><span>Can be improved by</span>${comps.map(c => `<label><input type="checkbox" data-fxone="${esc(e.id)}" data-fxc="${esc(c.id)}" ${fxAllows(e, c.id) ? "checked" : ""}> ${esc(c.name)}</label>`).join("")}</div>
+      ${(FX_CUR[e.id] || [])[1] ? `<p class="faint">${esc(FX_CUR[e.id][1])}</p>` : ""}${e.isNew ? `<button type="button" class="linkbtn" data-fxdel="${esc(e.id)}">Delete effect</button>` : ""}</div>`;
+  const chip = e => { const o = fxSel === e.id; return `<div class="fx-chip${o ? " sel" : ""}" draggable="true" data-fxcard="${esc(e.id)}"><div class="fx-row"><div class="fx-nm">${text(e, "name")}${!o && barred(e) ? `<small>no ${esc(barred(e).toLowerCase())}</small>` : ""}</div>${cost(e)}<button type="button" class="fx-dots" data-fxid="${esc(e.id)}" aria-expanded="${o}" aria-label="More on ${esc(e.name)}" title="Description, college and components">⋯</button></div>${o ? more(e) : ""}</div>`; };
   const chips = k => `<div class="fx-chips">${at(k).map(chip).join("")}</div>`;
-  if (fxList){ const use = {}; lib.spells.forEach(sp => { if (sp.craft){ const k = craftOf(sp).effect; use[k] = (use[k] || 0) + 1; } });
-    $("#fxBody").innerHTML = `<div style="overflow-x:auto"><table class="mtab" style="width:100%"><thead><tr><th>Effect</th><th>Base cost</th><th>Spells</th><th>Goes to</th></tr></thead><tbody>${A.filter(e => !e.isNew).map(e => `<tr><td><button type="button" class="linkbtn" data-fxid="${esc(e.id)}">${esc(e.name)}</button>${e.desc ? `<div class="faint">${esc(e.desc)}</div>` : ""}</td><td>${cost(e)}</td><td>${use[e.id] || 0}</td><td>${esc(fxPlace(fxAt(e)))}</td></tr>`).join("")}</tbody></table></div>`; }
-  else $("#fxBody").innerHTML = `<div class="fx-tray" data-fxdrop=""><div class="fx-top"><h3>Not placed</h3><p>Effects without a college. Click one to see why.</p></div>${chips("")}</div>` +
+  if (fxView === "comps") $("#fxBody").innerHTML = `<p class="faint fx-help">Each component improves an effect. A level's cost is added to the effect's base cost; a negative cost makes the spell cheaper.</p><div class="fx-comps">${comps.map(c => { const n = all.filter(e => fxAllows(e, c.id)).length;
+      return `<div class="fx-comp"><div class="fx-comphead"><input class="fx-cn" data-fxcn="${esc(c.id)}" value="${esc(c.name)}" maxlength="60" aria-label="Component name"><button type="button" class="btn small ghost" data-fxcdel="${esc(c.id)}">Delete</button></div>
+        <textarea rows="1" data-fxcnote="${esc(c.id)}" maxlength="240" placeholder="Note" aria-label="Note on ${esc(c.name)}">${esc(c.note || "")}</textarea>
+        <table><thead><tr><th>Level</th><th>Cost</th><th></th></tr></thead><tbody>${c.levels.map((l, i) => `<tr><td><textarea rows="1" data-fxln="${esc(c.id)}|${esc(l.id)}" maxlength="140" aria-label="Level ${i + 1} of ${esc(c.name)}">${esc(l.name)}</textarea></td>
+          <td><input type="number" step="1" class="fx-cost" data-fxlc="${esc(c.id)}|${esc(l.id)}" value="${+l.cost || 0}" aria-label="Cost of ${esc(l.name)}"></td>
+          <td class="fx-lb"><button type="button" class="linkbtn" data-fxlup="${esc(c.id)}|${esc(l.id)}" ${i ? "" : "disabled"} title="Move up" aria-label="Move ${esc(l.name)} up">↑</button><button type="button" class="linkbtn" data-fxldel="${esc(c.id)}|${esc(l.id)}" title="Remove this level" aria-label="Remove ${esc(l.name)}">×</button></td></tr>`).join("")}</tbody></table>
+        <div class="fx-btns"><button type="button" class="btn small" data-fxladd="${esc(c.id)}">+ Level</button><span class="spacer"></span><button type="button" class="linkbtn" data-fx="limits">${n === all.length ? "Every effect can use it" : `${n} of ${all.length} effects can use it`}</button></div></div>`; }).join("")}</div>
+      <button type="button" class="btn small primary" data-fx="addcomp" style="margin-top:12px">+ Component</button>`;
+  else if (fxView === "limits"){ const G = [["", "Not placed"], ...sys.schools.flatMap(s => collegesOf(sys.id, s.id).map(c => [c.id, `${s.name} / ${c.name || "Unnamed college"}`, s.id])), ["wild", "Wild only"]].map(([k, n, sc]) => ({k, n, sc, L: at(k)})).filter(g => g.L.length), shown = G.flatMap(g => g.L);
+    const box = (L, c, attr, label) => { const n = L.filter(e => fxAllows(e, c.id)).length; return `<td><label><input type="checkbox" ${attr}="${esc(c.id)}" ${L.length && n === L.length ? "checked" : ""} ${n && n < L.length ? "data-part" : ""} aria-label="${esc(label)}: ${esc(c.name)}"></label></td>`; };
+    const Y = $("#fxBody .fx-grid"), top = Y ? [Y.scrollTop, Y.scrollLeft] : [0, 0];
+    $("#fxBody").innerHTML = `<p class="faint fx-help">Every effect can be improved by every component. Untick the ones that make no sense. A college's row, or the top row, changes all of its effects at once.</p><div class="fx-grid"><table><thead><tr><th>Effect</th>${comps.map(c => `<th>${esc(c.name)}</th>`).join("")}</tr></thead><tbody>
+      <tr class="fx-g"><th>All shown (${shown.length})</th>${comps.map(c => box(shown, c, 'data-fxgrp="*" data-fxc', "All shown")).join("")}</tr>
+      ${G.map(g => `<tr class="fx-g"><th>${g.sc ? `<i class="sp-dot" style="background:${spSchoolCol(g.sc)}"></i> ` : ""}${esc(g.n)}</th>${comps.map(c => box(g.L, c, `data-fxgrp="${esc(g.k)}" data-fxc`, g.n)).join("")}</tr>` +
+        g.L.map(e => `<tr><th>${text(e, "name")}</th>${comps.map(c => box([e], c, `data-fxone="${esc(e.id)}" data-fxc`, e.name)).join("")}</tr>`).join("")).join("")}</tbody></table></div>`;
+    document.querySelectorAll("#fxBody [data-part]").forEach(b => b.indeterminate = true); const Z = $("#fxBody .fx-grid"); Z.scrollTop = top[0]; Z.scrollLeft = top[1]; }
+  else if (fxView === "list"){ const use = {}; lib.spells.forEach(sp => { if (sp.craft){ const k = craftOf(sp).effect; use[k] = (use[k] || 0) + 1; } });
+    $("#fxBody").innerHTML = `<div style="overflow-x:auto"><table class="mtab" style="width:100%"><thead><tr><th>Effect</th><th>Base cost</th><th>Spells</th><th>Goes to</th></tr></thead><tbody>${A.filter(e => !e.isNew).map(e => `<tr><td>${text(e, "name")}<div style="font-size:13px">${text(e, "desc")}</div></td><td>${cost(e)}</td><td>${use[e.id] || 0}</td><td>${esc(fxPlace(fxAt(e)))}</td></tr>`).join("")}</tbody></table></div>`; }
+  else $("#fxBody").innerHTML = `<div class="fx-tray" data-fxdrop=""><div class="fx-top"><h3>Not placed</h3><p>Effects without a college. Open one with ⋯ to see why.</p></div>${chips("")}</div>` +
     sys.schools.map(s => { const cols = collegesOf(sys.id, s.id);
       return `<div class="fx-school" style="background:color-mix(in srgb,${spSchoolCol(s.id)} 52%,#14101c)"><div class="fx-top"><h3>${esc(s.name)}</h3><p>${esc(s.desc || "")}</p></div>
         <div class="fx-cols">${cols.map(c => `<div class="fx-col" data-fxdrop="${esc(c.id)}"><h4>${esc(c.name || "Unnamed college")}</h4><p class="fx-d${fxFull.has(c.id) ? " full" : ""}" data-fxd="${esc(c.id)}" title="Click for all of it">${esc(c.desc || "")}</p>${chips(c.id)}</div>`).join("") || `<p>No colleges yet. Add them under Schools.</p>`}</div></div>`; }).join("") +
     `<div class="fx-two"><div class="fx-tray" data-fxdrop="wild"><h3>Wild only</h3><p class="faint">Effects no school teaches. A wild spell belongs to the one character who discovers it, and can borrow from any school.</p>${chips("wild")}</div>
       <div class="fx-tray" data-fxdrop="aside"><h3>Set aside</h3><p class="faint">Effects the new system won't use.</p>${chips("aside")}</div></div>`;
-  $("#fxStat").innerHTML = `<span>${all.length} effects</span><span>${all.filter(e => !fxAt(e)).length} not placed</span>`;
-  const V = $("#crafterViz"); V.querySelector('[data-fx="undo"]').disabled = !fxUndo.length; V.querySelector('[data-fx="board"]').classList.toggle("on", !fxList); V.querySelector('[data-fx="list"]').classList.toggle("on", fxList); }
-function fxOpen(id){
-  const e = id && fxAll().find(x => x.id === id && !x.gone), ed = $("#fxEd"); fxSel = e ? id : null; ed.hidden = !e;
-  document.querySelectorAll("#fxBody .fx-chip").forEach(b => b.classList.toggle("sel", b.dataset.fxcard === fxSel)); if (!e){ ed.innerHTML = ""; return; }
-  const sys = curSystem(), opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
-  ed.innerHTML = `<div class="fx-f"><label class="f">Effect<input id="fxName" maxlength="90" value="${esc(e.name)}"></label><label class="f">What it does<input id="fxDesc" maxlength="240" value="${esc(e.desc || "")}"></label>
-      <label class="f">School and college<select id="fxTo">${opt("", FX_PLACES[""])}${sys.schools.map(s => `<optgroup label="${esc(s.name)}">${collegesOf(sys.id, s.id).map(c => opt(c.id, c.name || "Unnamed college")).join("")}</optgroup>`).join("")}<optgroup label="Elsewhere">${opt("wild", "Wild only")}${opt("aside", "Set aside")}</optgroup></select></label></div>
-    <p class="faint" id="fxWhy" style="margin:8px 0"></p>
-    <div class="fx-btns"><button class="btn small" data-fx="wild">Wild only</button><button class="btn small" data-fx="aside">Set aside</button>${e.isNew ? `<button class="btn small" data-fx="del">Delete</button>` : ""}<span class="spacer"></span><button class="btn small" data-fx="close">Close</button></div>`;
-  fxSync(); }
-function fxSync(){ const e = fxSel && fxAll().find(x => x.id === fxSel); if (!e || !$("#fxTo")) return; $("#fxTo").value = fxAt(e);
-  $("#fxWhy").textContent = (FX_CUR[e.id] || [])[1] || ""; }
+  $("#fxStat").innerHTML = `<span>${all.length} effects</span><span>${all.filter(e => !fxAt(e)).length} not placed</span><span>${comps.length} components</span><span>${all.filter(e => barred(e)).length} effects with limits</span>`;
+  const V = $("#crafterViz"); V.querySelector('[data-fx="undo"]').disabled = !fxUndo.length; ["board", "comps", "limits", "list"].forEach(k => V.querySelector(`[data-fx="${k}"]`).classList.toggle("on", fxView === k));
+  ["#fxQ", "#fxShow"].forEach(k => $(k).disabled = fxView === "comps"); }
+const fxOpen = id => { fxSel = id; fxDraw(); };
+// edit a name or description where it stands: Enter or clicking away keeps it, Escape doesn't
+function fxEdit(b){ const [k, id] = b.dataset.fxtext.split("|"), e = fxAll().find(x => x.id === id); if (!e || b.querySelector("textarea")) return; const old = e[k] || "", card = b.closest(".fx-chip"); let done = false;
+  if (card) card.draggable = false; const t = document.createElement("textarea"); t.value = old; t.rows = 1; t.maxLength = k === "name" ? 90 : 240; t.setAttribute("aria-label", k === "name" ? "Effect name" : "What it does");
+  const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }; b.textContent = ""; b.classList.remove("faint"); b.append(t); fit(); t.focus(); t.select(); t.oninput = fit;
+  const end = keep => { if (done) return; done = true; const v = t.value.replace(/\s+/g, " ").trim(); if (card) card.draggable = true;
+    b.textContent = old || "Add a description"; b.classList.toggle("faint", !(keep ? v : old)); if (keep && v !== old && (v || k === "desc")) fxChange([[id, {[k]: v}]], true); };
+  t.onblur = () => end(true); t.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter"){ ev.preventDefault(); end(true); b.focus(); } else if (ev.key === "Escape"){ end(false); b.focus(); } }; }
 { const V = $("#crafterViz"), over = z => { V.querySelectorAll(".fx-over").forEach(x => x.classList.remove("fx-over")); if (z) z.classList.add("fx-over"); };
-  V.addEventListener("click", e => { const t = e.target.closest("[data-fxid],[data-fxd],[data-fx]"); if (!t) return; const d = t.dataset;
-    if (d.fxid) fxOpen(d.fxid);
+  V.addEventListener("click", e => { const t = e.target.closest("[data-fxtext],[data-fxid],[data-fxdel],[data-fxd],[data-fx],[data-fxcdel],[data-fxladd],[data-fxldel],[data-fxlup]"); if (!t) return; const d = t.dataset;
+    if (d.fxtext) fxEdit(t);
+    else if (d.fxid) fxOpen(d.fxid === fxSel ? null : d.fxid);
+    else if (d.fxdel){ fxSel = null; fxChange([[d.fxdel, {gone: true}]]); }
     else if (d.fxd){ fxFull.has(d.fxd) ? fxFull.delete(d.fxd) : fxFull.add(d.fxd); t.classList.toggle("full"); }
-    else if (d.fx === "board" || d.fx === "list"){ fxList = d.fx === "list"; fxDraw(); }
-    else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = fxFor = p; saveLib(); fxDraw(); fxOpen(fxSel); } }
-    else if (d.fx === "add"){ const id = uid("fx"); $("#fxQ").value = ""; $("#fxShow").value = ""; fxChange([[id, {}]]); fxOpen(id); $("#fxName").focus(); $("#fxName").select(); }
-    else if (d.fx === "wild" || d.fx === "aside") fxPut(fxSel, d.fx);
-    else if (d.fx === "del"){ fxChange([[fxSel, {gone: true}]]); fxOpen(null); }
-    else if (d.fx === "close") fxOpen(null); });
+    else if (["board", "comps", "limits", "list"].includes(d.fx)){ fxView = d.fx; fxDraw(); }
+    else if (d.fxcdel) fxcChange(C => C.splice(C.findIndex(c => c.id === d.fxcdel), 1));
+    else if (d.fxladd){ fxcChange(C => { const c = C.find(x => x.id === d.fxladd), l = c.levels[c.levels.length - 1]; c.levels.push({id: uid("lv"), name: "New level", cost: l ? (+l.cost || 0) + 1 : 0}); });
+      const I = [...V.querySelectorAll("[data-fxln]")].filter(x => x.dataset.fxln.startsWith(d.fxladd + "|")).pop(); if (I){ I.focus(); I.select(); } }
+    else if (d.fxldel || d.fxlup){ const [ci, li] = (d.fxldel || d.fxlup).split("|"); fxcChange(C => { const L = C.find(x => x.id === ci).levels, i = L.findIndex(l => l.id === li); if (d.fxldel) L.splice(i, 1); else if (i > 0) L.splice(i - 1, 0, L.splice(i, 1)[0]); }); }
+    else if (d.fx === "addcomp"){ const id = uid("comp"); fxcChange(C => C.push({id, name: "New component", note: "", levels: [{id: uid("lv"), name: "None", cost: 0}, {id: uid("lv"), name: "Improved", cost: 1}]})); const I = [...V.querySelectorAll("[data-fxcn]")].pop(); I.focus(); I.select(); }
+    else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = p.e; lib.components = p.c; fxSaved(); fxDraw(); } }
+    else if (d.fx === "add"){ const id = uid("fx"); $("#fxQ").value = ""; $("#fxShow").value = ""; fxView = "board"; fxChange([[id, {}]]); fxEdit([...V.querySelectorAll("[data-fxtext]")].find(x => x.dataset.fxtext === "name|" + id)); }
+  });
   V.addEventListener("input", e => { if (e.target.id === "fxQ") fxDraw(); });
   V.addEventListener("change", e => { const i = e.target.id, v = e.target.value.trim();
     if (e.target.dataset.fxcost){ const id = e.target.dataset.fxcost, n = Math.max(0, Math.round(+v)), x = fxAll().find(y => y.id === id), old = fxCost(x); if (v === "" || !isFinite(n) || n === old) e.target.value = old; else fxChange([[id, {cost: n}]], true); return; }
-    if (i === "fxShow") fxDraw(); else if (i === "fxTo") fxPut(fxSel, e.target.value);
-    else if (i === "fxName"){ if (v) fxChange([[fxSel, {name: v}]], true); } else if (i === "fxDesc") fxChange([[fxSel, {desc: v}]], true); });
-  V.addEventListener("keydown", e => { if (e.key === "Escape" && fxSel) fxOpen(null); if (e.key === "Enter" && e.target.dataset.fxcost) e.target.blur(); });
+    const D = e.target.dataset, lv = D.fxln || D.fxlc, was = t => { e.target.value = t; };
+    if (D.fxc){ const G = D.fxgrp != null ? fxAll().filter(x => fxHit(x) && (D.fxgrp === "*" ? fxAt(x) !== "aside" : fxAt(x) === D.fxgrp)).map(x => x.id) : [D.fxone], on = e.target.checked, k = [D.fxgrp, D.fxone, D.fxc];
+      fxAllow(G, D.fxc, on); const b = [...V.querySelectorAll("#fxBody [data-fxc]")].find(x => x.dataset.fxgrp === k[0] && x.dataset.fxone === k[1] && x.dataset.fxc === k[2]); if (b && document.activeElement === document.body) b.focus({preventScroll: true}); return; }
+    if (D.fxcn || D.fxcnote != null){ const c = fxComps().find(x => x.id === (D.fxcn || D.fxcnote)); if (D.fxcn && !v) was(c.name); else fxcChange(C => { C.find(x => x.id === c.id)[D.fxcn ? "name" : "note"] = v; }, true); return; }
+    if (lv){ const [ci, li] = lv.split("|"), l = fxComps().find(x => x.id === ci).levels.find(x => x.id === li), n = Math.round(+v);
+      if (D.fxln){ if (!v) was(l.name); else fxcChange(C => { C.find(x => x.id === ci).levels.find(x => x.id === li).name = v; }, true); }
+      else if (v === "" || !isFinite(n)) was(l.cost); else { was(n); if (n !== l.cost) fxcChange(C => { C.find(x => x.id === ci).levels.find(x => x.id === li).cost = n; }, true); } return; }
+    if (i === "fxShow") fxDraw(); else if (D.fxto){ fxSel = null; fxPut(D.fxto, e.target.value); } });
+  V.addEventListener("keydown", e => { if (e.key === "Escape" && fxSel) fxOpen(null); if ((e.key === "Enter" || e.key === " ") && e.target.dataset.fxtext){ e.preventDefault(); fxEdit(e.target); } if (e.key === "Enter" && e.target.matches("input:not([type=checkbox]),.fx-comp textarea")){ e.preventDefault(); e.target.blur(); } });
   // a card isn't draggable while its cost is being edited, so the number can be selected
-  V.addEventListener("pointerdown", e => { const c = e.target.closest(".fx-chip"); if (c) c.draggable = !e.target.dataset.fxcost; });
+  V.addEventListener("pointerdown", e => { const c = e.target.closest(".fx-chip"); if (c) c.draggable = !e.target.closest("input,textarea,select,label"); });
   V.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".fx-chip"); if (!c) return; fxDrag = c.dataset.fxcard; e.dataTransfer.setData("text/plain", fxDrag); e.dataTransfer.effectAllowed = "move"; });
   V.addEventListener("dragover", e => { const z = fxDrag && e.target.closest("[data-fxdrop]"); if (!z) return; e.preventDefault(); if (!z.classList.contains("fx-over")) over(z); });
   V.addEventListener("drop", e => { const z = fxDrag && e.target.closest("[data-fxdrop]"); if (!z) return; e.preventDefault(); const id = fxDrag; fxDrag = null; over(null); fxPut(id, z.dataset.fxdrop); });
@@ -6607,6 +6669,7 @@ function snapshot(){
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
     colleges:lib.colleges,
+    components:lib.components, // the Spell Crafter's components, their levels and costs; absent until the owner first changes one
     effects:lib.effects, // the Spell Crafter's sorted effects; absent until the owner first sorts one
     cultures:lib.cultures,
     cultureDials:lib.cultureDials, warDials:!!lib.warDials,
@@ -6636,7 +6699,7 @@ function applySnapshot(d){
     if (d.habitatMult && typeof d.habitatMult === "object") lib.habitatMult = d.habitatMult; // older files lack it: keep this browser's
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
-    lib.effects = Array.isArray(d.effects) ? d.effects : undefined;
+    lib.effects = Array.isArray(d.effects) ? d.effects : undefined; lib.components = Array.isArray(d.components) ? d.components : undefined;
     lib.cultureDials = Array.isArray(d.cultureDials) ? d.cultureDials : []; lib.warDials = !!d.warDials;
     if (Array.isArray(d.simDrivers)) lib.simDrivers = d.simDrivers; else delete lib.simDrivers; // folded into the dials by cleanLib
     lib.monsters = Array.isArray(d.monsters) ? d.monsters : [];
