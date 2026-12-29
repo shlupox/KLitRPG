@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:27:19.217Z",
+  "savedAt": "2026-12-29T23:27:35.767Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8166,7 +8166,7 @@
     },
     {
       "id": "precision",
-      "name": "Where on the body",
+      "name": "Target Size",
       "note": "",
       "levels": [
         {
