@@ -755,6 +755,18 @@ Order of work: first settle the grid size (grid lab), then the Map tab (layers, 
   - **The absolute effects:** ending a life outright is Necromancy, stopping time is Primordials, unmaking is Adjuration.
   - **Void spaces scale by size** as well as duration; the crafter treats size as the spell's magnitude. **Revised again (2026-12-06):** storage space should be incredibly difficult: it is effectively unmaking matter with the power to bring it back. It caps at a wardrobe's worth at SSS, with F a pocket. Proposed: a 4-point effect, with steps F pocket, D purse, C satchel, B backpack, A duffel bag, S chest, SS trunk, SSS wardrobe. Unmaking keeps the larger volume scale (pocket to warehouse, proposed).
 
+## Schools, colleges and effects redesign (2026-12-29)
+
+- **Decided (2026-12-29, owner):** there are five schools, each with four colleges. Treat both as settled:
+  - **Palladium:** Purging, Shield, Sanctum, Accumulation
+  - **Calculetics** (id still `animation`): Animation, Surfacing, Exportation, Artificing
+  - **Adjuration:** Aquatics, Arcana, Pyromancy, Weatherwork
+  - **Necromancy:** Death, Life, Neuromancy, Telepathy
+  - **Primordials:** Absolutes, Latents, Impartation, Intuition
+- **Decided:** a new spell goes into a school or is **wild**. Each school has its own set of effects that no other school has. Wild spells can borrow from any magical tradition. This replaces the crafter's "any effect is allowed" rule and the 2026-12-06 list of schools' realms where they disagree.
+- **In progress:** the owner is sorting effects into colleges on a sorting page (a private artifact, "Spell effect sorter"). Its suggested placements and its 84 new effects are Claude's proposals until the owner keeps them. The potency system and the crafter's redesign follow from the result; `CRAFT_EFFECTS` in `index.html` is unchanged so far.
+- **Open:** 63 spells still name a school that no longer exists (Neuromancy 23, Panosophy 21, Enchantment 19). Travel, stopping time, foresight, restoring to an earlier state and transforming a body have no college that describes them.
+
 ## Spellbooks
 
 - **Decided (2026-12-07):** each character keeps a spellbook of the spells they know, and can personalize any of them. A personal variation is stored on that character only and keeps a link to the original. It may change the wording (name, description, names and effects by tier) and make **trade-offs within the same tier**: crafter settings can change, but the variation is constrained to within a certain number of points of the original at every tier. Its base tier is the original's. A personalized spell shows an asterisk on the character's page. Links elsewhere on the site go to the original; from the character's page they go to the variation, which links to the original.
