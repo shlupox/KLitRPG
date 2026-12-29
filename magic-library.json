@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:28:18.076Z",
+  "savedAt": "2026-12-29T16:30:53.708Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -122,7 +122,7 @@
         },
         {
           "id": "animation",
-          "name": "Animation",
+          "name": "Hermetics",
           "desc": "Shaping, moving, manipulating the material world.",
           "latents": {
             "cognition": 0.35,
@@ -8047,7 +8047,7 @@
       "id": "college-my8x1hgs8di",
       "systemId": "adjuration",
       "schoolId": "palladium",
-      "name": "Aura",
+      "name": "Sanctum",
       "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura. Protecting an area, person, or object against future harm. Enchantments that remain in place."
     },
     {
