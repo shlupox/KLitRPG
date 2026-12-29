@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:37:41.950Z",
+  "savedAt": "2026-12-29T23:39:36.567Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8214,7 +8214,7 @@
     {
       "id": "targets",
       "name": "Area of Effect",
-      "note": "",
+      "note": "How far the effects of the spell can be felt, size of the resulting magic.",
       "levels": [
         {
           "id": "lv-my9cfwgmoci",
