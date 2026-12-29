@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:33:21.567Z",
+  "savedAt": "2026-12-29T23:33:35.518Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8224,17 +8224,17 @@
         {
           "id": "targets-1",
           "name": "Arm's Reach",
-          "cost": 1
+          "cost": 2
         },
         {
           "id": "targets-2",
           "name": "Arm Span",
-          "cost": 2
+          "cost": 4
         },
         {
           "id": "targets-3",
           "name": "A district",
-          "cost": 4
+          "cost": 5
         },
         {
           "id": "targets-4",
