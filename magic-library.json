@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T21:53:32.392Z",
+  "savedAt": "2026-12-29T22:07:52.580Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1727,7 +1727,8 @@
             "dur"
           ],
           "6": [
-            "range"
+            "range",
+            "mag"
           ],
           "7": [
             "mag"
@@ -7886,6 +7887,15 @@
         "lang": 0,
         "grow": {}
       }
+    },
+    {
+      "id": "spell-my99bpzr3lx",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
     }
   ],
   "colleges": [
