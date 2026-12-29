@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:35:21.784Z",
+  "savedAt": "2026-12-29T23:36:23.701Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8120,7 +8120,7 @@
     {
       "id": "mag",
       "name": "Magnitude",
-      "note": "The tier of its damage, healing or protection; for a space or a volume, its size.",
+      "note": "General power and effectiveness of the spell. Useful for determining the impact against resistance.",
       "levels": [
         {
           "id": "mag-0",
