@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:20:44.826Z",
+  "savedAt": "2026-12-29T16:21:23.011Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8182,6 +8182,12 @@
       "schoolId": "primordials",
       "name": "Intuition",
       "desc": "Divining the nature of an object or person. Revealing truths, clarifying the makeup of a an intricate spell or artifact."
+    },
+    {
+      "id": "college-my8wy4npd15",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "name": "New college"
     }
   ],
   "cultures": [],
