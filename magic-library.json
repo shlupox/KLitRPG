@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:48:41.685Z",
+  "savedAt": "2026-12-29T23:48:49.238Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8171,7 +8171,7 @@
       "levels": [
         {
           "id": "precision-0",
-          "name": "General direction of target",
+          "name": "General Direction of Target",
           "cost": 0
         },
         {
