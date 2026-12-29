@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:33:35.518Z",
+  "savedAt": "2026-12-29T23:33:53.918Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8229,7 +8229,7 @@
         {
           "id": "targets-2",
           "name": "Arm Span",
-          "cost": 4
+          "cost": 3
         },
         {
           "id": "targets-3",
