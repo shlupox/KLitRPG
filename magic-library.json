@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T21:25:01.597Z",
+  "savedAt": "2026-12-29T21:25:50.610Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7855,7 +7855,21 @@
       "schoolId": "palladium",
       "tier": 0,
       "desc": "",
-      "scaling": {}
+      "scaling": {},
+      "craft": {
+        "effect": "self",
+        "mag": 0,
+        "precision": 0,
+        "targets": 0,
+        "range": 0,
+        "dur": 0,
+        "cert": 0,
+        "bind": 0,
+        "focus": false,
+        "cast": 0,
+        "lang": 0,
+        "grow": {}
+      }
     }
   ],
   "colleges": [
