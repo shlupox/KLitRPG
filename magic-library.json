@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:27:42.142Z",
+  "savedAt": "2026-12-29T16:28:18.076Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1872,8 +1872,7 @@
         "muni": "",
         "why": "exp:Greed"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxk2m",
@@ -2446,8 +2445,7 @@
         "muni": "Thagirfairn",
         "why": "route"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxwfa",
@@ -4434,8 +4432,7 @@
         "muni": "Payend",
         "why": "cure"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p1e5j",
@@ -5365,8 +5362,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p2fjk",
@@ -5882,8 +5878,7 @@
         "muni": "Vipeth",
         "why": "loss"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p2fql",
@@ -6601,8 +6596,7 @@
         "muni": "Caiyo",
         "why": "found"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p36ky",
@@ -7023,8 +7017,7 @@
         "muni": "",
         "why": "extinct"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozowkp"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3jsf",
@@ -7918,18 +7911,6 @@
       }
     },
     {
-      "id": "college-mxmneozowkp",
-      "systemId": "adjuration",
-      "schoolId": "palladium",
-      "name": "Sanctum",
-      "desc": "Protecting an area, person, or object against future harm. Enchantments that remain in place.",
-      "place": {
-        "cell": 253699,
-        "y": 47100,
-        "muni": ""
-      }
-    },
-    {
       "id": "college-mxmneozpmzt",
       "systemId": "adjuration",
       "schoolId": "animation",
@@ -8063,24 +8044,18 @@
       "desc": "Preparing sturdy and reliable inanimate objects to bind with degrees of spells."
     },
     {
-      "id": "college-my8x1atv4r0",
-      "systemId": "adjuration",
-      "schoolId": "animation",
-      "name": "Accumulation",
-      "desc": "Enhancing or dampening the magical effectiveness of an artifact."
-    },
-    {
       "id": "college-my8x1hgs8di",
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Aura",
-      "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura."
+      "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura. Protecting an area, person, or object against future harm. Enchantments that remain in place."
     },
     {
       "id": "college-my8x6976l15",
       "systemId": "adjuration",
       "schoolId": "palladium",
-      "name": "New college"
+      "name": "Accumulation",
+      "desc": "Enhancing or dampening the magical effectiveness of an artifact."
     }
   ],
   "cultures": [],
