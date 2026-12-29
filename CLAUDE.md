@@ -6,6 +6,7 @@ A worldbuilding workbench for a LitRPG magic system. See `README.md` for what's 
 
 - Read `docs/DECISIONS.md` first. It records every rule the owner has decided, with dates, and what is only proposed. Whenever the owner decides or changes a rule, add it there with the date.
 - `docs/The System.md` is the setting's source document.
+- **Ignore existing spells while the magic system is being designed** (owner, 2026-12-29, said several times). They will be replaced; changing how spells come out is the point. Don't check, compare, count or report how a change affects them, don't preserve their scores or tiers, and don't hold a change back for their sake.
 
 ## The data
 
