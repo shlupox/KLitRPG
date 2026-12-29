@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:27:35.767Z",
+  "savedAt": "2026-12-29T23:28:33.000Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8171,7 +8171,7 @@
       "levels": [
         {
           "id": "precision-0",
-          "name": "General: the body, head or torso",
+          "name": "General direction of target",
           "cost": 0
         },
         {
