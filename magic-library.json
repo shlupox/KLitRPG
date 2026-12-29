@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:46:48.783Z",
+  "savedAt": "2026-12-29T16:48:17.265Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -133,7 +133,7 @@
         {
           "id": "adjuration",
           "name": "Adjuration",
-          "desc": "Manifesting raw states of matter or arcane energy.",
+          "desc": "Manifesting raw chemistry and arcane energy. The manipulation of liquid, gas, and plasma.",
           "latents": {
             "strength": 0.4,
             "cognition": 0.4,
