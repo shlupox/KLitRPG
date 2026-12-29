@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:33:53.918Z",
+  "savedAt": "2026-12-29T23:34:10.867Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8233,8 +8233,8 @@
         },
         {
           "id": "targets-3",
-          "name": "A district",
-          "cost": 5
+          "name": "A small room",
+          "cost": 4
         },
         {
           "id": "targets-4",
