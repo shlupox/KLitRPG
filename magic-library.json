@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:26:11.300Z",
+  "savedAt": "2026-12-29T16:26:21.959Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8067,7 +8067,7 @@
       "systemId": "adjuration",
       "schoolId": "animation",
       "name": "Accumulation",
-      "desc": "Enhancing or dampening the magical effectiveness of a person or artifact."
+      "desc": "Enhancing or dampening the magical effectiveness of an artifact."
     },
     {
       "id": "college-my8x1hgs8di",
