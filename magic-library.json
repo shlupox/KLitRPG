@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:21:30.707Z",
+  "savedAt": "2026-12-29T23:25:56.135Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8572,7 +8572,11 @@
       "id": "store",
       "name": "Store or channel magic",
       "desc": "Charges, batteries",
-      "at": "college-my8x6976l15"
+      "at": "college-my8x6976l15",
+      "off": [
+        "speed",
+        "range"
+      ]
     },
     {
       "id": "speakdead",
