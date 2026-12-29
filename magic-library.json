@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:54:25.465Z",
+  "savedAt": "2026-12-29T23:55:01.934Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8359,7 +8359,7 @@
       "levels": [
         {
           "id": "dur-0",
-          "name": "1 sec",
+          "name": "Instant",
           "cost": 0
         },
         {
