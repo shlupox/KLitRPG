@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:42:09.316Z",
+  "savedAt": "2026-12-29T23:43:16.276Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8300,7 +8300,7 @@
         },
         {
           "id": "lv-my9coyrdti4",
-          "name": "New level",
+          "name": "Up To One Mile",
           "cost": 7
         }
       ]
