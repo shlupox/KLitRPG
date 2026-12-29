@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:55:11.058Z",
+  "savedAt": "2026-12-29T16:55:23.374Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -145,10 +145,10 @@
           "name": "Necromancy",
           "desc": "Control over the body and mind to invoke healing or decay, compassion or trauma, truth or illusion.",
           "latents": {
-            "cognition": 0.2,
-            "dexterity": 0.2,
-            "focus": 0.2,
-            "adaptability": 0.2
+            "cognition": 0.25,
+            "dexterity": 0.25,
+            "focus": 0.25,
+            "adaptability": 0.25
           }
         },
         {
