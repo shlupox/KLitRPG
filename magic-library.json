@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:26:20.385Z",
+  "savedAt": "2026-12-29T23:26:37.482Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7904,7 +7904,14 @@
       "schoolId": "palladium",
       "tier": 0,
       "desc": "",
-      "scaling": {}
+      "scaling": {},
+      "craft": {
+        "v": 2,
+        "effect": "n-amplify-an-artifact",
+        "lv": {},
+        "grow": {}
+      },
+      "collegeId": "college-my8x6976l15"
     }
   ],
   "colleges": [
