@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T21:46:17.403Z",
+  "savedAt": "2026-12-29T21:51:11.020Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1688,7 +1688,7 @@
       "name": "Purify Water",
       "systemId": "adjuration",
       "schoolId": "palladium",
-      "tier": 5,
+      "tier": 0,
       "desc": "Dispel or suppress magic, purify: B magnitude, a crowd, or a large area, a few paces away, for hours. It ends if the caster is distracted or casts again. At SS: within a bowshot; simpler words to cast. At SSS: it works partly even when resisted; simpler words to cast. First worked at Lascemour in 400 SM, when Lascemour's attack on Jeisthelgi failed.",
       "scaling": {
         "5": "Dispel or suppress magic, purify, B magnitude, a crowd, near, hours.",
