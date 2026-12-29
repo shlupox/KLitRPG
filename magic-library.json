@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:28:33.000Z",
+  "savedAt": "2026-12-29T23:28:44.342Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8176,7 +8176,7 @@
         },
         {
           "id": "precision-1",
-          "name": "One limb",
+          "name": "Within arm's reach of target",
           "cost": 1
         },
         {
