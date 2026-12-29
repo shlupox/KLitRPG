@@ -3222,18 +3222,23 @@ const fxSeed = () => [...CRAFT_EFFECTS.map(e => { const m = e[1].match(/^(.*?)(?
   ...FX_NEW.split("\n").map(l => { const [c, name, desc, cost] = l.split("|"); return {id: "n-" + name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""), name, desc, at: FX_COLLEGES[c] || "", cost: +cost, isNew: true}; })];
 // the components, as the spell crafter's own dropdowns have them
 const FX_FOCUS = () => ({id: "focus", name: "Sustained focus", note: "With it, the spell ends if the caster is distracted or casts again.", levels: [{id: "focus-0", name: "Not needed", cost: 0}, {id: "focus-1", name: "Needs sustained focus", cost: -1}]});
+// how fast the target can move and still be hit (owner, 2026-12-29; the levels and costs are proposals)
+const FX_SPEED = () => ({id: "speed", name: "Moving target", note: "The caster can hit a target of the chosen size moving up to this fast.", levels: [["Still, or barely moving", 0], ["Walking", 1], ["Running, or dodging in a fight", 2], ["A galloping horse, or a bird in flight", 3], ["A diving falcon, or a thrown spear", 4], ["An arrow in flight", 5], ["Faster than the eye can follow", 7]].map(([n, c], i) => ({id: "speed-" + i, name: n, cost: c}))});
 const fxcSeed = () => { const L = (id, name, note, levels) => ({id, name, note, levels: levels.map(([n, c], i) => ({id: id + "-" + i, name: n, cost: c}))});
   return [L("mag", "Magnitude", "The tier of its damage, healing or protection; for a space or a volume, its size.", TIERS.map((t, i) => [t, i])),
-    L("precision", "Where on the body", "", CRAFT_PRECISION), L("targets", "Targets", "In today's crafter, an effect on a mind or body pays twice beyond a room.", CRAFT_TARGETS),
-    L("range", "Range", "Paid twice when the spell targets a mind or body.", CRAFT_RANGE), L("dur", "Duration", "", CRAFT_DUR), L("cert", "Certainty", "", CRAFT_CERT),
+    L("precision", "Where on the body", "", CRAFT_PRECISION), L("targets", "Targets", "", CRAFT_TARGETS),
+    L("range", "Range", "", CRAFT_RANGE), FX_SPEED(), L("dur", "Duration", "", CRAFT_DUR), L("cert", "Certainty", "", CRAFT_CERT),
     L("bind", "Binding", "", CRAFT_BIND), L("cast", "Casting time", "", CRAFT_CAST), FX_FOCUS(), L("lang", "Languages", "More languages make it easier to cast, fewer make it harder.", CRAFT_LANG.map(([v, n]) => [n, v ? -v : 0]))]; };
 let fxSeeded = null, fxcSeeded = null, fxSel = null, fxView = "board", fxUndo = [], fxFor = null, fxcFor = null, fxDrag = null; const fxFull = new Set();
 const fxCost = e => { if (Number.isInteger(e.cost)) return e.cost; const d = (fxSeeded || (fxSeeded = fxSeed())).find(x => x.id === e.id); return d ? d.cost : 0; }; // effects saved before costs take the list's
 const fxAll = () => lib.effects || fxSeeded || (fxSeeded = fxSeed());
-// components saved before sustained focus became one (owner, 2026-12-29) gain it once; deleting it afterwards sticks
-function fxcFix(){ const C = lib.components; if (!C || lib.componentsRev) return; lib.componentsRev = 1;
-  if (!C.some(c => c.id === "focus")){ const i = C.findIndex(c => c.id === "lang"); C.splice(i < 0 ? C.length : i, 0, FX_FOCUS()); }
-  const r = C.find(c => c.id === "range"); if (r && r.note === "In today's crafter, an effect on a mind or body pays this twice.") r.note = "Paid twice when the spell targets a mind or body."; }
+// components saved before sustained focus (1) and moving target (2) existed gain each once; deleting one afterwards sticks
+const FXC_REV = 2;
+function fxcFix(){ const C = lib.components, v = lib.componentsRev || 0; if (!C || v >= FXC_REV) return; lib.componentsRev = FXC_REV;
+  const put = (c, near, after) => { if (C.some(x => x.id === c.id)) return; const i = C.findIndex(x => x.id === near); C.splice(i < 0 ? C.length : i + after, 0, c); };
+  if (v < 1) put(FX_FOCUS(), "lang", 0);
+  if (v < 2){ put(FX_SPEED(), "range", 1); // nothing is paid twice any more: drop the notes that said so
+    C.forEach(c => { if ((c.id === "range" || c.id === "targets") && /^(In today's crafter, an effect on a mind or body pays|Paid twice when the spell targets a mind or body\.$)/.test(c.note || "")) c.note = ""; }); } }
 const fxComps = () => (fxcFix(), lib.components) || fxcSeeded || (fxcSeeded = fxcSeed());
 const fxAllows = (e, id) => !(e.off || []).includes(id);
 const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components){ fxFor = lib.effects; fxcFor = lib.components; fxUndo = []; } }; // another library was loaded: nothing to undo
@@ -3249,7 +3254,7 @@ function fxChange(L, wording){ // a wording change updates its card in place, so
   L.forEach(([id, f]) => document.querySelectorAll("#fxBody [data-fxtext]").forEach(b => { const [k, i] = b.dataset.fxtext.split("|"); if (i !== id) return; if (f[k] != null) b.textContent = f[k] || "Add a description"; if (k === "name" && f.desc != null) b.title = f.desc; }));
   L.forEach(([id]) => document.querySelectorAll("#fxBody [data-fxcost]").forEach(b => { if (b.dataset.fxcost === id) b.value = fxCost(lib.effects.find(x => x.id === id)); })); }
 // changes to the components: f edits lib.components
-function fxcChange(f, wording){ fxSnap(); if (!lib.components){ lib.components = clone(fxComps()); lib.componentsRev = 1; } f(lib.components); fxSaved(); if (!wording){ fxDraw(); } }
+function fxcChange(f, wording){ fxSnap(); if (!lib.components){ lib.components = clone(fxComps()); lib.componentsRev = FXC_REV; } f(lib.components); fxSaved(); if (!wording){ fxDraw(); } }
 // allow or bar a component for some effects
 const fxAllow = (ids, comp, on) => fxChange(ids.map(id => { const e = fxAll().find(x => x.id === id), off = (e.off || []).filter(x => x !== comp && fxComps().some(c => c.id === x)); if (!on) off.push(comp); return [id, {off}]; }));
 const fxPut = (id, at) => { const e = fxAll().find(x => x.id === id); if (e && fxAt(e) !== at) fxChange([[id, {at}]]); };
@@ -3664,7 +3669,7 @@ $("#libEditor").addEventListener("toggle", e => {
 }, true);
 // ---------------- spell crafter: a power budget (docs/spell-power.md) ----------------
 // Power = effect + magnitude + precision + targets + range + duration + certainty + binding − costs; one point is roughly one tier.
-// An effect on another's mind or body (damage included) pays its range twice, and its targets twice beyond a room.
+// A spell costs what it costs: every part is paid once, whatever the effect works on (owner, 2026-12-29).
 // Each effect lists the schools that commonly use it. That is a guide for crafting, never a restriction.
 const CRAFT_EFFECTS = [
   // [id, label, points, "mind" | "body" | undefined, schools that commonly use it]
@@ -3711,9 +3716,9 @@ const CRAFT_SCHOOL_LEANS = {
   animation: "Often grows by targets or magnitude (heavier things, more of them); constructs last hours or days.",
   panosophy: "Often reaches far (beyond sight, anywhere) and takes long rites; rarely touches a body.",
   enchantment: "Usually bound into an object, place or person, with long or permanent durations.",
-  adjuration: "Usually instant and grows by magnitude or targets; damage at a distance is expensive.",
-  neuromancy: "Works on minds and senses, so range and area cost twice; often needs sustained focus.",
-  necromancy: "Holds all healing magic. Often precise (a limb, an organ) and often at touch; reaching a body at a distance costs twice.",
+  adjuration: "Usually instant and grows by magnitude or targets.",
+  neuromancy: "Works on minds and senses; often needs sustained focus.",
+  necromancy: "Holds all healing magic. Often precise (a limb, an organ) and often at touch.",
   primordials: "Carries messages and people by the same methods, so it often reaches far; covers large areas (weather, land) and can last hours or days.",
 };
 const CRAFT_PRECISION = [["General: the body, head or torso", 0], ["One limb", 1], ["A sense organ or the voice (eyes, ears, nose, tongue, throat)", 2], ["A vital organ (heart, lungs, brain, liver, stomach, intestines, bladder)", 3]];
@@ -3768,15 +3773,13 @@ const craftMagText = (c, v = c.mag) => craftVolume(c) ? `${TIERS[v]}: ${craftVol
 const craftMagWord = c => c.effect === "harm" ? " damage" : c.effect === "mend" ? " healing" : c.effect === "ward" ? " protection" : " magnitude";
 // the points of a crafted spell, with the reasoning, part by part
 function craftPoints(c){
-  const ef = craftEffect(c.effect), far = !!ef[3], parts = [];
+  const ef = craftEffect(c.effect), parts = [];
   const add = (label, pts, note) => parts.push({label, pts, note});
   add("Effect", ef[2], ef[1]);
   add(craftMagLabel(c), c.mag, craftMagText(c));
   if (c.precision) add("Precision", CRAFT_PRECISION[c.precision][1], CRAFT_PRECISION[c.precision][0]);
-  const tg = CRAFT_TARGETS[c.targets][1], tgp = far && tg > 1 ? 1 + 2 * (tg - 1) : tg;
-  add("Targets", tgp, CRAFT_TARGETS[c.targets][0] + (tgp !== tg ? ", paid twice beyond a room: it reaches minds or bodies at a distance" : ""));
-  const rg = CRAFT_RANGE[c.range][1], rgp = far ? rg * 2 : rg;
-  add("Range", rgp, CRAFT_RANGE[c.range][0] + (far && rg ? ", paid twice: it reaches a mind or body at a distance" : ""));
+  add("Targets", CRAFT_TARGETS[c.targets][1], CRAFT_TARGETS[c.targets][0]);
+  add("Range", CRAFT_RANGE[c.range][1], CRAFT_RANGE[c.range][0]);
   add("Duration", CRAFT_DUR[c.dur][1], CRAFT_DUR[c.dur][0]);
   add("Certainty", CRAFT_CERT[c.cert][1], CRAFT_CERT[c.cert][0]);
   if (c.bind) add("Binding", CRAFT_BIND[c.bind][1], CRAFT_BIND[c.bind][0]);
@@ -6674,7 +6677,7 @@ function snapshot(){
     skillRules:lib.skillRules, skills:lib.skills,
     spells:lib.spells,
     colleges:lib.colleges,
-    components:lib.components, componentsRev:lib.components ? 1 : undefined, // the Spell Crafter's components, their levels and costs; absent until the owner first changes one
+    components:lib.components, componentsRev:lib.components ? lib.componentsRev : undefined, // the Spell Crafter's components, their levels and costs; absent until the owner first changes one
     effects:lib.effects, // the Spell Crafter's sorted effects; absent until the owner first sorts one
     cultures:lib.cultures,
     cultureDials:lib.cultureDials, warDials:!!lib.warDials,

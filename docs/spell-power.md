@@ -160,7 +160,7 @@ A region-sized effect centred on the caster needs no range points. Placing one a
 
 The district and region steps were raised from 3 and 5 after checking that spell: at 3 and 5 it scored A, where the reference has it at SS.
 
-**At a distance, for areas:** an effect on minds or bodies pays its targets points twice beyond a room, as it does for range. Swaying a region's people from where you stand affects people miles away. (Proposed, 2026-12-06.)
+*(Dropped 2026-12-29: nothing is paid twice.)* **At a distance, for areas:** an effect on minds or bodies pays its targets points twice beyond a room, as it does for range. Swaying a region's people from where you stand affects people miles away. (Proposed, 2026-12-06.)
 
 ### Range: how far (deliberately steep)
 
@@ -173,7 +173,7 @@ The district and region steps were raised from 3 and 5 after checking that spell
 | 6 | Beyond sight |
 | 8 | Anywhere: a place or person you can't see |
 
-**At a distance:** an effect on another person's **mind or body** (agency, biochemistry, transformation, and damage: decided 2026-12-06, so a fireball is hard to cast) pays its range points **twice**.
+*(Dropped 2026-12-29, owner: a spell costs what it costs; see Moving target in DECISIONS.md.)* **At a distance:** an effect on another person's **mind or body** (agency, biochemistry, transformation, and damage: decided 2026-12-06, so a fireball is hard to cast) pays its range points **twice**.
 
 ### Duration: how long
 
@@ -350,7 +350,7 @@ Which schools commonly use each effect. This is a guide for crafting, never a re
 | Panosophy | Knowledge, revealing truths, historical state restoration, foresight | Sense or learn; foresee; restore to an earlier state | Long range, long rites; rarely touches a body |
 | Enchantment | Binding spells to objects, places or people; charges and batteries | Store or channel magic | Binding, long or permanent durations |
 | Adjuration | Manifesting raw elements, states of matter, arcane energy | Manifest an element or energy; minor workings; harm a body; shape matter | Instant; grows by magnitude or targets |
-| Neuromancy | The senses and nervous system, illusions, reading and writing to the mind | Stimulate senses or nerves; illusion; hinder; read or sway a mind; command a will; write to a mind; hold a body; minor workings; messages | Minds and senses, so range and area cost twice; sustained focus |
+| Neuromancy | The senses and nervous system, illusions, reading and writing to the mind | Stimulate senses or nerves; illusion; hinder; read or sway a mind; command a will; write to a mind; hold a body; minor workings; messages | Minds and senses; sustained focus |
 | Necromancy | Body magic, healing (all healing magic is necromancy), decay, aging, speaking with or raising the dead | Mend; harm; hinder; alter biochemistry; age or decay; transform a body; speak with the dead; raise a servant; return the recently dead | Precise (a limb, an organ), often at touch |
 | Primordials | Rendering intent (translation), system clarity, telegraphing, terrestrial magic, dead reckoning, weather, teleportation, void magic | Sense or learn (dead reckoning, reading the land); send a message or signal (telegraphing); render intent; system clarity; shape matter (terrestrial); change the weather; carry yourself or others elsewhere; open a void space | Long range, large areas, hours or days |
 
