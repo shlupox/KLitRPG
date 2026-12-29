@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:22:09.092Z",
+  "savedAt": "2026-12-29T16:22:51.108Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1099,8 +1099,7 @@
         "muni": "Yocas",
         "why": "plague"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmj9t"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ovzrn",
@@ -4108,8 +4107,7 @@
         "why": "climate"
       },
       "founded": true,
-      "matter": "solid",
-      "collegeId": "college-mxmneozmj9t"
+      "matter": "solid"
     },
     {
       "id": "spell-mxtec6p1tn3",
@@ -4869,8 +4867,7 @@
         "muni": "",
         "why": "exp:Greed"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmj9t"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p1ahq",
@@ -5022,8 +5019,7 @@
         "why": "ruin"
       },
       "founded": true,
-      "matter": "solid",
-      "collegeId": "college-mxmneozmj9t"
+      "matter": "solid"
     },
     {
       "id": "spell-mxtec6p2885",
@@ -5749,8 +5745,7 @@
         "why": "collapse"
       },
       "founded": true,
-      "matter": "solid",
-      "collegeId": "college-mxmneozmj9t"
+      "matter": "solid"
     },
     {
       "id": "spell-mxtec6p253w",
@@ -7163,8 +7158,7 @@
         "why": "exp:Wrath"
       },
       "founded": true,
-      "matter": "solid",
-      "collegeId": "college-mxmneozmj9t"
+      "matter": "solid"
     },
     {
       "id": "spell-mxtec6p3hzb",
@@ -7732,8 +7726,7 @@
         "why": "collapse"
       },
       "founded": true,
-      "matter": "solid",
-      "collegeId": "college-mxmneozmj9t"
+      "matter": "solid"
     },
     {
       "id": "spell-mxtec6p4j49",
@@ -7901,18 +7894,6 @@
         "cell": 145313,
         "y": 46600,
         "muni": "Breirntes"
-      }
-    },
-    {
-      "id": "college-mxmneozmj9t",
-      "systemId": "adjuration",
-      "schoolId": "primordials",
-      "name": "Weatherwork",
-      "desc": "Calling and manipulating the weather, adjusting the flow of magma, speaking to the earth and fault lines.",
-      "place": {
-        "cell": 225402,
-        "y": 46700,
-        "muni": "Yocas"
       }
     },
     {
@@ -8129,6 +8110,13 @@
       "schoolId": "necromancy",
       "name": "Telepathy",
       "desc": "Communication between minds over varying distances. Advanced users have the ability to send more than speech, but also collected sound from an area, images, or abstract visualizations."
+    },
+    {
+      "id": "college-my8wzww7162",
+      "systemId": "adjuration",
+      "schoolId": "adjuration",
+      "name": "Weatherwork",
+      "desc": "Calling and manipulating the weather, adjusting the flow of magma, speaking to the earth and fault lines."
     }
   ],
   "cultures": [],
