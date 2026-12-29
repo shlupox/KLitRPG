@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:23:29.775Z",
+  "savedAt": "2026-12-29T16:24:05.841Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -128,16 +128,6 @@
             "cognition": 0.35,
             "adaptability": 0.35,
             "dexterity": 0.3
-          }
-        },
-        {
-          "id": "enchantment",
-          "name": "Enchantment",
-          "desc": "Binding spells to objects, places, or people, altering the potency of magic. Enchantments prime their target for alteration with a spell from another school.",
-          "latents": {
-            "charisma": 0.5,
-            "awareness": 0.25,
-            "adaptability": 0.25
           }
         },
         {
@@ -1973,8 +1963,7 @@
         "muni": "Vavimstus",
         "why": "route"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozq9us"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ox902",
@@ -2367,8 +2356,7 @@
         "muni": "",
         "why": "cure"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozorpv"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxwas",
@@ -2539,8 +2527,7 @@
         "muni": "",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozorpv"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyakd",
@@ -3255,8 +3242,7 @@
         "muni": "",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozq9us"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyill",
@@ -4598,8 +4584,7 @@
         "muni": "",
         "why": "exp:Generosity"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozorpv"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p1o02",
@@ -4772,8 +4757,7 @@
         "muni": "Henstul",
         "why": "conquest"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozq9us"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p18lq",
@@ -5580,8 +5564,7 @@
         "muni": "",
         "why": "extinct"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozq9us"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p2yy5",
@@ -6203,8 +6186,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozorpv"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p2y0z",
@@ -6727,8 +6709,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozq9us"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p39ea",
@@ -7305,8 +7286,7 @@
         "muni": "Shukei",
         "why": "ruin"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozorpv"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3s3q",
@@ -7873,8 +7853,7 @@
         "muni": "Nistrajern",
         "why": "lang"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozq9us"
+      "founded": true
     }
   ],
   "colleges": [
@@ -7924,18 +7903,6 @@
         "cell": 283376,
         "y": 47200,
         "muni": "Faijorn"
-      }
-    },
-    {
-      "id": "college-mxmneozorpv",
-      "systemId": "adjuration",
-      "schoolId": "enchantment",
-      "name": "Aura",
-      "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura.",
-      "place": {
-        "cell": 234084,
-        "y": 47300,
-        "muni": ""
       }
     },
     {
@@ -8035,18 +8002,6 @@
       }
     },
     {
-      "id": "college-mxmneozq9us",
-      "systemId": "adjuration",
-      "schoolId": "enchantment",
-      "name": "Accumulation",
-      "desc": "Enhancing or dampening the magical effectiveness of a person or artifact.",
-      "place": {
-        "cell": 223645,
-        "y": 47100,
-        "muni": "Vavimstus"
-      }
-    },
-    {
       "id": "college-mxmneozrmw2",
       "systemId": "adjuration",
       "schoolId": "animation",
@@ -8106,6 +8061,20 @@
       "schoolId": "animation",
       "name": "Artificing",
       "desc": "Preparing sturdy and reliable inanimate objects to bind with degrees of spells."
+    },
+    {
+      "id": "college-my8x1atv4r0",
+      "systemId": "adjuration",
+      "schoolId": "animation",
+      "name": "Accumulation",
+      "desc": "Enhancing or dampening the magical effectiveness of a person or artifact."
+    },
+    {
+      "id": "college-my8x1hgs8di",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "name": "Aura",
+      "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura."
     }
   ],
   "cultures": [],
