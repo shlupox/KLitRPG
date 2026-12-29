@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:20:08.242Z",
+  "savedAt": "2026-12-29T16:20:18.191Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1389,8 +1389,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozn8kk"
+      "founded": true
     },
     {
       "id": "spell-mxtec6owqtz",
@@ -2281,8 +2280,7 @@
         "muni": "",
         "why": "plague"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozn8kk"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxbq1",
@@ -2446,8 +2444,7 @@
         "muni": "",
         "why": "extinct"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozn8kk"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ox8f2",
@@ -3999,8 +3996,7 @@
         "muni": "",
         "why": "extinct"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozn8kk"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oz0kb",
@@ -4748,8 +4744,7 @@
         "muni": "Pondjal",
         "why": "ruin"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozn8kk"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p18je",
@@ -6721,8 +6716,7 @@
         "muni": "",
         "why": "extinct"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozn8kk"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3yat",
@@ -8000,18 +7994,6 @@
       }
     },
     {
-      "id": "college-mxmneozn8kk",
-      "systemId": "adjuration",
-      "schoolId": "panosophy",
-      "name": "Confoundation",
-      "desc": "Blocking knowledge, removing memories, befuddling a target on a given subject, preventing the ability to learn.",
-      "place": {
-        "cell": 277969,
-        "y": 46800,
-        "muni": ""
-      }
-    },
-    {
       "id": "college-mxmneozn98c",
       "systemId": "adjuration",
       "schoolId": "adjuration",
@@ -8231,7 +8213,8 @@
       "id": "college-my8wwhgoi7b",
       "systemId": "adjuration",
       "schoolId": "primordials",
-      "name": "Confoundation"
+      "name": "Confoundation",
+      "desc": "Blocking knowledge, removing memories, befuddling a target on a given subject, preventing the ability to learn."
     }
   ],
   "cultures": [],
