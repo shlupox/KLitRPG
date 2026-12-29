@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:29:56.693Z",
+  "savedAt": "2026-12-29T23:30:26.398Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8186,7 +8186,7 @@
         },
         {
           "id": "precision-3",
-          "name": "A vital organ (heart, lungs, brain, liver, stomach, intestines, bladder)",
+          "name": "Torso breadth",
           "cost": 3
         },
         {
