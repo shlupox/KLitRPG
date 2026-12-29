@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-18T19:43:53.485Z",
+  "savedAt": "2026-12-29T16:12:17.576Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -118,11 +118,6 @@
             "fortitude": 0.4,
             "endurance": 0.3,
             "focus": 0.3
-          },
-          "place": {
-            "cell": 160823,
-            "y": 47000,
-            "muni": "Lascemour"
           }
         },
         {
@@ -133,11 +128,6 @@
             "cognition": 0.35,
             "adaptability": 0.35,
             "dexterity": 0.3
-          },
-          "place": {
-            "cell": 39706,
-            "y": 46600,
-            "muni": "Mojo"
           }
         },
         {
@@ -148,11 +138,6 @@
             "awareness": 0.5,
             "cognition": 0.3,
             "focus": 0.2
-          },
-          "place": {
-            "cell": 19846,
-            "y": 46700,
-            "muni": ""
           }
         },
         {
@@ -163,11 +148,6 @@
             "charisma": 0.5,
             "awareness": 0.25,
             "adaptability": 0.25
-          },
-          "place": {
-            "cell": 242343,
-            "y": 46800,
-            "muni": ""
           }
         },
         {
@@ -178,11 +158,6 @@
             "strength": 0.4,
             "cognition": 0.4,
             "charisma": 0.2
-          },
-          "place": {
-            "cell": 188154,
-            "y": 46800,
-            "muni": ""
           }
         },
         {
@@ -193,11 +168,6 @@
             "awareness": 0.4,
             "charisma": 0.3,
             "focus": 0.3
-          },
-          "place": {
-            "cell": 232933,
-            "y": 46600,
-            "muni": ""
           }
         },
         {
@@ -208,11 +178,6 @@
             "endurance": 0.35,
             "fortitude": 0.35,
             "cognition": 0.3
-          },
-          "place": {
-            "cell": 145313,
-            "y": 46600,
-            "muni": "Breirntes"
           }
         },
         {
@@ -226,11 +191,6 @@
             "strength": 0.1,
             "endurance": 0.1,
             "charisma": 0.1
-          },
-          "place": {
-            "cell": 291185,
-            "y": 46600,
-            "muni": ""
           }
         }
       ]
@@ -7988,6 +7948,15 @@
       },
       "founded": true,
       "collegeId": "college-mxmneozq9us"
+    },
+    {
+      "id": "spell-my8wmfsszq5",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "",
+      "scaling": {}
     }
   ],
   "colleges": [
