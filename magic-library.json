@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:26:37.482Z",
+  "savedAt": "2026-12-29T23:27:19.217Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8188,6 +8188,11 @@
           "id": "precision-3",
           "name": "A vital organ (heart, lungs, brain, liver, stomach, intestines, bladder)",
           "cost": 3
+        },
+        {
+          "id": "lv-my9c5vye5di",
+          "name": "New level",
+          "cost": 4
         }
       ]
     },
