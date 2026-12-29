@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:37:21.134Z",
+  "savedAt": "2026-12-29T23:37:41.950Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8248,7 +8248,7 @@
         },
         {
           "id": "lv-my9cf3xbxgz",
-          "name": "A",
+          "name": "Yard",
           "cost": 6
         },
         {
