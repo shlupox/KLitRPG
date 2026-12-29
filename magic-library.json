@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:48:49.238Z",
+  "savedAt": "2026-12-29T23:48:56.985Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8176,7 +8176,7 @@
         },
         {
           "id": "precision-1",
-          "name": "Within body's length of target",
+          "name": "Within Body's Length of Target",
           "cost": 1
         },
         {
