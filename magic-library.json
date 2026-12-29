@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:51:48.435Z",
+  "savedAt": "2026-12-29T23:52:07.219Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8177,17 +8177,17 @@
         {
           "id": "precision-3",
           "name": "20'",
-          "cost": 3
+          "cost": 1
         },
         {
           "id": "precision-1",
           "name": "6'",
-          "cost": 1
+          "cost": 2
         },
         {
           "id": "precision-2",
           "name": "3'",
-          "cost": 2
+          "cost": 3
         },
         {
           "id": "lv-my9c5vye5di",
