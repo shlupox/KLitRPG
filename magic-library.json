@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:46:43.016Z",
+  "savedAt": "2026-12-29T23:48:17.101Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8327,17 +8327,17 @@
         },
         {
           "id": "speed-3",
-          "name": "Running, Dodging",
+          "name": "Running",
           "cost": 3
         },
         {
           "id": "speed-4",
-          "name": "Galloping Horse",
+          "name": "Dodging",
           "cost": 4
         },
         {
           "id": "speed-5",
-          "name": "An Arrow in Flight",
+          "name": "Galloping Horse",
           "cost": 5
         },
         {
