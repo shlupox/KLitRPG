@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:21:23.011Z",
+  "savedAt": "2026-12-29T16:21:40.692Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8187,7 +8187,14 @@
       "id": "college-my8wy4npd15",
       "systemId": "adjuration",
       "schoolId": "necromancy",
-      "name": "New college"
+      "name": "Neuromancy",
+      "desc": "Controlling the ability of a target to focus, enhancing or dampening their effectiveness at any task. Altering the way brains perceive stimulus, enhancing/dampening senses."
+    },
+    {
+      "id": "college-my8wyfwsn0g",
+      "systemId": "adjuration",
+      "schoolId": "necromancy",
+      "name": "Telepathy"
     }
   ],
   "cultures": [],
