@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:55:33.951Z",
+  "savedAt": "2026-12-29T23:55:55.800Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8423,6 +8423,21 @@
           "id": "lv-my9d5u7wcg8",
           "name": "New level",
           "cost": 4
+        },
+        {
+          "id": "lv-my9d6n9amje",
+          "name": "New level",
+          "cost": 5
+        },
+        {
+          "id": "lv-my9d6nxtxv5",
+          "name": "New level",
+          "cost": 6
+        },
+        {
+          "id": "lv-my9d6oh93jv",
+          "name": "New level",
+          "cost": 7
         }
       ]
     },
