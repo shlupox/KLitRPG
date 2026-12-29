@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:46:18.599Z",
+  "savedAt": "2026-12-29T23:46:26.009Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8347,7 +8347,7 @@
         },
         {
           "id": "lv-my9cub3xma6",
-          "name": "New level",
+          "name": "Faster Then The Human Eye",
           "cost": 8
         }
       ]
