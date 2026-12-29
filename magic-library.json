@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:37:51.558Z",
+  "savedAt": "2026-12-29T16:46:08.685Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -123,7 +123,7 @@
         {
           "id": "animation",
           "name": "Hermetics",
-          "desc": "Programming, manipulating, and ",
+          "desc": "Manipulating solid objects, crafts, tools, weapons, and structures. Programming and manipulating physical substances to behave according to your will.",
           "latents": {
             "cognition": 0.35,
             "adaptability": 0.35,
