@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T21:26:10.641Z",
+  "savedAt": "2026-12-29T21:26:34.056Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7857,7 +7857,7 @@
       "desc": "",
       "scaling": {},
       "craft": {
-        "effect": "stoptime",
+        "effect": "void",
         "mag": 0,
         "precision": 0,
         "targets": 0,
