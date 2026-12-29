@@ -1,5 +1,7 @@
 # Spell power: what a level-based system teaches, and a proposal for Adjuration
 
+> **Superseded in part (2026-12-29):** effects, components, costs and tier points are now the owner's, set in the app's Spell Designer. The study stands; the numbers below are only where they started.
+
 Status: **proposed** (2026-12-06). Nothing here is decided until the owner says so; decisions go in `DECISIONS.md`.
 
 ## The study
