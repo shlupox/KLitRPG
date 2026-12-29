@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:50:40.109Z",
+  "savedAt": "2026-12-29T23:51:04.201Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8191,7 +8191,7 @@
         },
         {
           "id": "lv-my9c5vye5di",
-          "name": "Head",
+          "name": "Within 1ft",
           "cost": 4
         },
         {
