@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:45:20.693Z",
+  "savedAt": "2026-12-29T23:45:36.234Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8322,12 +8322,12 @@
         },
         {
           "id": "speed-2",
-          "name": "Running, or dodging in a fight",
+          "name": "Walking",
           "cost": 2
         },
         {
           "id": "speed-3",
-          "name": "A galloping horse, or a bird in flight",
+          "name": "Running, Dodging",
           "cost": 3
         },
         {
