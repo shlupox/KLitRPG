@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:54:12.066Z",
+  "savedAt": "2026-12-29T23:54:25.465Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8384,8 +8384,18 @@
         },
         {
           "id": "lv-my9d4gfsxz0",
-          "name": "New level",
+          "name": "One Week",
           "cost": 5
+        },
+        {
+          "id": "lv-my9d4me32af",
+          "name": "One Month",
+          "cost": 6
+        },
+        {
+          "id": "lv-my9d4ovh8ys",
+          "name": "One Year",
+          "cost": 7
         }
       ]
     },
