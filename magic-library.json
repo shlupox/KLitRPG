@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:32:47.929Z",
+  "savedAt": "2026-12-29T16:36:04.405Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -113,7 +113,7 @@
         {
           "id": "palladium",
           "name": "Palladium",
-          "desc": "Dispelling, wards, shields, anti-magic purification, and defense.",
+          "desc": "Enchanting objects, places, and people with the ability to resist harm. Enhancing or purging effects of various magical and natural pathologies.",
           "latents": {
             "fortitude": 0.4,
             "endurance": 0.3,
