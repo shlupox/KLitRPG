@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:30:53.708Z",
+  "savedAt": "2026-12-29T16:32:47.929Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7914,7 +7914,7 @@
       "id": "college-mxmneozpmzt",
       "systemId": "adjuration",
       "schoolId": "animation",
-      "name": "Motion",
+      "name": "Animation",
       "desc": "Willing objects to move in predefined ways, telekinesis and automation.",
       "place": {
         "cell": 39706,
@@ -7995,18 +7995,11 @@
       }
     },
     {
-      "id": "college-my8wwhgoi7b",
-      "systemId": "adjuration",
-      "schoolId": "primordials",
-      "name": "Confoundation",
-      "desc": "Blocking knowledge, removing memories, befuddling a target on a given subject, preventing the ability to learn."
-    },
-    {
       "id": "college-my8wwuletnx",
       "systemId": "adjuration",
       "schoolId": "primordials",
       "name": "Impartation",
-      "desc": "Granting revelation to a person or group, teaching and giving degrees of clarity to match that of the caster."
+      "desc": "Granting revelation to a person or group, teaching and giving degrees of clarity to match that of the caster. Blocking knowledge, removing memories, befuddling a target on a given subject, preventing the ability to learn."
     },
     {
       "id": "college-my8wx4ocij0",
