@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:29:42.049Z",
+  "savedAt": "2026-12-29T23:29:56.693Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8181,7 +8181,7 @@
         },
         {
           "id": "precision-2",
-          "name": "A sense organ or the voice (eyes, ears, nose, tongue, throat)",
+          "name": "Within arm's reach of target",
           "cost": 2
         },
         {
