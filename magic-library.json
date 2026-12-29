@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:34:46.648Z",
+  "savedAt": "2026-12-29T23:35:06.433Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8250,6 +8250,11 @@
           "id": "lv-my9cfeaf8tl",
           "name": "A region",
           "cost": 7
+        },
+        {
+          "id": "lv-my9cfwgmoci",
+          "name": "New level",
+          "cost": 8
         }
       ]
     },
