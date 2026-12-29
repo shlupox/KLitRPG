@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:57:14.635Z",
+  "savedAt": "2026-12-29T23:57:34.785Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8411,32 +8411,32 @@
         },
         {
           "id": "cert-1",
-          "name": "Works partly even when resisted",
+          "name": "5%",
           "cost": 1
         },
         {
           "id": "cert-2",
-          "name": "Can't be resisted",
+          "name": "10%",
           "cost": 3
         },
         {
           "id": "lv-my9d5u7wcg8",
-          "name": "New level",
+          "name": "20%",
           "cost": 4
         },
         {
           "id": "lv-my9d6n9amje",
-          "name": "New level",
+          "name": "30%",
           "cost": 5
         },
         {
           "id": "lv-my9d6nxtxv5",
-          "name": "New level",
+          "name": "50%",
           "cost": 6
         },
         {
           "id": "lv-my9d6oh93jv",
-          "name": "New level",
+          "name": "75%",
           "cost": 7
         }
       ]
