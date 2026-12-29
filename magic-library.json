@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:37:02.967Z",
+  "savedAt": "2026-12-29T23:37:21.134Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8238,22 +8238,22 @@
         },
         {
           "id": "targets-3",
-          "name": "A small room",
+          "name": "Small Room",
           "cost": 4
         },
         {
           "id": "targets-4",
-          "name": "A house",
+          "name": "Household",
           "cost": 5
         },
         {
           "id": "lv-my9cf3xbxgz",
-          "name": "A field",
+          "name": "A",
           "cost": 6
         },
         {
           "id": "lv-my9cfeaf8tl",
-          "name": "A field",
+          "name": "Field",
           "cost": 7
         }
       ]
