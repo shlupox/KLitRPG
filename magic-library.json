@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:33:11.333Z",
+  "savedAt": "2026-12-29T23:33:21.567Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8223,12 +8223,12 @@
         },
         {
           "id": "targets-1",
-          "name": "A few (up to about 5), or a room",
+          "name": "Arm's Reach",
           "cost": 1
         },
         {
           "id": "targets-2",
-          "name": "A crowd, or a large area",
+          "name": "Arm Span",
           "cost": 2
         },
         {
