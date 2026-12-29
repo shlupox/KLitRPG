@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:45:36.234Z",
+  "savedAt": "2026-12-29T23:45:42.416Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8332,7 +8332,7 @@
         },
         {
           "id": "speed-4",
-          "name": "A diving falcon, or a thrown spear",
+          "name": "Galloping Horse",
           "cost": 4
         },
         {
