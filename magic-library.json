@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:56:05.940Z",
+  "savedAt": "2026-12-29T21:22:51.036Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -122,7 +122,7 @@
         },
         {
           "id": "animation",
-          "name": "Hermetics",
+          "name": "Arithmancy",
           "desc": "Manipulating solid objects, crafts, tools, weapons, and structures. Programming physical substances to behave according to your will.",
           "latents": {
             "adaptability": 0.35,
