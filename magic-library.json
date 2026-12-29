@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:39:43.800Z",
+  "savedAt": "2026-12-29T23:40:02.610Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8270,12 +8270,12 @@
         },
         {
           "id": "range-1",
-          "name": "Near: a few paces",
+          "name": "Touch",
           "cost": 1
         },
         {
           "id": "range-2",
-          "name": "In sight: up to a bowshot",
+          "name": "Finger's distance",
           "cost": 2
         },
         {
