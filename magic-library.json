@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:40:41.184Z",
+  "savedAt": "2026-12-29T23:42:09.316Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8285,7 +8285,7 @@
         },
         {
           "id": "range-4",
-          "name": "Stone's throw",
+          "name": "Stone's Throw",
           "cost": 4
         },
         {
@@ -8295,8 +8295,13 @@
         },
         {
           "id": "lv-my9cn2r85hu",
-          "name": "New level",
+          "name": "Catapult's Range",
           "cost": 6
+        },
+        {
+          "id": "lv-my9coyrdti4",
+          "name": "New level",
+          "cost": 7
         }
       ]
     },
