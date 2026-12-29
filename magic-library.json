@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:26:48.258Z",
+  "savedAt": "2026-12-29T16:27:42.142Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8075,6 +8075,12 @@
       "schoolId": "palladium",
       "name": "Aura",
       "desc": "Enchanting a static location of a given volume  with the effects of a spell for a set amount of time. Advanced implementation includes conditional logic and the ability to mix more schools into the aura."
+    },
+    {
+      "id": "college-my8x6976l15",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "name": "New college"
     }
   ],
   "cultures": [],
