@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:51:15.401Z",
+  "savedAt": "2026-12-29T23:51:22.917Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8191,7 +8191,7 @@
         },
         {
           "id": "lv-my9c5vye5di",
-          "name": "Within 1ft",
+          "name": "Within 1'",
           "cost": 4
         },
         {
@@ -8206,7 +8206,7 @@
         },
         {
           "id": "lv-my9cadu39nn",
-          "name": "Pupil",
+          "name": "Within 1\"",
           "cost": 7
         }
       ]
