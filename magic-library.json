@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:20:31.189Z",
+  "savedAt": "2026-12-29T16:20:44.826Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -128,16 +128,6 @@
             "cognition": 0.35,
             "adaptability": 0.35,
             "dexterity": 0.3
-          }
-        },
-        {
-          "id": "panosophy",
-          "name": "Panosophy",
-          "desc": "Knowledge of all things, revealing truths, historical state restoration, foresight.",
-          "latents": {
-            "awareness": 0.5,
-            "cognition": 0.3,
-            "focus": 0.2
           }
         },
         {
@@ -1259,8 +1249,7 @@
         "muni": "",
         "why": "exp:Greed"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6owr47",
@@ -1426,8 +1415,7 @@
         "muni": "Zoshor",
         "why": "food"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozo9r1"
+      "founded": true
     },
     {
       "id": "spell-mxtec6owfep",
@@ -1720,8 +1708,7 @@
         "muni": "Pashon",
         "why": "defend"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozo9r1"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ownhx",
@@ -1819,8 +1806,7 @@
         "muni": "Gaicai",
         "why": "conquest"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxywu",
@@ -2672,8 +2658,7 @@
         "muni": "Heli",
         "why": "ruin"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozo9r1"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyctd",
@@ -2793,8 +2778,7 @@
         "muni": "",
         "why": "extinct"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyqmr",
@@ -3063,8 +3047,7 @@
         "muni": "",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyqbp",
@@ -3178,8 +3161,7 @@
         "muni": "Keilairn",
         "why": "found"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozo9r1"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyit4",
@@ -4606,8 +4588,7 @@
         "muni": "",
         "why": "exp:Wrath"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p1fiv",
@@ -5601,8 +5582,7 @@
         "muni": "Mustha",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozo9r1"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p2xb6",
@@ -6426,8 +6406,7 @@
         "muni": "",
         "why": "cure"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3er1",
@@ -6753,8 +6732,7 @@
         "muni": "",
         "why": "wonder"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozo9r1"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p33o8",
@@ -7247,8 +7225,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozlzjs"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3ntx",
@@ -7946,18 +7923,6 @@
   ],
   "colleges": [
     {
-      "id": "college-mxmneozlzjs",
-      "systemId": "adjuration",
-      "schoolId": "panosophy",
-      "name": "Intuition",
-      "desc": "Divining the nature of an object or person. Revealing truths, clarifying the makeup of a an intricate spell or artifact.",
-      "place": {
-        "cell": 84294,
-        "y": 46800,
-        "muni": ""
-      }
-    },
-    {
       "id": "college-mxmneozmqle",
       "systemId": "adjuration",
       "schoolId": "necromancy",
@@ -8075,18 +8040,6 @@
         "cell": 242343,
         "y": 46800,
         "muni": ""
-      }
-    },
-    {
-      "id": "college-mxmneozo9r1",
-      "systemId": "adjuration",
-      "schoolId": "panosophy",
-      "name": "Impartation",
-      "desc": "Granting revelation to a person or group, teaching and giving degrees of clarity to match that of the caster.",
-      "place": {
-        "cell": 223850,
-        "y": 46800,
-        "muni": "Zoshor"
       }
     },
     {
@@ -8222,6 +8175,13 @@
       "schoolId": "primordials",
       "name": "Impartation",
       "desc": "Granting revelation to a person or group, teaching and giving degrees of clarity to match that of the caster."
+    },
+    {
+      "id": "college-my8wx4ocij0",
+      "systemId": "adjuration",
+      "schoolId": "primordials",
+      "name": "Intuition",
+      "desc": "Divining the nature of an object or person. Revealing truths, clarifying the makeup of a an intricate spell or artifact."
     }
   ],
   "cultures": [],
