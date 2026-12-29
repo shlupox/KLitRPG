@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:45:42.416Z",
+  "savedAt": "2026-12-29T23:46:18.599Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8337,13 +8337,18 @@
         },
         {
           "id": "speed-5",
-          "name": "An arrow in flight",
+          "name": "An Arrow in Flight",
           "cost": 5
         },
         {
           "id": "speed-6",
           "name": "Faster than the eye can follow",
           "cost": 7
+        },
+        {
+          "id": "lv-my9cub3xma6",
+          "name": "New level",
+          "cost": 8
         }
       ]
     },
