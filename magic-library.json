@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T16:21:51.109Z",
+  "savedAt": "2026-12-29T16:22:09.092Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -148,16 +148,6 @@
             "strength": 0.4,
             "cognition": 0.4,
             "charisma": 0.2
-          }
-        },
-        {
-          "id": "neuromancy",
-          "name": "Neuromancy",
-          "desc": "Stimulating the senses and nervous system, creating illusions, manipulating emotions.",
-          "latents": {
-            "awareness": 0.4,
-            "charisma": 0.3,
-            "focus": 0.3
           }
         },
         {
@@ -1306,8 +1296,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6owgrr",
@@ -1458,8 +1447,7 @@
         "muni": "Laidrila",
         "why": "collapse"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ow03a",
@@ -1551,8 +1539,7 @@
         "muni": "",
         "why": "exp:Gluttony"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ow1mr",
@@ -1599,8 +1586,7 @@
         "muni": "",
         "why": "exp:Gluttony"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6owtmr",
@@ -1675,8 +1661,7 @@
         "muni": "Zelifa",
         "why": "plague"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ow34y",
@@ -2179,8 +2164,7 @@
         "muni": "Lekrekurn",
         "why": "loss"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxmem",
@@ -2314,8 +2298,7 @@
         "muni": "",
         "why": "exp:Diligence"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ox3ka",
@@ -2520,8 +2503,7 @@
         "muni": "Zoshor",
         "why": "food"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oxgq8",
@@ -2739,8 +2721,7 @@
         "muni": "Gritroubam",
         "why": "wonder"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyoas",
@@ -3014,8 +2995,7 @@
         "muni": "Ebri",
         "why": "ruin"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oysyi",
@@ -3245,8 +3225,7 @@
         "muni": "",
         "why": "exp:Generosity"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyzz4",
@@ -3317,8 +3296,7 @@
         "muni": "",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6oyqfm",
@@ -3350,8 +3328,7 @@
         "muni": "",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ozco3",
@@ -3633,8 +3610,7 @@
         "muni": "Zomgei",
         "why": "plague"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6ozmi7",
@@ -4692,8 +4668,7 @@
         "muni": "",
         "why": "exp:Lust"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p16iz",
@@ -5172,8 +5147,7 @@
         "muni": "Zayais",
         "why": "collapse"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p201d",
@@ -6454,8 +6428,7 @@
         "muni": "",
         "why": "exp:Greed"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p33dd",
@@ -6890,8 +6863,7 @@
         "muni": "",
         "why": "exp:Greed"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3h1j",
@@ -7113,8 +7085,7 @@
         "muni": "",
         "why": "climate"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozmne8"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p3xy0",
@@ -7431,8 +7402,7 @@
         "muni": "",
         "why": "exp:Wrath"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozrojt"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p4frk",
@@ -7716,8 +7686,7 @@
         "muni": "Poskpar",
         "why": "lang"
       },
-      "founded": true,
-      "collegeId": "college-mxmneozqovy"
+      "founded": true
     },
     {
       "id": "spell-mxtec6p4v6n",
@@ -7947,18 +7916,6 @@
       }
     },
     {
-      "id": "college-mxmneozmne8",
-      "systemId": "adjuration",
-      "schoolId": "neuromancy",
-      "name": "Divergence",
-      "desc": "Controlling the ability of a target to focus, enhancing or dampening their effectiveness at any task. Altering the way brains perceive stimulus, enhancing/dampening senses.",
-      "place": {
-        "cell": 54226,
-        "y": 46900,
-        "muni": ""
-      }
-    },
-    {
       "id": "college-mxmneozn98c",
       "systemId": "adjuration",
       "schoolId": "adjuration",
@@ -8115,18 +8072,6 @@
       }
     },
     {
-      "id": "college-mxmneozqovy",
-      "systemId": "adjuration",
-      "schoolId": "neuromancy",
-      "name": "Thought",
-      "desc": "Relieving or amplifying the effects of mental illness. Directly altering a person's opinion, sentiment, or intended behavior. Creating sensory illusions.",
-      "place": {
-        "cell": 242287,
-        "y": 46800,
-        "muni": "Laidrila"
-      }
-    },
-    {
       "id": "college-mxmneozq9us",
       "systemId": "adjuration",
       "schoolId": "enchantment",
@@ -8148,18 +8093,6 @@
         "cell": 230065,
         "y": 46900,
         "muni": "Zaigein"
-      }
-    },
-    {
-      "id": "college-mxmneozrojt",
-      "systemId": "adjuration",
-      "schoolId": "neuromancy",
-      "name": "Telepathy",
-      "desc": "Communication between minds over varying distances. Advanced users have the ability to send more than speech, but also collected sound from an area, images, or abstract visualizations.",
-      "place": {
-        "cell": 190649,
-        "y": 46800,
-        "muni": ""
       }
     },
     {
@@ -8188,7 +8121,7 @@
       "systemId": "adjuration",
       "schoolId": "necromancy",
       "name": "Neuromancy",
-      "desc": "Controlling the ability of a target to focus, enhancing or dampening their effectiveness at any task. Altering the way brains perceive stimulus, enhancing/dampening senses."
+      "desc": "Controlling the ability of a target to focus, enhancing or dampening their effectiveness at any task. Altering the way brains perceive stimulus, enhancing/dampening senses. Relieving or amplifying the effects of mental illness. Directly altering a person's opinion, sentiment, or intended behavior. Creating sensory illusions."
     },
     {
       "id": "college-my8wyfwsn0g",
