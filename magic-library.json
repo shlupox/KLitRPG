@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:48:56.985Z",
+  "savedAt": "2026-12-29T23:49:05.734Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8181,7 +8181,7 @@
         },
         {
           "id": "precision-2",
-          "name": "Within arm's reach of target",
+          "name": "Within Arm's Reach of Target",
           "cost": 2
         },
         {
