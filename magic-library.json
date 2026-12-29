@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:49:05.734Z",
+  "savedAt": "2026-12-29T23:49:59.083Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8175,6 +8175,11 @@
           "cost": 0
         },
         {
+          "id": "precision-3",
+          "name": "Torso breadth",
+          "cost": 3
+        },
+        {
           "id": "precision-1",
           "name": "Within Body's Length of Target",
           "cost": 1
@@ -8183,11 +8188,6 @@
           "id": "precision-2",
           "name": "Within Arm's Reach of Target",
           "cost": 2
-        },
-        {
-          "id": "precision-3",
-          "name": "Torso breadth",
-          "cost": 3
         },
         {
           "id": "lv-my9c5vye5di",
