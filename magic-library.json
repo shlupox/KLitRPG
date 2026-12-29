@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T22:19:18.132Z",
+  "savedAt": "2026-12-29T22:23:02.198Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8098,6 +8098,291 @@
       "schoolId": "palladium",
       "name": "Accumulation",
       "desc": "Enhancing or dampening the magical effectiveness of an artifact."
+    }
+  ],
+  "components": [
+    {
+      "id": "mag",
+      "name": "Magnitude",
+      "note": "The tier of its damage, healing or protection; for a space or a volume, its size.",
+      "levels": [
+        {
+          "id": "mag-0",
+          "name": "F",
+          "cost": 0
+        },
+        {
+          "id": "mag-1",
+          "name": "D",
+          "cost": 1
+        },
+        {
+          "id": "mag-2",
+          "name": "C",
+          "cost": 2
+        },
+        {
+          "id": "mag-3",
+          "name": "B",
+          "cost": 3
+        },
+        {
+          "id": "mag-4",
+          "name": "A",
+          "cost": 4
+        },
+        {
+          "id": "mag-5",
+          "name": "S",
+          "cost": 5
+        },
+        {
+          "id": "mag-6",
+          "name": "SS",
+          "cost": 6
+        },
+        {
+          "id": "mag-7",
+          "name": "SSS",
+          "cost": 7
+        }
+      ]
+    },
+    {
+      "id": "precision",
+      "name": "Where on the body",
+      "note": "",
+      "levels": [
+        {
+          "id": "precision-0",
+          "name": "General: the body, head or torso",
+          "cost": 0
+        },
+        {
+          "id": "precision-1",
+          "name": "One limb",
+          "cost": 1
+        },
+        {
+          "id": "precision-2",
+          "name": "A sense organ or the voice (eyes, ears, nose, tongue, throat)",
+          "cost": 2
+        },
+        {
+          "id": "precision-3",
+          "name": "A vital organ (heart, lungs, brain, liver, stomach, intestines, bladder)",
+          "cost": 3
+        }
+      ]
+    },
+    {
+      "id": "targets",
+      "name": "Targets",
+      "note": "In today's crafter, an effect on a mind or body pays twice beyond a room.",
+      "levels": [
+        {
+          "id": "targets-0",
+          "name": "One",
+          "cost": 0
+        },
+        {
+          "id": "targets-1",
+          "name": "A few (up to about 5), or a room",
+          "cost": 1
+        },
+        {
+          "id": "targets-2",
+          "name": "A crowd, or a large area",
+          "cost": 2
+        },
+        {
+          "id": "targets-3",
+          "name": "A district",
+          "cost": 4
+        },
+        {
+          "id": "targets-4",
+          "name": "A region",
+          "cost": 7
+        }
+      ]
+    },
+    {
+      "id": "range",
+      "name": "Range",
+      "note": "In today's crafter, an effect on a mind or body pays this twice.",
+      "levels": [
+        {
+          "id": "range-0",
+          "name": "Self or touch",
+          "cost": 0
+        },
+        {
+          "id": "range-1",
+          "name": "Near: a few paces",
+          "cost": 1
+        },
+        {
+          "id": "range-2",
+          "name": "In sight: up to a bowshot",
+          "cost": 2
+        },
+        {
+          "id": "range-3",
+          "name": "Far: out of earshot, up to about a mile",
+          "cost": 4
+        },
+        {
+          "id": "range-4",
+          "name": "Beyond sight",
+          "cost": 6
+        },
+        {
+          "id": "range-5",
+          "name": "Anywhere: a place or person you can't see",
+          "cost": 8
+        }
+      ]
+    },
+    {
+      "id": "dur",
+      "name": "Duration",
+      "note": "",
+      "levels": [
+        {
+          "id": "dur-0",
+          "name": "Instant, or a moment",
+          "cost": 0
+        },
+        {
+          "id": "dur-1",
+          "name": "Minutes",
+          "cost": 1
+        },
+        {
+          "id": "dur-2",
+          "name": "Hours",
+          "cost": 2
+        },
+        {
+          "id": "dur-3",
+          "name": "Days",
+          "cost": 3
+        },
+        {
+          "id": "dur-4",
+          "name": "Permanent",
+          "cost": 4
+        }
+      ]
+    },
+    {
+      "id": "cert",
+      "name": "Certainty",
+      "note": "",
+      "levels": [
+        {
+          "id": "cert-0",
+          "name": "Can be resisted, dodged or blocked",
+          "cost": 0
+        },
+        {
+          "id": "cert-1",
+          "name": "Works partly even when resisted",
+          "cost": 1
+        },
+        {
+          "id": "cert-2",
+          "name": "Can't be resisted",
+          "cost": 3
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "name": "Binding",
+      "note": "",
+      "levels": [
+        {
+          "id": "bind-0",
+          "name": "Cast and used at once",
+          "cost": 0
+        },
+        {
+          "id": "bind-1",
+          "name": "Bound into an object, used or triggered later",
+          "cost": 1
+        },
+        {
+          "id": "bind-2",
+          "name": "Bound to a place",
+          "cost": 1
+        },
+        {
+          "id": "bind-3",
+          "name": "Bound to a person",
+          "cost": 2
+        }
+      ]
+    },
+    {
+      "id": "cast",
+      "name": "Casting time",
+      "note": "",
+      "levels": [
+        {
+          "id": "cast-0",
+          "name": "In a moment",
+          "cost": 0
+        },
+        {
+          "id": "cast-1",
+          "name": "Takes minutes",
+          "cost": -1
+        },
+        {
+          "id": "cast-2",
+          "name": "Takes hours",
+          "cost": -2
+        },
+        {
+          "id": "cast-3",
+          "name": "A rite of a day or more",
+          "cost": -3
+        }
+      ]
+    },
+    {
+      "id": "lang",
+      "name": "Languages",
+      "note": "More languages make it easier to cast, fewer make it harder.",
+      "levels": [
+        {
+          "id": "lang-0",
+          "name": "Two levels simpler than its tier calls for",
+          "cost": 2
+        },
+        {
+          "id": "lang-1",
+          "name": "One level simpler than its tier calls for",
+          "cost": 1
+        },
+        {
+          "id": "lang-2",
+          "name": "What its tier calls for",
+          "cost": 0
+        },
+        {
+          "id": "lang-3",
+          "name": "One level more than its tier calls for",
+          "cost": -1
+        },
+        {
+          "id": "lang-4",
+          "name": "Two levels more than its tier calls for",
+          "cost": -2
+        }
+      ]
     }
   ],
   "effects": [
