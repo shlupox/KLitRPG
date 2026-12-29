@@ -1089,24 +1089,24 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .mkv-wide{grid-template-columns:auto 1fr}
 .map-head .mseg + .mseg{margin-left:6px}
 @media (max-width:640px){ #mapRoute{width:calc(100% - 20px)} #mapInfo.mpop{width:calc(100% - 60px);max-height:45%} #mapPoi.mpop{left:auto;right:10px;top:auto;bottom:10px;width:calc(100% - 60px)} #mapTR{top:auto;right:50px;flex-direction:column;align-items:flex-end} #mapTR #mapSide{max-height:60vh} }
-/* Library → Magic → Spell Crafter: effects sorted into colleges */
+/* Library → Magic → Spell Crafter: effects sorted into colleges, each with its base cost */
 .fx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .fx-bar input[type=search]{flex:1 1 160px;min-width:0}
 .fx-stat{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--muted);font-size:13px;margin-bottom:12px}
 .fx-tray{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
 .fx-school{color:#fff;border-radius:10px;padding:14px;margin-bottom:12px}
 .fx-top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:10px}.fx-top h3,.fx-two h3{font:600 19px/1.15 ui-serif,Georgia,serif}.fx-top p,.fx-two p{margin:0;flex:1 1 280px;font-size:13px}
-.fx-school .btn{background:none;border-color:currentColor;color:inherit}
 .fx-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .fx-col{background:rgb(0 0 0/.22);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .fx-col h4{margin:0;font-size:15px;color:inherit;text-transform:none;letter-spacing:0}
 .fx-d{font-size:12.5px;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.fx-d.full{display:block}
 .fx-chips{display:flex;flex-direction:column;gap:5px;flex:1;min-height:40px}
 .fx-tray .fx-chips{flex-direction:row;flex-wrap:wrap;margin-top:8px}
-.fx-chip{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:2px solid var(--panel);border-radius:7px;padding:5px 9px;line-height:1.25;display:flex;gap:8px;justify-content:space-between;align-items:center;cursor:grab}
-.fx-chip small{font-size:11.5px;opacity:.8}
+.fx-chip{background:var(--panel);color:var(--ink);border:1px solid var(--panel);border-radius:7px;line-height:1.25;display:flex;align-items:center;cursor:grab}
+.fx-chip button{flex:1;min-width:0;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:6px 9px;cursor:inherit}
+#crafterViz .fx-cost{width:46px;flex:none;padding:3px 4px;margin:3px 4px 3px 0;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.fx-cost::-webkit-inner-spin-button{display:none}
 .fx-tray .fx-chip{border-color:var(--line2)}
-.fx-school .fx-chip.maybe{background:none;color:inherit;border:2px dashed rgb(255 255 255/.65)}
 .fx-chip.sel{outline:3px solid var(--accent);outline-offset:1px}.fx-school .fx-chip.sel{outline-color:#fff}
 .fx-over{outline:3px dashed currentColor;outline-offset:2px}
 .fx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -3076,8 +3076,8 @@ $("#skillRulesBody").addEventListener("change", e => {
 
 // ---------------- Library → Magic → Spell Crafter: which school and college each effect belongs to (owner, 2026-12-29) ----------------
 // Each school's effects are its own; an effect goes to one college, or is Wild only, or set aside. lib.effects holds them once the owner
-// changes one: [{id, name, desc, at, ok, isNew, gone}], `at` a college's id, "wild", "aside" or "" (not placed), `ok` once the owner has
-// decided. Until then the list below is shown, with Claude's suggestions. The crafter in each spell still uses CRAFT_EFFECTS.
+// changes one: [{id, name, desc, at, cost, isNew, gone}], `at` a college's id, "wild", "aside" or "" (not placed), `cost` its base cost in points.
+// Until then the list below is shown, with Claude's suggestions. The crafter in each spell still uses CRAFT_EFFECTS.
 const FX_COLLEGES = {"purging": "college-mxmneozolvy", "shield": "college-mxmneozqwt6", "sanctum": "college-my8x1hgs8di", "accumulation": "college-my8x6976l15", "animation": "college-mxmneozpmzt", "surfacing": "college-mxmneozp70k", "exportation": "college-mxmneozrmw2", "artificing": "college-my8x0pfz8f3", "aquatics": "college-mxmneozn98c", "arcana": "college-mxmneozprk6", "pyromancy": "college-mxmneozpjes", "weatherwork": "college-my8wzww7162", "death": "college-mxmneozmqle", "life": "college-mxmneoznq9k", "neuromancy": "college-my8wy4npd15", "telepathy": "college-my8wyfwsn0g", "absolutes": "college-mxmneoznc93", "latents": "college-mxmneozpzl1", "impartation": "college-my8wwuletnx", "intuition": "college-my8wx4ocij0"};
 // today's effects: [suggested college, why]
 const FX_CUR = {
@@ -3117,95 +3117,96 @@ const FX_CUR = {
   kill: ["death", ""],
   stoptime: ["", "You gave stopping time to Primordials on 2026-12-06. No college covers it now."],
   unmake: ["arcana", "You gave unmaking to Adjuration on 2026-12-06."]};
-// effects proposed from the colleges' descriptions: college|effect|what it does
-const FX_NEW = `purging|Cleanse rot and blight|Clear rot, mould and decay from food, crops, water or ground
-purging|Lift a curse|Break harmful magic laid on a person, object or place
-purging|Draw out taint|Clear lingering magical contamination
-shield|Deflect an attack|Turn aside a blow, missile or spell as it lands
-shield|Resist an element|Make a person or thing withstand heat, cold, acid or lightning
-shield|Bolster the body's defences|Resist disease, poison or fatigue before it takes hold
-shield|Absorb a spell|Soak up incoming magic so it does nothing
-sanctum|Lay an aura|Fill a set volume with another spell's effect for a set time
-sanctum|Set a condition|An enchantment acts only on what you name: who, when, or what happens first
-sanctum|Blend auras|Mix effects from other schools into one enchanted place
-sanctum|Seal a place|Bar people, creatures or magic from crossing a boundary
-sanctum|Set an alarm|Warn the caster when a boundary is crossed
-accumulation|Amplify an artifact|Strengthen the magic an artifact already holds
-accumulation|Dampen an artifact|Weaken or mute the magic an artifact holds
-accumulation|Drain an artifact|Pull the stored magic out of an artifact
-animation|Program an object|Give an object a routine it follows by itself
-animation|Guide a tool or weapon|Steer something already thrown, swung or working
-animation|Fix an object in place|Hold a thing still against any push
-surfacing|Manifest a solid|Bring rigid or pliable material into being
-surfacing|Shape a solid|Mould wood, stone, metal or clay
-surfacing|Texture a surface|Make it rough, slick, sticky, smooth or patterned
-surfacing|Change light response|Set a surface's colour, shine, glow or transparency
-surfacing|Set hardness|Make a material harder, softer, stiffer or more flexible
-exportation|Condense an object|Shrink a thing into a compact, suspended form and bring it back
-exportation|Suspend an object|Keep a thing exactly as it is, neither aging nor changing
-exportation|Copy an object|Make a duplicate of an item
-exportation|Copy a spell|Duplicate a spell to be released later
-artificing|Prepare a vessel|Ready an object to hold a spell, and set how strong a spell it can hold
-artificing|Bind a spell to an object|Fix a spell into a prepared object
-artificing|Reinforce an object|Make a tool, weapon or structure sturdier
-artificing|Repair an object|Join what is broken or worn
-aquatics|Conjure water|Bring water into being
-aquatics|Shape a liquid|Hold or form liquid into a shape
-aquatics|Drive a current|Set how fast and where a liquid flows
-aquatics|Heat or freeze a liquid|Boil it, chill it or turn it to ice
-arcana|Arcane bolt|Strike with raw magical force
-arcana|Channel raw mana|Move magic from one place or person to another
-arcana|Imitate another school|Copy any school's effect simply, and more weakly
-pyromancy|Conjure fire|Bring flame into being, from a candle to a blaze
-pyromancy|Control fire|Spread, shrink, move or snuff a flame
-pyromancy|Burn|Damage with heat or flame
-pyromancy|Move a gas|Make wind, or send air, smoke or vapour where you want
-pyromancy|Change gas pressure|Thin the air, compress it or burst it outward
-pyromancy|Wield plasma|Lightning and white-hot arcs
-weatherwork|Move the earth|Raise, sink, split or pack the ground
-weatherwork|Rouse a fault line|Cause or quiet an earthquake
-weatherwork|Steer magma|Speed, slow or redirect molten rock
-death|Extract a soul|Draw a soul out of a body
-death|Bind a soul|Fix a soul to an object, place or corpse
-death|Halt or reverse aging|Hold a body at its age, or turn it younger
-death|Wither flesh|Damage by rot and decay
-life|Stabilize the dying|Stop a person getting worse
-life|Cure disease|End an illness
-life|Regrow a limb or organ|Restore a lost part of the body
-life|Mend over time|Heal slowly and steadily for as long as the spell lasts
-neuromancy|Sharpen focus|Make a target better at a task
-neuromancy|Break focus|Make a target worse at a task
-neuromancy|Heighten a sense|Sharpen sight, hearing, smell, taste or touch
-neuromancy|Ease mental illness|Quiet its symptoms
-neuromancy|Worsen mental illness|Amplify its symptoms
-neuromancy|Shift an opinion|Change how a target feels about someone or something
-telepathy|Read thoughts|Hear what a mind is thinking
-telepathy|Link minds|Let several people speak mind to mind for a time
-telepathy|Share sound|Pass on what can be heard around the caster
-telepathy|Share an image|Send a picture or an abstract idea
-absolutes|Know the time|The exact hour and date
-absolutes|Know place and direction|Where you are and which way you face
-absolutes|Find a mana vein|Sense veins and their distance
-absolutes|Track a primordial|Follow one, and gauge its power
-absolutes|Sense life force|Know what is alive nearby, and how strongly
-latents|Read latent potential|See a person's latent values and what they could become
-latents|Read experientials|Understand what someone has gained from experience
-latents|Lucid dream|Stay aware and in control within a dream
-latents|Read accumulated noise|Measure the noise someone has built up, and what it means
-impartation|Grant a revelation|Give a person or group a sudden understanding
-impartation|Teach|Pass on knowledge, up to the caster's own clarity
-impartation|Block knowledge|Seal off something a target knows
-impartation|Befuddle on a subject|Confuse a target about one topic
-impartation|Prevent learning|Stop a target gaining new knowledge
-intuition|Divine an object's nature|Learn what a thing is, what it is made of and what it does
-intuition|Divine a person's nature|Learn what someone truly is
-intuition|Reveal the truth|Tell truth from lies, and see through disguise
-intuition|Analyse a spell or artifact|Lay out how intricate magic is put together
-intuition|Read an object's past|Learn a thing's history and who has held it`;
+// effects proposed from the colleges' descriptions: college|effect|what it does|base cost (on the scale of today's: 0 a plain working … 6 an absolute)
+const FX_NEW = `purging|Cleanse rot and blight|Clear rot, mould and decay from food, crops, water or ground|0
+purging|Lift a curse|Break harmful magic laid on a person, object or place|1
+purging|Draw out taint|Clear lingering magical contamination|0
+shield|Deflect an attack|Turn aside a blow, missile or spell as it lands|0
+shield|Resist an element|Make a person or thing withstand heat, cold, acid or lightning|0
+shield|Bolster the body's defences|Resist disease, poison or fatigue before it takes hold|0
+shield|Absorb a spell|Soak up incoming magic so it does nothing|1
+sanctum|Lay an aura|Fill a set volume with another spell's effect for a set time|1
+sanctum|Set a condition|An enchantment acts only on what you name: who, when, or what happens first|1
+sanctum|Blend auras|Mix effects from other schools into one enchanted place|2
+sanctum|Seal a place|Bar people, creatures or magic from crossing a boundary|1
+sanctum|Set an alarm|Warn the caster when a boundary is crossed|0
+accumulation|Amplify an artifact|Strengthen the magic an artifact already holds|1
+accumulation|Dampen an artifact|Weaken or mute the magic an artifact holds|1
+accumulation|Drain an artifact|Pull the stored magic out of an artifact|1
+animation|Program an object|Give an object a routine it follows by itself|1
+animation|Guide a tool or weapon|Steer something already thrown, swung or working|0
+animation|Fix an object in place|Hold a thing still against any push|0
+surfacing|Manifest a solid|Bring rigid or pliable material into being|0
+surfacing|Shape a solid|Mould wood, stone, metal or clay|1
+surfacing|Texture a surface|Make it rough, slick, sticky, smooth or patterned|0
+surfacing|Change light response|Set a surface's colour, shine, glow or transparency|0
+surfacing|Set hardness|Make a material harder, softer, stiffer or more flexible|1
+exportation|Condense an object|Shrink a thing into a compact, suspended form and bring it back|3
+exportation|Suspend an object|Keep a thing exactly as it is, neither aging nor changing|2
+exportation|Copy an object|Make a duplicate of an item|3
+exportation|Copy a spell|Duplicate a spell to be released later|3
+artificing|Prepare a vessel|Ready an object to hold a spell, and set how strong a spell it can hold|0
+artificing|Bind a spell to an object|Fix a spell into a prepared object|1
+artificing|Reinforce an object|Make a tool, weapon or structure sturdier|0
+artificing|Repair an object|Join what is broken or worn|0
+aquatics|Conjure water|Bring water into being|0
+aquatics|Shape a liquid|Hold or form liquid into a shape|1
+aquatics|Drive a current|Set how fast and where a liquid flows|0
+aquatics|Heat or freeze a liquid|Boil it, chill it or turn it to ice|0
+arcana|Arcane bolt|Strike with raw magical force|0
+arcana|Channel raw mana|Move magic from one place or person to another|1
+arcana|Imitate another school|Copy any school's effect simply, and more weakly|0
+pyromancy|Conjure fire|Bring flame into being, from a candle to a blaze|0
+pyromancy|Control fire|Spread, shrink, move or snuff a flame|0
+pyromancy|Burn|Damage with heat or flame|0
+pyromancy|Move a gas|Make wind, or send air, smoke or vapour where you want|0
+pyromancy|Change gas pressure|Thin the air, compress it or burst it outward|1
+pyromancy|Wield plasma|Lightning and white-hot arcs|1
+weatherwork|Move the earth|Raise, sink, split or pack the ground|1
+weatherwork|Rouse a fault line|Cause or quiet an earthquake|2
+weatherwork|Steer magma|Speed, slow or redirect molten rock|1
+death|Extract a soul|Draw a soul out of a body|3
+death|Bind a soul|Fix a soul to an object, place or corpse|3
+death|Halt or reverse aging|Hold a body at its age, or turn it younger|3
+death|Wither flesh|Damage by rot and decay|1
+life|Stabilize the dying|Stop a person getting worse|1
+life|Cure disease|End an illness|2
+life|Regrow a limb or organ|Restore a lost part of the body|3
+life|Mend over time|Heal slowly and steadily for as long as the spell lasts|0
+neuromancy|Sharpen focus|Make a target better at a task|1
+neuromancy|Break focus|Make a target worse at a task|1
+neuromancy|Heighten a sense|Sharpen sight, hearing, smell, taste or touch|1
+neuromancy|Ease mental illness|Quiet its symptoms|2
+neuromancy|Worsen mental illness|Amplify its symptoms|2
+neuromancy|Shift an opinion|Change how a target feels about someone or something|2
+telepathy|Read thoughts|Hear what a mind is thinking|2
+telepathy|Link minds|Let several people speak mind to mind for a time|1
+telepathy|Share sound|Pass on what can be heard around the caster|0
+telepathy|Share an image|Send a picture or an abstract idea|1
+absolutes|Know the time|The exact hour and date|0
+absolutes|Know place and direction|Where you are and which way you face|0
+absolutes|Find a mana vein|Sense veins and their distance|0
+absolutes|Track a primordial|Follow one, and gauge its power|0
+absolutes|Sense life force|Know what is alive nearby, and how strongly|0
+latents|Read latent potential|See a person's latent values and what they could become|1
+latents|Read experientials|Understand what someone has gained from experience|1
+latents|Lucid dream|Stay aware and in control within a dream|1
+latents|Read accumulated noise|Measure the noise someone has built up, and what it means|1
+impartation|Grant a revelation|Give a person or group a sudden understanding|2
+impartation|Teach|Pass on knowledge, up to the caster's own clarity|2
+impartation|Block knowledge|Seal off something a target knows|3
+impartation|Befuddle on a subject|Confuse a target about one topic|2
+impartation|Prevent learning|Stop a target gaining new knowledge|3
+intuition|Divine an object's nature|Learn what a thing is, what it is made of and what it does|0
+intuition|Divine a person's nature|Learn what someone truly is|0
+intuition|Reveal the truth|Tell truth from lies, and see through disguise|0
+intuition|Analyse a spell or artifact|Lay out how intricate magic is put together|1
+intuition|Read an object's past|Learn a thing's history and who has held it|1`;
 const FX_PLACES = {"": "Not placed", wild: "Wild only", aside: "Set aside"};
-const fxSeed = () => [...CRAFT_EFFECTS.map(e => { const m = e[1].match(/^(.*?)(?: \((.*)\))?$/), d = m[2] || ""; return {id: e[0], name: m[1], desc: d.charAt(0).toUpperCase() + d.slice(1), at: FX_COLLEGES[(FX_CUR[e[0]] || [""])[0]] || "", ok: false}; }),
-  ...FX_NEW.split("\n").map(l => { const [c, name, desc] = l.split("|"); return {id: "n-" + name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""), name, desc, at: FX_COLLEGES[c] || "", ok: false, isNew: true}; })];
+const fxSeed = () => [...CRAFT_EFFECTS.map(e => { const m = e[1].match(/^(.*?)(?: \((.*)\))?$/), d = m[2] || ""; return {id: e[0], name: m[1], desc: d.charAt(0).toUpperCase() + d.slice(1), at: FX_COLLEGES[(FX_CUR[e[0]] || [""])[0]] || "", cost: e[2]}; }),
+  ...FX_NEW.split("\n").map(l => { const [c, name, desc, cost] = l.split("|"); return {id: "n-" + name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""), name, desc, at: FX_COLLEGES[c] || "", cost: +cost, isNew: true}; })];
 let fxSeeded = null, fxSel = null, fxList = false, fxUndo = [], fxFor = null, fxDrag = null; const fxFull = new Set();
+const fxCost = e => { if (Number.isInteger(e.cost)) return e.cost; const d = (fxSeeded || (fxSeeded = fxSeed())).find(x => x.id === e.id); return d ? d.cost : 0; }; // effects saved before costs take the list's
 const fxAll = () => lib.effects || fxSeeded || (fxSeeded = fxSeed());
 const fxAt = e => e.at in FX_PLACES ? e.at : collegeById(e.at) ? e.at : ""; // a deleted college's effects are not placed
 const fxPlace = at => { if (at in FX_PLACES) return FX_PLACES[at]; const c = collegeById(at), sc = c && curSystem().schools.find(s => s.id === c.schoolId); return `${sc ? sc.name + " / " : ""}${c ? c.name || "Unnamed college" : ""}`; };
@@ -3213,68 +3214,70 @@ const fxPlace = at => { if (at in FX_PLACES) return FX_PLACES[at]; const c = col
 function fxChange(L, wording){ // a wording change updates its card in place, so a click that ends the edit isn't lost
   if (!L.length) return; if (!lib.effects) lib.effects = clone(fxAll()); if (fxFor !== lib.effects){ fxFor = lib.effects; fxUndo = []; }
   fxUndo.push(clone(lib.effects)); if (fxUndo.length > 100) fxUndo.shift();
-  for (const [id, f] of L){ let e = lib.effects.find(x => x.id === id); if (!e) lib.effects.push(e = {id, name: "New effect", desc: "", at: "", ok: false, isNew: true}); Object.assign(e, f); }
+  for (const [id, f] of L){ let e = lib.effects.find(x => x.id === id); if (!e) lib.effects.push(e = {id, name: "New effect", desc: "", at: "", cost: 0, isNew: true}); Object.assign(e, f); delete e.ok; }
   saveLib(); if (!wording){ fxDraw(); fxSync(); return; }
   L.forEach(([id, f]) => document.querySelectorAll("#fxBody [data-fxid]").forEach(b => { if (b.dataset.fxid !== id) return; if (f.name) (b.querySelector("span") || b).textContent = f.name; if (f.desc != null) b.title = f.desc; }));
+  L.forEach(([id]) => document.querySelectorAll("#fxBody [data-fxcost]").forEach(b => { if (b.dataset.fxcost === id) b.value = fxCost(lib.effects.find(x => x.id === id)); }));
   $('#crafterViz [data-fx="undo"]').disabled = false; }
-const fxPut = (id, at) => { const e = fxAll().find(x => x.id === id); if (e && !(fxAt(e) === at && e.ok)) fxChange([[id, {at, ok: at !== ""}]]); };
+const fxPut = (id, at) => { const e = fxAll().find(x => x.id === id); if (e && fxAt(e) !== at) fxChange([[id, {at}]]); };
 function renderCrafterViz(){
   const el = $("#crafterViz"); el.hidden = libView !== "crafter"; if (el.hidden) return;
-  if (!el.firstChild) el.innerHTML = `<div class="vizbar"><h2>Spell Crafter</h2><span class="faint" style="font-size:13px">give every effect one school and one college: drag a card, or click it and choose. Dashed cards are suggestions you haven't decided on.</span></div>
+  if (!el.firstChild) el.innerHTML = `<div class="vizbar"><h2>Spell Crafter</h2><span class="faint" style="font-size:13px">give every effect one school and one college: drag a card, or click it and choose. The number on each card is the effect's base cost.</span></div>
     <div class="fx-bar"><button class="btn small" data-fx="board">Board</button><button class="btn small" data-fx="list">Current effects</button>
       <input type="search" id="fxQ" placeholder="Find an effect" aria-label="Find an effect">
-      <select id="fxShow" aria-label="Which effects to show"><option value="">All effects</option><option value="cur">Current only</option><option value="new">New only</option><option value="maybe">Undecided only</option></select>
+      <select id="fxShow" aria-label="Which effects to show"><option value="">All effects</option><option value="cur">Current only</option><option value="new">New only</option></select>
       <button class="btn small" data-fx="undo">Undo</button><button class="btn small primary" data-fx="add">+ Effect</button></div>
     <div class="fx-stat" id="fxStat" aria-live="polite"></div><div id="fxBody"></div><div class="fx-ed" id="fxEd" hidden></div>`;
   fxDraw(); if (!fxSel || !$("#fxEd").contains(document.activeElement)) fxOpen(fxSel);
 }
 const fxHit = e => { const q = $("#fxQ").value.trim().toLowerCase(), w = $("#fxShow").value;
-  return !e.gone && (!q || (e.name + " " + (e.desc || "")).toLowerCase().includes(q)) && (!w || (w === "cur" ? !e.isNew : w === "new" ? e.isNew : !e.ok)); };
+  return !e.gone && (!q || (e.name + " " + (e.desc || "")).toLowerCase().includes(q)) && (!w || (w === "cur" ? !e.isNew : e.isNew)); };
 function fxDraw(){
   if (libView !== "crafter" || !$("#fxBody")) return; if (fxFor !== lib.effects){ fxFor = lib.effects; fxUndo = []; }
   const sys = curSystem(), all = fxAll().filter(e => !e.gone), A = all.filter(fxHit), at = k => A.filter(e => fxAt(e) === k);
-  const chip = e => `<button type="button" class="fx-chip${e.ok || !fxAt(e) ? "" : " maybe"}${fxSel === e.id ? " sel" : ""}" draggable="true" data-fxid="${esc(e.id)}" title="${esc(e.desc)}"><span>${esc(e.name)}</span>${e.isNew ? "<small>new</small>" : ""}</button>`;
+  const cost = e => `<input type="number" class="fx-cost" min="0" step="1" inputmode="numeric" value="${fxCost(e)}" data-fxcost="${esc(e.id)}" aria-label="Base cost of ${esc(e.name)}" title="Base cost">`;
+  const chip = e => `<div class="fx-chip${fxSel === e.id ? " sel" : ""}" draggable="true" data-fxcard="${esc(e.id)}"><button type="button" data-fxid="${esc(e.id)}" title="${esc(e.desc)}"><span>${esc(e.name)}</span></button>${cost(e)}</div>`;
   const chips = k => `<div class="fx-chips">${at(k).map(chip).join("")}</div>`;
   if (fxList){ const use = {}; lib.spells.forEach(sp => { if (sp.craft){ const k = craftOf(sp).effect; use[k] = (use[k] || 0) + 1; } });
-    $("#fxBody").innerHTML = `<div style="overflow-x:auto"><table class="mtab" style="width:100%"><thead><tr><th>Effect</th><th>Points today</th><th>Spells</th><th>Goes to</th></tr></thead><tbody>${A.filter(e => !e.isNew).map(e => { const c = CRAFT_EFFECTS.find(x => x[0] === e.id);
-      return `<tr><td><button type="button" class="linkbtn" data-fxid="${esc(e.id)}">${esc(e.name)}</button>${e.desc ? `<div class="faint">${esc(e.desc)}</div>` : ""}</td><td>${c ? c[2] : ""}</td><td>${use[e.id] || 0}</td><td>${esc(fxPlace(fxAt(e)))}${e.ok || !fxAt(e) ? "" : ` <span class="faint">suggested</span>`}</td></tr>`; }).join("")}</tbody></table></div>`; }
+    $("#fxBody").innerHTML = `<div style="overflow-x:auto"><table class="mtab" style="width:100%"><thead><tr><th>Effect</th><th>Base cost</th><th>Spells</th><th>Goes to</th></tr></thead><tbody>${A.filter(e => !e.isNew).map(e => `<tr><td><button type="button" class="linkbtn" data-fxid="${esc(e.id)}">${esc(e.name)}</button>${e.desc ? `<div class="faint">${esc(e.desc)}</div>` : ""}</td><td>${cost(e)}</td><td>${use[e.id] || 0}</td><td>${esc(fxPlace(fxAt(e)))}</td></tr>`).join("")}</tbody></table></div>`; }
   else $("#fxBody").innerHTML = `<div class="fx-tray" data-fxdrop=""><div class="fx-top"><h3>Not placed</h3><p>Effects without a college. Click one to see why.</p></div>${chips("")}</div>` +
-    sys.schools.map(s => { const cols = collegesOf(sys.id, s.id), n = cols.reduce((t, c) => t + at(c.id).filter(e => !e.ok).length, 0);
-      return `<div class="fx-school" style="background:color-mix(in srgb,${spSchoolCol(s.id)} 52%,#14101c)"><div class="fx-top"><h3>${esc(s.name)}</h3><p>${esc(s.desc || "")}</p>${n ? `<button type="button" class="btn small" data-fxall="${esc(s.id)}">Keep all ${n} suggestions</button>` : ""}</div>
+    sys.schools.map(s => { const cols = collegesOf(sys.id, s.id);
+      return `<div class="fx-school" style="background:color-mix(in srgb,${spSchoolCol(s.id)} 52%,#14101c)"><div class="fx-top"><h3>${esc(s.name)}</h3><p>${esc(s.desc || "")}</p></div>
         <div class="fx-cols">${cols.map(c => `<div class="fx-col" data-fxdrop="${esc(c.id)}"><h4>${esc(c.name || "Unnamed college")}</h4><p class="fx-d${fxFull.has(c.id) ? " full" : ""}" data-fxd="${esc(c.id)}" title="Click for all of it">${esc(c.desc || "")}</p>${chips(c.id)}</div>`).join("") || `<p>No colleges yet. Add them under Schools.</p>`}</div></div>`; }).join("") +
     `<div class="fx-two"><div class="fx-tray" data-fxdrop="wild"><h3>Wild only</h3><p class="faint">Effects no school teaches. A wild spell belongs to the one character who discovers it, and can borrow from any school.</p>${chips("wild")}</div>
       <div class="fx-tray" data-fxdrop="aside"><h3>Set aside</h3><p class="faint">Effects the new system won't use.</p>${chips("aside")}</div></div>`;
-  $("#fxStat").innerHTML = `<span>${all.filter(e => e.ok).length} of ${all.length} decided</span><span>${all.filter(e => !fxAt(e)).length} not placed</span>`;
+  $("#fxStat").innerHTML = `<span>${all.length} effects</span><span>${all.filter(e => !fxAt(e)).length} not placed</span>`;
   const V = $("#crafterViz"); V.querySelector('[data-fx="undo"]').disabled = !fxUndo.length; V.querySelector('[data-fx="board"]').classList.toggle("on", !fxList); V.querySelector('[data-fx="list"]').classList.toggle("on", fxList); }
 function fxOpen(id){
   const e = id && fxAll().find(x => x.id === id && !x.gone), ed = $("#fxEd"); fxSel = e ? id : null; ed.hidden = !e;
-  document.querySelectorAll("#fxBody .fx-chip").forEach(b => b.classList.toggle("sel", b.dataset.fxid === fxSel)); if (!e){ ed.innerHTML = ""; return; }
+  document.querySelectorAll("#fxBody .fx-chip").forEach(b => b.classList.toggle("sel", b.dataset.fxcard === fxSel)); if (!e){ ed.innerHTML = ""; return; }
   const sys = curSystem(), opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
   ed.innerHTML = `<div class="fx-f"><label class="f">Effect<input id="fxName" maxlength="90" value="${esc(e.name)}"></label><label class="f">What it does<input id="fxDesc" maxlength="240" value="${esc(e.desc || "")}"></label>
       <label class="f">School and college<select id="fxTo">${opt("", FX_PLACES[""])}${sys.schools.map(s => `<optgroup label="${esc(s.name)}">${collegesOf(sys.id, s.id).map(c => opt(c.id, c.name || "Unnamed college")).join("")}</optgroup>`).join("")}<optgroup label="Elsewhere">${opt("wild", "Wild only")}${opt("aside", "Set aside")}</optgroup></select></label></div>
     <p class="faint" id="fxWhy" style="margin:8px 0"></p>
-    <div class="fx-btns"><button class="btn small primary" data-fx="keep">Keep it here</button><button class="btn small" data-fx="wild">Wild only</button><button class="btn small" data-fx="aside">Set aside</button>${e.isNew ? `<button class="btn small" data-fx="del">Delete</button>` : ""}<span class="spacer"></span><button class="btn small" data-fx="close">Close</button></div>`;
+    <div class="fx-btns"><button class="btn small" data-fx="wild">Wild only</button><button class="btn small" data-fx="aside">Set aside</button>${e.isNew ? `<button class="btn small" data-fx="del">Delete</button>` : ""}<span class="spacer"></span><button class="btn small" data-fx="close">Close</button></div>`;
   fxSync(); }
 function fxSync(){ const e = fxSel && fxAll().find(x => x.id === fxSel); if (!e || !$("#fxTo")) return; $("#fxTo").value = fxAt(e);
-  const c = !e.isNew && CRAFT_EFFECTS.find(x => x[0] === e.id); $("#fxWhy").textContent = [c ? `Costs ${c[2]} point${c[2] === 1 ? "" : "s"} today.` : "", (FX_CUR[e.id] || [])[1] || ""].filter(Boolean).join(" ");
-  const k = $('#fxEd [data-fx="keep"]'); k.disabled = e.ok || !fxAt(e); k.textContent = e.ok ? "Decided" : "Keep it here"; }
+  $("#fxWhy").textContent = (FX_CUR[e.id] || [])[1] || ""; }
 { const V = $("#crafterViz"), over = z => { V.querySelectorAll(".fx-over").forEach(x => x.classList.remove("fx-over")); if (z) z.classList.add("fx-over"); };
-  V.addEventListener("click", e => { const t = e.target.closest("[data-fxid],[data-fxall],[data-fxd],[data-fx]"); if (!t) return; const d = t.dataset;
+  V.addEventListener("click", e => { const t = e.target.closest("[data-fxid],[data-fxd],[data-fx]"); if (!t) return; const d = t.dataset;
     if (d.fxid) fxOpen(d.fxid);
     else if (d.fxd){ fxFull.has(d.fxd) ? fxFull.delete(d.fxd) : fxFull.add(d.fxd); t.classList.toggle("full"); }
-    else if (d.fxall){ const ks = collegesOf(curSystem().id, d.fxall).map(c => c.id); fxChange(fxAll().filter(x => fxHit(x) && !x.ok && ks.includes(x.at)).map(x => [x.id, {ok: true}])); }
     else if (d.fx === "board" || d.fx === "list"){ fxList = d.fx === "list"; fxDraw(); }
     else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = fxFor = p; saveLib(); fxDraw(); fxOpen(fxSel); } }
     else if (d.fx === "add"){ const id = uid("fx"); $("#fxQ").value = ""; $("#fxShow").value = ""; fxChange([[id, {}]]); fxOpen(id); $("#fxName").focus(); $("#fxName").select(); }
-    else if (d.fx === "keep") fxPut(fxSel, fxAt(fxAll().find(x => x.id === fxSel)));
     else if (d.fx === "wild" || d.fx === "aside") fxPut(fxSel, d.fx);
     else if (d.fx === "del"){ fxChange([[fxSel, {gone: true}]]); fxOpen(null); }
     else if (d.fx === "close") fxOpen(null); });
   V.addEventListener("input", e => { if (e.target.id === "fxQ") fxDraw(); });
-  V.addEventListener("change", e => { const i = e.target.id, v = e.target.value.trim(); if (i === "fxShow") fxDraw(); else if (i === "fxTo") fxPut(fxSel, e.target.value);
+  V.addEventListener("change", e => { const i = e.target.id, v = e.target.value.trim();
+    if (e.target.dataset.fxcost){ const id = e.target.dataset.fxcost, n = Math.max(0, Math.round(+v)), x = fxAll().find(y => y.id === id), old = fxCost(x); if (v === "" || !isFinite(n) || n === old) e.target.value = old; else fxChange([[id, {cost: n}]], true); return; }
+    if (i === "fxShow") fxDraw(); else if (i === "fxTo") fxPut(fxSel, e.target.value);
     else if (i === "fxName"){ if (v) fxChange([[fxSel, {name: v}]], true); } else if (i === "fxDesc") fxChange([[fxSel, {desc: v}]], true); });
-  V.addEventListener("keydown", e => { if (e.key === "Escape" && fxSel) fxOpen(null); });
-  V.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".fx-chip"); if (!c) return; fxDrag = c.dataset.fxid; e.dataTransfer.setData("text/plain", fxDrag); e.dataTransfer.effectAllowed = "move"; });
+  V.addEventListener("keydown", e => { if (e.key === "Escape" && fxSel) fxOpen(null); if (e.key === "Enter" && e.target.dataset.fxcost) e.target.blur(); });
+  // a card isn't draggable while its cost is being edited, so the number can be selected
+  V.addEventListener("pointerdown", e => { const c = e.target.closest(".fx-chip"); if (c) c.draggable = !e.target.dataset.fxcost; });
+  V.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".fx-chip"); if (!c) return; fxDrag = c.dataset.fxcard; e.dataTransfer.setData("text/plain", fxDrag); e.dataTransfer.effectAllowed = "move"; });
   V.addEventListener("dragover", e => { const z = fxDrag && e.target.closest("[data-fxdrop]"); if (!z) return; e.preventDefault(); if (!z.classList.contains("fx-over")) over(z); });
   V.addEventListener("drop", e => { const z = fxDrag && e.target.closest("[data-fxdrop]"); if (!z) return; e.preventDefault(); const id = fxDrag; fxDrag = null; over(null); fxPut(id, z.dataset.fxdrop); });
   V.addEventListener("dragend", () => { fxDrag = null; over(null); }); }
