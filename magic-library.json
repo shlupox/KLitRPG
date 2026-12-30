@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:25:43.016Z",
+  "savedAt": "2026-12-30T04:51:48.683Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -113,7 +113,7 @@
         {
           "id": "palladium",
           "name": "Palladium",
-          "desc": "Enchanting objects, places, and people with the ability to resist harm. Enhancing or purging effects of various magical and natural pathologies.",
+          "desc": "Protect the weak, rouse the vigilant.",
           "latents": {
             "fortitude": 0.4,
             "endurance": 0.3,
