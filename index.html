@@ -654,6 +654,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .craft-est .tierb.big{font-size:15px;padding:3px 10px}
 .craft-note{font-size:12.5px;margin:0}@media (max-width:800px){.craft-summary{flex-basis:100%}}
 .mage-ben{display:inline-block;background:color-mix(in srgb,var(--gold) 62%,#14101c);color:#fff;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:600}
+.sp-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb.one{min-width:0;max-width:560px}
 .pb-what{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 14px;align-items:end}.pb-what p{align-self:center}.pb-what select{width:100%}
 .pb-wrap{overflow-x:auto}.pb{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:960px;font-size:12.5px}
 .pb .c0{width:132px}.pb .cf{width:268px}.pb .cb{width:112px}
@@ -1841,14 +1842,14 @@ const groupHead = (key, label, n) => `<div class="lgrp">${foldBtn(key, label)}<s
 function spellRow(c, parent){
   const sp = spellOf(c, parent), mine = isPersonalized(c, parent);
   const k = c.spells[sp.id], pr = progOf(c, "spell", sp.id); let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--;
-  const eff = scaleText(sp, ek), act = i => `data-lv-kind="spell" data-lv-id="${esc(sp.id)}" data-lv-set="${i}"`;
+  const eff = scaleText(sp, ek), form = i => craftReady(sp) ? craftPoints(craftAtTier(craftOf(sp), sp.tier, i)) : null, act = i => `data-lv-kind="spell" data-lv-id="${esc(sp.id)}" data-lv-set="${i}"`;
   const stages = TIERS.map((T, i) => i < sp.tier ? {label:"", cls:"off", tip:`${T}: below its base tier`}
     : {label:T, cls: i <= k ? "nat" : "", g: i <= k ? 100 : i === k + 1 ? pr * 100 / STEPS : 0, act: act(i),
-       tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
+       tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) && effTip(i, form(i)) ? ". " + effTip(i, form(i)) : ""}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
   return stageRow({child:true, name: spellNameAt(sp, k) || "Untitled spell", link: "spells|" + sp.id + (mine ? "|" + c.id : ""), stages,
-    badge: (mine ? `<span class="pers-mark" title="Personalized: ${esc(c.name || "this character")}'s own variation of ${esc(parent.name || "the spell")}">*</span>` : "")
+    badge: `<span class="tierb" title="${esc(effTip(ek, form(ek)))}">${tierWith(ek, form(ek))}</span>` + (mine ? `<span class="pers-mark" title="Personalized: ${esc(c.name || "this character")}'s own variation of ${esc(parent.name || "the spell")}">*</span>` : "")
       + `<button class="skrow-edit" data-ks-edit="${esc(sp.id)}" title="Personalize this spell in ${esc(c.name || "this character")}'s spellbook" aria-label="Personalize ${esc(sp.name || "spell")}">✎</button>`,
-    tip: eff ? `At ${TIERS[ek]}: ${eff}` : (sp.desc || "No effect written yet"),
+    tip: eff ? `At ${tierWith(ek, form(ek))}: ${eff}` : (sp.desc || "No effect written yet"),
     remove: `<button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button>`,
     ticks: levelTicks("spell", sp.id, `rank ${TIERS[k]}`, k, pr, sp.tier, 7, TIERS[k + 1])});
 }
@@ -2570,6 +2571,8 @@ function cleanLib(){
     delete sp.reqs;
     sp.tier = Math.max(0, Math.min(7, Math.round(+sp.tier || 0)));
     if (!sp.scaling || typeof sp.scaling !== "object" || Array.isArray(sp.scaling)) sp.scaling = {};
+    for (const o of [sp.scaling, sp.names]) if (o && typeof o === "object") Object.keys(o).forEach(k => { if (+k > (+sp.tier || 0)) delete o[k]; }); // a library spell is its base tier only
+    if (sp.names && !Object.keys(sp.names).length) delete sp.names; if (sp.craft && sp.craft.v === 2) delete sp.craft.grow;
     const col = sp.collegeId && lib.colleges.find(c => c.id === sp.collegeId);
     if (!col || col.schoolId !== sp.schoolId) delete sp.collegeId; // a college lives inside one school
   });
@@ -3339,7 +3342,7 @@ const curLineage = () => lib.lineages.find(x=>x.id===libSel.lineages);
 // A character's spellbook: a personal variation of a library spell, kept on the character (c.spellMods[spellId]) as only
 // what differs from the original. Opened from the character's sheet, the Library shows and edits that variation instead.
 let personal = null; // {charId, spellId, proxy}: the variation being viewed or edited
-const SPELLBOOK_SLACK = 1; // a variation stays within this many points of the original at every tier, and never a tier stronger
+const SPELLBOOK_SLACK = 1; // at its base tier a variation stays within this many points of the original, and never a tier stronger
 const personalChar = () => personal && roster.find(x => x.id === personal.charId);
 const personalOn = () => !!(personal && libView === "spells" && libSel.spells === personal.spellId && personalChar() && lib.spells.some(x => x.id === personal.spellId));
 function effectiveSpell(sp, m){
@@ -3350,7 +3353,7 @@ function effectiveSpell(sp, m){
   if (m.craft) e.craft = Object.assign({}, sp.craft || {}, m.craft, {lv: Object.assign({}, (sp.craft || {}).lv, m.craft.lv)});
   return e;
 }
-const spellOf = (c, sp) => effectiveSpell(sp, ((c && c.spellMods) || {})[sp.id]);
+const spellOf = (c, sp) => Object.assign(effectiveSpell(sp, ((c && c.spellMods) || {})[sp.id]), c ? {_mage:c.id} : {}); // _mage: whose version it is, for what their school takes off
 const isPersonalized = (c, sp) => !!(c && c.spellMods && c.spellMods[sp.id]);
 function openPersonal(c, id, edit){
   const sp = lib.spells.find(x => x.id === id); if (!sp) return;
@@ -3379,15 +3382,14 @@ function commitPersonal(){
   if (!Object.keys(c.spellMods).length) delete c.spellMods;
   saveRoster();
 }
-// where a variation strays from its original at any tier: more than SPELLBOOK_SLACK points dearer or a stronger tier, with what the mage's school takes
-// off; or, before that, more than SPELLBOOK_SLACK points weaker
+// where a variation breaks its limits, with what the mage's school takes off. At its base tier: more than SPELLBOOK_SLACK points dearer than the
+// original, or past the tier, or (before the benefit) more than SPELLBOOK_SLACK weaker. At a tier it evolves at: past that tier's points, or short of them
 function personalBounds(px){
   const sp = lib.spells.find(x => x.id === px.id); if (!craftReady(sp) || !craftReady(px)) return [];
-  const a = craftOf(sp), b = craftOf(px), out = [];
-  for (let k = sp.tier; k < TIERS.length; k++){
-    const P = craftPoints(craftAtTier(a, sp.tier, k)), Q = craftPoints(craftAtTier(b, sp.tier, k)), raw = craftPoints(Object.assign(craftAtTier(b, sp.tier, k), {mage:null})).total - P.total, d = Q.total > P.total ? Q.total - P.total : Math.min(0, raw);
-    if (Math.abs(d) > SPELLBOOK_SLACK || Q.tier > P.tier) out.push({k, d, stronger:Q.tier > P.tier});
-  }
+  const b = craftOf(px), base = sp.tier, out = [], P = craftPoints(craftOf(sp)), Q = craftPoints(b), d = Q.total > P.total ? Q.total - P.total : Math.min(0, Q.raw - P.total);
+  if (Math.abs(d) > SPELLBOOK_SLACK || Q.tier > base) out.push({k:base, d, why:Q.tier > base ? "a stronger tier" : `${craftSigned(d)} points`});
+  for (let k = base + 1; k < TIERS.length; k++) if (craftEvolved(b, base, k)){ const E = craftPoints(craftAtTier(b, base, k)), hi = tierMax(k, b.sch, E.step), lo = tierMins(b.sch)[k];
+    if (E.total > hi) out.push({k, d:E.total - hi, why:`${ptsNum(E.total - hi)} over`}); else if (E.raw < lo) out.push({k, d:E.raw - lo, why:`${ptsNum(lo - E.raw)} short`}); }
   return out;
 }
 // a mage's tier in a school and what it takes off the school's spells
@@ -3398,8 +3400,7 @@ function personalBarHTML(sp){
   return `<div class="personal-bar ${oob.length ? "bad" : ""}">
     <div><b>${esc(c.name || "Unnamed")}'s spellbook</b> ${mageBenefitText(c, sp.schoolId)} <span class="faint">${changed ? "a personal variation of" : "not yet personalized; changes here become a variation of"}</span> <button class="linkbtn" data-personal-parent>${esc(parent.name || "Untitled spell")}</button></div>
     <div class="faint">${!craftReady(parent) ? "The original has no crafter settings, so only its wording can be personalized."
-      : oob.length ? `<span class="craft-over">Out of bounds at ${oob.map(o => `${TIERS[o.k]} (${o.stronger ? "a stronger tier" : craftSigned(o.d) + " points"})`).join(", ")}.</span> A variation must stay within ${SPELLBOOK_SLACK} point of the original at every tier, and never a tier stronger.`
-      : `Trade-offs stay within ${SPELLBOOK_SLACK} point of the original at every tier, and never a tier stronger.`}</div>
+      : `${oob.length ? `<span class="craft-over">Out of bounds at ${oob.map(o => `${TIERS[o.k]} (${o.why})`).join(", ")}.</span>` : ""} At ${TIERS[parent.tier]}, a variation stays within ${SPELLBOOK_SLACK} point of the original. Above it, each evolution fits its tier's points.`}</div>
     <div class="personal-acts">${changed ? `<button class="btn small" data-personal-reset>Reset to the original</button>` : ""}<button class="btn small" data-personal-back>Back to ${esc(c.name || "the character")}</button></div>
   </div>`;
 }
@@ -3606,8 +3607,7 @@ function renderLibItems(){
     list.sort((a,b)=>(key(a)[0]-key(b)[0]) || ((a.tier||0)-(b.tier||0)) || (a.name||"").localeCompare(b.name||""));
     const groups = new Map();
     list.forEach(sp => { const k = key(sp)[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
-    const item = sp => { const lv = TIERS.filter((t,i)=>i>=sp.tier && scaleText(sp,i));
-      return `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}${sp.locked ? ` <span class="faint" title="Locked: kept when spells are founded again">🔒</span>` : ""}</div><div class="m">${lv.length ? "Described at " + lv.join(", ") : "No tier effects yet"}</div></button>`; };
+    const item = sp => `<button class="litem ${libSel.spells===sp.id?"on":""}" data-pick="${esc(sp.id)}"><div class="t"><span class="tierb">${TIERS[sp.tier]}</span>${esc(sp.name||"Untitled spell")}${sp.locked ? ` <span class="faint" title="Locked: kept when spells are founded again">🔒</span>` : ""}</div><div class="m sp-line">${esc(scaleText(sp, sp.tier) || "No effect yet")}</div></button>`;
     // within a school, spells are grouped by college (alphabetical), then those in no college
     el.innerHTML = [...groups].map(([k,arr]) => {
       const byCol = new Map(); arr.forEach(sp => { const c = spellCollege(sp), ck = c ? c.id : ""; if (!byCol.has(ck)) byCol.set(ck, []); byCol.get(ck).push(sp); });
@@ -3727,12 +3727,13 @@ function craftLangNeed(c, k){ const t = tierLangs(c && c.sch)[k], m = c && craft
 const LANG_AMONG = {dead:"dead", ancient:"ancient", both:"dead and one ancient"};
 function craftLangAt(c, k){ const {n, kind} = craftLangNeed(c, k); return !n ? "None" : `${n} language${n === 1 ? "" : "s"}${!kind ? "" : n === 1 ? kind === "both" ? ", both dead and ancient" : `, ${/^a/.test(kind) ? "an" : "a"} ${kind} one` : `, one of them ${LANG_AMONG[kind]}`}`; }
 // a spell's craft: {v: 2, effect: effect id, lv: {component id: level id}, grow: {tier: {component id: level id}}}. A component not in lv is at
-// its plain level; grow holds what each tier above the base changes. Crafts from before the Magic Designer (no v) are not read
+// its plain level; grow holds what each tier above the base changes, only in a character's own version (owner, 2026-12-30: a library spell is its
+// lowest level, evolving is personal). Crafts from before the Magic Designer (no v) are not read
 const CRAFT_V = 2;
 const fxById = id => id && fxAll().find(e => e.id === id && !e.gone) || null;
 const craftReady = sp => !!(sp && sp.craft && sp.craft.v === CRAFT_V && fxById(sp.craft.effect));
-function craftOf(sp){ const c = sp && sp.craft && sp.craft.v === CRAFT_V ? sp.craft : {}; return {v:CRAFT_V, effect:c.effect || "", lv:Object.assign({}, c.lv), grow:clone(c.grow || {}), sch:sp && sp.schoolId || "", mage:sp && sp._personal ? mageTier(personalChar(), sp.schoolId) : null}; } // sch and mage are for reckoning costs, never saved
-const craftBare = c => ({v:CRAFT_V, effect:c.effect, lv:c.lv, grow:c.grow});
+function craftOf(sp){ const c = sp && sp.craft && sp.craft.v === CRAFT_V ? sp.craft : {}; return {v:CRAFT_V, effect:c.effect || "", lv:Object.assign({}, c.lv), grow:clone(c.grow || {}), sch:sp && sp.schoolId || "", mage:sp && sp._mage ? mageTier(roster.find(x => x.id === sp._mage), sp.schoolId) : null}; } // sch and mage are for reckoning costs, never saved
+const craftBare = c => Object.assign({v:CRAFT_V, effect:c.effect, lv:c.lv}, Object.keys(c.grow || {}).length ? {grow:c.grow} : {});
 const craftComps = c => { const e = fxById(c.effect); return e ? fxComps().filter(m => m.levels.length) : []; };
 const lvCost = l => +l.cost || 0;
 const compBase = m => m.levels.find(l => !lvCost(l)) || m.levels.reduce((a, b) => Math.abs(lvCost(b)) < Math.abs(lvCost(a)) ? b : a); // its plain level: the first that costs nothing, else the nearest to it
@@ -3741,13 +3742,15 @@ const craftIx = (c, id) => { const m = craftComps(c).find(x => x.id === id); ret
 const craftSigned = n => (n > 0 ? "+" : "") + ptsNum(n);
 // what a level costs: double when the effect is weak in the component, half when strong (what gives points back is unchanged), then less what the
 // mage's standing in the school takes off
-const craftCost = (c, m, l) => { const n = lvCost(l), b = n > 0 ? fxBand(fxById(c.effect) || {}, m.id) : ""; return n * (b === "weak" ? 2 : b === "strong" ? .5 : 1) - (l === compBase(m) ? 0 : schCut(c.sch, "c:" + m.id, c.mage)); };
-// the points of a crafted spell, part by part; step is the smallest amount they can change by
+const craftCut = (c, m, l) => l === compBase(m) ? 0 : schCut(c.sch, "c:" + m.id, c.mage);
+const craftCost = (c, m, l) => { const n = lvCost(l), b = n > 0 ? fxBand(fxById(c.effect) || {}, m.id) : ""; return n * (b === "weak" ? 2 : b === "strong" ? .5 : 1) - craftCut(c, m, l); };
+// the points of a crafted spell, part by part; step is the smallest amount they can change by. raw is what it would cost without the mage's school
+// benefit, and eff the effective tier that makes it (owner, 2026-12-30): the tier a spell counts as stays its own, eff is what it does
 function craftPoints(c){
   const e = fxById(c.effect), parts = e ? [{id:"effect", label:"Effect", pts:fxCost(e), note:e.name}] : [];
   craftComps(c).forEach(m => { const l = craftLv(c, m); parts.push({id:m.id, label:m.name, pts:craftCost(c, m, l), note:craftLvName(c, m, l)}); });
-  const total = parts.reduce((s, p) => s + p.pts, 0);
-  return {parts, total, tier:tierOfPts(total, c.sch), step:e && (e.strong || []).length ? .5 : 1};
+  const total = parts.reduce((s, p) => s + p.pts, 0), raw = total + craftComps(c).reduce((s, m) => s + craftCut(c, m, craftLv(c, m)), 0);
+  return {parts, total, raw, eff:tierOfPts(raw, c.sch), tier:tierOfPts(total, c.sch), step:e && (e.strong || []).length ? .5 : 1};
 }
 // the spell as cast at tier k: its base, plus what each tier from base+1 up to k changes
 function craftAtTier(c, base, k){ const out = Object.assign({}, c, {lv:Object.assign({}, c.lv)}); for (let j = base + 1; j <= k; j++) Object.assign(out.lv, c.grow[j]); return out; }
@@ -3814,11 +3817,12 @@ function craftShapeSVG(c, top){
 // the points, stacked against the tier bands; what makes it cheaper cuts back from the end
 const CRAFT_PART_COLORS = {effect:"#7c6cd6", mag:"#d9604a", precision:"#c4893b", targets:"#3f9a6b", range:"#3b82c4", speed:"#2f8f8f", dur:"#9a5fb0", cert:"#b04f7a", bind:"#5f8f9a", lang:"#8a7a4a", cast:"#7a6a5a", focus:"#6a7a5a"};
 const craftColor = id => CRAFT_PART_COLORS[id] || `hsl(${[...id].reduce((h, x) => (h * 31 + x.charCodeAt(0)) % 360, 7)} 42% 48%)`;
+// base: the first tier that can be picked on it, or null when none can. A dashed line marks the points without the mage's benefit
 function craftBarSVG(P, focus, base, sch){
   const T = tierMins(sch), pos = P.parts.filter(p => p.pts > 0), neg = P.parts.filter(p => p.pts < 0), sumPos = pos.reduce((s, p) => s + p.pts, 0);
-  const max = Math.max(T[7] + 2, sumPos + 1), W = 640, x = v => 4 + v / max * (W - 8), y0 = 8, h = 26;
-  const bands = T.map((m, k) => { const a = k ? m : 0, end = k + 1 < T.length ? T[k + 1] : max, on = P.tier === k, fo = focus === k, can = base == null || k >= base;
-    return `<g ${can ? `data-craft-focus="${k}" class="craft-band"` : ""}><title>${TIERS[k]}: ${tierSpan(k, sch, P.step)} points${can ? "" : "; below its base tier"}</title><rect x="${x(a).toFixed(1)}" y="${y0 - 4}" width="${(x(end) - x(a)).toFixed(1)}" height="${h + 26}" fill="${on ? "var(--accent)" : k % 2 ? "var(--line)" : "var(--bg)"}" opacity="${on ? .16 : .45}"/>
+  const max = Math.max(T[7] + 2, sumPos + 1, P.raw + 1), W = 640, x = v => 4 + v / max * (W - 8), y0 = 8, h = 26;
+  const bands = T.map((m, k) => { const a = k ? m : 0, end = k + 1 < T.length ? T[k + 1] : max, on = focus === k, fo = on, can = base != null && k >= base;
+    return `<g ${can ? `data-craft-focus="${k}" class="craft-band"` : ""}><title>${TIERS[k]}: ${tierSpan(k, sch, P.step)} points${can || base == null ? "" : "; below its base tier"}</title><rect x="${x(a).toFixed(1)}" y="${y0 - 4}" width="${(x(end) - x(a)).toFixed(1)}" height="${h + 26}" fill="${on ? "var(--accent)" : k % 2 ? "var(--line)" : "var(--bg)"}" opacity="${on ? .16 : .45}"/>
       <text x="${((x(a) + x(end)) / 2).toFixed(1)}" y="${y0 + h + 18}" text-anchor="middle" font-size="11" font-weight="${on || fo ? 700 : 500}" fill="${fo ? "var(--accent)" : on ? "var(--ink)" : "var(--faint)"}" ${fo ? `text-decoration="underline"` : ""}>${TIERS[k]}</text></g>`; }).join("");
   let at = 0;
   const segs = pos.map(p => { const x1 = x(at), w = x(at + p.pts) - x1; at += p.pts;
@@ -3827,14 +3831,17 @@ function craftBarSVG(P, focus, base, sch){
   const cuts = neg.map(p => { const x2 = x(Math.max(0, back)), x1 = x(Math.max(0, back + p.pts)); back += p.pts;
     return `<g><title>${esc(p.label)} ${craftSigned(p.pts)}: ${esc(p.note)}</title><rect x="${x1.toFixed(1)}" y="${y0}" width="${(x2 - x1).toFixed(1)}" height="${h}" fill="url(#craftHatch)" stroke="var(--danger)" stroke-width="1"/></g>`; }).join("");
   const tx = x(Math.max(0, P.total));
-  return `<svg class="craft-bar" viewBox="0 0 ${W} ${y0 + h + 24}" role="img" aria-label="${ptsNum(P.total)} points, tier ${TIERS[P.tier]}">
+  return `<svg class="craft-bar" viewBox="0 0 ${W} ${y0 + h + 24}" role="img" aria-label="${ptsNum(P.total)} points, tier ${tierWith(focus, P)}">
     <defs><pattern id="craftHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--panel)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--danger)" stroke-width="2"/></pattern></defs>
-    ${bands}${segs}${cuts}<line x1="${tx.toFixed(1)}" y1="${y0 - 6}" x2="${tx.toFixed(1)}" y2="${y0 + h + 6}" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+    ${bands}${segs}${cuts}<line x1="${tx.toFixed(1)}" y1="${y0 - 6}" x2="${tx.toFixed(1)}" y2="${y0 + h + 6}" stroke="var(--ink)" stroke-width="2.5"/>${P.raw > P.total ? `<g><title>${esc(pointsText(P.raw))} without the school's benefit: ${TIERS[P.eff]}</title><line x1="${x(P.raw).toFixed(1)}" y1="${y0 - 6}" x2="${x(P.raw).toFixed(1)}" y2="${y0 + h + 6}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="4 3"/></g>` : ""}</svg>`;
 }
 // a spell can take a new name at any tier above its base; a tier without one keeps the name below it
 function spellNameAt(sp, k){ for (let j = k; j > sp.tier; j--){ const n = ((sp.names || {})[j] || "").trim(); if (n) return n; } return sp.name || "Untitled spell"; }
 let craftViewTier = {id:null, k:0}; // the tier the crafter's summary is showing
-const craftFocusOf = sp => craftViewTier.id === sp.id ? Math.max(sp.tier, Math.min(TIERS.length - 1, craftViewTier.k)) : sp.tier;
+const craftFocusOf = sp => sp._personal && craftViewTier.id === sp.id ? Math.max(sp.tier, Math.min(TIERS.length - 1, craftViewTier.k)) : sp.tier;
+// a tier, with the effective tier in parentheses when a mage's benefit takes the spell past it
+const tierWith = (k, P) => TIERS[k] + (P && P.eff > k ? ` (${TIERS[P.eff]})` : "");
+const effTip = (k, P) => P && P.eff > k ? `Counts as ${TIERS[k]}; does what ${TIERS[P.eff]} does` : "";
 const pointsText = n => `${ptsNum(n)} point${n === 1 || n === .5 || n === -1 ? "" : "s"}`;
 function craftHTML(sp){
   const c = craftOf(sp), e = fxById(c.effect), sys = curSystem(), comps = craftComps(c);
@@ -3847,15 +3854,14 @@ function craftHTML(sp){
       <label class="f">Base effect<select data-craft="effect">${e ? "" : `<option value="" selected>Choose an effect</option>`}${groups.map(([n, L, k]) => `<optgroup label="${esc(n)}">${L.map(x => opt(x, k)).join("")}</optgroup>`).join("")}</select></label>
       <p class="faint craft-note">${!groups.length ? "This school has no effects yet. Place some in the Magic Designer." : !e ? "Choose a base effect. Its components, points and tier appear here." : `${e.desc ? esc(e.desc) + ". " : ""}${spellCollege(sp) ? `Its college is ${esc(spellCollege(sp).name || "unnamed")}.` : ""}`}${sp.schoolId || sp._personal ? "" : " A wild spell belongs to the one character who discovers it, and can use any school's effects."}</p></div>`;
   if (!e) return `<div class="craft">${what}</div>`;
-  const base = sp.tier, fk = craftFocusOf(sp), ks = TIERS.map((t, k) => k).filter(k => k >= base), at = ks.map(k => craftAtTier(c, base, k)), Ps = at.map(craftPoints), ck = at[fk - base], Pk = Ps[fk - base];
+  const base = sp.tier, fk = craftFocusOf(sp), ks = TIERS.map((t, k) => k).filter(k => sp._personal ? k >= base : k === base), at = ks.map(k => craftAtTier(c, base, k)), Ps = at.map(craftPoints), ck = at[fk - base], Pk = Ps[fk - base];
   const orig = sp._personal ? lib.spells.find(x => x.id === sp.id) : null, origC = craftReady(orig) ? craftOf(orig) : null;
   const evolved = k => craftEvolved(c, base, k), fo = k => k === fk ? " fo" : "";
-  // a tier's points against its band
-  // a mage's own version is held to the original's points, so what their school takes off is theirs to spend
-  const orP = k => craftPoints(craftAtTier(origC, base, k)).total;
-  const fit = k => { const P = Ps[k - base], n = P.total, lo = tierMins(c.sch)[k], top = tierMax(k, c.sch, P.step), hi = origC ? Math.min(top, orP(k) + SPELLBOOK_SLACK) : top; return !origC && k > 0 && n < lo ? `<span class="craft-under">${ptsNum(lo - n)} short</span>` : n > hi ? `<span class="craft-over">${ptsNum(n - hi)} over</span>` : `<span class="faint">${hi === Infinity ? "fits" : hi === n ? "full" : `${ptsNum(hi - n)} left`}</span>`; };
-  const head = k => { const o = origC && orP(k), d = o == null ? 0 : Ps[k - base].total - o, on = k === base || evolved(k);
-    return `<span class="tierb">${TIERS[k]}</span><span class="pb-pts" title="${esc(`${pointsText(Ps[k - base].total)}; ${TIERS[k]} is ${tierSpan(k, c.sch, Ps[k - base].step)}`)}"><b>${ptsNum(Ps[k - base].total)}</b> <small class="faint">/ ${tierSpan(k, c.sch, Ps[k - base].step)}</small></span><span class="pb-fit">${on || k === fk || origC ? fit(k) : `<span class="pb-ev">+ evolve</span>`}</span>${origC ? `<small class="${d > SPELLBOOK_SLACK ? "craft-over" : "faint"}">original ${ptsNum(o)}${d ? ` (${craftSigned(d)})` : ""}</small>` : ""}`; };
+  // a tier's points against its band; at its base tier a mage's own version is held to the original's points too. What their school takes off is theirs to spend
+  const orP = origC && craftPoints(origC).total, on = k => k === base || evolved(k), big = k => on(k) ? tierWith(k, Ps[k - base]) : TIERS[k];
+  const fit = k => { const P = Ps[k - base], n = P.total, lo = tierMins(c.sch)[k], top = tierMax(k, c.sch, P.step), hi = origC && k === base ? Math.min(top, orP + SPELLBOOK_SLACK) : top; return n > hi ? `<span class="craft-over">${ptsNum(n - hi)} over</span>` : k > base && P.raw < lo ? `<span class="craft-under">${ptsNum(lo - P.raw)} short</span>` : `<span class="faint">${hi === Infinity ? "fits" : hi === n ? "full" : `${ptsNum(hi - n)} left`}</span>`; };
+  const head = k => { const P = Ps[k - base], d = P.total - orP;
+    return `<span class="tierb" title="${esc(on(k) ? effTip(k, P) : "")}">${big(k)}</span><span class="pb-pts" title="${esc(`${pointsText(P.total)}; ${TIERS[k]} is ${tierSpan(k, c.sch, P.step)}`)}"><b>${ptsNum(P.total)}</b> <small class="faint">/ ${tierSpan(k, c.sch, P.step)}</small></span><span class="pb-fit">${on(k) || k === fk ? fit(k) : `<span class="pb-ev">+ evolve</span>`}</span>${origC && k === base ? `<small class="${d > SPELLBOOK_SLACK ? "craft-over" : "faint"}">original ${ptsNum(orP)}${d ? ` (${craftSigned(d)})` : ""}</small>` : ""}`; };
   const delta = n => n ? `<span class="${n > 0 ? "pb-up" : "pb-dn"}">${n > 0 ? "▲" : "▼"} ${craftSigned(n)}</span>` : "";
   // one row per component: a control at the tier being worked on, and at the others the level where it changes and a line where it carries on
   const row = m => { const S = craftSteps(m);
@@ -3868,15 +3874,15 @@ function craftHTML(sp){
   return `<div class="craft">
     ${what}
     <div class="craft-top">
-      <div class="craft-shapebox">${craftShapeSVG(ck, at[at.length - 1])}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[fk]} <span class="sw dash"></span>at SSS</div></div>
+      <div class="craft-shapebox">${craftShapeSVG(ck, sp._personal && at[at.length - 1])}${sp._personal ? `<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[fk]} <span class="sw dash"></span>at SSS</div>` : ""}</div>
       <div class="craft-summary">
-        <div class="craft-est"><span class="tierb big">${TIERS[fk]}</span> <b>${esc(spellNameAt(sp, fk))}</b> <span class="faint">${pointsText(Pk.total)}${fk === base ? ", its base tier" : ""}</span></div>
-        ${craftBarSVG(Pk, fk, base, c.sch)}
+        <div class="craft-est"><span class="tierb big" title="${esc(on(fk) ? effTip(fk, Pk) : "")}">${big(fk)}</span> <b>${esc(spellNameAt(sp, fk))}</b> <span class="faint">${pointsText(Pk.total)}${sp._personal && fk === base ? ", its base tier" : ""}</span></div>
+        ${craftBarSVG(Pk, fk, sp._personal ? base : null, c.sch)}
       </div>
     </div>
-    <p class="faint craft-note">Pick a tier, then raise or lower any component there. The change carries up to the tiers above until one of them changes it again.${sp._personal ? " Its base tier is the original's." : " The points at the first tier set the spell's base tier."}</p>
-    <div class="pb-tabs">${ks.map(k => `<button type="button" class="${k === fk ? "on" : ""}" data-craft-focus="${k}" aria-pressed="${k === fk}"><b>${TIERS[k]}</b> ${k === base || evolved(k) ? Ps[k - base].total : "·"}</button>`).join("")}</div>
-    <div class="pb-wrap"><table class="pb"><colgroup><col class="c0">${ks.map(k => `<col class="${k === fk ? "cf" : k === base ? "cb" : ""}">`).join("")}</colgroup>
+    ${sp._personal ? `<p class="faint craft-note">What changes at a tier carries up to the tiers above until one of them changes it again.</p>
+    <div class="pb-tabs">${ks.map(k => `<button type="button" class="${k === fk ? "on" : ""}" data-craft-focus="${k}" aria-pressed="${k === fk}"><b>${big(k)}</b> ${on(k) ? ptsNum(Ps[k - base].total) : "·"}</button>`).join("")}</div>` : ""}
+    <div class="pb-wrap"><table class="pb${sp._personal ? "" : " one"}"><colgroup><col class="c0">${ks.map(k => `<col class="${k === fk ? "cf" : k === base ? "cb" : ""}">`).join("")}</colgroup>
       <thead><tr><th></th>${ks.map(k => `<th class="${fo(k)}"><button type="button" class="pb-h" data-craft-focus="${k}" aria-pressed="${k === fk}" aria-label="Work on ${TIERS[k]}">${head(k)}</button></th>`).join("")}</tr></thead>
       <tbody><tr><th scope="row"><span class="sw" style="background:${craftColor("effect")}"></span>Base effect</th>${ks.map((k, i) => `<td class="${fo(k)}" data-craft-focus="${k}">${k === fk || !i ? `<div class="pb-lv">${esc(e.name)} <span class="faint">${fxCost(e) ? craftSigned(fxCost(e)) : ""}</span></div>` : `<div class="pb-line"></div>`}</td>`).join("")}</tr>
       ${comps.map(row).join("")}
@@ -3891,8 +3897,8 @@ function craftHTML(sp){
 let spellViewTier = {id:null, k:0};
 function spellViewHTML(sp){
   const {sc} = spellSchool(sp), col = spellCollege(sp), fact = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
-  const k = spellViewTier.id === sp.id ? Math.max(sp.tier, spellViewTier.k) : sp.tier;
-  const c = craftReady(sp) ? craftOf(sp) : null, ck = c && craftAtTier(c, sp.tier, k), P = ck && craftPoints(ck);
+  const own = !!sp._personal, k = own && spellViewTier.id === sp.id ? Math.max(sp.tier, spellViewTier.k) : sp.tier; // a library spell is its base tier only
+  const c = craftReady(sp) ? craftOf(sp) : null, ck = c && craftAtTier(c, sp.tier, k), P = ck && craftPoints(ck), T = k === sp.tier || c && craftEvolved(c, sp.tier, k) ? tierWith(k, P) : TIERS[k], tip = T === TIERS[k] ? "" : effTip(k, P);
   let lastK = -1; for (let j = sp.tier; j <= k; j++) if (scaleText(sp, j)) lastK = j;
   const effectNow = lastK >= 0 ? `${esc(scaleText(sp, lastK))}${lastK !== k ? ` <span class="faint">(as at ${TIERS[lastK]})</span>` : ""}` : `<span class="faint">Not described yet.</span>`;
   const facts = fact("Language", esc(craftLangAt(ck || c, k)))
@@ -3901,33 +3907,32 @@ function spellViewHTML(sp){
   let craft = "";
   if (ck){
     const cf = [fact("Effect", esc(fxById(ck.effect).name)), ...craftComps(ck).filter(m => CRAFT_ALWAYS.has(m.id) || craftLv(ck, m) !== compBase(m)).map(m => fact(m.name, esc(craftLvName(ck, m, craftLv(ck, m)))))];
-    craft = `<h4>Features at ${TIERS[k]} <span class="sub">${pointsText(P.total)}${!sp._personal && P.tier !== k ? `, which is ${TIERS[P.tier]}, not ${TIERS[k]}` : ""}</span></h4><dl class="spv-facts">${cf.join("")}</dl>`;
+    craft = `<h4>Features at ${TIERS[k]} <span class="sub">${pointsText(P.total)}</span></h4><dl class="spv-facts">${cf.join("")}</dl>`;
   }
   let last = "";
   const tiers = TIERS.map((t, j) => j).filter(j => j >= sp.tier).map(j => { const txt = scaleText(sp, j); if (txt) last = TIERS[j];
-    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${j > sp.tier && ((sp.names || {})[j] || "").trim() ? `<b>${esc(sp.names[j].trim())}</b> · ` : ""}${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
+    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${c && (j === sp.tier || craftEvolved(c, sp.tier, j)) ? tierWith(j, craftPoints(craftAtTier(c, sp.tier, j))) : TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${j > sp.tier && ((sp.names || {})[j] || "").trim() ? `<b>${esc(sp.names[j].trim())}</b> · ` : ""}${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
   // the crafter's summary, for the tier being viewed: the shape of the spell and its points against the tier bands
   const summary = ck ? `<div class="craft-top spv-summary">
-      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[k]} <span class="sw dash"></span>at SSS</div></div>
+      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, own && craftAtTier(c, sp.tier, TIERS.length - 1))}${own ? `<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[k]} <span class="sw dash"></span>at SSS</div>` : ""}</div>
       <div class="craft-summary">
-        <div class="craft-est"><span class="faint">${k === sp.tier ? "At its base tier" : "Cast at " + TIERS[k]}</span> <span class="tierb big">${TIERS[k]}</span> <span class="faint">${pointsText(P.total)}</span>${P.tier > k ? ` <span class="craft-over">too strong for ${TIERS[k]}</span>` : P.tier < k && !sp._personal ? ` <span class="craft-under">needs ${ptsNum(tierMins(c.sch)[k] - P.total)} more for ${TIERS[k]}</span>` : ""}</div>
-        ${craftBarSVG(P, k, sp.tier, c.sch)}
-        <div class="faint" style="font-size:12px">Click a tier on the bar or in Power by tier to see the spell at it.</div>
+        <div class="craft-est">${own ? `<span class="faint">${k === sp.tier ? "At its base tier" : "Cast at " + TIERS[k]}</span> ` : ""}<span class="tierb big" title="${esc(tip)}">${T}</span> <span class="faint">${pointsText(P.total)}</span></div>
+        ${craftBarSVG(P, k, own ? sp.tier : null, c.sch)}
       </div></div>` : "";
   return `<div class="ed spview">
     <div class="edhead"><h3 class="spv-name">${esc(spellNameAt(sp, k))}${spellNameAt(sp, k) !== (sp.name || "Untitled spell") ? ` <span class="spv-basename">${esc(sp.name || "")} at ${TIERS[sp.tier]}</span>` : ""}</h3>${sp._personal ? "" : `<button class="btn small${sp.locked ? "" : " ghost"}" data-splock="${esc(sp.id)}" aria-pressed="${!!sp.locked}" data-tip="${esc(sp.locked ? "Locked: founding spells again keeps this spell and rolls only its founding (where, when, and the description's last sentence). Click to unlock." : "Lock it: founding spells again keeps this spell, rolling only its founding (where, when, and the description's last sentence).")}">${sp.locked ? "🔒 Locked" : "Lock"}</button>`}<button class="btn small" data-spell-edit>Edit</button></div>
-    <div class="spv-meta"><span class="tierb">${TIERS[k]}</span> <span>${k === sp.tier ? "base tier" : `cast at ${TIERS[k]}; base tier ${TIERS[sp.tier]}`} · ${esc(sc ? sc.name || "Unnamed school" : sp.schoolId ? "No school" : "Wild")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
+    <div class="spv-meta"><span class="tierb" title="${esc(tip)}">${T}</span> <span>${tip ? esc(tip) + " · " : ""}${!own ? "" : k === sp.tier ? "base tier · " : `cast at ${TIERS[k]}; base tier ${TIERS[sp.tier]} · `}${esc(sc ? sc.name || "Unnamed school" : sp.schoolId ? "No school" : "Wild")}${col ? " · " + esc(col.name || "Unnamed college") : ""}</span></div>
     ${summary}
-    <div class="spv-cols">
+    <div class="${own ? "spv-cols" : ""}">
       <div class="spv-left">
         ${sp.desc ? `<p class="spv-desc">${esc(sp.desc)}</p>` : `<p class="faint">No description yet.</p>`}
         <div class="spv-now"><b>At ${TIERS[k]}</b> ${effectNow}</div>
         <dl class="spv-facts">${facts}</dl>
         ${craft}
       </div>
-      <div class="spv-right">
+      ${own ? `<div class="spv-right">
         <h4 style="margin-top:0">Power by tier <span class="sub">click a tier to see the spell as cast at it</span></h4><div class="spv-tiers">${tiers}</div>
-      </div>
+      </div>` : ""}
     </div>
   </div>`;
 }
@@ -6480,8 +6485,6 @@ function addSampleSpells(){
       const base = Math.min(7, Math.floor(rnd() * rnd() * 8)), sp = {id:uid("spell"), name:`${SPELL_ADJ[Math.floor(rnd() * SPELL_ADJ.length)]} ${words[Math.floor(rnd() * words.length)]}`, systemId:sys.id, schoolId:sc.id, tier:base, desc:"Placeholder spell.", scaling:{}};
       if (cols.length && rnd() < .75) sp.collegeId = cols[Math.floor(rnd() * cols.length)].id;
       sp.scaling[base] = "Placeholder effect.";
-      const r = rnd(), reach = r < .5 ? 0 : r < .8 ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * 4); // half stay at one tier; some level up
-      for (let k = base + 1; k <= Math.min(7, base + reach); k++) if (k === base + reach || rnd() < .6) sp.scaling[k] = `Placeholder effect at ${TIERS[k]}.`;
       lib.spells.push(sp);
     }
   });
@@ -11562,10 +11565,10 @@ const spCompW = (c, m, sch) => m.id === "precision" && !spOnBody(fxById(c.effect
 // the next dearer (dir 1) or cheaper (−1) level of a component; one at random when several cost the same
 const spStep = (rnd, c, m, dir) => { const at = lvCost(craftLv(c, m)), L = m.levels.filter(l => dir * (lvCost(l) - at) > 0); if (!L.length) return null; const near = Math.min(...L.map(l => Math.abs(lvCost(l) - at))), N = L.filter(l => Math.abs(lvCost(l) - at) === near); return N[Math.floor(rnd() * N.length)]; };
 // raise a spell one step, by weight, without passing hi points: [component id, level id], or null
-function spRaise(rnd, c, hi, sch, skip){ const P = craftPoints(c).total, opts = [];
-  for (const m of craftComps(c)){ const w = skip && skip.has(m.id) ? 0 : spCompW(c, m, sch), l = w > 0 && spStep(rnd, c, m, 1); if (l && P + craftCost(c, m, l) - craftCost(c, m, craftLv(c, m)) <= hi) opts.push([m.id, l.id, w]); }
+function spRaise(rnd, c, hi, sch){ const P = craftPoints(c).total, opts = [];
+  for (const m of craftComps(c)){ const w = spCompW(c, m, sch), l = w > 0 && spStep(rnd, c, m, 1); if (l && P + craftCost(c, m, l) - craftCost(c, m, craftLv(c, m)) <= hi) opts.push([m.id, l.id, w]); }
   if (!opts.length) return null; let x = rnd() * opts.reduce((t, o) => t + o[2], 0); for (const o of opts) if ((x -= o[2]) <= 0) return o; return opts[opts.length - 1]; }
-// a spell for one effect at a base tier: its components raised until it scores that tier, then improvements at the tiers of its pattern
+// a spell for one effect at a base tier: its components raised until it scores that tier
 function spCraft(rnd, eff, base, sch){
   const S = SP_SCHOOL[sch] || {}, c = {v: CRAFT_V, effect: eff, lv: {}, grow: {}, sch}, cm = craftComps(c), pts = () => craftPoints(c).total;
   const ease = id => { const m = cm.find(x => x.id === id), l = m && spStep(rnd, c, m, -1); if (l) c.lv[id] = l.id; return !!l; };
@@ -11574,24 +11577,8 @@ function spCraft(rnd, eff, base, sch){
   for (let g = 0; g < 12 && pts() > tierMax(base, sch); g++) if (!ease("focus") && !ease("cast") && !cm.some(m => ease(m.id))) break; // too dear for its tier: cheaper to cast
   for (let g = 0; g < 60 && pts() < tierMins(sch)[base]; g++){ const o = spRaise(rnd, c, tierMax(base, sch), sch); if (!o) break; c.lv[o[0]] = o[1]; }
   return c; }
-function spGrow(rnd, c, base, ups, sch){
-  const done = [], skip = new Set(["bind"]);
-  for (const k of ups){ c.grow[k] = {}; let ok = false;
-    for (let g = 0; g < 12; g++){ const cur = craftAtTier(c, base, k); if (craftPoints(cur).total >= tierMins(c.sch)[k]){ ok = true; break; }
-      const o = spRaise(rnd, cur, tierMax(k, c.sch), sch, skip); if (!o) break; c.grow[k][o[0]] = o[1]; }
-    if (!ok || !Object.keys(c.grow[k]).length){ delete c.grow[k]; if (!ok) break; continue; } done.push(k); }
-  return done; }
-// a base tier (most in the middle tiers) and which tiers above it improve: none, every one up to SSS, a run of one to three, or some with gaps
+// base tiers, most in the middle
 const SP_TIER_W = [12, 12, 16, 18, 16, 12, 8, 6];
-function spPattern(rnd, base){
-  const top = 7, r = rnd(), out = []; if (base >= top) return out;
-  if (r < 0.3) return out;
-  if (r < 0.4 && base <= 5){ for (let k = base + 1; k <= top; k++) out.push(k); return out; }
-  const u = 1 + Math.floor(rnd() * Math.min(3, top - base));
-  if (r < 0.65 || top - base < 2){ for (let k = base + 1; k <= Math.min(top, base + u); k++) out.push(k); return out; }
-  const pool = []; for (let k = base + 1; k <= top; k++) pool.push(k); // skips: a gap somewhere
-  while (out.length < Math.min(u + 1, pool.length)){ const k = pool[Math.floor(rnd() * pool.length)]; if (!out.includes(k)) out.push(k); }
-  out.sort((a, b) => a - b); if (out.every((k, j) => k === base + 1 + j) && out[out.length - 1] < top){ out[out.length - 1]++; } return out; }
 // every moment the run gives, from the Spell research year on: {y, kind, cell, muni (index or −1), x (kind's own detail), text}
 function spMoments(r, start){
   const at = new Map(); r.munis.forEach((m, n) => { let a = at.get(m.cell); if (!a) at.set(m.cell, a = []); a.push(n); });
@@ -11630,9 +11617,8 @@ function spWhere(v, m){ if (m) return `in ${m}`; if (!M) return "in the wilds";
   return rel > 1200 ? "in the mountains" : g === "B" ? "in the desert" : g === "E" ? "on the frozen plains" : M.riverAt[v] >= 0 ? "by the river" : coast ? "on the shore" : g === "A" ? "in the jungle" : "in the wilds"; }
 // a founded spell's description, by the rules for spell descriptions (owner, 2026-12-14): what it does first, at its base tier and then each
 // improvement; never its school or college; how it was founded always last
-function spDesc(c, base, ups, mo, m, matter){
+function spDesc(c, mo, m, matter){
   let t = craftSummary(c, matter) + ".";
-  for (const k of ups){ const a = craftAtTier(c, base, k - 1), b = craftAtTier(c, base, k), steps = craftComps(b).filter(x => craftLv(a, x) !== craftLv(b, x)).map(x => craftPhrase(b, x, craftLv(b, x))); if (steps.length) t += ` At ${TIERS[k]}: ${steps.join("; ")}.`; }
   return t + ` First worked ${m ? `at ${m} ` : ""}in ${hgYr(mo.y, SP_E)}, ${mo.y0 != null ? `remembering ${hgYr(mo.y0, SP_E)}, ` : ""}${mo.text}.`; }
 // found the spells from the run on the map: replaces every spell and college except spells placed on the map by hand (and their colleges)
 function spFound(){
@@ -11702,9 +11688,8 @@ function spFound(){
     let matter = null; if (SP_MATTER_FX.has(eff)){ const cm = spColMatter(col), K = cm.length ? cm : Object.keys(SP_MATTER); matter = K[Math.floor(rnd() * K.length)]; }
     // a college is founded where its first spell is (a wonder, and a hub of the veins)
     if (col && !col.place){ col.place = {cell: mo.cell, y: mo.y, muni: muName(mo.muni)}; wonder("college:" + col.id, `Founding of the College of ${col.name} (${sc.name})`, mo); }
-    const ups = spGrow(rnd, c, base, spPattern(rnd, base), sc.id);
     const m = muName(mo.muni), sp = {id: uid("spell"), name: name(sc, eff, c, mo, matter), systemId: sys.id, schoolId: sc.id, tier: base,
-      desc: spDesc(c, base, ups, mo, m, matter),
+      desc: spDesc(c, mo, m, matter),
       scaling: {}, craft: craftBare(c), place: {cell: mo.cell, y: mo.y, muni: m, why: mo.kind}, founded: true}; if (matter) sp.matter = matter;
     if (col){ sp.collegeId = col.id; colN.set(col.id, (colN.get(col.id) || 0) + 1); }
     if (first) wonder("dawn", "Second Dawn of Magic", mo);
