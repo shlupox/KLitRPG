@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:55:46.540Z",
+  "savedAt": "2026-12-30T03:56:17.529Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8574,11 +8574,6 @@
           "id": "lv-my9hrgj4bla",
           "name": "Monthly Recalibration",
           "cost": 4
-        },
-        {
-          "id": "lv-my9hrimk5ag",
-          "name": "New level",
-          "cost": 5
         }
       ]
     },
