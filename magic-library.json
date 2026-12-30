@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:53:19.548Z",
+  "savedAt": "2026-12-30T03:54:34.097Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8562,7 +8562,7 @@
         },
         {
           "id": "lv-my9hnb865jb",
-          "name": "New level",
+          "name": "Occasional Update",
           "cost": 2
         },
         {
