@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:36:51.618Z",
+  "savedAt": "2026-12-30T16:38:09.407Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1105,24 +1105,7 @@
       ]
     }
   ],
-  "spells": [
-    {
-      "id": "spell-my9nxq5nui7",
-      "name": "Stoke",
-      "systemId": "adjuration",
-      "schoolId": "palladium",
-      "tier": 0,
-      "desc": "",
-      "scaling": {},
-      "craft": {
-        "v": 2,
-        "effect": "store",
-        "lv": {},
-        "grow": {}
-      },
-      "collegeId": "college-my8x6976l15"
-    }
-  ],
+  "spells": [],
   "colleges": [
     {
       "id": "college-mxmneozmqle",
