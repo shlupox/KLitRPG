@@ -634,6 +634,7 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .spv-tier:hover{border-color:var(--line2)}
 .spv-tier.on{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:var(--accent)}
 .spv-now{padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin:0 0 10px;font-size:13.5px;white-space:pre-wrap}
+.spver{border:0;cursor:pointer;font-family:inherit;margin-left:5px}.spver:hover{background:var(--accent)}
 .spv-tier .lv{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;font-weight:400}
 .spv-tier .rg{font-weight:400}
 .spv-tier .rg{font-size:11.5px;color:var(--muted)}
@@ -1839,6 +1840,8 @@ const diffShade = (d, k) => { const [b, st] = DIFF_SHADE[d.level.id], h = Math.m
   return {cls:`dl dl-${d.level.id}${h >= 62 ? " deep" : ""}`, style:`--h:${h}%`}; };
 const groupHead = (key, label, n) => `<div class="lgrp">${foldBtn(key, label)}<span>${esc(label)}</span><span class="faint">${n}</span></div>`;
 
+// strain is set by the tier a spell is cast at, never its effective tier, and doubles for each tier above the level it's known at
+const castStrain = (k, known) => Math.pow(2, k + Math.max(0, k - known));
 function spellRow(c, parent){
   const sp = spellOf(c, parent), mine = isPersonalized(c, parent);
   const k = c.spells[sp.id], pr = progOf(c, "spell", sp.id); let ek = k; while (ek > sp.tier && !scaleText(sp, ek)) ek--;
@@ -1847,7 +1850,7 @@ function spellRow(c, parent){
     : {label:T, cls: i <= k ? "nat" : "", g: i <= k ? 100 : i === k + 1 ? pr * 100 / STEPS : 0, act: act(i),
        tip: `${T}: ${i <= k ? "known, cast without a reagent" : `cast with a ${reagentName(i)}`}${scaleText(sp, i) && effTip(i, form(i)) ? ". " + effTip(i, form(i)) : ""}${scaleText(sp, i) ? ". " + scaleText(sp, i) : ""}`});
   return stageRow({child:true, name: spellNameAt(sp, k) || "Untitled spell", link: "spells|" + sp.id + (mine ? "|" + c.id : ""), stages,
-    badge: `<span class="tierb" title="${esc(effTip(ek, form(ek)))}">${tierWith(ek, form(ek))}</span>` + (mine ? `<span class="pers-mark" title="Personalized: ${esc(c.name || "this character")}'s own variation of ${esc(parent.name || "the spell")}">*</span>` : "")
+    badge: spellTiers(sp).filter(i => i <= k).map(i => `<button class="tierb spver" data-open-lib="${esc(`spells|${sp.id}|${c.id}|${i}`)}" title="${esc(`Cast at ${TIERS[i]}, strain ${castStrain(i, k)}. ${effTip(i, form(i)) ? effTip(i, form(i)) + ". " : ""}${scaleText(sp, i)}`)}">${tierWith(i, form(i))}</button>`).join("") + (mine ? `<span class="pers-mark" title="Personalized: ${esc(c.name || "this character")}'s own variation of ${esc(parent.name || "the spell")}">*</span>` : "")
       + `<button class="skrow-edit" data-ks-edit="${esc(sp.id)}" title="Personalize this spell in ${esc(c.name || "this character")}'s spellbook" aria-label="Personalize ${esc(sp.name || "spell")}">✎</button>`,
     tip: eff ? `At ${tierWith(ek, form(ek))}: ${eff}` : (sp.desc || "No effect written yet"),
     remove: `<button class="skrow-x" data-ks-rm="${esc(sp.id)}" title="Remove from this character's known spells" aria-label="Forget ${esc(sp.name)}">×</button>`,
@@ -1980,9 +1983,9 @@ $("#sheet").addEventListener("click", e => {
   if (f){ const k = f.dataset.sfold; if (sheetFold.has(k)) sheetFold.delete(k); else sheetFold.add(k); store.set("sheetFold", [...sheetFold]); renderSheet(c); return; }
   const ol = e.target.closest("[data-open-lib]");
   if (ol){ // a spell, language or orthography name opens its library page
-    const [view, id, who] = ol.dataset.openLib.split("|");
+    const [view, id, who, ver] = ol.dataset.openLib.split("|");
     libView = view; store.set("libView", view); libSel[view] = id;
-    clearPersonal(); if (view === "spells" && who === c.id) openPersonal(c, id, false);
+    clearPersonal(); if (view === "spells" && who === c.id){ openPersonal(c, id, false); if (ver) spellViewTier = craftViewTier = {id, k:+ver}; }
     if (view === "spells"){ libFilter.q = ""; libFilter.school = ""; libFilter.tier = ""; }
     if (view === "languages"){ langContactPick = false; revealLang(id); }
     document.querySelector('nav.tabs button[data-tab="lib"]').click(); window.scrollTo(0, 0); return;
@@ -3897,21 +3900,21 @@ function craftHTML(sp){
 let spellViewTier = {id:null, k:0};
 function spellViewHTML(sp){
   const {sc} = spellSchool(sp), col = spellCollege(sp), fact = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
-  const own = !!sp._personal, k = own && spellViewTier.id === sp.id ? Math.max(sp.tier, spellViewTier.k) : sp.tier; // a library spell is its base tier only
+  const own = !!sp._personal, vers = own ? spellTiers(sp) : [sp.tier], k = own && spellViewTier.id === sp.id ? vers.filter(j => j <= spellViewTier.k).pop() ?? sp.tier : sp.tier; // a library spell is its base tier only; a mage's keeps a version at each tier it evolves at
+  const mage = own && personalChar(), known = mage && (mage.spells || {})[sp.id], knows = known != null && known !== false;
   const c = craftReady(sp) ? craftOf(sp) : null, ck = c && craftAtTier(c, sp.tier, k), P = ck && craftPoints(ck), T = k === sp.tier || c && craftEvolved(c, sp.tier, k) ? tierWith(k, P) : TIERS[k], tip = T === TIERS[k] ? "" : effTip(k, P);
-  let lastK = -1; for (let j = sp.tier; j <= k; j++) if (scaleText(sp, j)) lastK = j;
-  const effectNow = lastK >= 0 ? `${esc(scaleText(sp, lastK))}${lastK !== k ? ` <span class="faint">(as at ${TIERS[lastK]})</span>` : ""}` : `<span class="faint">Not described yet.</span>`;
+  const effectNow = scaleText(sp, k) ? esc(scaleText(sp, k)) : `<span class="faint">Not described yet.</span>`;
   const facts = fact("Language", esc(craftLangAt(ck || c, k)))
-    + fact("Strain", `${Math.pow(2, k)} <span class="faint">when known at ${TIERS[k]}; ×2 for each tier cast above the level it's known at</span>`)
-    + fact("Reagent", `${esc(reagentName(k))} <span class="faint">only if cast unknown or above the level it's known at</span>`);
+    + (knows ? fact("Strain", `${castStrain(k, known)}`) + fact("Reagent", k <= known ? "None needed" : esc(reagentName(k)))
+      : fact("Strain", `${Math.pow(2, k)} <span class="faint">when known at ${TIERS[k]}; ×2 for each tier cast above the level it's known at</span>`)
+      + fact("Reagent", `${esc(reagentName(k))} <span class="faint">only if cast unknown or above the level it's known at</span>`));
   let craft = "";
   if (ck){
     const cf = [fact("Effect", esc(fxById(ck.effect).name)), ...craftComps(ck).filter(m => CRAFT_ALWAYS.has(m.id) || craftLv(ck, m) !== compBase(m)).map(m => fact(m.name, esc(craftLvName(ck, m, craftLv(ck, m)))))];
     craft = `<h4>Features at ${TIERS[k]} <span class="sub">${pointsText(P.total)}</span></h4><dl class="spv-facts">${cf.join("")}</dl>`;
   }
-  let last = "";
-  const tiers = TIERS.map((t, j) => j).filter(j => j >= sp.tier).map(j => { const txt = scaleText(sp, j); if (txt) last = TIERS[j];
-    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${c && (j === sp.tier || craftEvolved(c, sp.tier, j)) ? tierWith(j, craftPoints(craftAtTier(c, sp.tier, j))) : TIERS[j]}</span><span class="rg">${reagentName(j)}</span></span><span>${j > sp.tier && ((sp.names || {})[j] || "").trim() ? `<b>${esc(sp.names[j].trim())}</b> · ` : ""}${txt ? esc(txt) : `<span class="faint">${last ? "As at " + last : "Not described yet"}</span>`}</span></button>`; }).join("");
+  const tiers = vers.map(j => { const txt = scaleText(sp, j), open = !knows || j <= known;
+    return `<button class="spv-tier ${j === sp.tier ? "base" : ""} ${j === k ? "on" : ""}" data-spell-tier="${j}" aria-pressed="${j === k}"><span class="lv"><span class="tierb">${c ? tierWith(j, craftPoints(craftAtTier(c, sp.tier, j))) : TIERS[j]}</span><span class="rg">strain ${knows ? castStrain(j, known) : Math.pow(2, j)}${open ? "" : `<br>${esc(reagentName(j))}`}</span></span><span>${j > sp.tier && ((sp.names || {})[j] || "").trim() ? `<b>${esc(sp.names[j].trim())}</b> · ` : ""}${txt ? esc(txt) : `<span class="faint">Not described yet</span>`}</span></button>`; }).join("");
   // the crafter's summary, for the tier being viewed: the shape of the spell and its points against the tier bands
   const summary = ck ? `<div class="craft-top spv-summary">
       <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, own && craftAtTier(c, sp.tier, TIERS.length - 1))}${own ? `<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[k]} <span class="sw dash"></span>at SSS</div>` : ""}</div>
@@ -3931,7 +3934,7 @@ function spellViewHTML(sp){
         ${craft}
       </div>
       ${own ? `<div class="spv-right">
-        <h4 style="margin-top:0">Power by tier <span class="sub">click a tier to see the spell as cast at it</span></h4><div class="spv-tiers">${tiers}</div>
+        <h4 style="margin-top:0">Versions</h4><div class="spv-tiers">${tiers}</div>
       </div>` : ""}
     </div>
   </div>`;
