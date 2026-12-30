@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:35:51.156Z",
+  "savedAt": "2026-12-30T16:38:09.407Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1105,24 +1105,7 @@
       ]
     }
   ],
-  "spells": [
-    {
-      "id": "spell-my9nxq5nui7",
-      "name": "Stoke",
-      "systemId": "adjuration",
-      "schoolId": "palladium",
-      "tier": 0,
-      "desc": "",
-      "scaling": {},
-      "craft": {
-        "v": 2,
-        "effect": "store",
-        "lv": {},
-        "grow": {}
-      },
-      "collegeId": "college-my8x6976l15"
-    }
-  ],
+  "spells": [],
   "colleges": [
     {
       "id": "college-mxmneozmqle",
@@ -1704,34 +1687,9 @@
       "note": "How long the spell takes to cast",
       "levels": [
         {
-          "id": "lv-my9hh3ogvrh",
-          "name": "Years",
-          "cost": -6
-        },
-        {
-          "id": "lv-my9hgu8oph4",
-          "name": "Months",
-          "cost": -5
-        },
-        {
-          "id": "lv-my9hgfeetkz",
-          "name": "Weeks",
-          "cost": -4
-        },
-        {
-          "id": "lv-my9hftuh5yq",
-          "name": "Days",
-          "cost": -3
-        },
-        {
-          "id": "cast-3",
-          "name": "Hours",
-          "cost": -2
-        },
-        {
-          "id": "cast-2",
-          "name": "Minutes",
-          "cost": -1
+          "id": "cast-0",
+          "name": "Instant",
+          "cost": 1
         },
         {
           "id": "cast-1",
@@ -1739,9 +1697,34 @@
           "cost": 0
         },
         {
-          "id": "cast-0",
-          "name": "Instant",
-          "cost": 1
+          "id": "cast-2",
+          "name": "Minutes",
+          "cost": -1
+        },
+        {
+          "id": "cast-3",
+          "name": "Hours",
+          "cost": -2
+        },
+        {
+          "id": "lv-my9hftuh5yq",
+          "name": "Days",
+          "cost": -3
+        },
+        {
+          "id": "lv-my9hgfeetkz",
+          "name": "Weeks",
+          "cost": -4
+        },
+        {
+          "id": "lv-my9hgu8oph4",
+          "name": "Months",
+          "cost": -5
+        },
+        {
+          "id": "lv-my9hh3ogvrh",
+          "name": "Years",
+          "cost": -6
         }
       ]
     },
