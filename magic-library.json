@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:13:50.647Z",
+  "savedAt": "2026-12-30T04:14:11.378Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7671,37 +7671,18 @@
       "name": "Conjure Stone",
       "systemId": "adjuration",
       "schoolId": "primordials",
-      "tier": 3,
+      "tier": 0,
       "desc": "Manifest stone, metal or another solid: D magnitude, a few targets (up to about five), or a room, at touch or on the caster, for hours. At A: permanently. At SS: C magnitude; a crowd, or a large area; within a bowshot. First worked at Kravam in 3,400 SM, as the Nation of Kravam broke apart.",
       "scaling": {
-        "3": "Manifest an element, energy or simple matter, D magnitude, a few, self or touch, hours.",
+        "0": "Manifest an element, energy or simple matter, D magnitude, a few, self or touch, hours.",
         "4": "Manifest an element, energy or simple matter, D magnitude, a few, self or touch, permanent.",
         "6": "Manifest an element, energy or simple matter, C magnitude, a crowd, in sight, permanent."
       },
       "craft": {
-        "effect": "element",
-        "mag": 1,
-        "precision": 0,
-        "targets": 1,
-        "range": 0,
-        "dur": 2,
-        "cert": 0,
-        "bind": 0,
-        "focus": false,
-        "cast": 0,
-        "lang": 0,
-        "grow": {
-          "4": [
-            "dur",
-            "dur"
-          ],
-          "6": [
-            "mag",
-            "range",
-            "targets",
-            "range"
-          ]
-        }
+        "v": 2,
+        "effect": "n-find-a-mana-vein",
+        "lv": {},
+        "grow": {}
       },
       "place": {
         "cell": 102976,
@@ -7710,7 +7691,8 @@
         "why": "collapse"
       },
       "founded": true,
-      "matter": "solid"
+      "matter": "solid",
+      "collegeId": "college-mxmneoznc93"
     },
     {
       "id": "spell-mxtec6p4j49",
