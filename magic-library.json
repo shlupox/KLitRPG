@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:14:11.378Z",
+  "savedAt": "2026-12-30T04:25:08.584Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8599,6 +8599,40 @@
     }
   ],
   "componentsRev": 2,
+  "tierLangs": [
+    {
+      "n": 1,
+      "kind": ""
+    },
+    {
+      "n": 1,
+      "kind": ""
+    },
+    {
+      "n": 1,
+      "kind": ""
+    },
+    {
+      "n": 2,
+      "kind": ""
+    },
+    {
+      "n": 2,
+      "kind": "dead"
+    },
+    {
+      "n": 3,
+      "kind": "dead"
+    },
+    {
+      "n": 4,
+      "kind": "ancient"
+    },
+    {
+      "n": 5,
+      "kind": "ancient"
+    }
+  ],
   "tierPoints": [
     0,
     2,
