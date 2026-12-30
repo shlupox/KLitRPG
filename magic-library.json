@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-29T23:57:34.785Z",
+  "savedAt": "2026-12-30T00:00:28.060Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8402,7 +8402,7 @@
     {
       "id": "cert",
       "name": "Certainty",
-      "note": "Effectiveness and staying power of the spell against resistance. Against like-for-like resistance, this is the amount of potency remaining in the spell.",
+      "note": "Effectiveness and staying power of the spell against resistance. Against like-for-like resistance, this is the amount of potency remaining in the spell. Additional resistance tiers halve this number, lower tiers double until 100%.",
       "levels": [
         {
           "id": "cert-0",
@@ -8459,12 +8459,32 @@
         {
           "id": "bind-2",
           "name": "Bound to a place",
-          "cost": 1
+          "cost": 2
         },
         {
           "id": "bind-3",
           "name": "Bound to a person",
-          "cost": 2
+          "cost": 3
+        },
+        {
+          "id": "lv-my9dcckh1sg",
+          "name": "New level",
+          "cost": 4
+        },
+        {
+          "id": "lv-my9dcdpp3vd",
+          "name": "New level",
+          "cost": 5
+        },
+        {
+          "id": "lv-my9dcijrbsr",
+          "name": "New level",
+          "cost": 6
+        },
+        {
+          "id": "lv-my9dcjc0nhg",
+          "name": "New level",
+          "cost": 7
         }
       ]
     },
