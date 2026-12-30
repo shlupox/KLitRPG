@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:11:45.707Z",
+  "savedAt": "2026-12-30T16:13:56.206Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1177,7 +1177,7 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Purging",
-      "desc": "Removing rot, blight, and decay. Dispelling magical taint on an area, person, or object.",
+      "desc": "Dispelling magical taint, cleansing wickedness, destroying rot and blight.",
       "place": {
         "cell": 160823,
         "y": 47000,
