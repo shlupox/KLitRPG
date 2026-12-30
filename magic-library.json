@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:13:56.206Z",
+  "savedAt": "2026-12-30T16:35:35.425Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1325,6 +1325,7 @@
       "desc": "Stir the virtuous and dull the wicked by amplifying or muting the effects of existing magic."
     }
   ],
+  "effectsRev": 2,
   "components": [
     {
       "id": "mag",
@@ -1860,253 +1861,291 @@
       "name": "Sense or learn",
       "desc": "Detect, find your way, read the land",
       "at": "college-mxmneoznc93",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "minor",
       "name": "Light, sound or another minor working",
       "desc": "",
       "at": "college-mxmneozprk6",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "message",
       "name": "Send a message or signal",
       "desc": "",
       "at": "college-my8wyfwsn0g",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "element",
       "name": "Manifest an element, energy or simple matter",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "harm",
       "name": "Harm a body",
       "desc": "Damage",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "mend",
       "name": "Mend a body",
       "desc": "Healing",
       "at": "college-mxmneoznq9k",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "ward",
       "name": "Ward or shield",
       "desc": "",
       "at": "college-mxmneozqwt6",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "move",
       "name": "Move objects",
       "desc": "Telekinesis",
       "at": "college-mxmneozpmzt",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "hinder",
       "name": "Hinder or weaken a body",
       "desc": "Blind, slow, sap strength",
       "at": "college-my8wy4npd15",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "senses",
       "name": "Stimulate the senses or nerves",
       "desc": "Pain, numbness, sensations",
       "at": "college-my8wy4npd15",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "illusion",
       "name": "Create an illusion others perceive",
       "desc": "",
       "at": "college-my8wy4npd15",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "dispel",
       "name": "Dispel or suppress magic, purify",
       "desc": "",
       "at": "college-mxmneozolvy",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "helper",
       "name": "Animate an object or construct",
       "desc": "Automation",
       "at": "college-mxmneozpmzt",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "raise",
       "name": "Raise a corpse as a servant",
       "desc": "",
       "at": "college-mxmneozmqle",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "shape",
       "name": "Shape matter, or change its state, on a large scale",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "weather",
       "name": "Change the weather",
       "desc": "",
       "at": "college-my8wzww7162",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "store",
       "name": "Modify Latent Value",
       "desc": "Raise or lower a target's latent ability score",
       "at": "college-my8x6976l15",
-      "off": [],
-      "cost": 0
+      "cost": 0,
+      "weak": [],
+      "strong": [
+        "bind"
+      ]
     },
     {
       "id": "speakdead",
       "name": "Speak with the dead",
       "desc": "",
       "at": "college-mxmneozmqle",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "translate",
       "name": "Render intent: understand or be understood across languages",
       "desc": "",
       "at": "college-mxmneozpzl1",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "system",
       "name": "System clarity: learn latents, tiers and how the system stands",
       "desc": "",
       "at": "college-mxmneozpzl1",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "void",
       "name": "Open a void space",
       "desc": "Storage",
       "at": "college-mxmneozrmw2",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "hold",
       "name": "Hold or move a body against its will",
       "desc": "",
       "at": "college-my8wy4npd15",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "mind",
       "name": "Read or sway a mind",
       "desc": "Thoughts, calm, fear, charm",
       "at": "college-my8wy4npd15",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "bio",
       "name": "Alter biochemistry",
       "desc": "Poison, sleep, cure",
       "at": "college-mxmneoznq9k",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "age",
       "name": "Age or decay a body",
       "desc": "",
       "at": "college-mxmneozmqle",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "foresee",
       "name": "Foresee what is coming",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "restore",
       "name": "Restore a thing or place to an earlier state",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "self",
       "name": "Carry yourself somewhere else",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "command",
       "name": "Command another's will",
       "desc": "",
       "at": "college-my8wy4npd15",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "write",
       "name": "Write to a mind",
       "desc": "Implant or erase memories",
       "at": "college-my8wwuletnx",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "transform",
       "name": "Transform a body",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "carry",
       "name": "Carry others, or anyone far",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "revive",
       "name": "Return the recently dead",
       "desc": "",
       "at": "college-mxmneoznq9k",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "kill",
       "name": "Absolute: end a life outright",
       "desc": "",
       "at": "college-mxmneozmqle",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "stoptime",
       "name": "Absolute: stop or turn time",
       "desc": "",
       "at": "",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "unmake",
       "name": "Absolute: unmake matter or what is real",
       "desc": "",
       "at": "college-mxmneozprk6",
-      "ok": false
+      "ok": false,
+      "cost": 0
     },
     {
       "id": "n-cleanse-rot-and-blight",
@@ -2114,7 +2153,8 @@
       "desc": "Clear rot, mould and decay from food, crops, water or ground",
       "at": "college-mxmneozolvy",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-lift-a-curse",
@@ -2122,7 +2162,8 @@
       "desc": "Break harmful magic laid on a person, object or place",
       "at": "college-mxmneozolvy",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-draw-out-taint",
@@ -2130,7 +2171,8 @@
       "desc": "Clear lingering magical contamination",
       "at": "college-mxmneozolvy",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-deflect-an-attack",
@@ -2138,7 +2180,8 @@
       "desc": "Turn aside a blow, missile or spell as it lands",
       "at": "college-mxmneozqwt6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-resist-an-element",
@@ -2146,7 +2189,8 @@
       "desc": "Make a person or thing withstand heat, cold, acid or lightning",
       "at": "college-mxmneozqwt6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-bolster-the-body-s-defences",
@@ -2154,7 +2198,8 @@
       "desc": "Resist disease, poison or fatigue before it takes hold",
       "at": "college-mxmneozqwt6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-absorb-a-spell",
@@ -2162,7 +2207,8 @@
       "desc": "Soak up incoming magic so it does nothing",
       "at": "college-mxmneozqwt6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-lay-an-aura",
@@ -2170,7 +2216,8 @@
       "desc": "Fill a set volume with another spell's effect for a set time",
       "at": "college-my8x1hgs8di",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-set-a-condition",
@@ -2178,7 +2225,8 @@
       "desc": "An enchantment acts only on what you name: who, when, or what happens first",
       "at": "college-my8x1hgs8di",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-blend-auras",
@@ -2186,7 +2234,8 @@
       "desc": "Mix effects from other schools into one enchanted place",
       "at": "college-my8x1hgs8di",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-seal-a-place",
@@ -2194,7 +2243,8 @@
       "desc": "Bar people, creatures or magic from crossing a boundary",
       "at": "college-my8x1hgs8di",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-set-an-alarm",
@@ -2202,7 +2252,8 @@
       "desc": "Warn the caster when a boundary is crossed",
       "at": "college-my8x1hgs8di",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-amplify-an-artifact",
@@ -2226,7 +2277,8 @@
       "desc": "Pull the stored magic out of an artifact",
       "at": "college-my8x6976l15",
       "isNew": true,
-      "gone": true
+      "gone": true,
+      "cost": 0
     },
     {
       "id": "n-program-an-object",
@@ -2234,7 +2286,8 @@
       "desc": "Give an object a routine it follows by itself",
       "at": "college-mxmneozpmzt",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-guide-a-tool-or-weapon",
@@ -2242,7 +2295,8 @@
       "desc": "Steer something already thrown, swung or working",
       "at": "college-mxmneozpmzt",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-fix-an-object-in-place",
@@ -2250,7 +2304,8 @@
       "desc": "Hold a thing still against any push",
       "at": "college-mxmneozpmzt",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-manifest-a-solid",
@@ -2258,7 +2313,8 @@
       "desc": "Bring rigid or pliable material into being",
       "at": "college-mxmneozp70k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-shape-a-solid",
@@ -2266,7 +2322,8 @@
       "desc": "Mould wood, stone, metal or clay",
       "at": "college-mxmneozp70k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-texture-a-surface",
@@ -2274,7 +2331,8 @@
       "desc": "Make it rough, slick, sticky, smooth or patterned",
       "at": "college-mxmneozp70k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-change-light-response",
@@ -2282,7 +2340,8 @@
       "desc": "Set a surface's colour, shine, glow or transparency",
       "at": "college-mxmneozp70k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-set-hardness",
@@ -2290,7 +2349,8 @@
       "desc": "Make a material harder, softer, stiffer or more flexible",
       "at": "college-mxmneozp70k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-condense-an-object",
@@ -2298,7 +2358,8 @@
       "desc": "Shrink a thing into a compact, suspended form and bring it back",
       "at": "college-mxmneozrmw2",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-suspend-an-object",
@@ -2306,7 +2367,8 @@
       "desc": "Keep a thing exactly as it is, neither aging nor changing",
       "at": "college-mxmneozrmw2",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-copy-an-object",
@@ -2314,7 +2376,8 @@
       "desc": "Make a duplicate of an item",
       "at": "college-mxmneozrmw2",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-copy-a-spell",
@@ -2322,7 +2385,8 @@
       "desc": "Duplicate a spell to be released later",
       "at": "college-mxmneozrmw2",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-prepare-a-vessel",
@@ -2330,7 +2394,8 @@
       "desc": "Ready an object to hold a spell, and set how strong a spell it can hold",
       "at": "college-my8x0pfz8f3",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-bind-a-spell-to-an-object",
@@ -2338,7 +2403,8 @@
       "desc": "Fix a spell into a prepared object",
       "at": "college-my8x0pfz8f3",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-reinforce-an-object",
@@ -2346,7 +2412,8 @@
       "desc": "Make a tool, weapon or structure sturdier",
       "at": "college-my8x0pfz8f3",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-repair-an-object",
@@ -2354,7 +2421,8 @@
       "desc": "Join what is broken or worn",
       "at": "college-my8x0pfz8f3",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-conjure-water",
@@ -2362,7 +2430,8 @@
       "desc": "Bring water into being",
       "at": "college-mxmneozn98c",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-shape-a-liquid",
@@ -2370,7 +2439,8 @@
       "desc": "Hold or form liquid into a shape",
       "at": "college-mxmneozn98c",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-drive-a-current",
@@ -2378,7 +2448,8 @@
       "desc": "Set how fast and where a liquid flows",
       "at": "college-mxmneozn98c",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-heat-or-freeze-a-liquid",
@@ -2386,7 +2457,8 @@
       "desc": "Boil it, chill it or turn it to ice",
       "at": "college-mxmneozn98c",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-arcane-bolt",
@@ -2394,7 +2466,8 @@
       "desc": "Strike with raw magical force",
       "at": "college-mxmneozprk6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-channel-raw-mana",
@@ -2402,7 +2475,8 @@
       "desc": "Move magic from one place or person to another",
       "at": "college-mxmneozprk6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-imitate-another-school",
@@ -2410,7 +2484,8 @@
       "desc": "Copy any school's effect simply, and more weakly",
       "at": "college-mxmneozprk6",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-conjure-fire",
@@ -2418,7 +2493,8 @@
       "desc": "Bring flame into being, from a candle to a blaze",
       "at": "college-mxmneozpjes",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-control-fire",
@@ -2426,7 +2502,8 @@
       "desc": "Spread, shrink, move or snuff a flame",
       "at": "college-mxmneozpjes",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-burn",
@@ -2434,7 +2511,8 @@
       "desc": "Damage with heat or flame",
       "at": "college-mxmneozpjes",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-move-a-gas",
@@ -2442,7 +2520,8 @@
       "desc": "Make wind, or send air, smoke or vapour where you want",
       "at": "college-mxmneozpjes",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-change-gas-pressure",
@@ -2450,7 +2529,8 @@
       "desc": "Thin the air, compress it or burst it outward",
       "at": "college-mxmneozpjes",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-wield-plasma",
@@ -2458,7 +2538,8 @@
       "desc": "Lightning and white-hot arcs",
       "at": "college-mxmneozpjes",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-move-the-earth",
@@ -2466,7 +2547,8 @@
       "desc": "Raise, sink, split or pack the ground",
       "at": "college-my8wzww7162",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-rouse-a-fault-line",
@@ -2474,7 +2556,8 @@
       "desc": "Cause or quiet an earthquake",
       "at": "college-my8wzww7162",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-steer-magma",
@@ -2482,7 +2565,8 @@
       "desc": "Speed, slow or redirect molten rock",
       "at": "college-my8wzww7162",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-extract-a-soul",
@@ -2490,7 +2574,8 @@
       "desc": "Draw a soul out of a body",
       "at": "college-mxmneozmqle",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-bind-a-soul",
@@ -2498,7 +2583,8 @@
       "desc": "Fix a soul to an object, place or corpse",
       "at": "college-mxmneozmqle",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-halt-or-reverse-aging",
@@ -2506,7 +2592,8 @@
       "desc": "Hold a body at its age, or turn it younger",
       "at": "college-mxmneozmqle",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-wither-flesh",
@@ -2514,7 +2601,8 @@
       "desc": "Damage by rot and decay",
       "at": "college-mxmneozmqle",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-stabilize-the-dying",
@@ -2522,7 +2610,8 @@
       "desc": "Stop a person getting worse",
       "at": "college-mxmneoznq9k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-cure-disease",
@@ -2530,7 +2619,8 @@
       "desc": "End an illness",
       "at": "college-mxmneoznq9k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-regrow-a-limb-or-organ",
@@ -2538,7 +2628,8 @@
       "desc": "Restore a lost part of the body",
       "at": "college-mxmneoznq9k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-mend-over-time",
@@ -2546,7 +2637,8 @@
       "desc": "Heal slowly and steadily for as long as the spell lasts",
       "at": "college-mxmneoznq9k",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-sharpen-focus",
@@ -2554,7 +2646,8 @@
       "desc": "Make a target better at a task",
       "at": "college-my8wy4npd15",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-break-focus",
@@ -2562,7 +2655,8 @@
       "desc": "Make a target worse at a task",
       "at": "college-my8wy4npd15",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-heighten-a-sense",
@@ -2570,7 +2664,8 @@
       "desc": "Sharpen sight, hearing, smell, taste or touch",
       "at": "college-my8wy4npd15",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-ease-mental-illness",
@@ -2578,7 +2673,8 @@
       "desc": "Quiet its symptoms",
       "at": "college-my8wy4npd15",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-worsen-mental-illness",
@@ -2586,7 +2682,8 @@
       "desc": "Amplify its symptoms",
       "at": "college-my8wy4npd15",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-shift-an-opinion",
@@ -2594,7 +2691,8 @@
       "desc": "Change how a target feels about someone or something",
       "at": "college-my8wy4npd15",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-read-thoughts",
@@ -2602,7 +2700,8 @@
       "desc": "Hear what a mind is thinking",
       "at": "college-my8wyfwsn0g",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-link-minds",
@@ -2610,7 +2709,8 @@
       "desc": "Let several people speak mind to mind for a time",
       "at": "college-my8wyfwsn0g",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-share-sound",
@@ -2618,7 +2718,8 @@
       "desc": "Pass on what can be heard around the caster",
       "at": "college-my8wyfwsn0g",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-share-an-image",
@@ -2626,7 +2727,8 @@
       "desc": "Send a picture or an abstract idea",
       "at": "college-my8wyfwsn0g",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-know-the-time",
@@ -2634,7 +2736,8 @@
       "desc": "The exact hour and date",
       "at": "college-mxmneoznc93",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-know-place-and-direction",
@@ -2642,7 +2745,8 @@
       "desc": "Where you are and which way you face",
       "at": "college-mxmneoznc93",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-find-a-mana-vein",
@@ -2650,7 +2754,8 @@
       "desc": "Sense veins and their distance",
       "at": "college-mxmneoznc93",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-track-a-primordial",
@@ -2658,7 +2763,8 @@
       "desc": "Follow one, and gauge its power",
       "at": "college-mxmneoznc93",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-sense-life-force",
@@ -2666,7 +2772,8 @@
       "desc": "Know what is alive nearby, and how strongly",
       "at": "college-mxmneoznc93",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-read-latent-potential",
@@ -2674,7 +2781,8 @@
       "desc": "See a person's latent values and what they could become",
       "at": "college-mxmneozpzl1",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-read-experientials",
@@ -2682,7 +2790,8 @@
       "desc": "Understand what someone has gained from experience",
       "at": "college-mxmneozpzl1",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-lucid-dream",
@@ -2690,7 +2799,8 @@
       "desc": "Stay aware and in control within a dream",
       "at": "college-mxmneozpzl1",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-read-accumulated-noise",
@@ -2698,7 +2808,8 @@
       "desc": "Measure the noise someone has built up, and what it means",
       "at": "college-mxmneozpzl1",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-grant-a-revelation",
@@ -2706,7 +2817,8 @@
       "desc": "Give a person or group a sudden understanding",
       "at": "college-my8wwuletnx",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-teach",
@@ -2714,7 +2826,8 @@
       "desc": "Pass on knowledge, up to the caster's own clarity",
       "at": "college-my8wwuletnx",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-block-knowledge",
@@ -2722,7 +2835,8 @@
       "desc": "Seal off something a target knows",
       "at": "college-my8wwuletnx",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-befuddle-on-a-subject",
@@ -2730,7 +2844,8 @@
       "desc": "Confuse a target about one topic",
       "at": "college-my8wwuletnx",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-prevent-learning",
@@ -2738,7 +2853,8 @@
       "desc": "Stop a target gaining new knowledge",
       "at": "college-my8wwuletnx",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-divine-an-object-s-nature",
@@ -2746,7 +2862,8 @@
       "desc": "Learn what a thing is, what it is made of and what it does",
       "at": "college-my8wx4ocij0",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-divine-a-person-s-nature",
@@ -2754,7 +2871,8 @@
       "desc": "Learn what someone truly is",
       "at": "college-my8wx4ocij0",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-reveal-the-truth",
@@ -2762,7 +2880,8 @@
       "desc": "Tell truth from lies, and see through disguise",
       "at": "college-my8wx4ocij0",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-analyse-a-spell-or-artifact",
@@ -2770,7 +2889,8 @@
       "desc": "Lay out how intricate magic is put together",
       "at": "college-my8wx4ocij0",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-read-an-object-s-past",
@@ -2778,7 +2898,8 @@
       "desc": "Learn a thing's history and who has held it",
       "at": "college-my8wx4ocij0",
       "ok": false,
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     }
   ],
   "cultures": [],
