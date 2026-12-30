@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:25:21.617Z",
+  "savedAt": "2026-12-30T04:25:43.016Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8621,15 +8621,15 @@
       "kind": "dead"
     },
     {
-      "n": 3,
+      "n": 4,
       "kind": "dead"
     },
     {
-      "n": 4,
+      "n": 5,
       "kind": "ancient"
     },
     {
-      "n": 5,
+      "n": 6,
       "kind": "ancient"
     }
   ],
