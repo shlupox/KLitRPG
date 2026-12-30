@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:11:22.741Z",
+  "savedAt": "2026-12-30T16:11:29.958Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2205,14 +2205,14 @@
     },
     {
       "id": "n-amplify-an-artifact",
-      "name": "Modulate Artifact",
+      "name": "Modulate Artifact Effect",
       "desc": "Enhance the effect of an existing artifact",
       "at": "college-my8x6976l15",
       "isNew": true
     },
     {
       "id": "n-dampen-an-artifact",
-      "name": "Modulate Skill",
+      "name": "Modulate Skill Level",
       "desc": "Weaken or mute the magic an artifact holds",
       "at": "college-my8x6976l15",
       "isNew": true
