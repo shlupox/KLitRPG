@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T05:03:26.511Z",
+  "savedAt": "2026-12-30T05:03:37.580Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1732,9 +1732,7 @@
       "name": "Fortify Latent",
       "desc": "Charges, batteries",
       "at": "college-my8x6976l15",
-      "off": [
-        "precision"
-      ]
+      "off": []
     },
     {
       "id": "speakdead",
