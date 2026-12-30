@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:51:48.683Z",
+  "savedAt": "2026-12-30T04:52:44.280Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8111,7 +8111,7 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Accumulation",
-      "desc": "Enhancing or dampening the magical effectiveness of a person or artifact."
+      "desc": "Enhancing the abilities of the virtuous through strength and fortitude, dampening the harm of the wicked."
     }
   ],
   "components": [
