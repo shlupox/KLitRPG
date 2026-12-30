@@ -609,7 +609,6 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .gw b{font-weight:600}.gw .skrow-x{margin-left:auto}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
 .usedby{font-size:12.5px;color:var(--muted)}
-.scal{display:flex;flex-direction:column;gap:6px}
 .spview .spv-name{flex:1;margin:0;font-family:ui-serif,Georgia,serif;font-size:21px;font-weight:600}
 .personal-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 12px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));font-size:13px}
 .personal-bar > div:nth-child(2){flex:1 1 320px}
@@ -648,58 +647,31 @@ button.rung:hover{outline:2px solid var(--gold);outline-offset:-2px}
 .craft-legend .sw.dash{border-top-style:dashed}
 .craft-summary{flex:0 1 860px;min-width:0}
 .craft-bar{width:100%;height:auto;display:block;margin:4px 0}
-.craft-why .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
-.craft-details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:4px}
-.craft-showing{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:4px}
 .craft-band{cursor:pointer}
 .craft-band:hover rect{opacity:.7}
-.craft-ladder tr[data-craft-focus]{cursor:pointer}
-.craft-ladder tr.focus td{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 8%,transparent)}
-.craft-ladder tr.focus td:first-child{box-shadow:inset 3px 0 0 var(--accent),inset 0 0 0 9999px color-mix(in srgb,var(--accent) 8%,transparent)}
-.scrow[data-craft-focus]{cursor:pointer}
-.scrow.focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.sccol{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ed .scrow .scname{font-size:13px;font-weight:600;padding:4px 8px;background:var(--panel)}
-.scname-base{font-size:13px;font-weight:600;padding:4px 2px}
 .spv-basename{font-family:inherit;font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
-.craft-cols{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
-.craft-cols h4{margin-top:0}
-.craft-ladder tr.below td{opacity:.75}
-.craft-ladder tr.below .tierb{opacity:.45}
-@media (max-width:1250px){.craft-cols{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr)}.craft-power{grid-column:1 / -1}}
-@media (max-width:800px){.craft-cols{grid-template-columns:1fr}.craft-summary{flex-basis:100%}}
-.craft-grid{display:flex;flex-direction:column;gap:6px}
-.craft-grid select{width:100%}
-.ed .craft-chk{display:flex;flex-direction:row;gap:6px;align-items:center;font-size:13px;margin-top:4px}
-.ed .craft-chk input{width:auto;margin:0}
 .craft-est{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .craft-est .tierb.big{font-size:15px;padding:3px 10px}
-.craft-est .good-t{color:var(--muted);font-size:12px}
-.craft table{width:100%;border-collapse:collapse;font-size:12.5px}
-.craft td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.craft td.n{text-align:right;font-variant-numeric:tabular-nums;width:2.5em;font-weight:600}
-.craft tr.ctot td{border-bottom:none;font-weight:700}
-.craft tr.base td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.craft-note{font-size:12.5px;margin:0}@media (max-width:800px){.craft-summary{flex-basis:100%}}
+.pb-what{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 14px;align-items:end}.pb-what p{align-self:center}.pb-what select{width:100%}
+.pb-wrap{overflow-x:auto}.pb{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:960px;font-size:12.5px}
+.pb .c0{width:132px}.pb .cf{width:268px}.pb .cb{width:112px}
+.pb th,.pb td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;font-weight:400;vertical-align:middle}.pb tbody th{color:var(--ink);font-size:12.5px;text-transform:none;letter-spacing:0;white-space:normal}
+.pb .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.pb td[data-craft-focus]{cursor:pointer}.pb td[data-craft-focus]:not(.fo):hover{background:var(--accent-soft)}
+.pb .fo{background:var(--panel);border-left:1px solid var(--accent);border-right:1px solid var(--accent)}.pb thead .fo{border-top:2px solid var(--accent);border-radius:8px 8px 0 0}.pb tbody tr:last-child .fo{border-bottom:2px solid var(--accent)}
+.pb thead th{vertical-align:top;padding:0}.pb-h{font:inherit;color:inherit;background:none;border:0;width:100%;padding:7px 6px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:flex-start}.pb-h:hover{background:var(--accent-soft)}.fo .pb-h{flex-flow:row wrap;align-items:center;gap:4px 9px}
+.pb-pts b{font-size:15px;font-variant-numeric:tabular-nums}.pb-ev{color:var(--accent);font-weight:600}
+.pb-line{height:0;border-top:2px solid var(--line2);margin:0 -6px}.pb-lv{line-height:1.25;overflow-wrap:anywhere}.pb-lv.moved{font-weight:600}
+.pb-up{color:var(--accent);font-weight:600;white-space:nowrap}.pb-dn{color:var(--danger);font-weight:600;white-space:nowrap}
+.pb-step{display:flex;gap:4px;align-items:center}.ed .pb-step select{flex:1;min-width:0;width:auto;padding:4px 5px;font-size:12.5px}.pb td.moved .pb-step select{border-color:var(--accent);font-weight:600}.pb-step button{flex:none;width:28px;height:28px;font:600 15px/1 inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:6px;cursor:pointer}.pb-step button:hover:not(:disabled){border-color:var(--accent)}.pb-step button:disabled{opacity:.35;cursor:default}.pb-d{flex:none;width:40px;font-size:12px}
+.pb-sum td{color:var(--muted)}
+.pb-tabs{display:none;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:4px}.pb-tabs button{font:inherit;font-size:12.5px;color:inherit;padding:7px 2px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);cursor:pointer}.pb-tabs .on{border-color:var(--accent);background:var(--accent-soft)}
+.pb-words{display:flex;flex-direction:column;gap:8px}.pb-words textarea{field-sizing:content;min-height:44px}
+@media (max-width:800px){.pb-tabs{display:grid}.pb{min-width:0}.pb col:not(.c0):not(.cf){display:none}.pb .c0{width:92px}.pb .cf{width:auto}.pb tr>:not(:first-child):not(.fo){display:none}.pb tbody th{overflow-wrap:anywhere}.pb-step{flex-wrap:wrap}.ed .pb-step select{flex:1 1 70px}.pb-d{width:100%}.pb-d:empty{display:none}}
 .craft-over{color:var(--danger);font-weight:600}
-.ed .craft-picks select{width:auto;max-width:100%;padding:2px 6px;font-size:12px}
 .craft-under{color:var(--muted);font-style:italic}
-.craft-picks{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px}
-.craft-chip{display:inline-flex;gap:4px;align-items:center;font-size:12px;padding:1px 4px 1px 7px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.craft-chip .x{border:none;background:none;cursor:pointer;color:var(--muted);padding:0 2px;font-size:13px;line-height:1}
-.craft-note{font-size:12.5px;margin:0}.craft-start{padding:24px 8px}
-.craft-sum{font-size:12px;color:var(--muted)}
-.craft-fit{font-size:11.5px}
-.craft-ladder{table-layout:fixed}.craft-ladder td:nth-child(1){width:48px}.craft-ladder td:nth-child(3){width:36px}.craft-ladder td:nth-child(4){width:92px}
-.craft-cols h4{flex-wrap:wrap}.craft-cols .sccol textarea{field-sizing:content;min-height:44px}
 .fx-ttab th{text-align:left}
-.craft-school{font-size:12px;padding:6px 8px;border-radius:6px;background:var(--panel)}
-.craft-req{font-size:12.5px;display:flex;flex-direction:column;gap:3px;margin-top:8px}
-.scrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.scrow.base{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.scrow.kn{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
-.scrow .lv{display:flex;flex-direction:column;gap:3px;padding-top:3px}
-.scrow .rg{font-size:11.5px;color:var(--muted)}
-.ed .scrow textarea{min-height:44px;font-size:13px;background:var(--panel)}
 .rgchip{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:10px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .kspells{display:flex;flex-direction:column;gap:8px}
 .subsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
@@ -1112,7 +1084,7 @@ details.hg-sec>summary.hg-h{cursor:pointer;font-weight:700;list-style:revert;pad
 .fx-chip small{display:block;padding:0 6px 3px;font-size:11.5px;color:var(--muted)}
 .fx-help{margin:0 0 10px;font-size:13px}
 .fx-tbar{display:flex;gap:2px;margin-bottom:14px}.fx-tbar div{min-width:0;overflow:hidden;background:var(--accent-soft);border-radius:5px;padding:8px 2px;text-align:center}.fx-tbar b,.fx-tbar span{display:block}.fx-tbar span{font-size:12px;color:var(--muted);white-space:nowrap}
-.fx-ttab{max-width:420px}
+.fx-ttab{max-width:640px}.fx-ttab select{min-width:150px}
 .fx-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
 .fx-comp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
 .fx-comp input,.fx-comp textarea{width:100%}
@@ -3175,14 +3147,15 @@ function fxcFix(){ const C = lib.components, v = lib.componentsRev || 0; if (!C 
     C.forEach(c => { if ((c.id === "range" || c.id === "targets") && /^(In today's crafter, an effect on a mind or body pays|Paid twice when the spell targets a mind or body\.$)/.test(c.note || "")) c.note = ""; }); } }
 const fxComps = () => (fxcFix(), lib.components) || fxcSeeded || (fxcSeeded = fxcSeed());
 const fxAllows = (e, id) => !(e.off || []).includes(id);
-let fxtFor = null, fxpFor = 0; const fxWt = new Set(); // schools with their latent weights open
-const fxMark = () => { fxFor = lib.effects; fxcFor = lib.components; fxtFor = lib.tierPoints; fxpFor = SPVER; };
-const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components || fxtFor !== lib.tierPoints || fxpFor !== SPVER){ fxMark(); fxUndo = []; } }; // another library was loaded: nothing to undo
-const fxSnap = () => { fxFresh(); fxUndo.push({e: lib.effects && clone(lib.effects), c: lib.components && clone(lib.components), t: lib.tierPoints, col: clone(lib.colleges), sch: clone(curSystem().schools)}); if (fxUndo.length > 100) fxUndo.shift(); };
+let fxtFor = null, fxlFor = null, fxpFor = 0; const fxWt = new Set(); // schools with their latent weights open
+const fxMark = () => { fxFor = lib.effects; fxcFor = lib.components; fxtFor = lib.tierPoints; fxlFor = lib.tierLangs; fxpFor = SPVER; };
+const fxFresh = () => { if (fxFor !== lib.effects || fxcFor !== lib.components || fxtFor !== lib.tierPoints || fxlFor !== lib.tierLangs || fxpFor !== SPVER){ fxMark(); fxUndo = []; } }; // another library was loaded: nothing to undo
+const fxSnap = () => { fxFresh(); fxUndo.push({e: lib.effects && clone(lib.effects), c: lib.components && clone(lib.components), t: lib.tierPoints, l: lib.tierLangs, col: clone(lib.colleges), sch: clone(curSystem().schools)}); if (fxUndo.length > 100) fxUndo.shift(); };
 const fxSaved = () => { fxMark(); let n = 0; lib.spells.forEach(sp => { if (craftSettle(sp)) n++; }); if (n){ saveRoster(); renderRosterView(); } saveLib(); $('#crafterViz [data-fx="undo"]').disabled = !fxUndo.length; };
 // the points a tier starts at (owner, 2026-12-29: editable). A tier pushed into its neighbours moves them along, so they stay in order
 function fxTier(k, n){ const T = tierMins().slice(); T[k] = Math.max(k, n); for (let j = k + 1; j < T.length; j++) T[j] = Math.max(T[j], T[j - 1] + 1); for (let j = k - 1; j > 0; j--) T[j] = Math.min(T[j], T[j + 1] - 1);
   if (T.every((x, j) => x === tierMins()[j])) return fxDraw(); fxSnap(); lib.tierPoints = T; fxSaved(); fxDraw(); }
+const fxLang = (k, f) => { fxSnap(); lib.tierLangs = tierLangs().map((x, j) => j === k ? Object.assign({}, x, f) : x); fxSaved(); fxDraw(); };
 const fxAt = e => e.at in FX_PLACES ? e.at : collegeById(e.at) ? e.at : ""; // a deleted college's effects are not placed
 // every change goes through here: L = [[effect id, fields]], an unknown id adds one
 function fxChange(L, wording){ // a wording change updates its card in place, so a click that ends the edit isn't lost
@@ -3224,17 +3197,17 @@ function fxDraw(){
       ${(FX_CUR[e.id] || [])[1] ? `<p class="faint">${esc(FX_CUR[e.id][1])}</p>` : ""}<button type="button" class="linkbtn" data-fxdel="${esc(e.id)}">Delete effect</button></div>`;
   const chip = e => { const o = fxSel === e.id; return `<div class="fx-chip${o ? " sel" : ""}" draggable="true" data-fxcard="${esc(e.id)}"><div class="fx-row"><div class="fx-nm">${text(e, "name")}${!o && barred(e) ? `<small>no ${esc(barred(e).toLowerCase())}</small>` : ""}</div>${cost(e)}<button type="button" class="fx-dots" data-fxid="${esc(e.id)}" aria-expanded="${o}" aria-label="More on ${esc(e.name)}" title="Description, college and components">⋯</button></div>${o ? more(e) : ""}</div>`; };
   const chips = k => `<div class="fx-chips">${at(k).map(chip).join("")}</div>`;
-  if (fxView === "comps") $("#fxBody").innerHTML = `<p class="faint fx-help">Each component improves an effect. A level's cost is added to the effect's base cost; a negative cost makes the spell cheaper.</p><div class="fx-comps">${comps.map(c => `<div class="fx-comp"><div class="fx-comphead"><input class="fx-cn" data-fxcn="${esc(c.id)}" value="${esc(c.name)}" maxlength="60" aria-label="Component name"><button type="button" class="btn small ghost" data-fxcdel="${esc(c.id)}">Delete</button></div>
+  if (fxView === "comps") $("#fxBody").innerHTML = `<p class="faint fx-help">Each component shapes an effect. A level's cost is added to the effect's base cost; a negative cost makes the spell cheaper.</p><div class="fx-comps">${comps.map(c => `<div class="fx-comp"><div class="fx-comphead"><input class="fx-cn" data-fxcn="${esc(c.id)}" value="${esc(c.name)}" maxlength="60" aria-label="Component name"><button type="button" class="btn small ghost" data-fxcdel="${esc(c.id)}">Delete</button></div>
         <textarea rows="1" data-fxcnote="${esc(c.id)}" maxlength="240" placeholder="Note" aria-label="Note on ${esc(c.name)}">${esc(c.note || "")}</textarea>
-        <table><thead><tr><th>Level</th><th>Cost</th><th></th></tr></thead><tbody>${c.levels.map((l, i) => `<tr><td><textarea rows="1" data-fxln="${esc(c.id)}|${esc(l.id)}" maxlength="140" aria-label="Level ${i + 1} of ${esc(c.name)}">${esc(l.name)}</textarea></td>
+        <table><thead><tr><th>Level</th>${c.id === "lang" ? `<th title="How many languages this level adds to or takes from what the tier needs">Langs</th>` : ""}<th>Cost</th><th></th></tr></thead><tbody>${c.levels.map((l, i) => `<tr><td><textarea rows="1" data-fxln="${esc(c.id)}|${esc(l.id)}" maxlength="140" aria-label="Level ${i + 1} of ${esc(c.name)}">${esc(l.name)}</textarea></td>${c.id === "lang" ? `<td><input type="number" step="1" class="fx-cost" data-fxlsh="${esc(c.id)}|${esc(l.id)}" value="${langShift(l)}" aria-label="Languages ${esc(l.name)} adds or takes"></td>` : ""}
           <td><input type="number" step="1" class="fx-cost" data-fxlc="${esc(c.id)}|${esc(l.id)}" value="${+l.cost || 0}" aria-label="Cost of ${esc(l.name)}"></td>
           <td class="fx-lb"><button type="button" class="linkbtn" data-fxlup="${esc(c.id)}|${esc(l.id)}" ${i ? "" : "disabled"} title="Move up" aria-label="Move ${esc(l.name)} up">↑</button><button type="button" class="linkbtn" data-fxldel="${esc(c.id)}|${esc(l.id)}" title="Remove this level" aria-label="Remove ${esc(l.name)}">×</button></td></tr>`).join("")}</tbody></table>
         <div class="fx-btns"><button type="button" class="btn small" data-fxladd="${esc(c.id)}">+ Level</button></div></div>`).join("")}</div>
       <button type="button" class="btn small primary" data-fx="addcomp" style="margin-top:12px">+ Component</button>`;
   else if (fxView === "tiers"){ const T = tierMins(), top = T[7] + Math.max(2, T[7] - T[6]);
-    $("#fxBody").innerHTML = `<p class="faint fx-help">A spell's points are its effect's base cost plus the cost of each component's level. Set the points each tier starts at; pushing one into the next moves the next along.</p>
+    $("#fxBody").innerHTML = `<p class="faint fx-help">A spell's points are its effect's base cost plus the cost of each component's level. Set the points each tier starts at; pushing one into the next moves the next along. Languages is how many a caster must speak the spell in at that tier; a level of the Languages component can add or take some.</p>
       <div class="fx-tbar" aria-hidden="true">${TIERS.map((t, k) => `<div style="flex:${(k < 7 ? T[k + 1] : top) - T[k]}"><b>${t}</b><span>${tierSpan(k)}</span></div>`).join("")}</div>
-      <table class="mtab fx-ttab"><thead><tr><th>Tier</th><th>Starts at</th><th>Points</th></tr></thead><tbody>${TIERS.map((t, k) => `<tr><td><span class="tierb">${t}</span></td><td>${k ? `<input type="number" step="1" min="${k}" class="fx-cost" data-fxtier="${k}" value="${T[k]}" aria-label="Points ${t} starts at">` : `<span class="faint">the lowest</span>`}</td><td>${tierSpan(k)}</td></tr>`).join("")}</tbody></table>`; }
+      <div style="overflow-x:auto"><table class="mtab fx-ttab"><thead><tr><th>Tier</th><th>Starts at</th><th>Points</th><th>Languages</th><th>Must include</th></tr></thead><tbody>${TIERS.map((t, k) => `<tr><td><span class="tierb">${t}</span></td><td>${k ? `<input type="number" step="1" min="${k}" class="fx-cost" data-fxtier="${k}" value="${T[k]}" aria-label="Points ${t} starts at">` : `<span class="faint">the lowest</span>`}</td><td>${tierSpan(k)}</td><td><input type="number" step="1" min="0" max="20" class="fx-cost" data-fxlang="${k}" value="${tierLangs()[k].n}" aria-label="Languages needed at ${t}"></td><td><select data-fxlkind="${k}" aria-label="What the languages at ${t} must include">${LANG_KIND.map(([v, n]) => opt(v, n, tierLangs()[k].kind)).join("")}</select></td></tr>`).join("")}</tbody></table></div>`; }
   else $("#fxBody").innerHTML = `<div class="fx-tray" data-fxdrop=""><div class="fx-top"><h3>Not placed</h3><p>Effects without a college.</p><button type="button" class="btn small primary" data-fx="add">+ Effect</button></div>${chips("")}</div>` +
     sys.schools.map(s => { const cols = collegesOf(sys.id, s.id);
       const wt = ATTRS.filter(([id]) => s.latents[id] > 0).sort((a, b) => s.latents[b[0]] - s.latents[a[0]]).map(([id, nm]) => `${nm} ${s.latents[id]}`), open = fxWt.has(s.id);
@@ -3277,7 +3250,7 @@ function fxEdit(b){ const i = b.dataset.fxtext.indexOf("|"), W = fxWords(b.datas
       const I = [...V.querySelectorAll("[data-fxln]")].filter(x => x.dataset.fxln.startsWith(d.fxladd + "|")).pop(); if (I){ I.focus(); I.select(); } }
     else if (d.fxldel || d.fxlup){ const [ci, li] = (d.fxldel || d.fxlup).split("|"); fxcChange(C => { const L = C.find(x => x.id === ci).levels, i = L.findIndex(l => l.id === li); if (d.fxldel) L.splice(i, 1); else if (i > 0) L.splice(i - 1, 0, L.splice(i, 1)[0]); }); }
     else if (d.fx === "addcomp"){ const id = uid("comp"); fxcChange(C => C.push({id, name: "New component", note: "", levels: [{id: uid("lv"), name: "None", cost: 0}, {id: uid("lv"), name: "Improved", cost: 1}]})); const I = [...V.querySelectorAll("[data-fxcn]")].pop(); I.focus(); I.select(); }
-    else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = p.e; lib.components = p.c; lib.tierPoints = p.t; lib.colleges = p.col; curSystem().schools = p.sch; fxSaved(); systemsChanged(true); } }
+    else if (d.fx === "undo"){ const p = fxUndo.pop(); if (p){ lib.effects = p.e; lib.components = p.c; lib.tierPoints = p.t; lib.tierLangs = p.l; lib.colleges = p.col; curSystem().schools = p.sch; fxSaved(); systemsChanged(true); } }
     else if (d.fx === "add"){ const id = uid("fx"); $("#fxQ").value = ""; fxChange([[id, {}]]); editNew("name|" + id); }
   });
   V.addEventListener("input", e => { if (e.target.id === "fxQ") fxDraw(); });
@@ -3288,6 +3261,9 @@ function fxEdit(b){ const i = b.dataset.fxtext.indexOf("|"), W = fxWords(b.datas
     if (D.fxlw){ const [si, a] = D.fxlw.split("|"), w = Math.max(0, +v || 0); fxSchool(sys => { const s = sys.schools.find(x => x.id === si); if (w) s.latents[a] = w; else delete s.latents[a]; }, true); was(w); e.target.classList.toggle("on", w > 0);
       const s = curSystem().schools.find(x => x.id === si), L = V.querySelector(`[data-fxwt="${CSS.escape(si)}"]`); if (L && L.childNodes[1]) L.childNodes[1].textContent = " " + (ATTRS.filter(([id]) => s.latents[id] > 0).sort((x, y) => s.latents[y[0]] - s.latents[x[0]]).map(([id, nm]) => `${nm} ${s.latents[id]}`).join(" · ") || "none set") + " "; return; }
     if (D.fxtier){ const n = Math.round(+v); if (v === "" || !isFinite(n)) was(tierMins()[+D.fxtier]); else { fxTier(+D.fxtier, n); const I = V.querySelector(`[data-fxtier="${+D.fxtier}"]`); if (I && document.activeElement === document.body) I.focus({preventScroll: true}); } return; }
+    if (D.fxlang){ const k = +D.fxlang, n = Math.min(20, Math.max(0, Math.round(+v))); if (v === "" || !isFinite(n) || n === tierLangs()[k].n) was(tierLangs()[k].n); else { fxLang(k, {n}); const I = V.querySelector(`[data-fxlang="${k}"]`); if (I && document.activeElement === document.body) I.focus({preventScroll: true}); } return; }
+    if (D.fxlkind){ const k = +D.fxlkind; fxLang(k, {kind: v}); const I = V.querySelector(`[data-fxlkind="${k}"]`); if (I) I.focus({preventScroll: true}); return; }
+    if (D.fxlsh){ const [ci, li] = D.fxlsh.split("|"), l = fxComps().find(x => x.id === ci).levels.find(x => x.id === li), n = Math.round(+v); if (v === "" || !isFinite(n)) was(langShift(l)); else { was(n); if (n !== langShift(l)) fxcChange(C => { C.find(x => x.id === ci).levels.find(x => x.id === li).langs = n; }, true); } return; }
     if (D.fxcn || D.fxcnote != null){ const c = fxComps().find(x => x.id === (D.fxcn || D.fxcnote)); if (D.fxcn && !v) was(c.name); else fxcChange(C => { C.find(x => x.id === c.id)[D.fxcn ? "name" : "note"] = v; }, true); return; }
     if (lv){ const [ci, li] = lv.split("|"), l = fxComps().find(x => x.id === ci).levels.find(x => x.id === li), n = Math.round(+v);
       if (D.fxln){ if (!v) was(l.name); else fxcChange(C => { C.find(x => x.id === ci).levels.find(x => x.id === li).name = v; }, true); }
@@ -3676,11 +3652,20 @@ const tierMins = () => lib.tierPoints || CRAFT_TIER_MIN;
 const tierMax = k => k + 1 < TIERS.length ? tierMins()[k + 1] - 1 : Infinity;
 const tierOfPts = n => { let t = 0; tierMins().forEach((m, k) => { if (k && n >= m) t = k; }); return t; };
 const tierSpan = k => { const a = tierMins()[k], b = tierMax(k); return !k ? `${b} or less` : b === Infinity ? `${a} or more` : a === b ? `${a}` : `${a}–${b}`; };
-// the language a spell demands: its tier sets a standard level, which the Languages component moves up or down
-const SPELL_LANG = ["A simple phrase in any language", "Phrases in two languages", "Three languages, one of them dead", "Must include an ancient language", "Four or more languages, one dead and one ancient"];
-const LANG_STD = [0, 0, 1, 1, 2, 2, 3, 3]; // the standard level for F … SSS
+// the languages casting takes: each tier's number and what must be among them (owner, 2026-12-30: editable, Magic Designer → Tiers), which a
+// level of the Languages component moves up or down
+const LANG_KIND = [["", "any languages"], ["dead", "a dead language"], ["ancient", "an ancient language"], ["both", "a dead and an ancient language"]];
+const LANG_STD = [[1, ""], [1, ""], [2, ""], [2, ""], [3, "dead"], [3, "dead"], [3, "ancient"], [3, "ancient"]].map(([n, kind]) => ({n, kind})); // F … SSS until changed
+const tierLangs = () => lib.tierLangs || LANG_STD;
 const CRAFT_LANG = [[-2, "Two levels simpler than its tier calls for"], [-1, "One level simpler than its tier calls for"], [0, "What its tier calls for"], [1, "One level more than its tier calls for"], [2, "Two levels more than its tier calls for"]];
-const craftLangAt = (c, k) => { const m = c && craftComps(c).find(x => x.id === "lang"), n = m && craftLv(c, m).id.match(/^lang-(\d)$/); return SPELL_LANG[Math.max(0, Math.min(SPELL_LANG.length - 1, LANG_STD[k] + (n ? n[1] - 2 : 0)))]; }; // as cast at tier k
+const LANG_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+// how many languages a level of the Languages component adds or takes: the number set on it, else what its name says ("Two Fewer Languages")
+function langShift(l){ if (Number.isInteger(l.langs)) return l.langs; const m = (l.name || "").match(/(\d+|\w+)\s+(fewer|less|more|extra|additional)\b/i); if (!m) return 0;
+  const n = /^\d+$/.test(m[1]) ? +m[1] : LANG_WORDS.indexOf(m[1].toLowerCase()); return n < 1 ? 0 : /fewer|less/i.test(m[2]) ? -n : n; }
+// as cast at tier k. Fewer never goes below one language, unless the tier itself asks for none
+function craftLangNeed(c, k){ const t = tierLangs()[k], m = c && craftComps(c).find(x => x.id === "lang"); return {n:Math.max(Math.min(1, t.n), t.n + (m ? langShift(craftLv(c, m)) : 0)), kind:t.kind}; }
+const LANG_AMONG = {dead:"dead", ancient:"ancient", both:"dead and one ancient"};
+function craftLangAt(c, k){ const {n, kind} = craftLangNeed(c, k); return !n ? "None" : `${n} language${n === 1 ? "" : "s"}${!kind ? "" : n === 1 ? kind === "both" ? ", both dead and ancient" : `, ${/^a/.test(kind) ? "an" : "a"} ${kind} one` : `, one of them ${LANG_AMONG[kind]}`}`; }
 // a spell's craft: {v: 2, effect: effect id, lv: {component id: level id}, grow: {tier: {component id: level id}}}. A component not in lv is at
 // its plain level; grow holds what each tier above the base changes. Crafts from before the Magic Designer (no v) are not read
 const CRAFT_V = 2;
@@ -3702,6 +3687,12 @@ function craftPoints(c){
 }
 // the spell as cast at tier k: its base, plus what each tier from base+1 up to k changes
 function craftAtTier(c, base, k){ const out = Object.assign({}, c, {lv:Object.assign({}, c.lv)}); for (let j = base + 1; j <= k; j++) Object.assign(out.lv, c.grow[j]); return out; }
+const craftMoved = (a, b, m) => craftLv(a, m) !== craftLv(b, m);
+const craftEvolved = (c, base, k) => k > base && !!c.grow[k] && (() => { const a = craftAtTier(c, base, k - 1), b = craftAtTier(c, base, k); return craftComps(c).some(m => craftMoved(a, b, m)); })(); // whether tier k changes anything
+// evolve a component: at its base tier, or at a tier above it, from which the change carries up to the next one
+function craftEvolve(c, base, k, id, lv){ if (k <= base){ c.lv[id] = lv; return; } const m = craftComps(c).find(x => x.id === id), G = c.grow[k] = c.grow[k] || {};
+  if (m && craftLv(craftAtTier(c, base, k - 1), m).id === lv) delete G[id]; else G[id] = lv; if (!Object.keys(G).length) delete c.grow[k]; }
+const craftSteps = m => m.levels.slice().sort((a, b) => lvCost(a) - lvCost(b)); // cheapest first
 // for a void space or unmaking, magnitude is volume: about ten times as much per tier for unmaking; a void space holds matter it can give
 // back, so its scale tops out at a wardrobe
 const VOLUMES = ["a pocket", "a backpack", "a trunk", "a wardrobe", "a storage unit", "a garage", "a barn", "a warehouse"];
@@ -3729,7 +3720,7 @@ function craftPhrase(c, m, l){ const v = craftVol(c, l); if (v) return `${v[0]}'
 const CRAFT_ALWAYS = new Set(["mag", "targets", "range", "dur"]); // said even at their plain level
 function craftSummary(c, matter){ const P = craftComps(c).filter(m => CRAFT_ALWAYS.has(m.id) || craftLv(c, m) !== compBase(m)).map(m => craftPhrase(c, m, craftLv(c, m)));
   return (matter && SP_MATTER_PH[c.effect] ? SP_MATTER_PH[c.effect][matter] : spEffPhrase(c.effect)) + (P.length ? ": " + P.join(", ") : ""); }
-const craftText = (sp, k) => !craftReady(sp) || !(k === sp.tier || k > sp.tier && Object.keys((sp.craft.grow || {})[k] || {}).length) ? "" : craftSummary(craftAtTier(craftOf(sp), sp.tier, k), sp.matter) + ".";
+const craftText = (sp, k) => !craftReady(sp) || !(k === sp.tier || k > sp.tier && craftEvolved(craftOf(sp), sp.tier, k)) ? "" : craftSummary(craftAtTier(craftOf(sp), sp.tier, k), sp.matter) + ".";
 // keep a spell in step with the Designer: a school spell sits in its effect's school and college, and its base tier is what its points say.
 // True if anything changed
 function craftSettle(sp){
@@ -3740,7 +3731,8 @@ function craftSettle(sp){
     roster.forEach(r => { if (r.spells && sp.id in r.spells && r.spells[sp.id] < t) r.spells[sp.id] = t; }); } // whoever knew it below its base knows it at its base
   return ch;
 }
-function craftPut(sp, c){ sp.craft = c; const ch = craftSettle(sp); if (ch) saveRoster(); saveLib(); renderLibItems(); renderLibEditor(); renderRosterView(); renderSpellViz(); }
+function craftPut(sp, c){ sp.craft = c; const a = document.activeElement, k = a && $("#libEditor").contains(a) && ["craftStep", "craftLv", "craft", "sp"].find(x => a.dataset[x]), v = k && a.dataset[k], ch = craftSettle(sp); if (ch) saveRoster(); saveLib(); renderLibItems(); renderLibEditor(); renderRosterView(); renderSpellViz();
+  if (k){ const L = [...$("#libEditor").querySelectorAll("button,select")], b = L.find(x => x.dataset[k] === v && !x.disabled) || k === "craftStep" && L.find(x => x.dataset.craftLv === v.split("|")[0]); if (b) b.focus({preventScroll:true}); } }
 // the shape of a spell: one spoke per thing that can make it stronger, how far along its costs it reaches; dashed, the shape it grows into at SSS
 function craftShapeSVG(c, top){
   const axes = [["Effect", x => fxCost(fxById(x.effect)) / Math.max(1, ...fxAll().filter(e => !e.gone).map(fxCost))], ...craftComps(c).map(m => [m, Math.max(...m.levels.map(lvCost))]).filter(([m, mx]) => mx > 0 && m.id !== "lang").map(([m, mx]) => [m.name, x => lvCost(craftLv(x, m)) / mx])];
@@ -3780,56 +3772,53 @@ function spellNameAt(sp, k){ for (let j = k; j > sp.tier; j--){ const n = ((sp.n
 let craftViewTier = {id:null, k:0}; // the tier the crafter's summary is showing
 const craftFocusOf = sp => craftViewTier.id === sp.id ? Math.max(sp.tier, Math.min(TIERS.length - 1, craftViewTier.k)) : sp.tier;
 const pointsText = n => `${n} point${Math.abs(n) === 1 ? "" : "s"}`;
-function craftHTML(sp, powerRows){
+function craftHTML(sp){
   const c = craftOf(sp), e = fxById(c.effect), sys = curSystem(), comps = craftComps(c);
   // the effects it can have: its school's, by college; a wild spell can borrow any school's, and has the wild ones besides
   const opt = x => `<option value="${esc(x.id)}" ${c.effect === x.id ? "selected" : ""}>${esc(x.name)} (${fxCost(x)})</option>`, all = fxAll().filter(x => !x.gone).sort((a, b) => fxCost(a) - fxCost(b) || a.name.localeCompare(b.name));
   const groups = [...sys.schools.filter(s => !sp.schoolId || s.id === sp.schoolId).flatMap(s => collegesOf(sys.id, s.id).map(k => [(sp.schoolId ? "" : s.name + " / ") + (k.name || "Unnamed college"), all.filter(x => fxAt(x) === k.id)])), ...(sp.schoolId ? [] : [["Wild only", all.filter(x => fxAt(x) === "wild")]])].filter(g => g[1].length);
   if (e && !groups.some(g => g[1].includes(e))) groups.unshift(["No longer in this school", [e]]);
-  const what = `<div class="craft-grid"><h4>What it does</h4>
-      ${sp._personal ? "" : `<label class="f">School<select data-sp="school">${sys.schools.map(s => `<option value="${esc(s.id)}" ${s.id === sp.schoolId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}${sp.schoolId && !sys.schools.some(s => s.id === sp.schoolId) ? `<option value="${esc(sp.schoolId)}" selected>A school that is gone</option>` : ""}<option value="" ${sp.schoolId ? "" : "selected"}>Wild: no school</option></select></label>
-      ${sp.schoolId ? "" : `<p class="faint craft-note">A wild spell belongs to the one character who discovers it, and can use any school's effects.</p>`}`}
+  const what = `<div class="pb-what">
+      ${sp._personal ? "" : `<label class="f">School<select data-sp="school">${sys.schools.map(s => `<option value="${esc(s.id)}" ${s.id === sp.schoolId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}${sp.schoolId && !sys.schools.some(s => s.id === sp.schoolId) ? `<option value="${esc(sp.schoolId)}" selected>A school that is gone</option>` : ""}<option value="" ${sp.schoolId ? "" : "selected"}>Wild: no school</option></select></label>`}
       <label class="f">Base effect<select data-craft="effect">${e ? "" : `<option value="" selected>Choose an effect</option>`}${groups.map(([n, L]) => `<optgroup label="${esc(n)}">${L.map(opt).join("")}</optgroup>`).join("")}</select></label>
-      ${groups.length ? "" : `<p class="faint craft-note">This school has no effects yet. Place some in the Magic Designer.</p>`}
-      ${e ? `<p class="faint craft-note">${e.desc ? esc(e.desc) + ". " : ""}${spellCollege(sp) ? `Its college is ${esc(spellCollege(sp).name || "unnamed")}.` : ""}</p>` : ""}`;
-  if (!e) return `<div class="craft"><div class="craft-cols">${what}</div><div class="craft-start faint">Choose a base effect. Its components, points and tier appear here.</div></div></div>`;
-  const P = craftPoints(c), fk = craftFocusOf(sp), ck = craftAtTier(c, sp.tier, fk), Pk = craftPoints(ck), barred = fxComps().filter(m => !fxAllows(e, m.id));
+      <p class="faint craft-note">${!groups.length ? "This school has no effects yet. Place some in the Magic Designer." : !e ? "Choose a base effect. Its components, points and tier appear here." : `${e.desc ? esc(e.desc) + ". " : ""}${spellCollege(sp) ? `Its college is ${esc(spellCollege(sp).name || "unnamed")}.` : ""}`}${sp.schoolId || sp._personal ? "" : " A wild spell belongs to the one character who discovers it, and can use any school's effects."}</p></div>`;
+  if (!e) return `<div class="craft">${what}</div>`;
+  const base = sp.tier, fk = craftFocusOf(sp), ks = TIERS.map((t, k) => k).filter(k => k >= base), at = ks.map(k => craftAtTier(c, base, k)), Ps = at.map(craftPoints), ck = at[fk - base], Pk = Ps[fk - base], barred = fxComps().filter(m => !fxAllows(e, m.id));
   const orig = sp._personal ? lib.spells.find(x => x.id === sp.id) : null, origC = craftReady(orig) ? craftOf(orig) : null;
-  const fitOf = (k, Q) => Q.tier > k ? `<span class="craft-over">too strong: reads as ${TIERS[Q.tier]}</span>` : Q.tier < k ? `<span class="craft-under">needs ${tierMins()[k] - Q.total} more for ${TIERS[k]}</span>` : `<span class="faint">fits ${TIERS[k]}${k < 7 ? `; room for ${tierMax(k) - Q.total} more` : ""}</span>`;
-  // the growth path: each tier above the base can move any component to another level
-  const ladder = TIERS.map((t, k) => k).filter(k => k >= sp.tier).map(k => {
-    const at = craftAtTier(c, sp.tier, k), Q = craftPoints(at); let picks = `<b>Base tier</b>`;
-    if (k > sp.tier){ const prev = craftAtTier(c, sp.tier, k - 1), G = c.grow[k] || {};
-      const chips = comps.filter(m => m.id in G).map(m => `<span class="craft-chip">${esc(m.name)}: ${esc(craftLvName(c, m, craftLv(at, m)))} <span class="faint">${craftSigned(lvCost(craftLv(at, m)) - lvCost(craftLv(prev, m))) || "0"}</span><button class="x" data-craft-ungrow="${k}:${esc(m.id)}" aria-label="Remove">×</button></span>`).join("");
-      picks = `${chips || `<span class="faint">no change from ${TIERS[k - 1]}</span>`}<select class="selsm" data-craft-grow="${k}" aria-label="Improve at ${TIERS[k]}"><option value="">+ improve…</option>${comps.filter(m => !(m.id in G)).map(m => { const now = craftLv(at, m); return `<optgroup label="${esc(m.name)}, now ${esc(craftLvName(c, m, now))}">${m.levels.filter(l => l !== now).map(l => `<option value="${esc(m.id)}|${esc(l.id)}">${esc(craftLvName(c, m, l))} (${craftSigned(lvCost(l) - lvCost(now))})</option>`).join("")}</optgroup>`; }).join("")}</select>`; }
-    return `<tr class="${k === sp.tier ? "base" : ""} ${k === fk ? "focus" : ""}" data-craft-focus="${k}"><td><span class="tierb">${TIERS[k]}</span></td><td><div class="craft-picks">${picks}</div></td><td class="n">${Q.total}</td><td class="craft-fit">${fitOf(k, Q)}${origC ? (() => { const op = craftPoints(craftAtTier(origC, sp.tier, k)), dd = Q.total - op.total, bad = Math.abs(dd) > SPELLBOOK_SLACK || Q.tier > op.tier; return `<div class="${bad ? "craft-over" : "faint"}">original ${op.total}${dd ? ` (${craftSigned(dd)})` : ""}</div>`; })() : ""}</td></tr>`; }).join("");
+  const evolved = k => craftEvolved(c, base, k), fo = k => k === fk ? " fo" : "";
+  // a tier's points against its band
+  const fit = k => { const n = Ps[k - base].total, lo = tierMins()[k], hi = tierMax(k); return k > 0 && n < lo ? `<span class="craft-under">${lo - n} short</span>` : n > hi ? `<span class="craft-over">${n - hi} over</span>` : `<span class="faint">${hi === Infinity ? "fits" : hi === n ? "full" : `${hi - n} left`}</span>`; };
+  const head = k => { const o = origC && craftPoints(craftAtTier(origC, base, k)).total, d = o == null ? 0 : Ps[k - base].total - o, on = k === base || evolved(k);
+    return `<span class="tierb">${TIERS[k]}</span><span class="pb-pts" title="${esc(`${pointsText(Ps[k - base].total)}; ${TIERS[k]} is ${tierSpan(k)}`)}"><b>${Ps[k - base].total}</b> <small class="faint">/ ${tierSpan(k)}</small></span><span class="pb-fit">${on || k === fk && !sp._personal && k !== base ? fit(k) : `<span class="pb-ev">+ evolve</span>`}</span>${origC ? `<small class="${Math.abs(d) > SPELLBOOK_SLACK ? "craft-over" : "faint"}">original ${o}${d ? ` (${craftSigned(d)})` : ""}</small>` : ""}`; };
+  const delta = n => n ? `<span class="${n > 0 ? "pb-up" : "pb-dn"}">${n > 0 ? "▲" : "▼"} ${craftSigned(n)}</span>` : "";
+  // one row per component: a control at the tier being worked on, and at the others the level where it changes and a line where it carries on
+  const row = m => { const S = craftSteps(m);
+    return `<tr><th scope="row"><span class="sw" style="background:${craftColor(m.id)}"></span><span ${m.note ? `title="${esc(m.note)}"` : ""}>${esc(m.name)}</span></th>${ks.map((k, i) => { const l = craftLv(at[i], m), was = i ? craftLv(at[i - 1], m) : null, moved = was && was !== l, d = was ? lvCost(l) - lvCost(was) : 0, nm = craftLvName(c, m, l);
+      if (k !== fk) return `<td data-craft-focus="${k}" title="${esc(`${m.name} at ${TIERS[k]}: ${nm} (${craftSigned(lvCost(l))})`)}">${!i || moved ? `<div class="pb-lv${moved ? " moved" : ""}">${esc(nm)} ${moved ? delta(d) : `<span class="faint">${lvCost(l) ? craftSigned(lvCost(l)) : ""}</span>`}</div>` : `<div class="pb-line"></div>`}</td>`;
+      const j = S.indexOf(l), step = (n, sign, word) => { const x = S[j + n]; return `<button type="button" data-craft-step="${esc(m.id)}|${n}" ${x ? `title="${esc(`${word} to ${craftLvName(c, m, x)} (${craftSigned(lvCost(x) - lvCost(l)) || "0"})`)}"` : "disabled"} aria-label="${word} ${esc(m.name)}">${sign}</button>`; };
+      return `<td class="fo${moved ? " moved" : ""}"><div class="pb-step">${step(-1, "−", "Lower")}<select data-craft-lv="${esc(m.id)}" aria-label="${esc(m.name)} at ${TIERS[k]}">${m.levels.map(x => `<option value="${esc(x.id)}" ${x === l ? "selected" : ""}>${esc(craftLvName(c, m, x))} (${craftSigned(lvCost(x))})</option>`).join("")}</select>${step(1, "+", "Raise")}<span class="pb-d">${moved ? delta(d) || "changed" : ""}</span></div></td>`; }).join("")}</tr>`; };
+  const plain = (name, f) => `<tr class="pb-sum"><th scope="row">${name}</th>${ks.map(k => `<td class="${fo(k)}" data-craft-focus="${k}">${f(k)}</td>`).join("")}</tr>`;
+  const langs = k => { const {n, kind} = craftLangNeed(at[k - base], k); return `<span title="${esc(craftLangAt(at[k - base], k))}">${k === fk ? esc(craftLangAt(at[k - base], k)) : `${n}${kind ? `, ${{dead:"1 dead", ancient:"1 ancient", both:"1 dead, 1 ancient"}[kind]}` : ""}`}</span>`; };
   return `<div class="craft">
+    ${what}
     <div class="craft-top">
-      <div class="craft-shapebox"><div class="craft-cap">Shape of the spell</div>${craftShapeSVG(ck, craftAtTier(c, sp.tier, TIERS.length - 1))}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[fk]} <span class="sw dash"></span>at SSS</div></div>
+      <div class="craft-shapebox">${craftShapeSVG(ck, at[at.length - 1])}<div class="faint craft-legend"><span class="sw solid"></span>at ${TIERS[fk]} <span class="sw dash"></span>at SSS</div></div>
       <div class="craft-summary">
-        <div class="craft-est"><span class="tierb big">${TIERS[fk]}</span> <b>${esc(spellNameAt(sp, fk))}</b> <span class="faint">${pointsText(Pk.total)}</span>
-          ${fk !== sp.tier ? `${fitOf(fk, Pk)} <button class="linkbtn" data-craft-focus-base>Back to its base tier, ${TIERS[sp.tier]}</button>` : sp._personal && P.tier !== sp.tier ? fitOf(fk, Pk) : `<span class="faint">its base tier${fk < 7 ? `; ${pointsText(tierMins()[fk + 1] - Pk.total)} more would make it ${TIERS[fk + 1]}` : ""}</span>`}</div>
-        ${craftBarSVG(Pk, fk, sp.tier)}
-        <div class="craft-sum">${esc(craftSummary(ck, sp.matter))}.</div>
-        <div class="craft-req"><div><b>Language</b> ${esc(craftLangAt(ck, fk))} <span class="faint">at ${TIERS[fk]}. A signed language counts like a spoken one; speaking and signing at once halves the casting time.</span></div>
-          <div><b>Strain</b> ${Math.pow(2, fk)} <span class="faint">when known at ${TIERS[fk]}; ×2 for each tier cast above the level it's known at.</span></div></div>
-        <details class="craft-details"><summary>Every point at ${TIERS[fk]}</summary><table class="craft-why">${Pk.parts.map(p => `<tr><td><span class="sw" style="background:${craftColor(p.id)}"></span>${esc(p.label)}</td><td class="n">${craftSigned(p.pts)}</td><td class="faint">${esc(p.note)}</td></tr>`).join("")}<tr class="ctot"><td>Total</td><td class="n">${Pk.total}</td><td class="faint">${TIERS.map((t, k) => `${t} ${tierSpan(k)}`).join(" · ")}</td></tr></table></details>
+        <div class="craft-est"><span class="tierb big">${TIERS[fk]}</span> <b>${esc(spellNameAt(sp, fk))}</b> <span class="faint">${pointsText(Pk.total)}${fk === base ? ", its base tier" : ""}</span></div>
+        ${craftBarSVG(Pk, fk, base)}
       </div>
     </div>
-    <div class="craft-cols">
-      ${what}
-        <h4>Components</h4>
-        ${comps.map(m => { const now = craftLv(c, m); return `<label class="f">${esc(m.name)}${m.note ? ` <span class="faint">${esc(m.note)}</span>` : ""}<select data-craft-lv="${esc(m.id)}">${m.levels.map(l => `<option value="${esc(l.id)}" ${l === now ? "selected" : ""}>${esc(craftLvName(c, m, l))} (${craftSigned(lvCost(l))})</option>`).join("")}</select></label>`; }).join("")}
-        ${barred.length ? `<p class="faint craft-note">This effect can't use ${esc(barred.map(m => m.name).join(", "))} (set on its card in the Magic Designer).</p>` : ""}
-      </div>
-      <div class="craft-grow">
-        <h4>How it grows <span class="sub">${sp._personal ? "its base tier is the original's; each tier shows the original's points beside its own" : "its points set its base tier; choose what each tier above it improves"}</span></h4>
-        <table class="craft-ladder">${ladder}</table>
-      </div>
-      <div class="craft-power">
-        <h4>Power by tier <span class="sub">written for you as you craft; type over any tier to use your own words</span></h4>
-        <div class="scal">${powerRows}</div>
-      </div>
+    <p class="faint craft-note">Pick a tier, then raise or lower any component there. The change carries up to the tiers above until one of them changes it again.${sp._personal ? " Its base tier is the original's." : " The points at the first tier set the spell's base tier."}${barred.length ? ` This effect can't use ${esc(barred.map(m => m.name).join(", "))} (set on its card in the Magic Designer).` : ""}</p>
+    <div class="pb-tabs">${ks.map(k => `<button type="button" class="${k === fk ? "on" : ""}" data-craft-focus="${k}" aria-pressed="${k === fk}"><b>${TIERS[k]}</b> ${k === base || evolved(k) ? Ps[k - base].total : "·"}</button>`).join("")}</div>
+    <div class="pb-wrap"><table class="pb"><colgroup><col class="c0">${ks.map(k => `<col class="${k === fk ? "cf" : k === base ? "cb" : ""}">`).join("")}</colgroup>
+      <thead><tr><th></th>${ks.map(k => `<th class="${fo(k)}"><button type="button" class="pb-h" data-craft-focus="${k}" aria-pressed="${k === fk}" aria-label="Work on ${TIERS[k]}">${head(k)}</button></th>`).join("")}</tr></thead>
+      <tbody><tr><th scope="row"><span class="sw" style="background:${craftColor("effect")}"></span>Base effect</th>${ks.map((k, i) => `<td class="${fo(k)}" data-craft-focus="${k}">${k === fk || !i ? `<div class="pb-lv">${esc(e.name)} <span class="faint">${fxCost(e) ? craftSigned(fxCost(e)) : ""}</span></div>` : `<div class="pb-line"></div>`}</td>`).join("")}</tr>
+      ${comps.map(row).join("")}
+      ${plain("Languages to cast", langs)}${plain("Strain", k => Math.pow(2, k))}</tbody></table></div>
+    <div class="pb-words">
+      ${fk > base ? `<label class="f">Name at ${TIERS[fk]}<input data-spname="${fk}" value="${esc((sp.names || {})[fk] || "")}" placeholder="${esc(spellNameAt(sp, fk - 1))}"></label>` : ""}
+      <label class="f">What it does at ${TIERS[fk]}<textarea data-scal="${fk}" placeholder="${esc(craftText(sp, fk) || `As at ${TIERS[fk - 1] || "the tier below"}`)}">${esc((sp.scaling || {})[fk] || "")}</textarea></label>
+      ${fk > base && c.grow[fk] ? `<div><button type="button" class="btn small ghost" data-craft-unevolve="${fk}">Undo everything that changes at ${TIERS[fk]}</button></div>` : ""}
     </div></div>`;
 }
 // a finished spell's page: what it does, read-only; click a tier to see the spell as cast at it; Edit opens the editor
@@ -3910,17 +3899,11 @@ function renderLibEditorView(){
     if (!sp){ el.innerHTML = `<div class="empty-ed">Select a spell, or create a new one.</div>`; return; }
     const pbar = sp._personal ? personalBarHTML(sp) : "";
     if (spellEditId !== sp.id){ el.innerHTML = pbar + spellViewHTML(sp); return; }
-    const fk1 = craftFocusOf(sp);
-    const rows = TIERS.map((t,k)=>k).filter(k=>k>=sp.tier).map(k=>`<div class="scrow ${k===sp.tier?"base":""} ${k===fk1?"focus":""}" data-craft-focus="${k}">
-        <div class="lv"><span><span class="tierb">${TIERS[k]}</span>${k===sp.tier ? ` <span class="rg">base</span>` : ""}</span><span class="rg">${reagentName(k)}</span></div>
-        <div class="sccol">${k > sp.tier ? `<input class="scname" data-spname="${k}" value="${esc((sp.names||{})[k]||"")}" placeholder="Name at ${TIERS[k]}: ${esc(spellNameAt(sp, k - 1))}" aria-label="Name at ${TIERS[k]}">` : `<div class="scname-base">${esc(sp.name || "Untitled spell")}</div>`}
-        <textarea data-scal="${k}" placeholder="${esc(craftText(sp, k) || (k===sp.tier ? "Effect at its base tier" : "As at the tier below"))}" aria-label="Effect at ${TIERS[k]}">${esc((sp.scaling||{})[k]||"")}</textarea></div>
-      </div>`).join("");
     el.innerHTML = pbar + `<div class="ed">
       <div class="edhead"><input class="ed-title" data-sp="name" value="${esc(sp.name||"")}" placeholder="Spell name" aria-label="Spell name">${sp._personal ? "" : `<button class="btn small ghost" data-del-spell>Delete</button>`}<button class="btn small primary" data-spell-done>Done</button></div>
       ${sp._personal ? "" : spPlaceRow(sp)}
       <h4>Spell Crafter <span class="sub">effects, components, costs and tiers come from the Magic Designer</span></h4>
-      ${craftHTML(sp, rows)}
+      ${craftHTML(sp)}
       <label class="f">Description<textarea data-sp="desc" placeholder="What the spell is, the words and psychosomatic focus behind it">${esc(sp.desc||"")}</textarea></label>
     </div>`;
   } else {
@@ -4355,7 +4338,7 @@ $("#libEditor").addEventListener("input", e => {
   if (libView === "spells"){
     const sp = curSpell(); if (!sp) return;
     if (d.sp === "name" || d.sp === "desc"){ sp[d.sp] = t.value; saveLib(); renderLibItems(); renderRosterView(); if (d.sp === "name") renderSpellViz(); }
-    else if (d.spname != null){ sp.names = sp.names || {}; const v = t.value.trim(); if (v) sp.names[d.spname] = v; else delete sp.names[d.spname]; if (!Object.keys(sp.names).length) delete sp.names; saveLib(); renderLibEditor(); return; }
+    else if (d.spname != null){ sp.names = sp.names || {}; const v = t.value.trim(); if (v) sp.names[d.spname] = v; else delete sp.names[d.spname]; if (!Object.keys(sp.names).length) delete sp.names; saveLib(); const h = $("#libEditor .craft-est b"); if (h) h.textContent = spellNameAt(sp, +d.spname); return; }
     else if (d.scal != null){ const had = !!scaleText(sp, d.scal); sp.scaling = sp.scaling || {}; if (t.value) sp.scaling[d.scal] = t.value; else delete sp.scaling[d.scal]; saveLib(); renderLibItems(); renderRosterView(); if (had !== !!scaleText(sp, d.scal)) renderSpellViz(); }
   } else {
     const sk = curSkill(); if (!sk) return;
@@ -4372,8 +4355,7 @@ $("#libEditor").addEventListener("change", e => {
     if (d.sp === "school"){ const c = craftOf(sp), at = collegeById((fxById(c.effect) || {}).at); // an effect belongs to one school; a wild spell can use any
       sp.systemId = curSystem().id; sp.schoolId = t.value; delete sp.collegeId; if (t.value && c.effect && (!at || at.schoolId !== t.value)){ c.effect = ""; sp.craft = c; } craftPut(sp, craftOf(sp)); return; }
     else if (d.craft === "effect"){ const c = craftOf(sp); c.effect = t.value; craftPut(sp, c); return; }
-    else if (d.craftLv){ const c = craftOf(sp); c.lv[d.craftLv] = t.value; craftPut(sp, c); return; }
-    else if (d.craftGrow != null){ if (!t.value) return; const c = craftOf(sp), [m, l] = t.value.split("|"); (c.grow[d.craftGrow] = c.grow[d.craftGrow] || {})[m] = l; craftPut(sp, c); return; }
+    else if (d.craftLv){ const c = craftOf(sp); craftEvolve(c, sp.tier, craftFocusOf(sp), d.craftLv, t.value); craftPut(sp, c); return; }
     else return;
     saveLib(); renderLibItems(); renderLibEditor(); renderRosterView(); renderSpellViz();
   } else {
@@ -4386,12 +4368,13 @@ $("#libEditor").addEventListener("change", e => {
       v.latent = t.value; saveLib(); renderLibItems(); renderLibEditor(); renderGenSkills(); renderRosterView(); scheduleMarch(); }
   }
 });
-// clicking a tier anywhere in the crafter (bar, growth table, power by tier) shows the spell at that tier
+// clicking a tier anywhere in the crafter (bar, point table) shows the spell at that tier
 $("#libEditor").addEventListener("click", e => {
   if (libView !== "spells") return;
-  const f = e.target.closest("[data-craft-focus]"); if (!f || e.target.closest("select, textarea, input, button, a, summary")) return;
+  const f = e.target.closest("[data-craft-focus]"); if (!f || e.target.closest("select, textarea, input, button:not([data-craft-focus]), a, summary")) return;
   const sp = curSpell(); if (!sp) return;
-  craftViewTier = {id:sp.id, k:+f.dataset.craftFocus}; spellViewTier = {id:sp.id, k:+f.dataset.craftFocus}; renderLibEditor();
+  craftViewTier = {id:sp.id, k:+f.dataset.craftFocus}; spellViewTier = {id:sp.id, k:+f.dataset.craftFocus}; const tab = f.closest(".pb-tabs") ? ".pb-tabs " : f.closest(".pb-h") ? ".pb " : "", W = $("#libEditor .pb-wrap"), x = W && W.scrollLeft; renderLibEditor();
+  const W2 = $("#libEditor .pb-wrap"); if (W2) W2.scrollLeft = x || 0; const b = tab && $(`#libEditor ${tab}button[data-craft-focus="${+f.dataset.craftFocus}"]`); if (b) b.focus({preventScroll:true});
 });
 $("#libEditor").addEventListener("click", e => {
   if (libView === "languages" || libView === "scripts") return;
@@ -4425,18 +4408,16 @@ $("#libEditor").addEventListener("click", e => {
     }
     if (d.personalParent != null){ clearPersonal(); spellViewTier = craftViewTier = {id, k:0}; renderLibrary(); return; }
     clearPersonal(); setOpen(c.id); renderLibrary(); document.querySelector('nav.tabs button[data-tab="roster"]').click(); window.scrollTo(0, 0); return;
-  } else if (d.craftFocusBase != null){
-    const sp = curSpell(); if (!sp) return;
-    craftViewTier = {id:sp.id, k:sp.tier}; renderLibEditor(); return;
   } else if (d.spellTier != null){
     const sp = curSpell(); if (!sp) return;
     spellViewTier = {id:sp.id, k:+d.spellTier}; craftViewTier = {id:sp.id, k:+d.spellTier}; renderLibEditor(); return;
   } else if (d.spellEdit != null || d.spellDone != null){
     const sp = curSpell(); if (!sp) return;
     spellEditId = d.spellEdit != null ? sp.id : null; renderLibEditor(); return;
-  } else if (d.craftUngrow != null){
-    const sp = curSpell(); if (!sp) return;
-    const [k, m] = d.craftUngrow.split(":"), c = craftOf(sp); if (c.grow[k]){ delete c.grow[k][m]; if (!Object.keys(c.grow[k]).length) delete c.grow[k]; }
+  } else if (d.craftStep != null || d.craftUnevolve != null){
+    const sp = curSpell(); if (!sp) return; const c = craftOf(sp), k = craftFocusOf(sp);
+    if (d.craftUnevolve != null) delete c.grow[k];
+    else { const [id, n] = d.craftStep.split("|"), m = craftComps(c).find(x => x.id === id), S = craftSteps(m), l = S[S.indexOf(craftLv(craftAtTier(c, sp.tier, k), m)) + +n]; if (!l) return; craftEvolve(c, sp.tier, k, id, l.id); }
     craftPut(sp, c); return;
   } else if (d.delSpell != null){
     const sp = curSpell(); if (!sp || !confirm(`Delete the spell "${sp.name}"? Characters who know it will lose it.`)) return;
@@ -6530,6 +6511,7 @@ function snapshot(){
     spells:lib.spells,
     colleges:lib.colleges,
     components:lib.components, componentsRev:lib.components ? lib.componentsRev : undefined, // the Magic Designer's components, their levels and costs; absent until the owner first changes one
+    tierLangs:lib.tierLangs, // the languages casting takes at each tier, [{n, kind}], F to SSS; absent until the owner first changes one
     tierPoints:lib.tierPoints, // the points each tier starts at, F to SSS; absent until the owner first changes one
     effects:lib.effects, // the Magic Designer's sorted effects; absent until the owner first sorts one
     cultures:lib.cultures,
@@ -6561,6 +6543,7 @@ function applySnapshot(d){
     lib.colleges = Array.isArray(d.colleges) ? d.colleges : [];
     lib.cultures = Array.isArray(d.cultures) ? d.cultures : [];
     lib.effects = Array.isArray(d.effects) ? d.effects : undefined; lib.components = Array.isArray(d.components) ? d.components : undefined; lib.componentsRev = d.componentsRev; fxcFix();
+    lib.tierLangs = Array.isArray(d.tierLangs) && d.tierLangs.length === TIERS.length && d.tierLangs.every(x => x && Number.isInteger(x.n) && x.n >= 0) ? d.tierLangs.map(x => ({n:x.n, kind:LANG_KIND.some(([v]) => v === x.kind) ? x.kind : ""})) : undefined;
     lib.tierPoints = Array.isArray(d.tierPoints) && d.tierPoints.length === TIERS.length && d.tierPoints.every((n, k) => Number.isInteger(n) && (!k || n > d.tierPoints[k - 1])) ? d.tierPoints : undefined;
     lib.cultureDials = Array.isArray(d.cultureDials) ? d.cultureDials : []; lib.warDials = !!d.warDials;
     if (Array.isArray(d.simDrivers)) lib.simDrivers = d.simDrivers; else delete lib.simDrivers; // folded into the dials by cleanLib
