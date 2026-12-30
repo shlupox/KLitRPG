@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T15:32:03.421Z",
+  "savedAt": "2026-12-30T15:32:52.473Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1730,7 +1730,7 @@
     {
       "id": "store",
       "name": "Fortify Latent",
-      "desc": "Strengthen a target's latent ability score",
+      "desc": "Raise a target's latent ability score",
       "at": "college-my8x6976l15",
       "off": []
     },
@@ -1965,10 +1965,9 @@
     },
     {
       "id": "n-amplify-an-artifact",
-      "name": "Amplify an artifact",
+      "name": "Amplify",
       "desc": "Strengthen the magic an artifact already holds",
       "at": "college-my8x6976l15",
-      "ok": false,
       "isNew": true
     },
     {
