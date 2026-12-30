@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T17:52:59.109Z",
+  "savedAt": "2026-12-30T17:53:19.580Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2260,7 +2260,11 @@
       "desc": "Weaken or mute the magic an artifact holds",
       "at": "college-my8x6976l15",
       "isNew": true,
-      "cost": 0
+      "cost": 0,
+      "weak": [],
+      "strong": [
+        "dur"
+      ]
     },
     {
       "id": "n-drain-an-artifact",
