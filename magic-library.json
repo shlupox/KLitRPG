@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:50:35.347Z",
+  "savedAt": "2026-12-30T03:51:13.047Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8490,7 +8490,7 @@
     },
     {
       "id": "cast",
-      "name": "Casting time",
+      "name": "Casting Time",
       "note": "How long the spell takes to cast",
       "levels": [
         {
