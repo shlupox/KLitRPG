@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:59:20.815Z",
+  "savedAt": "2026-12-30T03:59:49.565Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8594,7 +8594,7 @@
         },
         {
           "id": "lang-3",
-          "name": "One level more than its tier calls for",
+          "name": "Two Extra Languages",
           "cost": -1
         }
       ]
