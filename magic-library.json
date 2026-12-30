@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:51:13.047Z",
+  "savedAt": "2026-12-30T03:52:49.548Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8444,7 +8444,7 @@
     {
       "id": "bind",
       "name": "Binding",
-      "note": "How long the spell can remain dormant before fading",
+      "note": "How long the spell can remain bound to a target before fading",
       "levels": [
         {
           "id": "bind-0",
