@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:58:30.716Z",
+  "savedAt": "2026-12-30T03:59:12.646Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8583,11 +8583,6 @@
       "note": "Magic is the result of speaking a spell in multiple languages.",
       "levels": [
         {
-          "id": "lang-0",
-          "name": "Two levels simpler than its tier calls for",
-          "cost": 2
-        },
-        {
           "id": "lang-1",
           "name": "One level simpler than its tier calls for",
           "cost": 1
@@ -8601,11 +8596,6 @@
           "id": "lang-3",
           "name": "One level more than its tier calls for",
           "cost": -1
-        },
-        {
-          "id": "lang-4",
-          "name": "Two levels more than its tier calls for",
-          "cost": -2
         }
       ]
     }
