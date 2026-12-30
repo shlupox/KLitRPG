@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:52:49.548Z",
+  "savedAt": "2026-12-30T03:53:19.548Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8355,7 +8355,7 @@
     {
       "id": "dur",
       "name": "Duration",
-      "note": "How long the spell lasts after casting",
+      "note": "How long the spell endures after casting.",
       "levels": [
         {
           "id": "dur-0",
