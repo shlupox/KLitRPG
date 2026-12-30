@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T05:03:54.962Z",
+  "savedAt": "2026-12-30T15:32:03.421Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1082,7 +1082,7 @@
       "systemId": "adjuration",
       "schoolId": "palladium",
       "name": "Accumulation",
-      "desc": "Enhancing the abilities of the virtuous through strength and fortitude, dampening harmfulness of the wicked."
+      "desc": "Enhance the virtuous, dampen the wicked."
     }
   ],
   "components": [
@@ -1338,32 +1338,32 @@
         },
         {
           "id": "dur-2",
-          "name": "Minutes",
+          "name": "Moments",
           "cost": 2
         },
         {
           "id": "dur-3",
-          "name": "Hours",
+          "name": "Minutes",
           "cost": 3
         },
         {
           "id": "dur-4",
-          "name": "One Day",
+          "name": "Half Hour",
           "cost": 4
         },
         {
           "id": "lv-my9d4gfsxz0",
-          "name": "One Week",
+          "name": "Hours",
           "cost": 5
         },
         {
           "id": "lv-my9d4me32af",
-          "name": "One Month",
+          "name": "Half Day",
           "cost": 6
         },
         {
           "id": "lv-my9d4ovh8ys",
-          "name": "One Year",
+          "name": "Days",
           "cost": 7
         }
       ]
@@ -1417,7 +1417,7 @@
       "levels": [
         {
           "id": "bind-0",
-          "name": "Immediate",
+          "name": "Seconds",
           "cost": 0
         },
         {
@@ -1730,11 +1730,9 @@
     {
       "id": "store",
       "name": "Fortify Latent",
-      "desc": "Charges, batteries",
+      "desc": "Strengthen a target's latent ability score",
       "at": "college-my8x6976l15",
-      "off": [
-        "bind"
-      ]
+      "off": []
     },
     {
       "id": "speakdead",
