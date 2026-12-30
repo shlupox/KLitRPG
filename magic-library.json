@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:52:57.064Z",
+  "savedAt": "2026-12-30T04:54:41.132Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8758,7 +8758,7 @@
     },
     {
       "id": "store",
-      "name": "Store or channel magic",
+      "name": "Fortify Latent",
       "desc": "Charges, batteries",
       "at": "college-my8x6976l15",
       "off": []
