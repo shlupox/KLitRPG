@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T17:52:46.628Z",
+  "savedAt": "2026-12-30T17:52:59.109Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2247,7 +2247,9 @@
       "at": "college-my8x6976l15",
       "isNew": true,
       "cost": 0,
-      "weak": [],
+      "weak": [
+        "cast"
+      ],
       "strong": [
         "dur"
       ]
