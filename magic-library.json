@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:03:05.696Z",
+  "savedAt": "2026-12-30T16:03:15.312Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1729,8 +1729,8 @@
     },
     {
       "id": "store",
-      "name": "Raise Latent",
-      "desc": "Raise a target's latent ability score",
+      "name": "Modify Latent",
+      "desc": "Raise or lower a target's latent ability score",
       "at": "college-my8x6976l15",
       "off": []
     },
