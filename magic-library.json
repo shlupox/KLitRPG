@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T15:33:33.171Z",
+  "savedAt": "2026-12-30T15:34:17.604Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1965,7 +1965,7 @@
     },
     {
       "id": "n-amplify-an-artifact",
-      "name": "Amplify",
+      "name": "Amplify Blessing",
       "desc": "Enhance the effect of an existing artifact",
       "at": "college-my8x6976l15",
       "isNew": true
