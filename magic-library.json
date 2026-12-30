@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T15:59:35.338Z",
+  "savedAt": "2026-12-30T15:59:43.064Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1972,7 +1972,7 @@
     },
     {
       "id": "n-dampen-an-artifact",
-      "name": "Dampen Effect",
+      "name": "Dampen Curse",
       "desc": "Weaken or mute the magic an artifact holds",
       "at": "college-my8x6976l15",
       "isNew": true
