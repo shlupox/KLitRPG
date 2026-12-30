@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:56:17.529Z",
+  "savedAt": "2026-12-30T03:58:30.716Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8580,7 +8580,7 @@
     {
       "id": "lang",
       "name": "Languages",
-      "note": "More languages make it easier to cast, fewer make it harder.",
+      "note": "Magic is the result of speaking a spell in multiple languages.",
       "levels": [
         {
           "id": "lang-0",
