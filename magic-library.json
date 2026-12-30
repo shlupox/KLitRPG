@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T04:00:06.531Z",
+  "savedAt": "2026-12-30T04:01:26.294Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -7908,6 +7908,22 @@
       "craft": {
         "v": 2,
         "effect": "n-amplify-an-artifact",
+        "lv": {},
+        "grow": {}
+      },
+      "collegeId": "college-my8x6976l15"
+    },
+    {
+      "id": "spell-my9lybn7k99",
+      "name": "New spell",
+      "systemId": "adjuration",
+      "schoolId": "palladium",
+      "tier": 0,
+      "desc": "",
+      "scaling": {},
+      "craft": {
+        "v": 2,
+        "effect": "n-drain-an-artifact",
         "lv": {},
         "grow": {}
       },
