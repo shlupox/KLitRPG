@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T00:00:28.060Z",
+  "savedAt": "2026-12-30T03:50:35.347Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8401,7 +8401,7 @@
     },
     {
       "id": "cert",
-      "name": "Certainty",
+      "name": "Potency",
       "note": "Effectiveness and staying power of the spell against resistance. Against like-for-like resistance, this is the amount of potency remaining in the spell. Additional resistance tiers halve this number, lower tiers double until 100%.",
       "levels": [
         {
@@ -8444,46 +8444,46 @@
     {
       "id": "bind",
       "name": "Binding",
-      "note": "",
+      "note": "How long the spell can remain dormant before fading",
       "levels": [
         {
           "id": "bind-0",
-          "name": "Cast and used at once",
+          "name": "Immediate",
           "cost": 0
         },
         {
           "id": "bind-1",
-          "name": "Bound into an object, used or triggered later",
+          "name": "Hours",
           "cost": 1
         },
         {
           "id": "bind-2",
-          "name": "Bound to a place",
+          "name": "Days",
           "cost": 2
         },
         {
           "id": "bind-3",
-          "name": "Bound to a person",
+          "name": "Weeks",
           "cost": 3
         },
         {
           "id": "lv-my9dcckh1sg",
-          "name": "New level",
+          "name": "Months",
           "cost": 4
         },
         {
           "id": "lv-my9dcdpp3vd",
-          "name": "New level",
+          "name": "Years",
           "cost": 5
         },
         {
           "id": "lv-my9dcijrbsr",
-          "name": "New level",
+          "name": "Decades",
           "cost": 6
         },
         {
           "id": "lv-my9dcjc0nhg",
-          "name": "New level",
+          "name": "Centuries",
           "cost": 7
         }
       ]
@@ -8491,44 +8491,94 @@
     {
       "id": "cast",
       "name": "Casting time",
-      "note": "",
+      "note": "How long the spell takes to cast",
       "levels": [
         {
-          "id": "cast-0",
-          "name": "In a moment",
-          "cost": 0
+          "id": "lv-my9hh3ogvrh",
+          "name": "Years",
+          "cost": -6
         },
         {
-          "id": "cast-1",
-          "name": "Takes minutes",
-          "cost": -1
+          "id": "lv-my9hgu8oph4",
+          "name": "Months",
+          "cost": -5
         },
         {
-          "id": "cast-2",
-          "name": "Takes hours",
-          "cost": -2
+          "id": "lv-my9hgfeetkz",
+          "name": "Weeks",
+          "cost": -4
+        },
+        {
+          "id": "lv-my9hftuh5yq",
+          "name": "Days",
+          "cost": -3
         },
         {
           "id": "cast-3",
-          "name": "A rite of a day or more",
-          "cost": -3
+          "name": "Hours",
+          "cost": -2
+        },
+        {
+          "id": "cast-2",
+          "name": "Minutes",
+          "cost": -1
+        },
+        {
+          "id": "cast-1",
+          "name": "A moment",
+          "cost": 0
+        },
+        {
+          "id": "cast-0",
+          "name": "Instant",
+          "cost": 1
         }
       ]
     },
     {
       "id": "focus",
-      "name": "Sustained focus",
-      "note": "With it, the spell ends if the caster is distracted or casts again.",
+      "name": "Attention",
+      "note": "How much sustained effort the spell requires. Losing focus distorts the effects and can cause the spell to break apart. Applies for the length of the duration component.",
       "levels": [
         {
           "id": "focus-0",
-          "name": "Not needed",
-          "cost": 0
+          "name": "Hyper Focus",
+          "cost": -2
         },
         {
           "id": "focus-1",
-          "name": "Needs sustained focus",
+          "name": "Full Attention",
           "cost": -1
+        },
+        {
+          "id": "lv-my9hlu6g05t",
+          "name": "Constant Awareness",
+          "cost": 0
+        },
+        {
+          "id": "lv-my9hmvslhbd",
+          "name": "Momentary Lapse",
+          "cost": 1
+        },
+        {
+          "id": "lv-my9hnb865jb",
+          "name": "New level",
+          "cost": 2
+        },
+        {
+          "id": "lv-my9hrfb4dul",
+          "name": "New level",
+          "cost": 3
+        },
+        {
+          "id": "lv-my9hrgj4bla",
+          "name": "New level",
+          "cost": 4
+        },
+        {
+          "id": "lv-my9hrimk5ag",
+          "name": "New level",
+          "cost": 5
         }
       ]
     },
