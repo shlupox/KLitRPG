@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T03:54:43.098Z",
+  "savedAt": "2026-12-30T03:54:55.849Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -8562,12 +8562,12 @@
         },
         {
           "id": "lv-my9hnb865jb",
-          "name": "Occasional Update",
+          "name": "Hourly Update",
           "cost": 2
         },
         {
           "id": "lv-my9hrfb4dul",
-          "name": "Daily",
+          "name": "Daily Guidance",
           "cost": 3
         },
         {
