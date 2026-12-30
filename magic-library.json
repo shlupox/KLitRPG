@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T17:52:38.760Z",
+  "savedAt": "2026-12-30T17:52:46.628Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2246,7 +2246,11 @@
       "desc": "Enhance the effect of an existing artifact",
       "at": "college-my8x6976l15",
       "isNew": true,
-      "cost": 0
+      "cost": 0,
+      "weak": [],
+      "strong": [
+        "dur"
+      ]
     },
     {
       "id": "n-dampen-an-artifact",
