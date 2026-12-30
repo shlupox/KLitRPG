@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:11:29.958Z",
+  "savedAt": "2026-12-30T16:11:45.707Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -1972,7 +1972,8 @@
       "name": "Modify Latent Value",
       "desc": "Raise or lower a target's latent ability score",
       "at": "college-my8x6976l15",
-      "off": []
+      "off": [],
+      "cost": 0
     },
     {
       "id": "speakdead",
@@ -2208,14 +2209,16 @@
       "name": "Modulate Artifact Effect",
       "desc": "Enhance the effect of an existing artifact",
       "at": "college-my8x6976l15",
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-dampen-an-artifact",
       "name": "Modulate Skill Level",
       "desc": "Weaken or mute the magic an artifact holds",
       "at": "college-my8x6976l15",
-      "isNew": true
+      "isNew": true,
+      "cost": 0
     },
     {
       "id": "n-drain-an-artifact",
