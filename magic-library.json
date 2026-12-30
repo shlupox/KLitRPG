@@ -1,7 +1,7 @@
 {
   "format": "latent-generator-library",
   "version": 1,
-  "savedAt": "2026-12-30T16:09:27.297Z",
+  "savedAt": "2026-12-30T16:10:10.892Z",
   "latentRules": {
     "version": 2,
     "tiers": [
@@ -2212,7 +2212,7 @@
     },
     {
       "id": "n-dampen-an-artifact",
-      "name": "Amplify",
+      "name": "Modulate Skill",
       "desc": "Weaken or mute the magic an artifact holds",
       "at": "college-my8x6976l15",
       "isNew": true
@@ -2222,8 +2222,8 @@
       "name": "Drain an artifact",
       "desc": "Pull the stored magic out of an artifact",
       "at": "college-my8x6976l15",
-      "ok": false,
-      "isNew": true
+      "isNew": true,
+      "gone": true
     },
     {
       "id": "n-program-an-object",
